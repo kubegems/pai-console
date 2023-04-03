@@ -1,0 +1,19 @@
+{
+  "name": "@kubegems/pai",
+  "version": "1.23.7",
+  "description": "pai for kubegems",
+  "main": "main.ts",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kubegems/pai-console.git"
+  },
+  "author": "kubegems",
+  "license": "Apache-2.0",
+  "bugs": {
+    "url": "https://github.com/kubegems/pai-console/issues"
+  },
+  "homepage": "https://github.com/kubegems/pai-console#readme"
+}

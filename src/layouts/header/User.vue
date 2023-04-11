@@ -77,20 +77,6 @@
       </v-list-item>
       <v-divider class="mb-2" />
       <v-list class="pt-0 px-2">
-        <v-list-item @click="toUserCenter">
-          <v-list-item-avatar height="25" min-width="25" width="25">
-            <v-icon color="primary">mdi-account</v-icon>
-          </v-list-item-avatar>
-          <v-list-item-content>
-            <v-list-item-title class="text-body-2 font-weight-medium kubegems__text user__list__title">
-              {{ i18n.t('header.user.usercenter') }}
-              <v-flex class="float-right white--text blue-grey lighten-2 px-1 user__item">
-                {{ store.state.Admin ? i18n.t('role.system.administrator') : i18n.t('role.system.normal') }}
-              </v-flex>
-              <div class="kubegems__clear-float" />
-            </v-list-item-title>
-          </v-list-item-content>
-        </v-list-item>
         <v-list-item @click="toBook">
           <v-list-item-avatar height="25" min-width="25" width="25">
             <v-icon color="primary">mdi-book-open-variant</v-icon>
@@ -148,8 +134,6 @@
   const logout = async (): Promise<void> => {
     store.commit('CLEARALL');
     await router.push({ name: 'login' });
-    const version = import.meta.env.VUE_APP_RELEASE;
-    if (version) store.commit('SET_VERSION', version);
   };
 
   const about = ref(null);
@@ -161,10 +145,6 @@
 
   const toBook = (): void => {
     window.open(MANUAL);
-    closeUserMenu();
-  };
-  const toUserCenter = (): void => {
-    router.push({ name: 'user-center' });
     closeUserMenu();
   };
   const closeUserMenu = (): void => {

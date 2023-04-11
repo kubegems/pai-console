@@ -34,7 +34,7 @@
           marginLeft: `140px`,
         }"
       >
-        {{ i18n.t(smallTitle) }}
+        {{ smallTitle }}
       </div>
 
       <div class="kubegems__clear-float" />

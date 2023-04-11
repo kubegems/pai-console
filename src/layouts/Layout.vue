@@ -17,10 +17,7 @@
 <template>
   <Layout>
     <template #header>
-      <Header
-        v-model="expandOnHover"
-        :small-title="store.state.AdminViewport ? 'header.administrator' : 'header.tenant_workspace'"
-      />
+      <Header v-model="expandOnHover" small-title="PAI" />
     </template>
     <template #sidebar>
       <Sidebar :key="store.state.SidebarKey" :expand-on-hover.sync="expandOnHover" />

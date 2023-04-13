@@ -128,8 +128,8 @@
 <script>
   import { mapGetters, mapState } from 'vuex';
 
+  import { useRoutes } from '../../router';
   import { SIDEBAR_ITEMS } from './sidebar_items';
-  import { useRoutes } from '@/router';
 
   export default {
     name: 'Sidebar',

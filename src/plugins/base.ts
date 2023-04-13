@@ -16,7 +16,7 @@
 import requireComponent from '@kubegems/components';
 import Vue from 'vue';
 
-for (const path in Object.assign(requireComponent, import.meta.globEager('@/components/*.vue'))) {
+for (const path in requireComponent) {
   const pathArr: string[] = path.split('/');
   const length: number = pathArr.length;
   const componentName: string = pathArr[length - 1].split('.')[0];

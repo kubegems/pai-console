@@ -1,0 +1,14 @@
+{
+  "resource": {
+    "nfs": "NFS挂载点",
+    "s3": "S3挂载点"
+  },
+  "table": {
+    "name": "名称",
+    "nfs_server": "NFS地址",
+    "path": "路径",
+    "params": "挂载参数",
+    "s3_server": "S3地址",
+    "region": "区域"
+  }
+}

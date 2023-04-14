@@ -1,0 +1,27 @@
+{
+  "tip": {
+    "select_instance": "请选择一个GPU"
+  },
+  "resource": {
+    "instance": "实例",
+    "spec": "实例规格"
+  },
+  "tab": {
+    "single": "单机单卡",
+    "single_more": "单机多卡",
+    "multi": "多机分布式"
+  },
+  "filter": {
+    "spec": "规格名称"
+  },
+  "table": {
+    "instance": "实例规格",
+    "cpu": "CPU数",
+    "cpu_model": "CPU型号",
+    "gpu": "GPU数",
+    "gpu_model": "GPU型号",
+    "price": "价格",
+    "status": "状态",
+    "power": "算力"
+  }
+}

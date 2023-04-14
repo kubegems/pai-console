@@ -16,5 +16,95 @@
 <template>
   <v-container fluid>
     <BaseBreadcrumb />
+    <v-card>
+      <v-card-text>
+        <v-tabs v-model="tab" class="rounded-t" height="30" @change="tabChanged">
+          <v-tab v-for="item in tabItems" :key="item.value">
+            {{ item.text }}
+          </v-tab>
+        </v-tabs>
+        <v-data-table
+          disable-sort
+          :headers="headers"
+          hide-default-footer
+          :items="pagination.items"
+          :items-per-page="pagination.size"
+          :no-data-text="i18n.t('data.no_data')"
+          :page.sync="pagination.page"
+        />
+        <BasePagination
+          v-if="pagination.pageCount >= 1"
+          v-model="pagination.page"
+          :page-count="pagination.pageCount"
+          :size="pagination.size"
+          @changepage="pageChange"
+          @changesize="sizeChange"
+          @loaddata="getMountPointList"
+        />
+      </v-card-text>
+    </v-card>
   </v-container>
 </template>
+
+<script lang="ts" setup>
+  import { useGlobalI18n } from '@kubegems/extension/i18n';
+  import { computed, reactive, ref } from 'vue';
+
+  import { useI18n } from './i18n';
+
+  const i18n = useGlobalI18n();
+  const i18nLocal = useI18n();
+
+  const tab = ref<number>(0);
+  const tabItems = [
+    { text: i18nLocal.t('resource.nfs'), value: 'nfs' },
+    { text: i18nLocal.t('resource.s3'), value: 's3' },
+  ];
+
+  const headers = computed(() => {
+    if (tab.value === 0) {
+      return [
+        { text: i18nLocal.t('table.name'), value: 'name', align: 'start' },
+        { text: i18nLocal.t('table.nfs_server'), value: 'nfsServer', align: 'start' },
+        { text: i18nLocal.t('table.path'), value: 'path', align: 'start' },
+        { text: i18nLocal.t('table.params'), value: 'params', align: 'start' },
+        { text: '', value: 'action', align: 'center', width: 20 },
+      ];
+    }
+    return [
+      { text: i18nLocal.t('table.name'), value: 'name', align: 'start' },
+      { text: i18nLocal.t('table.s3_server'), value: 's3Server', align: 'start' },
+      { text: i18nLocal.t('table.region'), value: 'region', align: 'start' },
+      { text: 'AccessKey', value: 'accessKey', align: 'start' },
+      { text: 'SecretKey', value: 'secretKey', align: 'start' },
+      { text: 'Bucket', value: 'bucket', align: 'start' },
+      { text: '', value: 'action', align: 'center', width: 20 },
+    ];
+  });
+
+  let pagination: Pagination<Task> = reactive<Pagination<Task>>({
+    page: 1,
+    size: 10,
+    pageCount: 0,
+    items: [],
+    search: '',
+  });
+
+  const getMountPointList = () => {
+    return;
+  };
+
+  const pageChange = (page: number): void => {
+    pagination.page = page;
+  };
+
+  const sizeChange = (size: number): void => {
+    pagination.page = 1;
+    pagination.size = size;
+  };
+
+  const tabChanged = (): void => {
+    pagination.page = 1;
+    pagination.size = 10;
+  };
+</script>

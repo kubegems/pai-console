@@ -16,5 +16,13 @@
 <template>
   <v-container fluid>
     <BaseBreadcrumb />
+
+    <ResourceCard />
+    <TaskView />
   </v-container>
 </template>
+
+<script lang="ts" setup>
+  import ResourceCard from './components/ResourceCard.vue';
+  import TaskView from './components/TaskView.vue';
+</script>

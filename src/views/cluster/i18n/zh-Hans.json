@@ -1,0 +1,23 @@
+{
+  "operate": {
+    "import": "导入",
+    "import_c": "导入{0}"
+  },
+  "table": {
+    "name": "主机名",
+    "status": "状态",
+    "cpu": "CPU信息",
+    "gpu": "GPU信息",
+    "memory": "内存信息",
+    "driver": "驱动",
+    "allocate": "分配情况",
+    "gpuUsed": "GPU使用",
+    "gpuMemoryUsed": "显存使用",
+    "cpuUsed": "CPU使用",
+    "memoryUsed": "内存使用",
+    "load": "负载"
+  },
+  "filter": {
+    "name": "主机名"
+  }
+}

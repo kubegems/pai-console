@@ -1,0 +1,18 @@
+{
+  "table": {
+    "name": "任务名称",
+    "type": "任务类型",
+    "framework": "训练框架",
+    "power": "算力",
+    "gpu": "GPU信息",
+    "deadline": "截止时间",
+    "creator": "创建者",
+    "status": "状态"
+  },
+  "resource": {
+    "task": "训练任务"
+  },
+  "filter": {
+    "name": "任务名称"
+  }
+}

@@ -20,7 +20,7 @@ export const global: RouteConfig[] = [
     path: '/',
     name: 'index',
     redirect: {
-      name: 'login',
+      name: 'pai-overview',
     },
   },
   {

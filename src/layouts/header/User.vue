@@ -77,6 +77,20 @@
       </v-list-item>
       <v-divider class="mb-2" />
       <v-list class="pt-0 px-2">
+        <v-list-item @click="showTenantSelect">
+          <v-list-item-avatar height="25" min-width="25" width="25">
+            <v-icon color="primary">mdi-account-multiple</v-icon>
+          </v-list-item-avatar>
+          <v-list-item-content>
+            <v-list-item-title class="text-body-2 font-weight-medium kubegems__text user__list__title">
+              {{ i18n.t('header.user.tenant') }}
+              <v-flex class="float-right white--text blue-grey lighten-2 px-1 user__item">
+                {{ store.getters.Tenant().TenantName }}
+              </v-flex>
+              <div class="kubegems__clear-float" />
+            </v-list-item-title>
+          </v-list-item-content>
+        </v-list-item>
         <v-list-item @click="toBook">
           <v-list-item-avatar height="25" min-width="25" width="25">
             <v-icon color="primary">mdi-book-open-variant</v-icon>
@@ -110,6 +124,7 @@
     </v-card>
 
     <About ref="about" />
+    <TenantSelect ref="tenantSelect" />
   </v-menu>
 </template>
 
@@ -121,6 +136,7 @@
   import { reactive, ref } from 'vue';
 
   import About from './components/About.vue';
+  import TenantSelect from './components/TenantSelect.vue';
 
   const store = useStore();
   const router = useRouter();
@@ -134,6 +150,13 @@
   const logout = async (): Promise<void> => {
     store.commit('CLEARALL');
     await router.push({ name: 'login' });
+  };
+
+  const tenantSelect = ref(null);
+  const showTenantSelect = (): void => {
+    tenantSelect.value.init();
+    tenantSelect.value.open();
+    closeUserMenu();
   };
 
   const about = ref(null);

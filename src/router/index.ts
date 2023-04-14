@@ -19,6 +19,7 @@ import { PLATFORM } from '@kubegems/libs/constants/platform';
 import { platform } from '@kubegems/platform/router';
 
 import { global } from './global';
+import { pai } from './pai';
 
 const router = useRouter();
 const i18n = useGlobalI18n();
@@ -33,7 +34,7 @@ const management = [
   },
 ];
 
-const originalRoutes = global.concat(management);
+const originalRoutes = global.concat(management).concat(pai);
 
 const rs = router.getRoutes();
 originalRoutes.forEach((r) => {

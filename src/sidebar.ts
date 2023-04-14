@@ -15,4 +15,12 @@
  */
 import management from '@kubegems/platform/sidebar';
 
-export const SIDEBAR_ITEMS: { [key: string]: string | boolean | string[] }[] = [].concat(management);
+export const SIDEBAR_ITEMS: { [key: string]: string | boolean | string[] }[] = [
+  {
+    text: 'pai',
+    sidebar: 'pai',
+    value: 'pai',
+    icon: 'mdi:head-snowflake-outline',
+    admin: true,
+  },
+].concat(management);

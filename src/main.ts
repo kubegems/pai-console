@@ -27,6 +27,7 @@ import '@kubegems/extension/tool';
 
 import './assets/styles/index.scss';
 import '@kubegems/api/response';
+import './request';
 
 const store = useStore();
 

@@ -15,12 +15,14 @@
 -->
 
 <template>
-  <div class="login__third d-flex align-center" :style="{ height: `100% !important`, width: '100vw' }">
+  <div class="login__third d-flex align-center" :style="{ height: `100% !important` }">
     <v-container>
       <div class="pa-7 pa-sm-12">
         <v-row>
-          <v-col class="login" cols="12" lg="6" xl="6">
-            <h2 class="font-weight-bold mt-4 blue-grey--text text--darken-2">
+          <v-col class="login" cols="3" lg="3" xl="3" />
+          <v-col class="login" cols="6" lg="6" xl="6">
+            <div class="login__content primary--text">KubeGems PAI</div>
+            <h2 class="font-weight-bold mt-4 blue-grey--text text--darken-2 text-center">
               {{ i18n.t('login') }}
             </h2>
             <v-form ref="loginForm" v-model="state.valid" action="/" lazy-validation>
@@ -68,9 +70,11 @@
 <script lang="ts" setup>
   import { Auth } from '@kubegems/api/typed/auth';
   import { useGlobalI18n } from '@kubegems/extension/i18n';
+  import router from '@kubegems/extension/router';
   import { required } from '@kubegems/extension/ruler';
   import { useStore } from '@kubegems/extension/store';
-  import { reactive, ref } from 'vue';
+  import { validateJWT } from '@kubegems/libs/utils/helpers';
+  import { onMounted, reactive, ref } from 'vue';
 
   const store = useStore();
   const i18n = useGlobalI18n();
@@ -107,5 +111,31 @@
     const data = await new Auth().getLoginUser();
     store.commit('SET_USER', data);
     store.commit('SET_ADMIN', data.SystemRole.RoleCode === 'sysadmin');
+    store.commit('SET_ADMIN_VIEWPORT', true);
+    router.push({ name: 'pai-overview' });
   };
+
+  const init = async (): Promise<void> => {
+    if (store.state.JWT != null && validateJWT(store.state.JWT)) {
+      store.commit('SET_SNACKBAR', {
+        text: i18n.t('status.logined'),
+        color: 'success',
+      });
+      await loadLoginData();
+    }
+  };
+
+  onMounted(() => {
+    init();
+  });
 </script>
+
+<style lang="scss" scoped>
+  .login {
+    &__content {
+      text-align: center;
+      font-size: 36px;
+      font-family: 'kubegems-sample';
+    }
+  }
+</style>

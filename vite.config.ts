@@ -1,20 +1,20 @@
-import { URL, fileURLToPath } from "url";
+import { URL, fileURLToPath } from 'url';
 
-import vue from "@vitejs/plugin-vue2";
-import vueJsx from "@vitejs/plugin-vue2-jsx";
-import { VuetifyResolver } from "unplugin-vue-components/resolvers";
-import Components from "unplugin-vue-components/vite";
-import { defineConfig } from "vite";
-import { chunkSplitPlugin } from "vite-plugin-chunk-split";
-import VueSetupExtend from "vite-plugin-vue-setup-extend";
-import inheritAttrs from "vite-plugin-vue-setup-inherit-attrs";
+import vue from '@vitejs/plugin-vue2';
+import vueJsx from '@vitejs/plugin-vue2-jsx';
+import { VuetifyResolver } from 'unplugin-vue-components/resolvers';
+import Components from 'unplugin-vue-components/vite';
+import { defineConfig } from 'vite';
+import { chunkSplitPlugin } from 'vite-plugin-chunk-split';
+import VueSetupExtend from 'vite-plugin-vue-setup-extend';
+import inheritAttrs from 'vite-plugin-vue-setup-inherit-attrs';
 
 export default defineConfig({
   resolve: {
     alias: {
-      "@": fileURLToPath(new URL("./src", import.meta.url)),
+      '@': fileURLToPath(new URL('./src', import.meta.url)),
     },
-    extensions: [".mjs", ".js", ".ts", ".jsx", ".tsx", ".json", ".vue"],
+    extensions: ['.mjs', '.js', '.ts', '.jsx', '.tsx', '.json', '.vue'],
   },
   plugins: [
     vue({ include: [/\.vue$/, /\.md$/] }),
@@ -26,24 +26,24 @@ export default defineConfig({
     }),
     vueJsx(),
     chunkSplitPlugin({
-      strategy: "default",
+      strategy: 'default',
       customSplitting: {
-        "vuetify-vendor": ["vuetify"],
-        "@kubegems": ["@kubegems/api", "@kubegems/extension", "@kubegems/libs"],
-        "@iconify-json/logos": ["@iconify-json/logos"],
-        "@iconify-json/mdi": ["@iconify-json/mdi"],
+        'vuetify-vendor': ['vuetify'],
+        '@kubegems': ['@kubegems/api', '@kubegems/extension', '@kubegems/libs'],
+        '@iconify-json/logos': ['@iconify-json/logos'],
+        '@iconify-json/mdi': ['@iconify-json/mdi'],
       },
     }),
     VueSetupExtend(),
   ],
-  envPrefix: "VUE_APP_",
+  envPrefix: 'VUE_APP_',
   css: {
     preprocessorOptions: {
       scss: {
         additionalData: '@import "@/scss/variables.scss";',
       },
       sass: {
-        additionalData: ['@import "@/scss/variables.scss"', ""].join("\n"),
+        additionalData: ['@import "@/scss/variables.scss"', ''].join('\n'),
       },
     },
   },
@@ -51,15 +51,15 @@ export default defineConfig({
     chunkSizeWarningLimit: 2048,
   },
   server: {
-    host: "0.0.0.0",
-    port: 3000,
+    host: '0.0.0.0',
+    port: 3001,
     strictPort: true,
     proxy: {
-      "/api/v1": {
+      '/api/v1': {
         // target: 'http://10.12.32.41:8020',
-        target: "http://local.kubegems.io:30939",
+        target: 'http://local.kubegems.io:30939',
         changeOrigin: true,
-        rewrite: (path) => path.replace(/^\/api\/v1/, "/v1"),
+        rewrite: (path) => path.replace(/^\/api\/v1/, '/v1'),
         ws: true,
       },
     },

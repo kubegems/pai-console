@@ -1,0 +1,66 @@
+{
+  "table": {
+    "name": "任务名称",
+    "type": "任务类型",
+    "framework": "训练框架",
+    "power": "算力",
+    "gpu": "GPU信息",
+    "deadline": "截止时间",
+    "creator": "创建者",
+    "status": "状态",
+    "instance_id": "实例ID",
+    "instance_spec": "实例规格",
+    "instance_status": "实例状态",
+    "instance_ip": "实例IP",
+    "host_ip": "主机IP"
+  },
+  "resource": {
+    "task": "训练任务",
+    "instance": "实例信息"
+  },
+  "filter": {
+    "name": "任务名称"
+  },
+  "tip": {
+    "basic": "基本信息",
+    "name": "任务名称",
+    "desc": "简介",
+    "confirm": "确认订单",
+    "conf": "训练任务配置",
+    "task_type": "任务类型",
+    "region": "地域或集群",
+    "base": "基本配置",
+    "spec": "实例规格",
+    "image_conf": "镜像配置",
+    "cpu": "CPU",
+    "cpu_core": "CPU核心",
+    "cpu_memory": "内存",
+    "gpu": "GPU",
+    "gpu_memory": "显存",
+    "power": "算力",
+    "dataset": "数据类型",
+    "mount_path": "挂载路径",
+    "expired": "到期时间",
+    "framework": "训练框架",
+    "creator": "创建者",
+    "create_at": "创建时间",
+    "remote_shell": "远程连接",
+    "webshell": "通过 WebShell 远程登录",
+    "webshell_desc": "通过浏览器远程登录容器，简单快速",
+    "ssh": "通过 SSH 本地远程登录",
+    "ssh_desc": "通过本地ssh客户端登录容器，与服务器操作类似",
+    "pod_cpu": "CPU",
+    "pod_memory": "内存",
+    "pod_gpu": "GPU",
+    "pod_gpu_memory": "显存",
+    "traffic_in": "入口流量",
+    "traffic_out": "出口流量"
+  },
+  "tab": {
+    "task_info": "任务信息",
+    "task_monitor": "监控"
+  },
+  "operate": {
+    "stop": "暂停"
+  }
+}

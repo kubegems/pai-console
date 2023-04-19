@@ -14,5 +14,5 @@
  * limitations under the License. 
 -->
 <template>
-  <div>cost</div>
+  <div />
 </template>

@@ -14,7 +14,21 @@
  * limitations under the License. 
 -->
 <template>
-  <v-container fluid>
-    <BaseBreadcrumb />
-  </v-container>
+  <v-card class="mt-1">
+    <BaseSubTitle class="pt-2" :divider="false" :title="i18nLocal.t('tip.my_task')" />
+    <v-flex class="px-2">
+      <v-expansion-panels accordion focusable>
+        <v-expansion-panel>
+          <v-expansion-panel-header />
+          <v-expansion-panel-content />
+        </v-expansion-panel>
+      </v-expansion-panels>
+    </v-flex>
+  </v-card>
 </template>
+
+<script lang="ts" setup>
+  import { useI18n } from '../i18n';
+
+  const i18nLocal = useI18n();
+</script>

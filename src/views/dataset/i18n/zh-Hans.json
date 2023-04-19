@@ -1,0 +1,15 @@
+{
+  "resource": {
+    "dataset": "数据集"
+  },
+  "operate": {
+    "create_c": "创建{0}"
+  },
+  "tab": {
+    "text": "文本",
+    "img": "图像",
+    "audio": "音频",
+    "video": "视频",
+    "common": "通用"
+  }
+}

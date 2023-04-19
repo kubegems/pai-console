@@ -1,0 +1,13 @@
+{
+  "resource": {
+    "self": "自有",
+    "opensource": "开源"
+  },
+  "table": {
+    "scenes": "使用场景",
+    "base": "基础镜像",
+    "version": "Python 版本",
+    "framework": "框架",
+    "address": "镜像地址"
+  }
+}

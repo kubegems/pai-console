@@ -16,95 +16,77 @@
 <template>
   <v-container fluid>
     <BaseBreadcrumb />
+
     <v-card>
-      <v-card-text>
-        <v-tabs v-model="tab" class="rounded-t" height="30" @change="tabChanged">
+      <v-card-text class="pa-3">
+        <v-tabs v-model="tab" class="rounded-t" height="30">
           <v-tab v-for="item in tabItems" :key="item.value">
             {{ item.text }}
           </v-tab>
         </v-tabs>
-        <v-data-table
-          disable-sort
-          :headers="headers"
-          hide-default-footer
-          :items="pagination.items"
-          :items-per-page="pagination.size"
-          :no-data-text="i18n.t('data.no_data')"
-          :page.sync="pagination.page"
-        />
-        <BasePagination
-          v-if="pagination.pageCount >= 1"
-          v-model="pagination.page"
-          :page-count="pagination.pageCount"
-          :size="pagination.size"
-          @changepage="pageChange"
-          @changesize="sizeChange"
-          @loaddata="getMountPointList"
-        />
       </v-card-text>
     </v-card>
+
+    <v-row class="mt-3">
+      <v-col v-for="(item, index) in datasetItems" :key="index" class="pt-0" cols="3">
+        <v-hover #default="{ hover }">
+          <v-card class="mx-auto" :elevation="hover ? 5 : 0" flat height="100%">
+            <v-list-item three-line>
+              <v-list-item-avatar class="primary--text" size="80" tile>
+                <BaseLogo :icon-name="item.Vendor" :width="70" />
+              </v-list-item-avatar>
+              <v-list-item-content>
+                <v-list-item-title class="text-h6 mb-1" />
+                <v-list-item-subtitle>
+                  <span class="text-body-2"> {{ $t('table.kubernetes_version') }} : </span>
+                  {{ item.Version === '' ? '-' : item.Version }}
+                </v-list-item-subtitle>
+                <v-list-item-subtitle>
+                  <span class="text-body-2"> APIServer : </span>
+                  {{ item.APIServer === '' ? '-' : item.APIServer }}
+                </v-list-item-subtitle>
+              </v-list-item-content>
+            </v-list-item>
+
+            <v-card-actions>
+              <v-spacer />
+            </v-card-actions>
+          </v-card>
+        </v-hover>
+      </v-col>
+      <v-col class="pt-0" cols="3">
+        <v-card class="kubegems__full-height" flat min-height="168">
+          <v-card-text class="pa-0 kubegems__full-height">
+            <v-list-item class="kubegems__full-height" three-line>
+              <v-list-item-content>
+                <v-btn block class="text-h6" color="primary" text>
+                  <v-icon left>mdi-plus-box</v-icon>
+                  {{ i18nLocal.t('operate.create_c', [i18nLocal.t('resource.dataset')]) }}
+                </v-btn>
+              </v-list-item-content>
+            </v-list-item>
+          </v-card-text>
+        </v-card>
+      </v-col>
+    </v-row>
   </v-container>
 </template>
 
 <script lang="ts" setup>
-  import { useGlobalI18n } from '@kubegems/extension/i18n';
-  import { computed, reactive, ref } from 'vue';
+  import { ref } from 'vue';
 
   import { useI18n } from './i18n';
 
-  const i18n = useGlobalI18n();
   const i18nLocal = useI18n();
 
-  const tab = ref<number>(0);
+  const tab = ref(0);
   const tabItems = [
-    { text: i18nLocal.t('resource.nfs'), value: 'nfs' },
-    { text: i18nLocal.t('resource.s3'), value: 's3' },
+    { text: i18nLocal.t('tab.text'), value: '' },
+    { text: i18nLocal.t('tab.img'), value: '' },
+    { text: i18nLocal.t('tab.audio'), value: '' },
+    { text: i18nLocal.t('tab.video'), value: '' },
+    { text: i18nLocal.t('tab.common'), value: '' },
   ];
 
-  const headers = computed(() => {
-    if (tab.value === 0) {
-      return [
-        { text: i18nLocal.t('table.name'), value: 'name', align: 'start' },
-        { text: i18nLocal.t('table.nfs_server'), value: 'nfsServer', align: 'start' },
-        { text: i18nLocal.t('table.path'), value: 'path', align: 'start' },
-        { text: i18nLocal.t('table.params'), value: 'params', align: 'start' },
-        { text: '', value: 'action', align: 'center', width: 20 },
-      ];
-    }
-    return [
-      { text: i18nLocal.t('table.name'), value: 'name', align: 'start' },
-      { text: i18nLocal.t('table.s3_server'), value: 's3Server', align: 'start' },
-      { text: i18nLocal.t('table.region'), value: 'region', align: 'start' },
-      { text: 'AccessKey', value: 'accessKey', align: 'start' },
-      { text: 'SecretKey', value: 'secretKey', align: 'start' },
-      { text: 'Bucket', value: 'bucket', align: 'start' },
-      { text: '', value: 'action', align: 'center', width: 20 },
-    ];
-  });
-
-  let pagination: Pagination<Task> = reactive<Pagination<Task>>({
-    page: 1,
-    size: 10,
-    pageCount: 0,
-    items: [],
-    search: '',
-  });
-
-  const getMountPointList = () => {
-    return;
-  };
-
-  const pageChange = (page: number): void => {
-    pagination.page = page;
-  };
-
-  const sizeChange = (size: number): void => {
-    pagination.page = 1;
-    pagination.size = size;
-  };
-
-  const tabChanged = (): void => {
-    pagination.page = 1;
-    pagination.size = 10;
-  };
+  const datasetItems = ref([]);
 </script>

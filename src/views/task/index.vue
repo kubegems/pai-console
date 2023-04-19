@@ -47,7 +47,13 @@
         :items-per-page="pagination.size"
         :no-data-text="i18n.t('data.no_data')"
         :page.sync="pagination.page"
-      />
+      >
+        <template #item.name="item">
+          <a class="text-subtitle-2" @click.stop="toTaskDetail(item)">
+            {{ item.name }}
+          </a>
+        </template>
+      </v-data-table>
 
       <BasePagination
         v-if="pagination.pageCount >= 1"
@@ -59,6 +65,8 @@
         @loaddata="getTaskList"
       />
     </v-card>
+
+    <TaskFrom ref="task" @refresh="getTaskList" />
   </v-container>
 </template>
 
@@ -66,13 +74,15 @@
   import { useTaskPagination } from '@kubegems/api/hooks/pai';
   import { Task } from '@kubegems/api/typed/pai';
   import { useGlobalI18n } from '@kubegems/extension/i18n';
-  import { useQuery } from '@kubegems/extension/router';
-  import { reactive, watch } from 'vue';
+  import { useQuery, useRouter } from '@kubegems/extension/router';
+  import { reactive, ref, watch } from 'vue';
 
+  import TaskFrom from './components/TaskForm/index.vue';
   import { useI18n } from './i18n';
 
   const i18n = useGlobalI18n();
   const i18nLocal = useI18n();
+  const router = useRouter();
 
   const headers = [
     { text: i18nLocal.t('table.name'), value: 'name', align: 'start' },
@@ -99,7 +109,7 @@
     pagination = Object.assign(pagination, data);
   };
 
-  const filters = [{ text: i18nLocal.t('filter.username_or_email'), value: 'search', items: [] }];
+  const filters = [{ text: i18nLocal.t('filter.name'), value: 'search', items: [] }];
 
   const query = useQuery();
   watch(
@@ -128,7 +138,17 @@
     pagination.size = size;
   };
 
+  const toTaskDetail = (item: Task): void => {
+    router.push({
+      name: 'pai-train-detail',
+      params: {
+        name: item.name,
+      },
+    });
+  };
+
+  const task = ref(null);
   const addTask = (): void => {
-    return;
+    task.value.open();
   };
 </script>

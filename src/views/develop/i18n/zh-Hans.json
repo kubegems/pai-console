@@ -1,0 +1,37 @@
+{
+  "resource": {
+    "instance": "开发实例"
+  },
+  "table": {
+    "name": "实例名称",
+    "address": "访问地址",
+    "creator": "创建者",
+    "create_at": "创建时间",
+    "status": "状态"
+  },
+  "tip": {
+    "basic": "基本信息",
+    "name": "实例名称",
+    "desc": "简介",
+    "conf": "实例配置",
+    "confirm": "确认订单",
+    "region": "地域或集群",
+    "run_time": "运行时长",
+    "cost_optz": "成本优化",
+    "period": "有效期",
+    "instance_count": "实例数量",
+    "monitor_report": "监控报表",
+    "one_week": "一周",
+    "two_weeks": "两周",
+    "one_month": "一月",
+    "two_months": "两月",
+    "three_months": "三月",
+    "half_year": "半年",
+    "one_year": "一年",
+    "custom_time": "自定义运行时长",
+    "expired_time": "运行截止时间"
+  },
+  "filter": {
+    "name": "实例名称"
+  }
+}

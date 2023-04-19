@@ -1,6 +1,15 @@
 {
   "tip": {
-    "select_instance": "请选择一个GPU"
+    "select_instance": "请选择一个GPU卡",
+    "instance_info": "实例规格信息",
+    "task_type": "任务类型",
+    "gpu_type": "GPU类型",
+    "gpu_core": "GPU核心",
+    "cpu_type": "CPU类型",
+    "cpu_core": "CPU核心",
+    "single": "单机单卡",
+    "single_more": "单机多卡",
+    "multi": "多机分布式"
   },
   "resource": {
     "instance": "实例",

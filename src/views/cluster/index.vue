@@ -65,6 +65,8 @@
         </v-card>
       </v-col>
     </v-row>
+
+    <ImportCluster ref="cluster" @refresh="getClusterList" />
   </v-container>
 </template>
 
@@ -73,6 +75,7 @@
   import { useGlobalI18n } from '@kubegems/extension/i18n';
   import { ref } from 'vue';
 
+  import ImportCluster from './components/ImportCluster.vue';
   import { useI18n } from './i18n';
 
   const i18n = useGlobalI18n();
@@ -80,8 +83,13 @@
 
   const clusterItems = ref<Cluster[]>([]);
 
-  const importCluster = (): void => {
+  const getClusterList = () => {
     return;
+  };
+
+  const cluster = ref(null);
+  const importCluster = (): void => {
+    cluster.value.open();
   };
 
   const toClusterDetail = (item: Cluster) => {

@@ -19,5 +19,9 @@
   },
   "filter": {
     "name": "主机名"
+  },
+  "tip": {
+    "cluster": "集群",
+    "node_monitor": "主机监控"
   }
 }

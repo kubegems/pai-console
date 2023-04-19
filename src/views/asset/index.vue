@@ -15,7 +15,7 @@
 -->
 
 <template>
-  <ClusterGPUInstanceLayout>
+  <ClusterGpuInstanceLayout>
     <v-tabs v-model="tab" :height="30">
       <v-tab v-for="item in tabItems" :key="item.tab">
         {{ item.text }}
@@ -68,8 +68,10 @@
           />
         </v-card-text>
       </v-card>
+
+      <AssetForm ref="asset" @refresh="getInstanceList" />
     </v-container>
-  </ClusterGPUInstanceLayout>
+  </ClusterGpuInstanceLayout>
 </template>
 
 <script lang="ts" setup>
@@ -78,7 +80,8 @@
   import { useQuery, useRouter } from '@kubegems/extension/router';
   import { reactive, ref, watch } from 'vue';
 
-  import ClusterGPUInstanceLayout from './components/ClusterGPUInstanceLayout.vue';
+  import AssetForm from './components/AssetForm.vue';
+  import ClusterGpuInstanceLayout from './components/ClusterGpuInstanceLayout.vue';
   import { useI18n } from './i18n';
 
   const query = useQuery();
@@ -162,7 +165,8 @@
     pagination.size = size;
   };
 
-  const addInstance = () => {
-    return;
+  const asset = ref(null);
+  const addInstance = (): void => {
+    asset.value.open();
   };
 </script>

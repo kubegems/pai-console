@@ -59,7 +59,7 @@
           <v-card-text class="pa-0 kubegems__full-height">
             <v-list-item class="kubegems__full-height" three-line>
               <v-list-item-content>
-                <v-btn block class="text-h6" color="primary" text>
+                <v-btn block class="text-h6" color="primary" text @click="createDataset">
                   <v-icon left>mdi-plus-box</v-icon>
                   {{ i18nLocal.t('operate.create_c', [i18nLocal.t('resource.dataset')]) }}
                 </v-btn>
@@ -69,12 +69,15 @@
         </v-card>
       </v-col>
     </v-row>
+
+    <DatasetForm ref="dataset" />
   </v-container>
 </template>
 
 <script lang="ts" setup>
   import { ref } from 'vue';
 
+  import DatasetForm from './components/DatasetForm.vue';
   import { useI18n } from './i18n';
 
   const i18nLocal = useI18n();
@@ -89,4 +92,9 @@
   ];
 
   const datasetItems = ref([]);
+
+  const dataset = ref(null);
+  const createDataset = (): void => {
+    dataset.value.open();
+  };
 </script>

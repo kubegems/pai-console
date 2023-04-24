@@ -14,7 +14,7 @@
     "name": "实例名称",
     "desc": "简介",
     "conf": "实例配置",
-    "confirm": "确认订单",
+    "confirm": "确认订单信息",
     "region": "地域或集群",
     "run_time": "运行时长",
     "cost_optz": "成本优化",
@@ -29,7 +29,9 @@
     "half_year": "半年",
     "one_year": "一年",
     "custom_time": "自定义运行时长",
-    "expired_time": "运行截止时间"
+    "expired_time": "运行截止时间",
+    "useGpu": "启用GPU",
+    "spec": "实例规格"
   },
   "filter": {
     "name": "实例名称"

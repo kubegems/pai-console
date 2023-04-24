@@ -78,7 +78,7 @@
   import { Instance } from '@kubegems/api/typed/pai';
   import { useGlobalI18n } from '@kubegems/extension/i18n';
   import { useQuery, useRouter } from '@kubegems/extension/router';
-  import { reactive, ref, watch } from 'vue';
+  import { onMounted, reactive, ref, watch } from 'vue';
 
   import AssetForm from './components/AssetForm.vue';
   import ClusterGpuInstanceLayout from './components/ClusterGpuInstanceLayout.vue';

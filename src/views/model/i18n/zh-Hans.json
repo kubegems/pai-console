@@ -1,8 +1,24 @@
 {
   "operate": {
-    "register_c": "注册{0}"
+    "register_c": "注册{0}",
+    "publish_c": "发布{0}"
   },
   "resource": {
     "model": "模型"
+  },
+  "tip": {
+    "now_select": "当前选择",
+    "dataset_type": "数据类型",
+    "s3": "基于S3协议的存储",
+    "model_name": "模型名称",
+    "model_type": "模型类型",
+    "model_desc": "模型描述",
+    "model_mount": "挂载路径",
+    "model_version": "模型版本",
+    "version": "版本号",
+    "model_registry": "模型仓库",
+    "other": "其他",
+    "modelx_desc": "基于Kubegems ModelX模型管理插件进行模型管理",
+    "other_desc": "其他第三方模型管理方式，例如xxxx"
   }
 }

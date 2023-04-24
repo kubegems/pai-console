@@ -18,7 +18,7 @@
     v-model="state.dialog"
     icon="mdi-function-variant"
     :title="i18n.t('operate.add_c', [i18nLocal.t('resource.task')])"
-    :width="1000"
+    :width="800"
     @reset="reset"
   >
     <template #content>
@@ -26,7 +26,7 @@
     </template>
     <template #action>
       <v-btn
-        v-if="state.step === 1"
+        v-if="state.step === 3"
         class="float-right mx-2"
         color="primary"
         :loading="store.state.Circular"
@@ -65,6 +65,7 @@
   import { useI18n } from '../../i18n';
   import BaseInfo from './BaseInfo.vue';
   import Confirm from './Confirm.vue';
+  import DataConf from './DataConf.vue';
   import InstanceConf from './InstanceConf.vue';
 
   const i18n = useGlobalI18n();
@@ -74,15 +75,10 @@
   const state = reactive({
     dialog: false,
     step: 0,
-    totalStep: 3,
+    totalStep: 4,
   });
 
-  enum InstanceType {
-    Single = 0,
-    Multi = 1,
-  }
-
-  let components = ref([BaseInfo, InstanceConf, Confirm]);
+  let components = ref([BaseInfo, InstanceConf, DataConf, Confirm]);
 
   const open = (): void => {
     state.dialog = true;
@@ -92,7 +88,7 @@
   });
 
   const form = ref(null);
-  const confirm = () => {
+  const confirm = async (): Promise<void> => {
     return;
   };
 

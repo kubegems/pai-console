@@ -18,7 +18,7 @@
     v-model="state.dialog"
     icon="mdi-developer-board"
     :title="i18n.t('operate.add_c', [i18nLocal.t('resource.instance')])"
-    :width="1000"
+    :width="800"
     @reset="reset"
   >
     <template #content>

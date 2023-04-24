@@ -20,23 +20,21 @@
       <v-row>
         <v-col cols="12">
           <v-row>
-            <v-col cols="6">
-              <label>{{ i18nLocal.t('tip.name') }}</label>
-              <div>nlp-ner</div>
+            <v-col class="py-1" cols="6">
+              <OrderItem content="nlp-ner" :title="i18nLocal.t('tip.name')" />
             </v-col>
-            <v-col cols="6">
-              <label>{{ i18nLocal.t('tip.region') }}</label>
-              <div>KugeGems-trainning M7</div>
+            <v-col class="py-1" cols="6">
+              <OrderItem content="KugeGems-trainning M7" :title="i18nLocal.t('tip.region')" />
             </v-col>
-            <v-col cols="6">
-              <label>{{ i18nLocal.t('tip.instance_count') }}</label>
-              <div>1</div>
+            <v-col class="py-1" cols="6">
+              <OrderItem content="1" :title="i18nLocal.t('tip.instance_count')" />
             </v-col>
-            <v-col cols="6">
-              <label>GPU</label>
-              <div>
-                <v-icon color="primary" small>mdi-check-circle</v-icon>
-              </div>
+            <v-col class="py-1" cols="6">
+              <OrderItem custom :title="i18nLocal.t('tip.useGpu')">
+                <template>
+                  <v-icon color="primary" small>mdi-check-circle</v-icon>
+                </template>
+              </OrderItem>
             </v-col>
           </v-row>
         </v-col>
@@ -46,26 +44,20 @@
     <BaseSubTitle :title="i18nLocal.t('tip.period')" />
     <v-card-text class="pa-2">
       <v-row>
-        <v-col cols="12">
+        <v-col cols="4">
           <v-switch v-model="customTime" hide-details :label="i18nLocal.t('tip.custom_time')" />
         </v-col>
         <v-col v-if="!customTime" cols="9">
-          <div class="text-body-1 float-left mt-1">{{ i18nLocal.t('tip.run_time') }}</div>
-          <div class="float-left ml-2" :style="{ width: '600px' }">
-            <VueSlider
-              :class="`clear-zoom-${store.state.Scale.toString().replaceAll('.', '-')}`"
-              :marks="tickLabels"
-              :process-style="{ backgroundColor: '#1e88e5' }"
-            />
-          </div>
-          <div class="kubegems__clear-float" />
+          <div class="text-body-1 mb-2">{{ i18nLocal.t('tip.run_time') }}</div>
+          <v-btn-toggle color="primary" dense>
+            <v-btn v-for="(item, index) in tickLabels" :key="index" class="px-5" depressed>
+              {{ item }}
+            </v-btn>
+          </v-btn-toggle>
         </v-col>
         <v-col v-else cols="9">
-          <div class="text-body-1 float-left mt-1">{{ i18nLocal.t('tip.expired_time') }}</div>
-          <div class="float-left ml-2">
-            <BaseDatePicker revert />
-          </div>
-          <div class="kubegems__clear-float" />
+          <div class="text-body-1 mb-2">{{ i18nLocal.t('tip.expired_time') }}</div>
+          <BaseDatePicker :pl="0" revert />
         </v-col>
       </v-row>
     </v-card-text>
@@ -84,8 +76,8 @@
   import { useGlobalI18n } from '@kubegems/extension/i18n';
   import { useStore } from '@kubegems/extension/store';
   import { reactive, ref } from 'vue';
-  import VueSlider from 'vue-slider-component/src/vue2-slider.vue';
 
+  import OrderItem from '../../../components/OrderItem.vue';
   import { useI18n } from '../../i18n';
 
   const i18nLocal = useI18n();
@@ -96,15 +88,15 @@
     valid: false,
   });
 
-  const tickLabels = {
-    1: i18nLocal.t('tip.one_week'),
-    2: i18nLocal.t('tip.two_weeks'),
-    3: i18nLocal.t('tip.one_month'),
-    4: i18nLocal.t('tip.two_months'),
-    5: i18nLocal.t('tip.three_months'),
-    6: i18nLocal.t('tip.half_year'),
-    7: i18nLocal.t('tip.one_year'),
-  };
+  const tickLabels = [
+    i18nLocal.t('tip.one_week'),
+    i18nLocal.t('tip.two_weeks'),
+    i18nLocal.t('tip.one_month'),
+    i18nLocal.t('tip.two_months'),
+    i18nLocal.t('tip.three_months'),
+    i18nLocal.t('tip.half_year'),
+    i18nLocal.t('tip.one_year'),
+  ];
   const customTime = ref(false);
 
   const form = ref(null);

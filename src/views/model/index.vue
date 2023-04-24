@@ -49,7 +49,7 @@
           <v-card-text class="pa-0 kubegems__full-height">
             <v-list-item class="kubegems__full-height" three-line>
               <v-list-item-content>
-                <v-btn block class="text-h6" color="primary" text>
+                <v-btn block class="text-h6" color="primary" text @click="registModel">
                   <v-icon left>mdi-plus-box</v-icon>
                   {{ i18nLocal.t('operate.register_c', [i18nLocal.t('resource.model')]) }}
                 </v-btn>
@@ -59,15 +59,30 @@
         </v-card>
       </v-col>
     </v-row>
+
+    <ModelForm ref="model" />
+    <Publish ref="publish" />
   </v-container>
 </template>
 
 <script lang="ts" setup>
   import { ref } from 'vue';
 
+  import ModelForm from './components/ModelForm.vue';
+  import Publish from './components/Publish.vue';
   import { useI18n } from './i18n';
 
   const i18nLocal = useI18n();
 
   const modelItems = ref([]);
+
+  const model = ref(null);
+  const registModel = (): void => {
+    model.value.open();
+  };
+
+  const publish = ref(null);
+  const publishModel = (): void => {
+    publish.value.open();
+  };
 </script>

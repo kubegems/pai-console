@@ -33,9 +33,11 @@
           </v-autocomplete>
         </v-col>
       </v-row>
-      <v-row>
-        <v-col cols="12" />
-      </v-row>
+    </v-card-text>
+
+    <BaseSubTitle :title="i18nLocal.t('tip.spec')" />
+    <v-card-text class="pa-2">
+      <SpecTable />
     </v-card-text>
   </v-form>
 </template>
@@ -44,6 +46,7 @@
   import { useGlobalI18n } from '@kubegems/extension/i18n';
   import { reactive, ref } from 'vue';
 
+  import SpecTable from '../../../components/SpecTable.vue';
   import { useI18n } from '../../i18n';
 
   const i18n = useGlobalI18n();

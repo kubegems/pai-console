@@ -15,9 +15,9 @@
  */
 import { useGlobalI18n } from '@kubegems/extension/i18n';
 import { useRouter } from '@kubegems/extension/router';
-import { PLATFORM } from '@kubegems/libs/constants/platform';
 import { platform } from '@kubegems/platform/router';
 
+import config from '../config.json';
 import { global } from './global';
 import { pai } from './pai';
 
@@ -48,7 +48,7 @@ originalRoutes.forEach((r) => {
 
 router.beforeResolve((to, from, next): void => {
   if (window) {
-    window.document.title = `${i18n.t(to.meta.title)} - ${PLATFORM}`;
+    window.document.title = `${i18n.t(to.meta.title)} - ${config.layout.PLATFORM}`;
   }
   next();
 });

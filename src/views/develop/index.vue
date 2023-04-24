@@ -16,49 +16,29 @@
 <template>
   <v-container fluid>
     <BaseBreadcrumb />
-    <v-card>
-      <v-card-title class="py-4">
-        <BaseFilter1 :default="{ items: [], text: i18nLocal.t('filter.name'), value: 'search' }" :filters="filters" />
-        <v-spacer />
-        <v-menu left>
-          <template #activator="{ on }">
-            <v-btn icon>
-              <v-icon color="primary" v-on="on"> mdi-dots-vertical </v-icon>
-            </v-btn>
-          </template>
-          <v-card>
-            <v-card-text class="pa-2">
-              <v-flex>
-                <v-btn color="primary" text @click="addDevelopInstance">
+
+    <v-row class="mt-3">
+      <v-col class="pt-0 pb-3" cols="12">
+        <v-card class="kubegems__full-height" flat min-height="123">
+          <v-card-text class="pa-0 kubegems__full-height">
+            <v-list-item class="kubegems__full-height" three-line>
+              <v-list-item-content>
+                <v-btn
+                  class="text-h6 kubegems__full-center"
+                  color="primary"
+                  max-width="200"
+                  text
+                  @click="addDevelopInstance"
+                >
                   <v-icon left>mdi-plus-box</v-icon>
                   {{ i18n.t('operate.create_c', [i18nLocal.t('resource.instance')]) }}
                 </v-btn>
-              </v-flex>
-            </v-card-text>
-          </v-card>
-        </v-menu>
-      </v-card-title>
-      <v-data-table
-        class="mx-4"
-        disable-sort
-        :headers="headers"
-        hide-default-footer
-        :items="pagination.items"
-        :items-per-page="pagination.size"
-        :no-data-text="i18n.t('data.no_data')"
-        :page.sync="pagination.page"
-      />
-
-      <BasePagination
-        v-if="pagination.pageCount >= 1"
-        v-model="pagination.page"
-        :page-count="pagination.pageCount"
-        :size="pagination.size"
-        @changepage="pageChange"
-        @changesize="sizeChange"
-        @loaddata="getDevelopList"
-      />
-    </v-card>
+              </v-list-item-content>
+            </v-list-item>
+          </v-card-text>
+        </v-card>
+      </v-col>
+    </v-row>
 
     <DevelopForm ref="develop" @refresh="getDevelopList" />
   </v-container>

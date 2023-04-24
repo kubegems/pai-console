@@ -49,7 +49,7 @@
           <v-card-text class="pa-0 kubegems__full-height">
             <v-list-item class="kubegems__full-height" three-line>
               <v-list-item-content>
-                <v-btn block class="text-h6" color="primary" text>
+                <v-btn block class="text-h6" color="primary" text @click="createCodeset">
                   <v-icon left>mdi-plus-box</v-icon>
                   {{ i18nLocal.t('operate.add_c', [i18nLocal.t('resource.codeset')]) }}
                 </v-btn>
@@ -59,15 +59,23 @@
         </v-card>
       </v-col>
     </v-row>
+
+    <CodeForm ref="code" />
   </v-container>
 </template>
 
 <script lang="ts" setup>
   import { ref } from 'vue';
 
+  import CodeForm from './components/CodeForm.vue';
   import { useI18n } from './i18n';
 
   const i18nLocal = useI18n();
 
   const codesetItems = ref([]);
+
+  const code = ref(null);
+  const createCodeset = (): void => {
+    code.value.open();
+  };
 </script>

@@ -1,7 +1,7 @@
 {
   "resource": {
-    "self": "自有",
-    "opensource": "开源"
+    "self": "自有镜像",
+    "opensource": "开源镜像"
   },
   "table": {
     "scenes": "使用场景",
@@ -9,5 +9,16 @@
     "version": "Python 版本",
     "framework": "框架",
     "address": "镜像地址"
+  },
+  "filter": {
+    "name": "镜像名称"
+  },
+  "tip": {
+    "image_name": "镜像名称",
+    "image_desc": "镜像描述",
+    "image_registry": "仓库地址",
+    "framework": "框架",
+    "python_version": "Python版本",
+    "model_info": "模型信息"
   }
 }

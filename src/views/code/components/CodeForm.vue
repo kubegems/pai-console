@@ -14,5 +14,98 @@
  * limitations under the License. 
 -->
 <template>
-  <div />
+  <BaseDialog
+    v-model="state.dialog"
+    icon="mdi-code-json"
+    :title="i18n.t('operate.create_c', [i18nLocal.t('resource.codeset')])"
+    :width="800"
+    @reset="reset"
+  >
+    <template #content>
+      <v-form ref="form" v-model="state.valid" lazy-validation @submit.prevent>
+        <BaseSubTitle :title="i18nLocal.t('tip.codeset_conf')" />
+        <v-card-text class="pa-2">
+          <v-row>
+            <v-col cols="6">
+              <v-text-field :label="i18nLocal.t('tip.code_name')" required />
+            </v-col>
+            <v-col cols="12">
+              <v-textarea auto-grow :label="i18nLocal.t('tip.code_desc')" required />
+            </v-col>
+          </v-row>
+        </v-card-text>
+        <BaseSubTitle :title="i18nLocal.t('tip.git_conf')" />
+        <v-card-text class="pa-2">
+          <v-row>
+            <v-col cols="12">
+              <v-text-field :label="i18nLocal.t('tip.git_address')" required />
+            </v-col>
+            <v-col cols="12">
+              <v-switch v-model="useCommit" hide-details :label="i18nLocal.t('tip.use_commit')" />
+            </v-col>
+            <v-col cols="6">
+              <v-text-field v-if="useCommit" :label="i18nLocal.t('tip.commit')" required />
+              <v-text-field v-else :label="i18nLocal.t('tip.branch')" required />
+            </v-col>
+          </v-row>
+          <v-row>
+            <v-col cols="6">
+              <v-text-field :label="i18nLocal.t('tip.git_user')" required />
+            </v-col>
+            <v-col cols="6">
+              <v-text-field :label="i18nLocal.t('tip.secret')" required />
+            </v-col>
+          </v-row>
+        </v-card-text>
+        <BaseSubTitle :title="i18nLocal.t('tip.mount_conf')" />
+        <v-card-text class="pa-2">
+          <v-row>
+            <v-col cols="12">
+              <v-text-field :label="i18nLocal.t('tip.code_mount')" required />
+            </v-col>
+          </v-row>
+        </v-card-text>
+      </v-form>
+    </template>
+    <template #action>
+      <v-btn class="float-right mx-2" color="primary" :loading="store.state.Circular" text @click="confirm">
+        {{ i18n.t('operate.confirm') }}
+      </v-btn>
+    </template>
+  </BaseDialog>
 </template>
+
+<script lang="ts" setup>
+  import { useGlobalI18n } from '@kubegems/extension/i18n';
+  import { useStore } from '@kubegems/extension/store';
+  import { reactive, ref } from 'vue';
+
+  import { useI18n } from '../i18n';
+
+  const i18nLocal = useI18n();
+  const i18n = useGlobalI18n();
+  const store = useStore();
+
+  const state = reactive({
+    dialog: false,
+    valid: false,
+  });
+
+  const useCommit = ref(false);
+
+  const reset = () => {
+    return;
+  };
+
+  const open = (): void => {
+    state.dialog = true;
+  };
+  defineExpose({
+    open,
+  });
+
+  const form = ref(null);
+  const confirm = () => {
+    return;
+  };
+</script>

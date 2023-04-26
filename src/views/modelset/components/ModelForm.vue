@@ -1,17 +1,19 @@
 <!--
- * Copyright 2022 The kubegems.io Authors
- * 
- * Licensed under the Apache License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
- * 
- *       http://www.apache.org/licenses/LICENSE-2.0
- * 
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License. 
+ * kubegems-pai
+ * Copyright (C) 2023  kubegems.io
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
 -->
 <template>
   <BaseDialog
@@ -53,7 +55,7 @@
         <v-card-text class="pa-2">
           <v-row>
             <v-col cols="6">
-              <v-text-field :label="i18nLocal.t('tip.model_name')" required />
+              <v-text-field v-model="obj.name" :label="i18nLocal.t('tip.model_name')" required :rules="objRules.name" />
             </v-col>
             <v-col cols="6">
               <v-autocomplete
@@ -89,9 +91,11 @@
 
 <script lang="ts" setup>
   import { useGlobalI18n } from '@kubegems/extension/i18n';
+  import { required } from '@kubegems/extension/ruler';
   import { useStore } from '@kubegems/extension/store';
   import { reactive, ref } from 'vue';
 
+  import { Modelset } from '../../../api/modelset';
   import { useI18n } from '../i18n';
 
   const i18nLocal = useI18n();
@@ -101,6 +105,7 @@
   const state = reactive({
     dialog: false,
     valid: false,
+    edit: false,
   });
 
   const datesetItems = [
@@ -108,20 +113,41 @@
     { text: 'NFS', value: 'nfs', icon: 'mdi-folder-network' },
   ];
 
-  const reset = () => {
-    return;
+  const obj = ref<Modelset>(new Modelset());
+  const objRules = {
+    name: [required],
+  };
+
+  const reset = (): void => {
+    state.dialog = false;
+    state.edit = false;
+    obj.value = new Modelset();
   };
 
   const open = (): void => {
     state.dialog = true;
   };
+  const init = async (item: Modelset): Promise<void> => {
+    state.edit = true;
+    obj.value = await new Modelset(item).getModelset();
+  };
   defineExpose({
     open,
+    init,
   });
 
   const form = ref(null);
-  const confirm = () => {
-    return;
+  const emit = defineEmits(['refresh']);
+  const confirm = async (): Promise<void> => {
+    if (form.value.validate(true)) {
+      if (state.edit) {
+        await new Modelset(obj.value).updateModelset();
+      } else {
+        await new Modelset(obj.value).addModelset();
+      }
+      reset();
+      emit('refresh');
+    }
   };
 </script>
 

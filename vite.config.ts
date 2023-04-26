@@ -55,8 +55,13 @@ export default defineConfig({
     port: 3001,
     strictPort: true,
     proxy: {
+      '/api/v1/pai': {
+        target: 'http://172.16.23.238:32460',
+        changeOrigin: true,
+        rewrite: (path) => path.replace(/^\/api\/v1\/pai/, '/v1'),
+        ws: true,
+      },
       '/api/v1': {
-        // target: 'http://10.12.32.41:8020',
         target: 'http://local.kubegems.io:30939',
         changeOrigin: true,
         rewrite: (path) => path.replace(/^\/api\/v1/, '/v1'),

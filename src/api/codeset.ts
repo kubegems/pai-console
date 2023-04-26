@@ -1,0 +1,84 @@
+/*
+ * kubegems-pai
+ * Copyright (C) 2023  kubegems.io
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ */
+import axios from 'axios';
+
+class CodeAccess {
+  password: string;
+  repo: string;
+  revision: string;
+  username: string;
+}
+
+export class Codeset {
+  constructor(codeset?: { [key: string]: any }) {
+    Object.assign(this, codeset);
+  }
+
+  extra?: CodeAccess;
+  capacity: string;
+  status: string;
+  createdAt: Date;
+  creator: string;
+  description: string;
+  name: string;
+  updatedAt: Date;
+  password: string;
+  region: string;
+  repo: string;
+  revision: string;
+  tenant: string;
+  username: string;
+  [others: string]: any;
+
+  public async getCodesetList(params: KubePaginationRequest): Promise<KubePaginationResponse<Codeset[]>> {
+    const data: { [key: string]: any } = await axios(`pai/regions/${this.region}/tenants/${this.tenant}/codesets`, {
+      params: params,
+    });
+    return data as KubePaginationResponse<Codeset[]>;
+  }
+
+  public async getCodeset(params: KubeRequest = {}): Promise<Codeset> {
+    const data: { [key: string]: any } = await axios(
+      `pai/regions/${this.region}/tenants/${this.tenant}/codesets/${this.name}`,
+      {
+        params: params,
+      },
+    );
+    return data as Codeset;
+  }
+
+  public async addCodeset(): Promise<Codeset> {
+    const data: { [key: string]: any } = await axios.post(
+      `pai/regions/${this.region}/tenants/${this.tenant}/codesets`,
+      this,
+    );
+    return data as Codeset;
+  }
+
+  public async updateCodeset(): Promise<Codeset> {
+    const data: { [key: string]: any } = await axios.put(
+      `pai/regions/${this.region}/tenants/${this.tenant}/codesets/${this.name}`,
+      this,
+    );
+    return data as Codeset;
+  }
+
+  public async deleteCodeset(): Promise<void> {
+    await axios.delete(`pai/regions/${this.region}/tenants/${this.tenant}/codesets/${this.name}`);
+  }
+}

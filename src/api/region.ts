@@ -1,0 +1,77 @@
+/*
+ * kubegems-pai
+ * Copyright (C) 2023  kubegems.io
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ */
+import axios from 'axios';
+
+import { Tenant } from './tenant';
+
+interface TenantInRegion {
+  getTenantListInRegion(params: KubePaginationRequest): Promise<KubePaginationResponse<Tenant[]>>;
+  addTenantInRegion(): Promise<Tenant>;
+  updateTenantInRegion(tenant: Tenant): Promise<Tenant>;
+  deleteTenantInRegion(tenant: Tenant): Promise<void>;
+}
+
+export class Region implements TenantInRegion {
+  constructor(region?: { [key: string]: any }) {
+    Object.assign(this, region);
+  }
+
+  createdAt: Date;
+  creator: string;
+  description: string;
+  name: string;
+  updatedAt: Date;
+  [others: string]: any;
+
+  public async getRegionList(params: KubePaginationRequest): Promise<KubePaginationResponse<Region[]>> {
+    const data: { [key: string]: any } = await axios(`pai/regions`, { params: params });
+    return data as KubePaginationResponse<Region[]>;
+  }
+
+  public async getRegion(params: KubeRequest = {}): Promise<Region> {
+    const data: { [key: string]: any } = await axios(`pai/regions/${this.name}`, { params: params });
+    return data as Region;
+  }
+
+  public async addRegion(): Promise<Region> {
+    const data: { [key: string]: any } = await axios.post(`pai/regions`, this);
+    return data as Region;
+  }
+
+  // tenant in region
+  public async getTenantListInRegion(params: KubePaginationRequest): Promise<KubePaginationResponse<Tenant[]>> {
+    const data: { [key: string]: any } = await axios(`pai/regions/${this.name}/tenants`, {
+      params: params,
+    });
+    return data as KubePaginationResponse<Tenant[]>;
+  }
+
+  public async addTenantInRegion(): Promise<Tenant> {
+    const data: { [key: string]: any } = await axios.post(`pai/regions/${this.name}/tenants`, this);
+    return data as Tenant;
+  }
+
+  public async updateTenantInRegion(tenant: Tenant): Promise<Tenant> {
+    const data: { [key: string]: any } = await axios.put(`pai/regions/${this.name}/tenants/${tenant.name}`, this);
+    return data as Tenant;
+  }
+
+  public async deleteTenantInRegion(tenant: Tenant): Promise<void> {
+    await axios.delete(`pai/regions/${this.name}/tenants/${tenant.name}`);
+  }
+}

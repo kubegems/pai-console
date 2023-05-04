@@ -37,7 +37,7 @@
       expand-icon="mdi-chevron-down"
       item-key="treeId"
       :items="treeItems"
-      :load-children="loadGpuInstance"
+      :load-children="loadGpuInstanceTree"
       :open.sync="state.open"
       open-on-click
       return-object
@@ -58,8 +58,10 @@
 </template>
 
 <script lang="ts" setup>
+  import { useQuery } from '@kubegems/extension/router';
   import { reactive, ref, watch } from 'vue';
-  // import { useQuery } from '@kubegems/extension/router';
+
+  import { Region } from '../../../api/region';
 
   const props = withDefaults(
     defineProps<{
@@ -70,8 +72,7 @@
     },
   );
 
-  // const query = useQuery();
-
+  const query = useQuery();
   const state = reactive({
     active: [],
     open: [],
@@ -79,8 +80,19 @@
   });
 
   const treeItems = ref([]);
+  const getRegionList = async (): Promise<void> => {
+    const data = await new Region().getRegionList({ noprocessing: true });
+    treeItems.value = data.map((item) => ({
+      type: 'region',
+      treeId: `region-${item.name}`,
+      id: item.name,
+      name: item.name,
+      children: [],
+    }));
+    defaultActiveByQuery();
+  };
 
-  const loadGpuInstance = () => {
+  const loadGpuInstanceTree = async (): Promise<void> => {
     return;
   };
 
@@ -91,23 +103,23 @@
     emit('change', v);
   };
 
-  // const defaultActiveByQuery = () => {
-  //   const { env, proj } = query.value;
-  //   let projItem = void 0;
-  //   if (proj) {
-  //     projItem = treeItems.value.find((item) => item.name === proj);
-  //     projItem && 0;
-  //   }
-  //   state.open = projItem ? [projItem] : [];
-  //   state.active = env
-  //     ? [
-  //         {
-  //           type: 'environment',
-  //           treeId: `env-${env}`,
-  //         },
-  //       ]
-  //     : [];
-  // };
+  const defaultActiveByQuery = () => {
+    const { env, proj } = query.value;
+    let projItem = void 0;
+    if (proj) {
+      projItem = treeItems.value.find((item) => item.name === proj);
+      projItem && 0;
+    }
+    state.open = projItem ? [projItem] : [];
+    state.active = env
+      ? [
+          {
+            type: 'environment',
+            treeId: `env-${env}`,
+          },
+        ]
+      : [];
+  };
 
   watch(
     () => props.value,

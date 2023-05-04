@@ -33,28 +33,28 @@ export class Queue {
   [others: string]: any;
 
   public async getQueueList(params: KubePaginationRequest): Promise<KubePaginationResponse<Queue[]>> {
-    const data: { [key: string]: any } = await axios(`pai/regions/${this.region}/queue`, { params: params });
+    const data: { [key: string]: any } = await axios(`pai/regions/${this.region}/queues`, { params: params });
     return data as KubePaginationResponse<Queue[]>;
   }
 
   public async getQueue(params: KubeRequest = {}): Promise<Queue> {
-    const data: { [key: string]: any } = await axios(`pai/regions/${this.region}/queue/${this.name}`, {
+    const data: { [key: string]: any } = await axios(`pai/regions/${this.region}/queues/${this.name}`, {
       params: params,
     });
     return data as Queue;
   }
 
   public async addQueue(): Promise<Queue> {
-    const data: { [key: string]: any } = await axios.post(`pai/regions/${this.region}/queue`, this);
+    const data: { [key: string]: any } = await axios.post(`pai/regions/${this.region}/queues`, this);
     return data as Queue;
   }
 
   public async updateQueue(): Promise<Queue> {
-    const data: { [key: string]: any } = await axios.put(`pai/regions/${this.region}/queue/${this.name}`, this);
+    const data: { [key: string]: any } = await axios.put(`pai/regions/${this.region}/queues/${this.name}`, this);
     return data as Queue;
   }
 
   public async deleteQueue(): Promise<void> {
-    await axios.delete(`pai/regions/${this.region}/queue/${this.name}`);
+    await axios.delete(`pai/regions/${this.region}/queues/${this.name}`);
   }
 }

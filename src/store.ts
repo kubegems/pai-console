@@ -1,4 +1,3 @@
-import { convertResponse2Pagination } from '@kubegems/api/utils';
 import { useRouter } from '@kubegems/extension/router';
 import { useStore } from '@kubegems/extension/store';
 import { ActionContext } from 'vuex';
@@ -11,7 +10,7 @@ const RegionStore = 'regionStore';
 
 const useRegion = async (): Promise<Region[]> => {
   const data = await new Region().getRegionList({ page: 1, size: 1000, noprocessing: true });
-  return convertResponse2Pagination<Region>(data).items;
+  return data;
 };
 
 store.registerModule('pai', {
@@ -42,7 +41,7 @@ store.registerModule('pai', {
   getters: {
     Region: (state) => (): { [key: string]: string | number } => {
       const store: { [key: string]: string | number }[] = state.RegionStore;
-      let region: string = window.location.pathname.split('/')[2];
+      let region: string = window.location.pathname.split('/')[5];
       if (router) {
         region = router.currentRoute.params.region;
       }
@@ -51,7 +50,7 @@ store.registerModule('pai', {
           return v.name === region;
         });
         if (pro) {
-          return pro;
+          return { RegionName: pro.name };
         }
         return {
           RegionName: '',

@@ -38,7 +38,7 @@
                         {{ item.text }}
                       </v-list-item-title>
                       <v-list-item-subtitle>
-                        <span class="text-body-2"> {{ i18nLocal.t('tip.s3') }} </span>
+                        <span class="text-body-2"> {{ i18nLocal.t(`tip.${item.value}_desc`) }} </span>
                       </v-list-item-subtitle>
                     </v-list-item-content>
                   </v-list-item>
@@ -55,9 +55,14 @@
         <v-card-text class="pa-2">
           <v-row>
             <v-col cols="6">
-              <v-text-field v-model="obj.name" :label="i18nLocal.t('tip.model_name')" required :rules="objRules.name" />
+              <v-text-field
+                v-model.trim="obj.name"
+                :label="i18nLocal.t('tip.model_name')"
+                required
+                :rules="objRules.name"
+              />
             </v-col>
-            <v-col cols="6">
+            <v-col cols="3">
               <v-autocomplete
                 color="primary"
                 hide-selected
@@ -71,11 +76,24 @@
                 </template>
               </v-autocomplete>
             </v-col>
-            <v-col cols="12">
-              <v-textarea auto-grow :label="i18nLocal.t('tip.model_desc')" required />
+            <v-col cols="3">
+              <v-text-field
+                v-model.number="obj.capacity"
+                :label="i18nLocal.t('tip.model_mount')"
+                required
+                :rules="objRules.capacity"
+                suffix="Gi"
+                type="number"
+              />
             </v-col>
             <v-col cols="12">
-              <v-text-field :label="i18nLocal.t('tip.model_mount')" required />
+              <v-textarea
+                v-model="obj.description"
+                auto-grow
+                :label="i18nLocal.t('tip.model_desc')"
+                required
+                :rules="objRules.description"
+              />
             </v-col>
           </v-row>
         </v-card-text>
@@ -109,13 +127,15 @@
   });
 
   const datesetItems = [
-    { text: 'S3', value: 's3', icon: 'mdi-bitbucket' },
-    { text: 'NFS', value: 'nfs', icon: 'mdi-folder-network' },
+    { text: i18nLocal.t('tip.self'), value: 'self', icon: 'mdi-archive' },
+    // { text: 'NFS', value: 'nfs', icon: 'mdi-folder-network' },
   ];
 
   const obj = ref<Modelset>(new Modelset());
   const objRules = {
-    name: [required],
+    name: [required, (v) => (v && v.length > 3) || i18nLocal.t('ruler.lt_length', [3])],
+    description: [required, (v) => (v && v.length > 6) || i18nLocal.t('ruler.lt_length', [6])],
+    capacity: [required, (v) => parseFloat(v) > 0 || i18nLocal.t('ruler.gt_zero')],
   };
 
   const reset = (): void => {
@@ -140,6 +160,8 @@
   const emit = defineEmits(['refresh']);
   const confirm = async (): Promise<void> => {
     if (form.value.validate(true)) {
+      obj.value.tenant = store.getters.Tenant().TenantName;
+      obj.value.region = store.getters.Region().RegionName;
       if (state.edit) {
         await new Modelset(obj.value).updateModelset();
       } else {

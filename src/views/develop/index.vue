@@ -43,21 +43,24 @@
       </v-col>
     </v-row>
 
-    <DevelopForm ref="develop" @refresh="getDevelopList" />
+    <DevelopForm ref="develop" @refresh="getJobList" />
   </v-container>
 </template>
 
 <script lang="ts" setup>
   import { useGlobalI18n } from '@kubegems/extension/i18n';
   import { useQuery } from '@kubegems/extension/router';
-  import { reactive, ref, watch } from 'vue';
+  import { useStore } from '@kubegems/extension/store';
+  import { onMounted, reactive, ref, watch } from 'vue';
 
   import { Job } from '../../api/job';
+  import { usePreCheck } from '../../hooks/precheck';
   import DevelopForm from './components/DevelopForm/index.vue';
   import { useI18n } from './i18n';
 
   const i18n = useGlobalI18n();
   const i18nLocal = useI18n();
+  const store = useStore();
 
   const headers = [
     { text: i18nLocal.t('table.name'), value: 'name', align: 'start' },
@@ -77,8 +80,12 @@
     search: '',
   });
 
-  const getDevelopList = async (params: KubePaginationRequest = pagination): Promise<void> => {
-    pagination = Object.assign(pagination, {});
+  const getJobList = async (params: KubePaginationRequest = pagination): Promise<void> => {
+    const data = await new Job({
+      region: store.getters.Region().RegionName,
+      tenant: store.getters.Tenant().TenantName,
+    }).getJobList({ page: params.page, size: params.size });
+    pagination = Object.assign(pagination, data);
   };
 
   const filters = [{ text: i18nLocal.t('filter.name'), value: 'search', items: [] }];
@@ -93,13 +100,17 @@
       } else {
         pagination.search = '';
       }
-      getDevelopList();
+      getJobList();
     },
     {
-      immediate: true,
       deep: true,
     },
   );
+
+  onMounted(() => {
+    if (!usePreCheck()) return;
+    getJobList();
+  });
 
   const pageChange = (page: number): void => {
     pagination.page = page;

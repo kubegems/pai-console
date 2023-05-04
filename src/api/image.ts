@@ -1,0 +1,62 @@
+/*
+ * kubegems-pai
+ * Copyright (C) 2023  kubegems.io
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ */
+import axios from 'axios';
+
+export class Image {
+  constructor(image?: { [key: string]: any }) {
+    Object.assign(this, image);
+  }
+
+  createdAt: Date;
+  creator: string;
+  description: string;
+  name: string;
+  updatedAt: Date;
+  framework: string;
+  image: string;
+  public: boolean;
+  tags: string[];
+  tenant: string;
+  [others: string]: any;
+
+  public async getImageList(params: KubePaginationRequest): Promise<KubePaginationResponse<Image[]>> {
+    const data: { [key: string]: any } = await axios(`pai/tenants/${this.tenant}/images`, { params: params });
+    return data as KubePaginationResponse<Image[]>;
+  }
+
+  public async getImage(params: KubeRequest = {}): Promise<Image> {
+    const data: { [key: string]: any } = await axios(`pai/tenants/${this.tenant}/images/${this.name}`, {
+      params: params,
+    });
+    return data as Image;
+  }
+
+  public async addImage(): Promise<Image> {
+    const data: { [key: string]: any } = await axios.post(`pai/tenants/${this.tenant}/images`, this);
+    return data as Image;
+  }
+
+  public async updateImage(): Promise<Image> {
+    const data: { [key: string]: any } = await axios.put(`pai/tenants/${this.tenant}/images/${this.name}`, this);
+    return data as Image;
+  }
+
+  public async deleteImage(): Promise<void> {
+    await axios.delete(`pai/tenants/${this.tenant}/images/${this.name}`);
+  }
+}

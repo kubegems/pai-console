@@ -143,6 +143,7 @@
   import { useStore } from '@kubegems/extension/store';
   import { reactive, ref } from 'vue';
 
+  import { Instance } from '../../../api/instance';
   import { useI18n } from '../i18n';
 
   const i18n = useGlobalI18n();
@@ -152,6 +153,7 @@
   const state = reactive({
     dialog: false,
     valid: false,
+    edit: false,
   });
 
   const specTypeItems = [
@@ -160,23 +162,40 @@
     { text: i18nLocal.t('tip.multi'), value: 'multi', icon: 'mdi-animation' },
   ];
 
-  const obj = ref();
+  const obj = ref<Instance>(new Instance());
   const objRules = {};
 
   const open = (): void => {
     state.dialog = true;
   };
+  const init = async (item: Instance): Promise<void> => {
+    obj.value = await new Instance(item).getInstance();
+  };
   defineExpose({
     open,
+    init,
   });
 
   const form = ref(null);
+  const emit = defineEmits(['refresh']);
   const confirm = async (): Promise<void> => {
-    return;
+    if (form.value.validate(true)) {
+      obj.value.region = store.getters.Region().RegionName;
+      if (state.edit) {
+        await new Instance(obj.value).updateInstance();
+      } else {
+        await new Instance(obj.value).addInstance();
+      }
+      reset();
+      emit('refresh');
+    }
   };
 
   const reset = (): void => {
+    state.dialog = false;
+    state.edit = false;
     form.value.resetValidation();
+    obj.value = new Instance();
   };
 </script>
 

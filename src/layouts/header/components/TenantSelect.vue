@@ -153,11 +153,11 @@
   const reload: reloadHandler = inject('reload');
   const enterTenant = async (item: Tenant): Promise<void> => {
     store.commit('CLEAR_RESOURCE');
-    store.commit('SET_ADMIN_VIEWPORT', false);
+    store.commit('SET_ADMIN_VIEWPORT', true);
     store.commit('SET_DIALOG', false);
     store.commit('SET_EDGE', '');
     await router.push({
-      name: 'observe-overview',
+      name: 'pai-overview',
       params: { tenant: item.TenantName },
     });
     await store.dispatch('UPDATE_TENANT_DATA');

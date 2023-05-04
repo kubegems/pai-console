@@ -64,6 +64,7 @@
   import { useStore } from '@kubegems/extension/store';
   import { reactive, ref } from 'vue';
 
+  import { Job } from '../../../../api/job';
   import { useI18n } from '../../i18n';
   import BaseInfo from './BaseInfo.vue';
   import Confirm from './Confirm.vue';
@@ -78,20 +79,39 @@
     dialog: false,
     step: 0,
     totalStep: 4,
+    edit: false,
   });
 
   let components = ref([BaseInfo, InstanceConf, DataConf, Confirm]);
 
+  const obj = ref<Job>(new Job());
+
   const open = (): void => {
     state.dialog = true;
   };
+  const init = async (item: Job): Promise<void> => {
+    state.edit = true;
+    obj.value = await new Job(item).getJob();
+  };
   defineExpose({
     open,
+    init,
   });
 
   const form = ref(null);
+  const emit = defineEmits(['refresh']);
   const confirm = async (): Promise<void> => {
-    return;
+    if (form.value.validate()) {
+      obj.value.tenant = store.getters.Tenant().TenantName;
+      obj.value.region = store.getters.Region().RegionName;
+      if (state.edit) {
+        await new Job(obj.value).updateJob();
+      } else {
+        await new Job(obj.value).addJob();
+      }
+      reset();
+      emit('refresh');
+    }
   };
 
   const next = async (): Promise<void> => {
@@ -104,6 +124,10 @@
   };
 
   const reset = (): void => {
+    state.dialog = false;
+    state.step = 0;
+    state.edit = false;
     form.value.reset();
+    obj.value = new Job();
   };
 </script>

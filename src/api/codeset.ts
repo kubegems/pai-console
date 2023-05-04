@@ -18,6 +18,10 @@
 import axios from 'axios';
 
 class CodeAccess {
+  constructor(access?: { [key: string]: any }) {
+    Object.assign(this, access);
+  }
+
   password: string;
   repo: string;
   revision: string;
@@ -29,7 +33,7 @@ export class Codeset {
     Object.assign(this, codeset);
   }
 
-  extra?: CodeAccess;
+  extra?: CodeAccess = new CodeAccess();
   capacity: string;
   status: string;
   createdAt: Date;
@@ -37,16 +41,13 @@ export class Codeset {
   description: string;
   name: string;
   updatedAt: Date;
-  password: string;
   region: string;
-  repo: string;
-  revision: string;
   tenant: string;
   username: string;
   [others: string]: any;
 
   public async getCodesetList(params: KubePaginationRequest): Promise<KubePaginationResponse<Codeset[]>> {
-    const data: { [key: string]: any } = await axios(`pai/regions/${this.region}/tenants/${this.tenant}/codesets`, {
+    const data: { [key: string]: any } = await axios(`pai/tenants/${this.tenant}/regions/${this.region}/codesets`, {
       params: params,
     });
     return data as KubePaginationResponse<Codeset[]>;
@@ -54,7 +55,7 @@ export class Codeset {
 
   public async getCodeset(params: KubeRequest = {}): Promise<Codeset> {
     const data: { [key: string]: any } = await axios(
-      `pai/regions/${this.region}/tenants/${this.tenant}/codesets/${this.name}`,
+      `pai/tenants/${this.tenant}/regions/${this.region}/codesets/${this.name}`,
       {
         params: params,
       },
@@ -64,7 +65,7 @@ export class Codeset {
 
   public async addCodeset(): Promise<Codeset> {
     const data: { [key: string]: any } = await axios.post(
-      `pai/regions/${this.region}/tenants/${this.tenant}/codesets`,
+      `pai/tenants/${this.tenant}/regions/${this.region}/codesets`,
       this,
     );
     return data as Codeset;
@@ -72,13 +73,13 @@ export class Codeset {
 
   public async updateCodeset(): Promise<Codeset> {
     const data: { [key: string]: any } = await axios.put(
-      `pai/regions/${this.region}/tenants/${this.tenant}/codesets/${this.name}`,
+      `pai/tenants/${this.tenant}/regions/${this.region}/codesets/${this.name}`,
       this,
     );
     return data as Codeset;
   }
 
   public async deleteCodeset(): Promise<void> {
-    await axios.delete(`pai/regions/${this.region}/tenants/${this.tenant}/codesets/${this.name}`);
+    await axios.delete(`pai/tenants/${this.tenant}/regions/${this.region}/codesets/${this.name}`);
   }
 }

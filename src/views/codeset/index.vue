@@ -25,10 +25,12 @@
           <v-card class="mx-auto" :elevation="hover ? 5 : 0" flat height="100%">
             <v-list-item three-line>
               <v-list-item-avatar class="primary--text" size="80" tile>
-                <BaseLogo :icon-name="item.Vendor" :width="70" />
+                <BaseLogo icon-name="git" :width="70" />
               </v-list-item-avatar>
               <v-list-item-content>
-                <v-list-item-title class="text-h6 mb-1" />
+                <v-list-item-title class="text-h6 mb-1">
+                  {{ item.name }}
+                </v-list-item-title>
                 <v-list-item-subtitle>
                   <span class="text-body-2"> {{ $t('table.kubernetes_version') }} : </span>
                   {{ item.Version === '' ? '-' : item.Version }}
@@ -67,26 +69,59 @@
 </template>
 
 <script lang="ts" setup>
-  import { reactive, ref } from 'vue';
+  import { useStore } from '@kubegems/extension/store';
+  import { onMounted, reactive, ref } from 'vue';
 
   import { Codeset } from '../../api/codeset';
+  import { usePreCheck } from '../../hooks/precheck';
   import CodeForm from './components/CodeForm.vue';
   import { useI18n } from './i18n';
 
   const i18nLocal = useI18n();
+  const store = useStore();
 
   let pagination: Pagination<Codeset> = reactive<Pagination<Codeset>>({
     page: 1,
     size: 10,
     pageCount: 0,
-    items: [],
+    items: [
+      {
+        extra: {
+          password: 'string',
+          repo: 'string',
+          revision: 'string',
+          username: 'string',
+        },
+        capacity: 'string',
+        region: 'string',
+        status: 'string',
+        tenant: 'string',
+        createdAt: '2023-04-28T07:22:48.738Z',
+        creator: 'string',
+        description:
+          'Pretrained model on English language using a masked language modeling (MLM) objective. It was introduced in this paper and first released in this repository. This model is uncased: it does not make a difference between english and English.',
+        name: 'string',
+        updatedAt: '2023-04-28T07:22:48.738Z',
+      },
+    ],
     search: '',
   });
 
   const getCodesetList = async (params: KubePaginationRequest = pagination): Promise<void> => {
-    const data = await new Codeset().getCodesetList({ page: params.page, size: params.size });
+    const data = await new Codeset({
+      region: store.getters.Region().RegionName,
+      tenant: store.getters.Tenant().TenantName,
+    }).getCodesetList({
+      page: params.page,
+      size: params.size,
+    });
     pagination = Object.assign(pagination, data);
   };
+
+  onMounted(() => {
+    if (!usePreCheck()) return;
+    getCodesetList();
+  });
 
   const code = ref<any>(null);
   const createCodeset = (): void => {

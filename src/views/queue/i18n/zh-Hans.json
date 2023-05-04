@@ -1,0 +1,25 @@
+{
+  "table": {
+    "name": "名称",
+    "description": "描述",
+    "region": "区域",
+    "weight": "权重",
+    "creator": "创建者",
+    "update_at": "更新时间",
+    "reclaimable": "回收资源"
+  },
+  "filter": {
+    "name": "名称"
+  },
+  "tip": {
+    "queue_name": "队列名称",
+    "queue_desc": "队列描述",
+    "queue_weight": "权重",
+    "queue_reclaimable": "资源回收",
+    "basic": "基本信息",
+    "resource_conf": "资源配置"
+  },
+  "ruler": {
+    "lt_length": "格式错误(小于{0}字符)"
+  }
+}

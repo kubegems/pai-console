@@ -68,7 +68,7 @@ export class Job {
   [others: string]: any;
 
   public async getJobList(params: KubePaginationRequest): Promise<KubePaginationResponse<Job[]>> {
-    const data: { [key: string]: any } = await axios(`pai/regions/${this.region}/tenants/${this.tenant}/jobs`, {
+    const data: { [key: string]: any } = await axios(`pai/tenants/${this.tenant}/regions/${this.region}/jobs`, {
       params: params,
     });
     return data as KubePaginationResponse<Job[]>;
@@ -76,11 +76,31 @@ export class Job {
 
   public async getJob(params: KubeRequest = {}): Promise<Job> {
     const data: { [key: string]: any } = await axios(
-      `pai/regions/${this.region}/tenants/${this.tenant}/jobs/${this.name}`,
+      `pai/tenants/${this.tenant}/regions/${this.region}/jobs/${this.name}`,
       {
         params: params,
       },
     );
     return data as Job;
+  }
+
+  public async addJob(): Promise<Job> {
+    const data: { [key: string]: any } = await axios.post(
+      `pai/tenants/${this.tenant}/regions/${this.region}/jobs`,
+      this,
+    );
+    return data as Job;
+  }
+
+  public async updateJob(): Promise<Job> {
+    const data: { [key: string]: any } = await axios.post(
+      `pai/tenants/${this.tenant}/regions/${this.region}/jobs/${this.name}`,
+      this,
+    );
+    return data as Job;
+  }
+
+  public async deleteJob(): Promise<void> {
+    await axios.delete(`pai/tenants/${this.tenant}/regions/${this.region}/jobs/${this.name}`);
   }
 }

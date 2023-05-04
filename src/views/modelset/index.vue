@@ -69,14 +69,17 @@
 </template>
 
 <script lang="ts" setup>
-  import { reactive, ref } from 'vue';
+  import { useStore } from '@kubegems/extension/store';
+  import { onMounted, reactive, ref } from 'vue';
 
   import { Modelset } from '../../api/modelset';
+  import { usePreCheck } from '../../hooks/precheck';
   import ModelForm from './components/ModelForm.vue';
   import Publish from './components/Publish.vue';
   import { useI18n } from './i18n';
 
   const i18nLocal = useI18n();
+  const store = useStore();
 
   let pagination: Pagination<Modelset> = reactive<Pagination<Modelset>>({
     page: 1,
@@ -87,9 +90,17 @@
   });
 
   const getModelsetList = async (params: KubePaginationRequest = pagination): Promise<void> => {
-    const data = await new Modelset().getModelsetList({ page: params.page, size: params.size });
+    const data = await new Modelset({
+      tenant: store.getters.Tenant().TenantName,
+      region: store.getters.Region().RegionName,
+    }).getModelsetList({ page: params.page, size: params.size });
     pagination = Object.assign(pagination, data);
   };
+
+  onMounted(() => {
+    if (!usePreCheck()) return;
+    getModelsetList();
+  });
 
   const model = ref(null);
   const registModel = (): void => {

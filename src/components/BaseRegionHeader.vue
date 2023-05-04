@@ -63,13 +63,13 @@
               <v-divider class="mb-2" />
               <v-list class="pa-0" dense max-height="300" nav :style="{ overflowY: 'auto' }">
                 <v-list-item-group v-model="state.region" color="primary" @change="selectRegion">
-                  <v-list-item v-for="item in state.clusterTypes" :key="item.value" dense>
+                  <v-list-item v-for="item in store.state.pai.RegionStore" :key="item.value" dense>
                     <v-list-item-avatar class="mr-0" size="28">
-                      <BaseLogo default-logo="kubernetes" :icon-name="item.icon" :ml="0" :mt="1" :width="20" />
+                      <BaseLogo default-logo="kubernetes" icon-name="region" :ml="0" :mt="1" :width="20" />
                     </v-list-item-avatar>
                     <v-list-item-content>
                       <v-list-item-title class="select__list__title pl-2">
-                        {{ item.text }}
+                        {{ item.name }}
                       </v-list-item-title>
                     </v-list-item-content>
                   </v-list-item>
@@ -90,13 +90,7 @@
           small
           @click.stop
         >
-          <BaseLogo
-            class="mr-2 logo"
-            default-logo="kubernetes"
-            :icon-name="state.clusterType ? 'k3s' : 'kubernetes'"
-            :ml="0"
-            :width="20"
-          />
+          <BaseLogo class="mr-2 logo" default-logo="kubernetes" icon-name="region" :ml="0" :width="20" />
           {{ store.getters.Region().RegionName }}
         </v-btn>
       </v-sheet>

@@ -21,7 +21,12 @@
     "now_select": "当前选择",
     "self_dataset": "自建数据集",
     "opensource_dataset": "公开数据集",
-    "self_desc": "从0开始创建自己数据集",
-    "opensource_desc": "引用来自第三方的公开数据集"
+    "self_desc": "从0开始创建自己的数据集",
+    "opensource_desc": "引用来自第三方的公开数据集",
+    "dataset_capacity": "数据集容量"
+  },
+  "ruler": {
+    "lt_length": "格式错误(小于{0}字符)",
+    "gt_zero": "格式错误(正数)"
   }
 }

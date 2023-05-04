@@ -89,6 +89,7 @@
   import { useStore } from '@kubegems/extension/store';
   import { reactive, ref } from 'vue';
 
+  import { Image } from '../../../api/image';
   import { useI18n } from '../i18n';
 
   const i18nLocal = useI18n();
@@ -98,21 +99,42 @@
   const state = reactive({
     dialog: false,
     valid: false,
+    edit: false,
   });
 
-  const reset = () => {
-    return;
-  };
+  const obj = ref<Image>(new Image());
+  const objRules = {};
 
   const open = (): void => {
     state.dialog = true;
   };
+  const init = async (item: Image): Promise<void> => {
+    obj.value = await new Image(item).getImage();
+  };
   defineExpose({
     open,
+    init,
   });
 
   const form = ref(null);
-  const confirm = () => {
-    return;
+  const emit = defineEmits(['refresh']);
+  const confirm = async (): Promise<void> => {
+    if (form.value.validate(true)) {
+      obj.value.tenant = store.getters.Tenant().TenantName;
+      if (state.edit) {
+        await new Image(obj.value).updateImage();
+      } else {
+        await new Image(obj.value).addImage();
+      }
+      reset();
+      emit('refresh');
+    }
+  };
+
+  const reset = (): void => {
+    state.dialog = false;
+    state.edit = false;
+    form.value.resetValidation();
+    obj.value = new Image();
   };
 </script>

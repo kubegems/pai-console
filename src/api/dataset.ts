@@ -38,31 +38,68 @@ export class Dataset {
   };
   [others: string]: any;
 
-  public async getDatasetList(params: KubePaginationRequest): Promise<KubePaginationResponse<Dataset[]>> {
+  public async getDatasetListByAdmin(params: KubePaginationRequest): Promise<KubePaginationResponse<Dataset[]>> {
     const data: { [key: string]: any } = await axios(`pai/datasets`, {
       params: params,
     });
     return data as KubePaginationResponse<Dataset[]>;
   }
 
-  public async getDataset(params: KubeRequest = {}): Promise<Dataset> {
+  public async getDatasetByAdmin(params: KubeRequest = {}): Promise<Dataset> {
     const data: { [key: string]: any } = await axios(`pai/datasets/${this.name}`, {
       params: params,
     });
     return data as Dataset;
   }
 
-  public async addDataset(): Promise<Dataset> {
+  public async addDatasetByAdmin(): Promise<Dataset> {
     const data: { [key: string]: any } = await axios.post(`pai/datasets`, this);
     return data as Dataset;
   }
 
-  public async updateDataset(): Promise<Dataset> {
+  public async updateDatasetByAdmin(): Promise<Dataset> {
     const data: { [key: string]: any } = await axios.put(`pai/datasets/${this.name}`, this);
     return data as Dataset;
   }
 
-  public async deleteDataset(): Promise<void> {
+  public async deleteDatasetByAdmin(): Promise<void> {
     await axios.delete(`pai/datasets/${this.name}`);
+  }
+
+  public async getDatasetList(params: KubePaginationRequest): Promise<KubePaginationResponse<Dataset[]>> {
+    const data: { [key: string]: any } = await axios(`pai/tenants/${this.tenant}/regions/${this.region}/datasets`, {
+      params: params,
+    });
+    return data as KubePaginationResponse<Dataset[]>;
+  }
+
+  public async getDataset(params: KubeRequest = {}): Promise<Dataset> {
+    const data: { [key: string]: any } = await axios(
+      `pai/tenants/${this.tenant}/regions/${this.region}/datasets/${this.name}`,
+      {
+        params: params,
+      },
+    );
+    return data as Dataset;
+  }
+
+  public async addDataset(): Promise<Dataset> {
+    const data: { [key: string]: any } = await axios.post(
+      `pai/tenants/${this.tenant}/regions/${this.region}/datasets`,
+      this,
+    );
+    return data as Dataset;
+  }
+
+  public async updateDataset(): Promise<Dataset> {
+    const data: { [key: string]: any } = await axios.put(
+      `pai/tenants/${this.tenant}/regions/${this.region}/datasets/${this.name}`,
+      this,
+    );
+    return data as Dataset;
+  }
+
+  public async deleteDataset(): Promise<void> {
+    await axios.delete(`pai/tenants/${this.tenant}/regions/${this.region}/datasets/${this.name}`);
   }
 }

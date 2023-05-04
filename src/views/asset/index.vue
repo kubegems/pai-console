@@ -79,7 +79,7 @@
 <script lang="ts" setup>
   import { useGlobalI18n } from '@kubegems/extension/i18n';
   import { useQuery, useRouter } from '@kubegems/extension/router';
-  import { onMounted, reactive, ref, watch } from 'vue';
+  import { reactive, ref, watch } from 'vue';
 
   import { Instance } from '../../api/instance';
   import AssetForm from './components/AssetForm.vue';

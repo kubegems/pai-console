@@ -28,6 +28,7 @@ export class Instance {
   name: string;
   updatedAt: Date;
   flops: string;
+  region: string;
   price = 0;
   resources?: { [key: string]: string };
   [others: string]: any;

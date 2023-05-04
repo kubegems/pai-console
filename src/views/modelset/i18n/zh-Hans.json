@@ -4,7 +4,7 @@
     "publish_c": "发布{0}"
   },
   "resource": {
-    "model": "模型"
+    "model": "模型集"
   },
   "tip": {
     "now_select": "当前选择",
@@ -19,6 +19,12 @@
     "model_registry": "模型仓库",
     "other": "其他",
     "modelx_desc": "基于Kubegems ModelX模型管理插件进行模型管理",
-    "other_desc": "其他第三方模型管理方式，例如xxxx"
+    "other_desc": "其他第三方模型管理方式，例如xxxx",
+    "self": "自建模型集",
+    "self_desc": "从0开始创建自己的模型集"
+  },
+  "ruler": {
+    "lt_length": "格式错误(小于{0}字符)",
+    "gt_zero": "格式错误(正数)"
   }
 }

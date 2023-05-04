@@ -29,18 +29,33 @@
         <v-card-text class="pa-2">
           <v-row>
             <v-col cols="12">
+              <v-text-field v-model.trim="obj.name" :label="i18nLocal.t('tip.name')" required :rules="objRules.name" />
+            </v-col>
+            <v-col cols="12">
               <v-autocomplete
+                v-model="obj.clusterName"
                 color="primary"
                 hide-selected
+                :items="clusterItems"
                 :label="i18nLocal.t('tip.cluster')"
                 :no-data-text="i18n.t('data.no_data')"
+                :rules="objRules.clusterName"
               >
-                <template #selection="{ item, disabled }">
-                  <v-chip color="primary" :disabled="disabled" small>
+                <template #selection="{ item }">
+                  <v-chip color="primary" small>
                     {{ item.text }}
                   </v-chip>
                 </template>
               </v-autocomplete>
+            </v-col>
+            <v-col cols="12">
+              <v-textarea
+                v-model="obj.description"
+                auto-grow
+                :label="i18nLocal.t('tip.desc')"
+                required
+                :rules="objRules.description"
+              />
             </v-col>
           </v-row>
         </v-card-text>
@@ -55,10 +70,14 @@
 </template>
 
 <script lang="ts" setup>
+  import { useClusterList } from '@kubegems/api/hooks/cluster';
+  import { Cluster } from '@kubegems/api/typed/cluster';
   import { useGlobalI18n } from '@kubegems/extension/i18n';
+  import { required } from '@kubegems/extension/ruler';
   import { useStore } from '@kubegems/extension/store';
   import { reactive, ref } from 'vue';
 
+  import { Region } from '../../../api/region';
   import { useI18n } from '../i18n';
 
   const i18n = useGlobalI18n();
@@ -70,24 +89,38 @@
     valid: false,
   });
 
-  const taskItems = [];
+  const obj = ref<Region>(new Region());
+  const objRules = {
+    name: [required, (v) => (v && v.length > 3) || i18nLocal.t('ruler.lt_length', [3])],
+    description: [required, (v) => (v && v.length > 6) || i18nLocal.t('ruler.lt_length', [6])],
+    clusterName: [required],
+  };
 
-  const obj = ref();
-  const objRules = {};
-
-  const open = (): void => {
+  const clusterItems = ref<{ text: string; value: string }[]>([]);
+  const open = async (): Promise<void> => {
     state.dialog = true;
+    const data = await useClusterList(new Cluster());
+    clusterItems.value = data.map((d) => {
+      return { text: d.ClusterName, value: d.ClusterName };
+    });
   };
   defineExpose({
     open,
   });
 
   const form = ref(null);
+  const emit = defineEmits(['refresh']);
   const confirm = async (): Promise<void> => {
-    return;
+    if (form.value.validate(true)) {
+      await new Region(obj.value).addRegion();
+      reset();
+      emit('refresh');
+    }
   };
 
   const reset = (): void => {
+    state.dialog = false;
     form.value.resetValidation();
+    obj.value = new Region();
   };
 </script>

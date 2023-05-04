@@ -17,28 +17,12 @@
 -->
 <template>
   <v-container fluid>
+    <BaseRegionHeader :selectable="false" />
     <BaseBreadcrumb />
     <v-card>
       <v-card-title class="py-4">
         <BaseFilter1 :default="{ items: [], text: i18nLocal.t('filter.name'), value: 'search' }" :filters="filters" />
         <v-spacer />
-        <v-menu left>
-          <template #activator="{ on }">
-            <v-btn icon>
-              <v-icon color="primary" v-on="on"> mdi-dots-vertical </v-icon>
-            </v-btn>
-          </template>
-          <v-card>
-            <v-card-text class="pa-2">
-              <v-flex>
-                <v-btn color="primary" text @click="addTask">
-                  <v-icon left>mdi-plus-box</v-icon>
-                  {{ i18n.t('operate.create_c', [i18n.t('resource.node')]) }}
-                </v-btn>
-              </v-flex>
-            </v-card-text>
-          </v-card>
-        </v-menu>
       </v-card-title>
       <v-data-table
         class="mx-4"
@@ -67,9 +51,10 @@
 <script lang="ts" setup>
   import { Node } from '@kubegems/api/typed/node';
   import { useGlobalI18n } from '@kubegems/extension/i18n';
-  import { useQuery } from '@kubegems/extension/router';
-  import { reactive, watch } from 'vue';
+  import { useParams, useQuery } from '@kubegems/extension/router';
+  import { onMounted, reactive, ref, watch } from 'vue';
 
+  import { Region } from '../../api/region';
   import { useI18n } from './i18n';
 
   const i18n = useGlobalI18n();
@@ -100,11 +85,37 @@
     search: '',
   });
 
-  const getNodeList = async (params: KubePaginationRequest = pagination): Promise<void> => {
-    return;
+  const routeParams = useParams();
+  const region = ref<Region>(undefined);
+  const getRegion = async (): Promise<void> => {
+    region.value = await new Region({ name: routeParams.value.name }).getRegion();
   };
 
-  const filters = [{ text: i18nLocal.t('filter.username_or_email'), value: 'search', items: [] }];
+  const getNodeList = async (params: KubePaginationRequest = pagination): Promise<void> => {
+    const data = await new Node().getNodeList(region.value.name, {
+      page: params.page,
+      size: params.size,
+      search: params.search,
+    });
+    pagination = Object.assign(pagination, data);
+  };
+
+  onMounted(() => {
+    getRegion();
+  });
+
+  watch(
+    () => region,
+    async (newValue) => {
+      if (!newValue) return;
+      getNodeList();
+    },
+    {
+      deep: true,
+    },
+  );
+
+  const filters = [{ text: i18nLocal.t('filter.name'), value: 'search', items: [] }];
 
   const query = useQuery();
   watch(
@@ -131,9 +142,5 @@
   const sizeChange = (size: number): void => {
     pagination.page = 1;
     pagination.size = size;
-  };
-
-  const addTask = (): void => {
-    return;
   };
 </script>

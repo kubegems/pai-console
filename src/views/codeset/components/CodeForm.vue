@@ -37,7 +37,13 @@
               />
             </v-col>
             <v-col cols="12">
-              <v-textarea v-model="obj.description" auto-grow :label="i18nLocal.t('tip.code_desc')" required />
+              <v-textarea
+                v-model="obj.description"
+                auto-grow
+                :label="i18nLocal.t('tip.code_desc')"
+                required
+                :rules="objRules.description"
+              />
             </v-col>
           </v-row>
         </v-card-text>
@@ -45,28 +51,51 @@
         <v-card-text class="pa-2">
           <v-row>
             <v-col cols="12">
-              <v-text-field v-model.trim="obj.repo" :label="i18nLocal.t('tip.git_address')" required />
+              <v-text-field
+                v-model.trim="obj.extra.repo"
+                :label="i18nLocal.t('tip.git_address')"
+                required
+                :rules="objRules.repo"
+              />
             </v-col>
+          </v-row>
+          <v-row>
+            <v-col cols="6">
+              <v-text-field
+                v-model="obj.extra.username"
+                :label="i18nLocal.t('tip.git_user')"
+                required
+                :rules="objRules.username"
+              />
+            </v-col>
+            <v-col cols="6">
+              <v-text-field
+                v-model="obj.extra.password"
+                :label="i18nLocal.t('tip.secret')"
+                required
+                :rules="objRules.password"
+              />
+            </v-col>
+          </v-row>
+          <v-row>
             <v-col cols="12">
               <v-switch v-model="useCommit" hide-details :label="i18nLocal.t('tip.use_commit')" />
             </v-col>
             <v-col cols="6">
-              <v-text-field v-if="useCommit" :label="i18nLocal.t('tip.commit')" required />
-              <v-text-field v-else :label="i18nLocal.t('tip.branch')" required />
-            </v-col>
-          </v-row>
-          <v-row>
-            <v-col cols="6"> <v-text-field :label="i18nLocal.t('tip.git_user')" required /> </v-col>
-            <v-col cols="6">
-              <v-text-field :label="i18nLocal.t('tip.secret')" required />
-            </v-col>
-          </v-row>
-        </v-card-text>
-        <BaseSubTitle :title="i18nLocal.t('tip.mount_conf')" />
-        <v-card-text class="pa-2">
-          <v-row>
-            <v-col cols="12">
-              <v-text-field :label="i18nLocal.t('tip.code_mount')" required />
+              <v-text-field
+                v-if="useCommit"
+                v-model="obj.extra.revision"
+                :label="i18nLocal.t('tip.commit')"
+                required
+                :rules="objRules.revision"
+              />
+              <v-text-field
+                v-else
+                v-model="obj.extra.revision"
+                :label="i18nLocal.t('tip.branch')"
+                required
+                :rules="objRules.revision"
+              />
             </v-col>
           </v-row>
         </v-card-text>
@@ -103,7 +132,12 @@
 
   const obj = ref<Codeset>(new Codeset());
   const objRules = {
-    name: [required],
+    name: [required, (v) => (v && v.length > 3) || i18nLocal.t('ruler.lt_length', [3])],
+    description: [required, (v) => (v && v.length > 3) || i18nLocal.t('ruler.lt_length', [3])],
+    repo: [required],
+    username: [required],
+    password: [required],
+    revision: [required],
   };
 
   const reset = (): void => {
@@ -129,6 +163,8 @@
   const emit = defineEmits(['refresh']);
   const confirm = async (): Promise<void> => {
     if (form.value.validate(true)) {
+      obj.value.region = store.getters.Region().RegionName;
+      obj.value.tenant = store.getters.Tenant().TenantName;
       if (state.edit) {
         await new Codeset(obj.value).updateCodeset();
       } else {

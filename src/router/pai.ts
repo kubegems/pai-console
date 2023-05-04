@@ -18,7 +18,7 @@
 
 import { RouteConfig } from 'vue-router';
 
-const prefix = 'regions/:region';
+const prefix = 'regions/:region?';
 
 export const pai: RouteConfig[] = [
   {
@@ -40,13 +40,13 @@ export const pai: RouteConfig[] = [
         component: () => import('@/layouts/Container.vue'),
         children: [
           {
-            path: `overview`,
+            path: `${prefix}/overview`,
             name: 'pai-overview',
             component: () => import('@/views/dashboard/index.vue'),
             meta: {
               requireAuth: true,
               title: 'routerbar.pai.dashboard',
-              upToAdmin: true,
+              admin: true,
               icon: 'mdi-home',
               show: true,
               rootName: 'pai',
@@ -56,7 +56,7 @@ export const pai: RouteConfig[] = [
         ],
       },
       {
-        path: '',
+        path: ``,
         meta: {
           header: 'routerbar.pai.h_task',
           title: 'routerbar.pai.g_task',
@@ -67,13 +67,13 @@ export const pai: RouteConfig[] = [
         component: () => import('@/layouts/Container.vue'),
         children: [
           {
-            path: `train`,
+            path: `${prefix}/train`,
             name: 'pai-train',
             component: () => import('@/views/task/index.vue'),
             meta: {
               requireAuth: true,
               title: 'routerbar.pai.train_task',
-              upToAdmin: true,
+              admin: true,
               icon: 'mdi-function-variant',
               show: true,
               rootName: 'pai',
@@ -81,13 +81,13 @@ export const pai: RouteConfig[] = [
             },
           },
           {
-            path: `train/:name`,
+            path: `${prefix}/train/:name`,
             name: 'pai-train-detail',
             component: () => import('@/views/task/detail.vue'),
             meta: {
               requireAuth: true,
               title: 'routerbar.pai.train_task',
-              upToAdmin: true,
+              admin: true,
               icon: 'mdi-function-variant',
               show: false,
               rootName: 'pai',
@@ -95,23 +95,37 @@ export const pai: RouteConfig[] = [
             },
           },
           {
-            path: `develop`,
+            path: `${prefix}/develop`,
             name: 'pai-develop',
             component: () => import('@/views/develop/index.vue'),
             meta: {
               requireAuth: true,
               title: 'routerbar.pai.develop',
-              upToAdmin: true,
+              admin: true,
               icon: 'mdi-developer-board',
               show: true,
               rootName: 'pai',
               tip: 'pai_develop',
             },
           },
+          {
+            path: `${prefix}/queue`,
+            name: 'pai-queue',
+            component: () => import('@/views/queue/index.vue'),
+            meta: {
+              requireAuth: true,
+              title: 'routerbar.pai.queue',
+              admin: true,
+              icon: 'mdi-human-queue',
+              show: true,
+              rootName: 'pai',
+              tip: 'pai_queue',
+            },
+          },
         ],
       },
       {
-        path: '',
+        path: ``,
         meta: {
           header: 'routerbar.pai.h_asset',
           title: 'routerbar.pai.g_ai_asset',
@@ -122,13 +136,13 @@ export const pai: RouteConfig[] = [
         component: () => import('@/layouts/Container.vue'),
         children: [
           {
-            path: `dataset`,
+            path: `${prefix}/dataset`,
             name: 'pai-dataset',
             component: () => import('@/views/dataset/index.vue'),
             meta: {
               requireAuth: true,
               title: 'routerbar.pai.dataset',
-              upToAdmin: true,
+              admin: true,
               icon: 'mdi-database',
               show: true,
               rootName: 'pai',
@@ -136,13 +150,13 @@ export const pai: RouteConfig[] = [
             },
           },
           {
-            path: `modelset`,
+            path: `${prefix}/modelset`,
             name: 'pai-modelset',
             component: () => import('@/views/modelset/index.vue'),
             meta: {
               requireAuth: true,
               title: 'routerbar.pai.modelset',
-              upToAdmin: true,
+              admin: true,
               icon: 'mdi-database-lock',
               show: true,
               rootName: 'pai',
@@ -150,13 +164,13 @@ export const pai: RouteConfig[] = [
             },
           },
           {
-            path: `image`,
+            path: `${prefix}/image`,
             name: 'pai-image',
             component: () => import('@/views/image/index.vue'),
             meta: {
               requireAuth: true,
               title: 'routerbar.pai.image',
-              upToAdmin: true,
+              admin: true,
               icon: 'mdi-box-shadow',
               show: true,
               rootName: 'pai',
@@ -164,13 +178,13 @@ export const pai: RouteConfig[] = [
             },
           },
           {
-            path: `code`,
+            path: `${prefix}/code`,
             name: 'pai-code',
             component: () => import('@/views/codeset/index.vue'),
             meta: {
               requireAuth: true,
               title: 'routerbar.pai.code',
-              upToAdmin: true,
+              admin: true,
               icon: 'mdi-code-json',
               show: true,
               rootName: 'pai',
@@ -180,7 +194,7 @@ export const pai: RouteConfig[] = [
         ],
       },
       {
-        path: '',
+        path: ``,
         meta: {
           title: 'routerbar.pai.g_asset',
           icon: 'mdi-application',
@@ -190,13 +204,13 @@ export const pai: RouteConfig[] = [
         component: () => import('@/layouts/Container.vue'),
         children: [
           {
-            path: `cluster`,
+            path: `${prefix}/cluster`,
             name: 'pai-cluster',
             component: () => import('@/views/cluster/index.vue'),
             meta: {
               requireAuth: true,
               title: 'routerbar.pai.cluster',
-              upToAdmin: true,
+              admin: true,
               icon: 'mdi-server',
               show: true,
               rootName: 'pai',
@@ -204,13 +218,13 @@ export const pai: RouteConfig[] = [
             },
           },
           {
-            path: `cluster/:name`,
+            path: `${prefix}/cluster/:name`,
             name: 'pai-cluster-detail',
             component: () => import('@/views/cluster/detail.vue'),
             meta: {
               requireAuth: true,
               title: 'routerbar.pai.cluster',
-              upToAdmin: true,
+              admin: true,
               icon: 'mdi-server',
               show: false,
               rootName: 'pai',
@@ -218,13 +232,13 @@ export const pai: RouteConfig[] = [
             },
           },
           {
-            path: `instacne`,
+            path: `${prefix}/instacne`,
             name: 'pai-instacne',
             component: () => import('@/views/asset/index.vue'),
             meta: {
               requireAuth: true,
               title: 'routerbar.pai.instance',
-              upToAdmin: true,
+              admin: true,
               icon: 'mdi-expansion-card',
               show: true,
               rootName: 'pai',
@@ -234,7 +248,7 @@ export const pai: RouteConfig[] = [
         ],
       },
       {
-        path: '',
+        path: ``,
         meta: {
           header: 'routerbar.pai.h_cost',
           title: 'routerbar.pai.g_cost',
@@ -245,13 +259,13 @@ export const pai: RouteConfig[] = [
         component: () => import('@/layouts/Container.vue'),
         children: [
           {
-            path: `const`,
+            path: `${prefix}/const`,
             name: 'pai-cost-dash',
             component: () => import('@/views/cost/dashboard.vue'),
             meta: {
               requireAuth: true,
               title: 'routerbar.pai.cost_dash',
-              upToAdmin: true,
+              admin: true,
               icon: 'mdi-view-dashboard',
               show: true,
               rootName: 'pai',
@@ -259,13 +273,13 @@ export const pai: RouteConfig[] = [
             },
           },
           {
-            path: `cost/analysis`,
+            path: `${prefix}/cost/analysis`,
             name: 'pai-cost-analysis',
             component: () => import('@/views/cost/index.vue'),
             meta: {
               requireAuth: true,
               title: 'routerbar.pai.cost_analysis',
-              upToAdmin: true,
+              admin: true,
               icon: 'mdi-google-analytics',
               show: true,
               rootName: 'pai',

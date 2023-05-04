@@ -18,5 +18,8 @@
     "branch": "Git分支",
     "use_commit": "使用commit号",
     "commit": "Git Commit号"
+  },
+  "ruler": {
+    "lt_length": "格式错误(小于{0}字符)"
   }
 }

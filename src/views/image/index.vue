@@ -62,24 +62,28 @@
           :size="pagination.size"
           @changepage="pageChange"
           @changesize="sizeChange"
-          @loaddata="getMountPointList"
+          @loaddata="getImageList"
         />
       </v-card-text>
     </v-card>
 
-    <ImageForm ref="image" />
+    <ImageForm ref="image" @refresh="getImageList" />
   </v-container>
 </template>
 
 <script lang="ts" setup>
   import { useGlobalI18n } from '@kubegems/extension/i18n';
-  import { computed, reactive, ref } from 'vue';
+  import { useStore } from '@kubegems/extension/store';
+  import { computed, onMounted, reactive, ref } from 'vue';
 
+  import { Image } from '../../api/image';
+  import { usePreCheck } from '../../hooks/precheck';
   import ImageForm from './components/ImageForm.vue';
   import { useI18n } from './i18n';
 
   const i18n = useGlobalI18n();
   const i18nLocal = useI18n();
+  const store = useStore();
 
   const tab = ref<number>(0);
   const tabItems = [
@@ -106,11 +110,21 @@
     search: '',
   });
 
-  const getMountPointList = () => {
-    return;
+  const getImageList = async (params: KubePaginationRequest = pagination): Promise<void> => {
+    const data = await new Image({ tenant: store.getters.Tenant().TenantName }).getImageList({
+      page: params.page,
+      size: params.size,
+      search: params.search,
+    });
+    pagination = Object.assign(pagination, data);
   };
 
   const filters = [{ text: i18nLocal.t('filter.name'), value: 'search', items: [] }];
+
+  onMounted(() => {
+    if (!usePreCheck()) return;
+    getImageList();
+  });
 
   const pageChange = (page: number): void => {
     pagination.page = page;

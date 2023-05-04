@@ -20,7 +20,7 @@
     <BaseBreadcrumb />
 
     <v-row class="mt-3">
-      <v-col v-for="(item, index) in clusterItems" :key="index" class="pt-0" cols="3">
+      <v-col v-for="(item, index) in regionItems" :key="index" class="pt-0" cols="3">
         <v-hover #default="{ hover }">
           <v-card class="mx-auto" :elevation="hover ? 5 : 0" flat height="100%">
             <v-list-item three-line>
@@ -29,15 +29,15 @@
               </v-list-item-avatar>
               <v-list-item-content>
                 <v-list-item-title class="text-h6 mb-1">
-                  <a @click="toClusterDetail(item)">{{ item.ClusterName }}</a>
+                  <a @click="toClusterDetail(item)">{{ item.name }}</a>
                 </v-list-item-title>
                 <v-list-item-subtitle>
-                  <span class="text-body-2"> {{ $t('table.kubernetes_version') }} : </span>
-                  {{ item.Version === '' ? '-' : item.Version }}
+                  <span class="text-body-2"> {{ i18nLocal.t('tip.kubernetes_version') }} : </span>
+                  {{ item.kubernetesVersion }}
                 </v-list-item-subtitle>
                 <v-list-item-subtitle>
-                  <span class="text-body-2"> APIServer : </span>
-                  {{ item.APIServer === '' ? '-' : item.APIServer }}
+                  <span class="text-body-2"> {{ i18nLocal.t('tip.desc') }} : </span>
+                  {{ item.description }}
                 </v-list-item-subtitle>
               </v-list-item-content>
             </v-list-item>
@@ -68,37 +68,74 @@
       </v-col>
     </v-row>
 
-    <ImportCluster ref="cluster" @refresh="getClusterList" />
+    <ImportCluster ref="region" @refresh="getRegionList" />
   </v-container>
 </template>
 
 <script lang="ts" setup>
-  import { Cluster } from '@kubegems/api/typed/cluster';
   import { useGlobalI18n } from '@kubegems/extension/i18n';
-  import { ref } from 'vue';
+  import { useParams, useRouter } from '@kubegems/extension/router';
+  import { useStore } from '@kubegems/extension/store';
+  import { onMounted, ref } from 'vue';
 
+  import { Region } from '../../api/region';
   import ImportCluster from './components/ImportCluster.vue';
   import { useI18n } from './i18n';
 
   const i18n = useGlobalI18n();
   const i18nLocal = useI18n();
+  const store = useStore();
+  const router = useRouter();
+  const routeParams = useParams();
 
-  const clusterItems = ref<Cluster[]>([]);
-
-  const getClusterList = () => {
-    return;
+  const regionItems = ref<Region[]>([]);
+  const getRegionList = async (): Promise<void> => {
+    const data = await new Region().getRegionList();
+    regionItems.value = data;
   };
 
-  const cluster = ref(null);
+  onMounted(() => {
+    getRegionList();
+  });
+
+  const region = ref(null);
   const importCluster = (): void => {
-    cluster.value.open();
+    region.value.open();
   };
 
-  const toClusterDetail = (item: Cluster) => {
-    return item;
+  const toClusterDetail = (item: Region) => {
+    router.push({
+      name: 'pai-cluster-detail',
+      params: {
+        ...routeParams.value,
+        name: item.name,
+      },
+    });
   };
 
-  const removeCluster = (item: Cluster) => {
-    return item;
+  const removeCluster = (item: Region): void => {
+    store.commit('SET_CONFIRM', {
+      title: i18n.t('operate.delete_c', [i18n.t('resource.cluster')]),
+      content: {
+        text: `${i18n.t('operate.delete_c', [i18n.t('resource.cluster')])} ${item.name}`,
+        type: 'delete',
+        name: item.name,
+      },
+      param: { item },
+      doFunc: async (param) => {
+        if (param.item.name.length > 0) {
+          await new Region(param.item).deleteRegion();
+          getRegionList();
+        }
+      },
+    });
   };
 </script>
+
+<style lang="scss" scoped>
+  .cluster {
+    &__desc {
+      line-height: 24px;
+    }
+  }
+</style>

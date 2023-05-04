@@ -26,11 +26,36 @@ interface TenantInRegion {
   deleteTenantInRegion(tenant: Tenant): Promise<void>;
 }
 
+class UsageStatus {
+  constructor(status?: { [key: string]: any }) {
+    Object.assign(this, status);
+  }
+
+  status: string;
+  total = 0;
+  used = 0;
+}
+
+class NodeSummary {
+  constructor(node?: { [key: string]: any }) {
+    Object.assign(this, node);
+  }
+
+  accelerator: string;
+  hostName: string;
+  phase: string;
+  usage: UsageStatus[];
+}
+
 export class Region implements TenantInRegion {
   constructor(region?: { [key: string]: any }) {
     Object.assign(this, region);
   }
 
+  clusterName: string;
+  gpuCount = 0;
+  kubernetesVersion: string;
+  nodes: NodeSummary[];
   createdAt: Date;
   creator: string;
   description: string;
@@ -38,9 +63,9 @@ export class Region implements TenantInRegion {
   updatedAt: Date;
   [others: string]: any;
 
-  public async getRegionList(params: KubePaginationRequest): Promise<KubePaginationResponse<Region[]>> {
+  public async getRegionList(params: KubeRequest = {}): Promise<Region[]> {
     const data: { [key: string]: any } = await axios(`pai/regions`, { params: params });
-    return data as KubePaginationResponse<Region[]>;
+    return data as Region[];
   }
 
   public async getRegion(params: KubeRequest = {}): Promise<Region> {
@@ -51,6 +76,10 @@ export class Region implements TenantInRegion {
   public async addRegion(): Promise<Region> {
     const data: { [key: string]: any } = await axios.post(`pai/regions`, this);
     return data as Region;
+  }
+
+  public async deleteRegion(): Promise<void> {
+    await axios.delete(`pai/regions/${this.name}`);
   }
 
   // tenant in region

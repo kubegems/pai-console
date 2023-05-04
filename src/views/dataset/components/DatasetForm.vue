@@ -56,13 +56,13 @@
           <v-row>
             <v-col cols="6">
               <v-text-field
-                v-model="obj.name"
+                v-model.trim="obj.name"
                 :label="i18nLocal.t('tip.dataset_name')"
                 required
                 :rules="objRules.name"
               />
             </v-col>
-            <v-col cols="6">
+            <v-col cols="3">
               <v-autocomplete
                 color="primary"
                 hide-selected
@@ -77,11 +77,18 @@
                 </template>
               </v-autocomplete>
             </v-col>
-            <v-col cols="12">
-              <v-textarea auto-grow :label="i18nLocal.t('tip.dataset_desc')" required />
+            <v-col cols="3">
+              <v-text-field
+                v-model.number="obj.capacity"
+                :label="i18nLocal.t('tip.dataset_capacity')"
+                required
+                :rules="objRules.capacity"
+                suffix="Gi"
+                type="number"
+              />
             </v-col>
             <v-col cols="12">
-              <v-text-field :label="i18nLocal.t('tip.dataset_mount')" required />
+              <v-textarea v-model="obj.description" auto-grow :label="i18nLocal.t('tip.dataset_desc')" required />
             </v-col>
           </v-row>
         </v-card-text>
@@ -124,18 +131,14 @@
 
   const datesetItems = [
     { text: i18nLocal.t('tip.self_dataset'), value: 'self', icon: 'mdi-archive' },
-    { text: i18nLocal.t('tip.opensource_dataset'), value: 'opensource', icon: 'mdi-folder-open' },
+    // { text: i18nLocal.t('tip.opensource_dataset'), value: 'opensource', icon: 'mdi-folder-open' },
   ];
 
   const obj = ref<Dataset>(new Dataset());
   const objRules = {
-    name: [required],
-  };
-
-  const reset = (): void => {
-    state.dialog = false;
-    obj.value = new Dataset();
-    state.edit = false;
+    name: [required, (v) => (v && v.length > 3) || i18nLocal.t('ruler.lt_length', [3])],
+    description: [required, (v) => (v && v.length > 6) || i18nLocal.t('ruler.lt_length', [6])],
+    capacity: [required, (v) => parseFloat(v) > 0 || i18nLocal.t('ruler.gt_zero')],
   };
 
   const open = (): void => {
@@ -154,6 +157,8 @@
   const emit = defineEmits(['refresh']);
   const confirm = async (): Promise<void> => {
     if (form.value.validate(true)) {
+      obj.value.tenant = store.getters.Tenant().TenantName;
+      obj.value.region = store.getters.Region().RegionName;
       if (state.edit) {
         await new Dataset(obj.value).updateDataset();
       } else {
@@ -162,6 +167,13 @@
       reset();
       emit('refresh');
     }
+  };
+
+  const reset = (): void => {
+    state.dialog = false;
+    state.edit = false;
+    form.value.resetValidation();
+    obj.value = new Dataset();
   };
 </script>
 

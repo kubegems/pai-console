@@ -131,7 +131,7 @@
 
   const imageItems = [
     { text: i18nLocal.t('tip.self_image'), value: 'self', icon: 'mdi-archive' },
-    { text: i18nLocal.t('tip.opensource_image'), value: 'opensource', icon: 'mdi-folder-open' },
+    // { text: i18nLocal.t('tip.opensource_image'), value: 'opensource', icon: 'mdi-folder-open' },
   ];
 
   const form = ref(null);

@@ -76,15 +76,18 @@
 <script lang="ts" setup>
   import { useGlobalI18n } from '@kubegems/extension/i18n';
   import { useQuery, useRouter } from '@kubegems/extension/router';
-  import { reactive, ref, watch } from 'vue';
+  import { useStore } from '@kubegems/extension/store';
+  import { onMounted, reactive, ref, watch } from 'vue';
 
   import { Job } from '../../api/job';
+  import { usePreCheck } from '../../hooks/precheck';
   import TaskFrom from './components/TaskForm/index.vue';
   import { useI18n } from './i18n';
 
   const i18n = useGlobalI18n();
   const i18nLocal = useI18n();
   const router = useRouter();
+  const store = useStore();
 
   const headers = [
     { text: i18nLocal.t('table.name'), value: 'name', align: 'start' },
@@ -107,7 +110,15 @@
   });
 
   const getTaskList = async (params: KubePaginationRequest = pagination): Promise<void> => {
-    pagination = Object.assign(pagination, {});
+    const data = await new Job({
+      region: store.getters.Region().RegionName,
+      tenant: store.getters.Tenant().TenantName,
+    }).getJobList({
+      page: params.page,
+      size: params.size,
+      search: params.search,
+    });
+    pagination = Object.assign(pagination, data);
   };
 
   const filters = [{ text: i18nLocal.t('filter.name'), value: 'search', items: [] }];
@@ -125,10 +136,14 @@
       getTaskList();
     },
     {
-      immediate: true,
       deep: true,
     },
   );
+
+  onMounted(() => {
+    if (!usePreCheck()) return;
+    getTaskList();
+  });
 
   const pageChange = (page: number): void => {
     pagination.page = page;
@@ -139,7 +154,7 @@
     pagination.size = size;
   };
 
-  const toTaskDetail = (item: Task): void => {
+  const toTaskDetail = (item: Job): void => {
     router.push({
       name: 'pai-train-detail',
       params: {

@@ -29,6 +29,7 @@
     :items-per-page="5"
     :no-data-text="i18n.t('data.no_data')"
     :no-results-text="i18n.t('data.no_data')"
+    :search="search"
     show-select
     @item-selected="selected"
   >
@@ -57,7 +58,7 @@
         </v-col>
       </v-row>
 
-      <v-text-field class="mb-3 pt-1" hide-details :label="i18nLocal.t('tip.search')" />
+      <v-text-field v-model="search" class="mb-3 pt-1" hide-details :label="i18nLocal.t('tip.search')" />
     </template>
   </v-data-table>
 </template>
@@ -70,6 +71,8 @@
 
   const i18nLocal = useI18n();
   const i18n = useGlobalI18n();
+
+  const search = ref('');
 
   const desserts = [
     {

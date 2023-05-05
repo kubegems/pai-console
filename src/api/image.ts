@@ -17,16 +17,14 @@
  */
 import axios from 'axios';
 
-export class Image {
+import { Base } from './base';
+
+export class Image extends Base {
   constructor(image?: { [key: string]: any }) {
+    super();
     Object.assign(this, image);
   }
 
-  createdAt: Date;
-  creator: string;
-  description: string;
-  name: string;
-  updatedAt: Date;
   framework: string;
   image: string;
   public: boolean;

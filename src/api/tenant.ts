@@ -17,16 +17,14 @@
  */
 import axios from 'axios';
 
-export class Tenant {
+import { Base } from './base';
+
+export class Tenant extends Base {
   constructor(tenant?: { [key: string]: any }) {
+    super();
     Object.assign(this, tenant);
   }
 
-  createdAt: Date;
-  creator: string;
-  description: string;
-  name: string;
-  updatedAt: Date;
   [others: string]: any;
 
   public async getTenantList(params: KubePaginationRequest): Promise<KubePaginationResponse<Tenant[]>> {

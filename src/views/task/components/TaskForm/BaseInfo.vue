@@ -21,12 +21,18 @@
     <v-card-text class="pa-2">
       <v-row>
         <v-col cols="6">
-          <v-text-field :label="i18nLocal.t('tip.name')" required />
+          <v-text-field v-model="obj.name" :label="i18nLocal.t('tip.name')" required :rules="objRules.name" />
         </v-col>
       </v-row>
       <v-row>
         <v-col cols="12">
-          <v-textarea auto-grow :label="i18nLocal.t('tip.desc')" required />
+          <v-textarea
+            v-model="obj.description"
+            auto-grow
+            :label="i18nLocal.t('tip.desc')"
+            required
+            :rules="objRules.description"
+          />
         </v-col>
       </v-row>
     </v-card-text>
@@ -34,17 +40,32 @@
 </template>
 
 <script lang="ts" setup>
-  import { useGlobalI18n } from '@kubegems/extension/i18n';
+  import { required } from '@kubegems/extension/ruler';
   import { reactive, ref } from 'vue';
 
+  import { Job } from '../../../../api/job';
   import { useI18n } from '../../i18n';
 
   const i18nLocal = useI18n();
-  const i18n = useGlobalI18n();
+
+  const props = withDefaults(
+    defineProps<{
+      job?: Job;
+    }>(),
+    {
+      job: undefined,
+    },
+  );
 
   const state = reactive({
     valid: false,
   });
+
+  const obj = ref<Job>(props.job);
+  const objRules = {
+    name: [required, (v) => (v && v.length > 3) || i18nLocal.t('ruler.lt_length', [3])],
+    description: [required, (v) => (v && v.length > 6) || i18nLocal.t('ruler.lt_length', [6])],
+  };
 
   const form = ref(null);
   const validate = (): boolean => {

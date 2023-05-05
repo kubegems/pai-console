@@ -22,7 +22,7 @@ const prefix = 'regions/:region?';
 
 export const pai: RouteConfig[] = [
   {
-    path: '/pai',
+    path: '/admin-pai',
     name: 'pai',
     component: () => import('@/layouts/Layout.vue'),
     redirect: { name: 'pai-overview' },
@@ -164,20 +164,6 @@ export const pai: RouteConfig[] = [
             },
           },
           {
-            path: `${prefix}/image`,
-            name: 'pai-image',
-            component: () => import('@/views/image/index.vue'),
-            meta: {
-              requireAuth: true,
-              title: 'routerbar.pai.image',
-              admin: true,
-              icon: 'mdi-box-shadow',
-              show: true,
-              rootName: 'pai',
-              tip: 'pai_image',
-            },
-          },
-          {
             path: `${prefix}/code`,
             name: 'pai-code',
             component: () => import('@/views/codeset/index.vue'),
@@ -189,6 +175,20 @@ export const pai: RouteConfig[] = [
               show: true,
               rootName: 'pai',
               tip: 'pai_code',
+            },
+          },
+          {
+            path: `${prefix}/image`,
+            name: 'pai-image',
+            component: () => import('@/views/image/index.vue'),
+            meta: {
+              requireAuth: true,
+              title: 'routerbar.pai.image',
+              admin: true,
+              icon: 'mdi-box-shadow',
+              show: true,
+              rootName: 'pai',
+              tip: 'pai_image',
             },
           },
         ],

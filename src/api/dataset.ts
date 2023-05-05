@@ -17,21 +17,13 @@
  */
 import axios from 'axios';
 
-import { HuggingfaceSet, UrlSet } from './set';
-export class Dataset {
+import { HuggingfaceSet, Set, UrlSet } from './base';
+export class Dataset extends Set {
   constructor(dataset?: { [key: string]: any }) {
+    super();
     Object.assign(this, dataset);
   }
 
-  capacity: string;
-  status: string;
-  createdAt: Date;
-  creator: string;
-  description: string;
-  name: string;
-  updatedAt: Date;
-  region: string;
-  tenant: string;
   extra: {
     fromHuggingface?: HuggingfaceSet;
     fromURL?: UrlSet;

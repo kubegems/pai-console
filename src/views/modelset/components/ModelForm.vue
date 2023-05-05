@@ -20,15 +20,15 @@
     v-model="state.dialog"
     icon="mdi-database-lock"
     :title="i18nLocal.t('operate.register_c', [i18nLocal.t('resource.model')])"
-    :width="800"
+    :width="1000"
     @reset="reset"
   >
     <template #content>
       <v-form ref="form" v-model="state.valid" lazy-validation @submit.prevent>
-        <BaseSubTitle :title="i18nLocal.t('tip.dataset_type')" />
+        <BaseSubTitle :title="i18nLocal.t('tip.model_source')" />
         <v-card-text class="pa-2">
           <v-row>
-            <v-col v-for="item in datesetItems" :key="item.value" cols="6">
+            <v-col v-for="item in modelsetItems" :key="item.value" cols="6">
               <v-hover #default="{ hover }">
                 <v-card class="kubegems__pointer model model__pos" :elevation="hover ? 2 : 0" flat>
                   <v-list-item three-line>
@@ -42,7 +42,7 @@
                       </v-list-item-subtitle>
                     </v-list-item-content>
                   </v-list-item>
-                  <template v-if="item.value === 's3'">
+                  <template v-if="item.value === 'self'">
                     <v-flex class="model__watermark-bg" />
                     <v-flex class="model__watermark font-weight-medium"> {{ i18nLocal.t('tip.now_select') }} </v-flex>
                   </template>
@@ -64,10 +64,13 @@
             </v-col>
             <v-col cols="3">
               <v-autocomplete
+                v-model="modelType"
                 color="primary"
                 hide-selected
+                :items="modelTypeItems"
                 :label="i18nLocal.t('tip.model_type')"
                 :no-data-text="i18n.t('data.no_data')"
+                :rules="objRules.modelType"
               >
                 <template #selection="{ item }">
                   <v-chip color="primary" small>
@@ -78,8 +81,8 @@
             </v-col>
             <v-col cols="3">
               <v-text-field
-                v-model.number="obj.capacity"
-                :label="i18nLocal.t('tip.model_mount')"
+                v-model.number="capacity"
+                :label="i18nLocal.t('tip.model_capacity')"
                 required
                 :rules="objRules.capacity"
                 suffix="Gi"
@@ -111,6 +114,7 @@
   import { useGlobalI18n } from '@kubegems/extension/i18n';
   import { required } from '@kubegems/extension/ruler';
   import { useStore } from '@kubegems/extension/store';
+  import { PAI_MODALSET_CATALOG_KEY } from '@kubegems/libs/constants/label';
   import { reactive, ref } from 'vue';
 
   import { Modelset } from '../../../api/modelset';
@@ -126,16 +130,18 @@
     edit: false,
   });
 
-  const datesetItems = [
-    { text: i18nLocal.t('tip.self'), value: 'self', icon: 'mdi-archive' },
-    // { text: 'NFS', value: 'nfs', icon: 'mdi-folder-network' },
-  ];
+  const modelType = ref('');
+  const modelTypeItems = [];
 
+  const modelsetItems = [{ text: i18nLocal.t('tip.self'), value: 'self', icon: 'mdi-archive' }];
+
+  const capacity = ref<number>(undefined);
   const obj = ref<Modelset>(new Modelset());
   const objRules = {
     name: [required, (v) => (v && v.length > 3) || i18nLocal.t('ruler.lt_length', [3])],
     description: [required, (v) => (v && v.length > 6) || i18nLocal.t('ruler.lt_length', [6])],
     capacity: [required, (v) => parseFloat(v) > 0 || i18nLocal.t('ruler.gt_zero')],
+    modelType: [],
   };
 
   const reset = (): void => {
@@ -150,6 +156,8 @@
   const init = async (item: Modelset): Promise<void> => {
     state.edit = true;
     obj.value = await new Modelset(item).getModelset();
+    capacity.value = parseFloat(obj.value.capacity.replace('Gi', ''));
+    modelType.value = obj.value.labels[PAI_MODALSET_CATALOG_KEY];
   };
   defineExpose({
     open,
@@ -162,6 +170,8 @@
     if (form.value.validate(true)) {
       obj.value.tenant = store.getters.Tenant().TenantName;
       obj.value.region = store.getters.Region().RegionName;
+      obj.value.capacity = `${capacity.value}Gi`;
+      obj.value.labels = Object.assign(obj.value.labels, { [PAI_MODALSET_CATALOG_KEY]: '' });
       if (state.edit) {
         await new Modelset(obj.value).updateModelset();
       } else {

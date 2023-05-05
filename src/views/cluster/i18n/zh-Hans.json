@@ -26,7 +26,21 @@
     "alias": "别名",
     "name": "名称",
     "desc": "描述",
-    "kubernetes_version": "Kubernetes版本"
+    "kubernetes_version": "Kubernetes版本",
+    "load": "负载",
+    "cpu_rate": "CPU使用率",
+    "memory_rate": "内存使用率",
+    "memory_used_status": "内存使用状态",
+    "network": "网络带宽",
+    "remain_storage": "磁盘剩余容量",
+    "disk_iops": "磁盘IOPS",
+    "load_1": "1分钟负载",
+    "load_5": "5分钟负载",
+    "load_15": "15分钟负载",
+    "in_traffic": "入口流量",
+    "out_traffic": "出口流量",
+    "write_iops": "写入IOPS",
+    "read_iops": "读取IOPS"
   },
   "ruler": {
     "lt_length": "小于{0}字符"

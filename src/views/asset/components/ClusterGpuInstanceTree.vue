@@ -46,7 +46,7 @@
       transition
     >
       <template #prepend="{ item }">
-        <v-icon v-if="item.type === 'project'" color="primary" left small> mdi-view-dashboard </v-icon>
+        <v-icon v-if="item.type === 'region'" color="primary" left small> mdi-map-marker-radius </v-icon>
 
         <v-icon v-else color="primary" left small> mdi-cloud </v-icon>
       </template>
@@ -59,7 +59,7 @@
 
 <script lang="ts" setup>
   import { useQuery } from '@kubegems/extension/router';
-  import { reactive, ref, watch } from 'vue';
+  import { onMounted, reactive, ref, watch } from 'vue';
 
   import { Region } from '../../../api/region';
 
@@ -91,6 +91,10 @@
     }));
     defaultActiveByQuery();
   };
+
+  onMounted(() => {
+    getRegionList();
+  });
 
   const loadGpuInstanceTree = async (): Promise<void> => {
     return;

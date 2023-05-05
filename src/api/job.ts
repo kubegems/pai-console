@@ -17,15 +17,17 @@
  */
 import axios from 'axios';
 
-class Config {
+import { Base } from './base';
+
+export class Config {
   constructor(conf?: { [key: string]: any }) {
     Object.assign(this, conf);
   }
 
-  roles: Role[] = [];
+  roles: Role[] = [new Role()];
 }
 
-class MountSet {
+export class MountSet {
   constructor(set?: { [key: string]: any }) {
     Object.assign(this, set);
   }
@@ -35,36 +37,42 @@ class MountSet {
   targetPath: string;
 }
 
-class Role {
+export class Role {
   constructor(role?: { [key: string]: any }) {
     Object.assign(this, role);
   }
 
-  command: string[];
+  command: string[] = [];
   image: string;
-  name: string;
-  nodeSelector: { [key: string]: string };
+  name = 'master';
+  nodeSelector: { [key: string]: string } = {};
   replicas = 1;
-  sku: { [key: string]: string };
-  volumeMountSets: MountSet[];
+  sku: { [key: string]: string } = {};
+  volumeMountSets: MountSet[] = [
+    new MountSet({
+      kind: '',
+    }),
+    new MountSet({
+      kind: '',
+    }),
+    new MountSet({
+      kind: '',
+    }),
+  ];
 }
 
-export class Job {
+export class Job extends Base {
   constructor(job?: { [key: string]: any }) {
+    super();
     Object.assign(this, job);
   }
 
-  config: Config;
+  config: Config = new Config();
   priority: string;
   queue: string;
   region: string;
   tenant: string;
   type: string;
-  createdAt: Date;
-  creator: string;
-  description: string;
-  name: string;
-  updatedAt: Date;
   [others: string]: any;
 
   public async getJobList(params: KubePaginationRequest): Promise<KubePaginationResponse<Job[]>> {

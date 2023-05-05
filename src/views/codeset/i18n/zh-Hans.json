@@ -6,12 +6,12 @@
     "codeset": "代码集"
   },
   "tip": {
-    "codeset_conf": "代码仓库配置",
+    "codeset_conf": "代码配置",
     "code_name": "代码名称",
     "code_desc": "代码描述",
     "git_address": "Git地址",
     "git_user": "Git用户名",
-    "secret": "访问Token",
+    "secret": "Secret",
     "code_mount": "代码挂载路径",
     "git_conf": "Git仓库配置",
     "mount_conf": "挂载配置",

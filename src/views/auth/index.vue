@@ -114,7 +114,7 @@
     store.commit('SET_USER', data);
     store.commit('SET_ADMIN', data.SystemRole.RoleCode === 'sysadmin');
     store.commit('SET_ADMIN_VIEWPORT', true);
-    router.push({ name: 'pai-overview' });
+    router.push({ name: 'pai-overview', params: { region: store.getters.Region().RegionName } });
   };
 
   const init = async (): Promise<void> => {

@@ -17,7 +17,9 @@
 -->
 <template>
   <v-container fluid>
+    <BaseRegionHeader />
     <BaseBreadcrumb />
+
     <v-card>
       <v-card-title class="py-4">
         <BaseFilter1 :default="{ items: [], text: i18nLocal.t('filter.name'), value: 'search' }" :filters="filters" />

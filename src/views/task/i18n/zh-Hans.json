@@ -58,7 +58,7 @@
     "data_conf": "数据管理",
     "dataset": "数据集",
     "codeset": "代码集",
-    "model": "模型",
+    "model": "模型集",
     "mount": "挂载路径",
     "version": "镜像版本",
     "now_select": "当前选择",
@@ -77,7 +77,11 @@
     "half_year": "半年",
     "one_year": "一年",
     "custom_time": "自定义运行时长",
-    "expired_time": "运行截止时间"
+    "expired_time": "运行截止时间",
+    "instance_conf": "实例配置",
+    "queue": "任务队列",
+    "command": "启动命令",
+    "priority": "优先级"
   },
   "tab": {
     "task_info": "任务信息",
@@ -85,5 +89,8 @@
   },
   "operate": {
     "stop": "暂停"
+  },
+  "ruler": {
+    "lt_length": "格式错误(小于{0}字符)"
   }
 }

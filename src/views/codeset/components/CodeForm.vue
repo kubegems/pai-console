@@ -20,7 +20,7 @@
     v-model="state.dialog"
     icon="mdi-code-json"
     :title="i18n.t('operate.create_c', [i18nLocal.t('resource.codeset')])"
-    :width="800"
+    :width="1000"
     @reset="reset"
   >
     <template #content>
@@ -74,13 +74,14 @@
                 :label="i18nLocal.t('tip.secret')"
                 required
                 :rules="objRules.password"
+                type="password"
               />
             </v-col>
           </v-row>
           <v-row>
-            <v-col cols="12">
+            <!-- <v-col cols="12">
               <v-switch v-model="useCommit" hide-details :label="i18nLocal.t('tip.use_commit')" />
-            </v-col>
+            </v-col> -->
             <v-col cols="6">
               <v-text-field
                 v-if="useCommit"
@@ -89,13 +90,7 @@
                 required
                 :rules="objRules.revision"
               />
-              <v-text-field
-                v-else
-                v-model="obj.extra.revision"
-                :label="i18nLocal.t('tip.branch')"
-                required
-                :rules="objRules.revision"
-              />
+              <v-text-field v-else v-model="obj.extra.revision" label="Revision" required :rules="objRules.revision" />
             </v-col>
           </v-row>
         </v-card-text>
@@ -144,6 +139,7 @@
     state.dialog = false;
     obj.value = new Codeset();
     state.edit = false;
+    form.value.resetValidation();
   };
 
   const open = (): void => {

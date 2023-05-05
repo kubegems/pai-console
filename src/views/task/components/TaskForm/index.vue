@@ -20,11 +20,11 @@
     v-model="state.dialog"
     icon="mdi-function-variant"
     :title="i18n.t('operate.add_c', [i18nLocal.t('resource.task')])"
-    :width="800"
+    :width="1000"
     @reset="reset"
   >
     <template #content>
-      <component :is="components[state.step]" ref="form" />
+      <component :is="components[state.step]" ref="form" :job="obj" />
     </template>
     <template #action>
       <v-btn
@@ -68,8 +68,8 @@
   import { useI18n } from '../../i18n';
   import BaseInfo from './BaseInfo.vue';
   import Confirm from './Confirm.vue';
-  import DataConf from './DataConf.vue';
   import InstanceConf from './InstanceConf.vue';
+  import TaskInfo from './TaskInfo.vue';
 
   const i18n = useGlobalI18n();
   const i18nLocal = useI18n();
@@ -82,7 +82,7 @@
     edit: false,
   });
 
-  let components = ref([BaseInfo, InstanceConf, DataConf, Confirm]);
+  let components = ref([BaseInfo, TaskInfo, InstanceConf, Confirm]);
 
   const obj = ref<Job>(new Job());
 

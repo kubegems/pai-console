@@ -21,7 +21,12 @@
     <BaseBreadcrumb />
     <v-card>
       <v-card-title class="py-4">
-        <BaseFilter1 :default="{ items: [], text: i18nLocal.t('filter.name'), value: 'search' }" :filters="filters" />
+        <BaseFilter1
+          :default="{ items: [], text: i18nLocal.t('filter.name'), value: 'search' }"
+          :filters="filters"
+          :reload="false"
+          @filter="customFilter"
+        />
         <v-spacer />
       </v-card-title>
       <v-data-table
@@ -33,28 +38,43 @@
         :items-per-page="pagination.size"
         :no-data-text="i18n.t('data.no_data')"
         :page.sync="pagination.page"
-      />
-
-      <BasePagination
-        v-if="pagination.pageCount >= 1"
-        v-model="pagination.page"
-        :page-count="pagination.pageCount"
-        :size="pagination.size"
-        @changepage="pageChange"
-        @changesize="sizeChange"
-        @loaddata="getNodeList"
-      />
+      >
+        <template #item.status="{ item }">
+          <v-avatar
+            class="mr-2"
+            size="10"
+            :style="`background-color: ${
+              item.usage.phase.values.join(',') === 'Ready'
+                ? config.theme.THEME_COLOR.success
+                : item.usage.phase.values.join(',') === 'Unknown'
+                ? config.theme.THEME_COLOR_EXTEND.grey
+                : config.theme.THEME_COLOR_EXTEND.error
+            };`"
+          >
+            <span class="white--text text-h5" />
+          </v-avatar>
+          {{ item.usage.phase.values.join(',') }}
+        </template>
+        <template #item.action="{ item }">
+          <v-btn color="primary" icon small @click="showNodeMonitor(item)">
+            <v-icon small>mdi-chart-areaspline-variant</v-icon>
+          </v-btn>
+        </template>
+      </v-data-table>
     </v-card>
+
+    <NodeMonitor ref="monitor" :cluster="region" />
   </v-container>
 </template>
 
 <script lang="ts" setup>
-  import { Node } from '@kubegems/api/typed/node';
   import { useGlobalI18n } from '@kubegems/extension/i18n';
   import { useParams, useQuery } from '@kubegems/extension/router';
   import { onMounted, reactive, ref, watch } from 'vue';
 
-  import { Region } from '../../api/region';
+  import { NodeSummary, Region } from '../../api/region';
+  import config from '../../config.json';
+  import NodeMonitor from './components/NodeMonitor.vue';
   import { useI18n } from './i18n';
 
   const i18n = useGlobalI18n();
@@ -62,7 +82,7 @@
 
   const headers = [
     { text: i18nLocal.t('table.name'), value: 'name', align: 'start' },
-    { text: i18nLocal.t('table.type'), value: 'status', align: 'start' },
+    { text: i18nLocal.t('table.status'), value: 'status', align: 'start' },
     { text: i18nLocal.t('table.cpu'), value: 'cpu', align: 'start' },
     { text: i18nLocal.t('table.memory'), value: 'memory', align: 'start' },
     { text: i18nLocal.t('table.gpu'), value: 'gpu', align: 'start' },
@@ -77,9 +97,9 @@
     { text: '', value: 'action', align: 'center', width: 20 },
   ];
 
-  let pagination: Pagination<Node> = reactive<Pagination<Node>>({
+  let pagination: Pagination<NodeSummary> = reactive<Pagination<NodeSummary>>({
     page: 1,
-    size: 10,
+    size: 1000,
     pageCount: 0,
     items: [],
     search: '',
@@ -87,60 +107,33 @@
 
   const routeParams = useParams();
   const region = ref<Region>(undefined);
+  const itemsCopy = ref([]);
   const getRegion = async (): Promise<void> => {
     region.value = await new Region({ name: routeParams.value.name }).getRegion();
+    pagination.items = region.value.nodes;
+    itemsCopy.value = region.value.nodes;
   };
 
-  const getNodeList = async (params: KubePaginationRequest = pagination): Promise<void> => {
-    const data = await new Node().getNodeList(region.value.name, {
-      page: params.page,
-      size: params.size,
-      search: params.search,
-    });
-    pagination = Object.assign(pagination, data);
+  const filters = [{ text: i18nLocal.t('filter.name'), value: 'search', items: [] }];
+
+  const query = useQuery();
+  const customFilter = () => {
+    if (query.value.search) {
+      pagination.items = itemsCopy.value.filter((item) => {
+        return item.name && item.name.toLocaleLowerCase().indexOf(query.value.search.toLocaleLowerCase()) > -1;
+      });
+    } else {
+      pagination.items = itemsCopy.value;
+    }
   };
 
   onMounted(() => {
     getRegion();
   });
 
-  watch(
-    () => region,
-    async (newValue) => {
-      if (!newValue) return;
-      getNodeList();
-    },
-    {
-      deep: true,
-    },
-  );
-
-  const filters = [{ text: i18nLocal.t('filter.name'), value: 'search', items: [] }];
-
-  const query = useQuery();
-  watch(
-    () => query,
-    async (newValue) => {
-      if (!newValue) return;
-      if (newValue.value.search) {
-        pagination.search = newValue.value.search;
-      } else {
-        pagination.search = '';
-      }
-      getNodeList();
-    },
-    {
-      immediate: true,
-      deep: true,
-    },
-  );
-
-  const pageChange = (page: number): void => {
-    pagination.page = page;
-  };
-
-  const sizeChange = (size: number): void => {
-    pagination.page = 1;
-    pagination.size = size;
+  const monitor = ref(null);
+  const showNodeMonitor = (item: NodeSummary): void => {
+    monitor.value.init(item);
+    monitor.value.open();
   };
 </script>

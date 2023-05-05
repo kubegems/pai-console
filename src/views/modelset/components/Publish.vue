@@ -20,7 +20,7 @@
     v-model="state.dialog"
     icon="mdi-publish"
     :title="i18nLocal.t('operate.publish_c', [i18nLocal.t('resource.model')])"
-    :width="500"
+    :width="600"
     @reset="reset"
   >
     <template #content>

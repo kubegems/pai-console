@@ -20,7 +20,7 @@
     v-model="state.dialog"
     icon="mdi-database"
     :title="i18nLocal.t('operate.create_c', [i18nLocal.t('resource.dataset')])"
-    :width="800"
+    :width="1000"
     @reset="reset"
   >
     <template #content>
@@ -28,7 +28,7 @@
         <BaseSubTitle :title="i18nLocal.t('tip.dataset_source')" />
         <v-card-text class="pa-2">
           <v-row>
-            <v-col v-for="item in datesetItems" :key="item.value" cols="6">
+            <v-col v-for="item in datasetItems" :key="item.value" cols="6">
               <v-hover #default="{ hover }">
                 <v-card class="kubegems__pointer dataset dataset__pos" :elevation="hover ? 2 : 0" flat>
                   <v-list-item three-line>
@@ -64,11 +64,13 @@
             </v-col>
             <v-col cols="3">
               <v-autocomplete
+                v-model="dataType"
                 color="primary"
                 hide-selected
                 :items="datasetTypeItems"
                 :label="i18nLocal.t('tip.dataset_type')"
                 :no-data-text="i18n.t('data.no_data')"
+                :rules="objRules.dataType"
               >
                 <template #selection="{ item }">
                   <v-chip color="primary" small>
@@ -79,7 +81,7 @@
             </v-col>
             <v-col cols="3">
               <v-text-field
-                v-model.number="obj.capacity"
+                v-model.number="capacity"
                 :label="i18nLocal.t('tip.dataset_capacity')"
                 required
                 :rules="objRules.capacity"
@@ -88,7 +90,13 @@
               />
             </v-col>
             <v-col cols="12">
-              <v-textarea v-model="obj.description" auto-grow :label="i18nLocal.t('tip.dataset_desc')" required />
+              <v-textarea
+                v-model="obj.description"
+                auto-grow
+                :label="i18nLocal.t('tip.dataset_desc')"
+                required
+                :rules="objRules.description"
+              />
             </v-col>
           </v-row>
         </v-card-text>
@@ -106,6 +114,7 @@
   import { useGlobalI18n } from '@kubegems/extension/i18n';
   import { required } from '@kubegems/extension/ruler';
   import { useStore } from '@kubegems/extension/store';
+  import { PAI_DATASET_CATALOG_KEY } from '@kubegems/libs/constants/label';
   import { reactive, ref } from 'vue';
 
   import { Dataset } from '../../../api/dataset';
@@ -121,6 +130,7 @@
     edit: false,
   });
 
+  const dataType = ref('');
   const datasetTypeItems = [
     { text: i18nLocal.t('tab.text'), value: 'text' },
     { text: i18nLocal.t('tab.img'), value: 'image' },
@@ -129,16 +139,18 @@
     { text: i18nLocal.t('tab.common'), value: 'common' },
   ];
 
-  const datesetItems = [
+  const datasetItems = [
     { text: i18nLocal.t('tip.self_dataset'), value: 'self', icon: 'mdi-archive' },
     // { text: i18nLocal.t('tip.opensource_dataset'), value: 'opensource', icon: 'mdi-folder-open' },
   ];
 
+  const capacity = ref<number>(undefined);
   const obj = ref<Dataset>(new Dataset());
   const objRules = {
     name: [required, (v) => (v && v.length > 3) || i18nLocal.t('ruler.lt_length', [3])],
     description: [required, (v) => (v && v.length > 6) || i18nLocal.t('ruler.lt_length', [6])],
     capacity: [required, (v) => parseFloat(v) > 0 || i18nLocal.t('ruler.gt_zero')],
+    dataType: [required],
   };
 
   const open = (): void => {
@@ -147,6 +159,8 @@
   const init = async (item: Dataset): Promise<void> => {
     state.edit = true;
     obj.value = await new Dataset(item).getDataset();
+    capacity.value = parseFloat(obj.value.capacity.replace('Gi', ''));
+    dataType.value = obj.value.labels[PAI_DATASET_CATALOG_KEY];
   };
   defineExpose({
     open,
@@ -159,6 +173,8 @@
     if (form.value.validate(true)) {
       obj.value.tenant = store.getters.Tenant().TenantName;
       obj.value.region = store.getters.Region().RegionName;
+      obj.value.capacity = `${capacity.value}Gi`;
+      obj.value.labels = Object.assign(obj.value.labels, { [PAI_DATASET_CATALOG_KEY]: dataType.value });
       if (state.edit) {
         await new Dataset(obj.value).updateDataset();
       } else {

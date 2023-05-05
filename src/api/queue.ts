@@ -17,18 +17,16 @@
  */
 import axios from 'axios';
 
-export class Queue {
+import { Base } from './base';
+
+export class Queue extends Base {
   constructor(queue?: { [key: string]: any }) {
+    super();
     Object.assign(this, queue);
   }
 
   reclaimable = true;
   weight = 0;
-  createdAt: Date;
-  creator: string;
-  description: string;
-  name: string;
-  updatedAt: Date;
   region: string;
   [others: string]: any;
 

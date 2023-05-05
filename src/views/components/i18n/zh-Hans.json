@@ -2,6 +2,7 @@
   "tip": {
     "search": "搜索",
     "per_page": "每页数量",
-    "selected": "已选"
+    "selected": "已选",
+    "command": "启动命令"
   }
 }

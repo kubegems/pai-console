@@ -158,7 +158,7 @@
     store.commit('SET_EDGE', '');
     await router.push({
       name: 'pai-overview',
-      params: { tenant: item.TenantName },
+      params: { tenant: item.TenantName, region: store.getters.Region().RegionName },
     });
     await store.dispatch('UPDATE_TENANT_DATA');
     reset();

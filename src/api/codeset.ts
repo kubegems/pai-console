@@ -17,6 +17,8 @@
  */
 import axios from 'axios';
 
+import { Base } from './base';
+
 class CodeAccess {
   constructor(access?: { [key: string]: any }) {
     Object.assign(this, access);
@@ -28,19 +30,15 @@ class CodeAccess {
   username: string;
 }
 
-export class Codeset {
+export class Codeset extends Base {
   constructor(codeset?: { [key: string]: any }) {
+    super();
     Object.assign(this, codeset);
   }
 
   extra?: CodeAccess = new CodeAccess();
   capacity: string;
   status: string;
-  createdAt: Date;
-  creator: string;
-  description: string;
-  name: string;
-  updatedAt: Date;
   region: string;
   tenant: string;
   username: string;

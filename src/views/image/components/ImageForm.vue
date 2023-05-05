@@ -20,7 +20,7 @@
     v-model="state.dialog"
     icon="mdi-box-shadow"
     :title="i18n.t('operate.add_c', [i18nLocal.t('resource.self')])"
-    :width="800"
+    :width="1000"
     @reset="reset"
   >
     <template #content>
@@ -29,15 +29,26 @@
         <v-card-text class="pa-2">
           <v-row>
             <v-col cols="6">
-              <v-text-field :label="i18nLocal.t('tip.image_name')" required />
+              <v-text-field v-model="obj.name" :label="i18nLocal.t('tip.image_name')" required :rules="objRules.name" />
             </v-col>
           </v-row>
           <v-row>
             <v-col cols="12">
-              <v-textarea auto-grow :label="i18nLocal.t('tip.image_desc')" required />
+              <v-textarea
+                v-model="obj.description"
+                auto-grow
+                :label="i18nLocal.t('tip.image_desc')"
+                required
+                :rules="objRules.description"
+              />
             </v-col>
             <v-col cols="12">
-              <v-text-field :label="i18nLocal.t('tip.image_registry')" required />
+              <v-text-field
+                v-model="obj.image"
+                :label="i18nLocal.t('tip.image_registry')"
+                required
+                :rules="objRules.image"
+              />
             </v-col>
           </v-row>
         </v-card-text>
@@ -46,10 +57,12 @@
           <v-row>
             <v-col cols="6">
               <v-autocomplete
+                v-model="obj.framework"
                 color="primary"
                 hide-selected
                 :label="i18nLocal.t('tip.framework')"
                 :no-data-text="i18n.t('data.no_data')"
+                :rules="objRules.framework"
               >
                 <template #selection="{ item }">
                   <v-chip color="primary" small>
@@ -86,6 +99,7 @@
 
 <script lang="ts" setup>
   import { useGlobalI18n } from '@kubegems/extension/i18n';
+  import { required } from '@kubegems/extension/ruler';
   import { useStore } from '@kubegems/extension/store';
   import { reactive, ref } from 'vue';
 
@@ -103,7 +117,12 @@
   });
 
   const obj = ref<Image>(new Image());
-  const objRules = {};
+  const objRules = {
+    name: [required, (v) => (v && v.length > 3) || i18nLocal.t('ruler.lt_length', [3])],
+    description: [required, (v) => (v && v.length > 6) || i18nLocal.t('ruler.lt_length', [6])],
+    image: [required],
+    framework: [required],
+  };
 
   const open = (): void => {
     state.dialog = true;

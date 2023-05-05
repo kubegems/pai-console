@@ -17,20 +17,18 @@
  */
 import axios from 'axios';
 
-export class Instance {
+import { Base } from './base';
+
+export class Instance extends Base {
   constructor(instance?: { [key: string]: any }) {
+    super();
     Object.assign(this, instance);
   }
 
-  createdAt: Date;
-  creator: string;
-  description: string;
-  name: string;
-  updatedAt: Date;
   flops: string;
   region: string;
   price = 0;
-  resources?: { [key: string]: string };
+  resources: { [key: string]: string } = {};
   [others: string]: any;
 
   public async getInstanceList(params: KubePaginationRequest): Promise<KubePaginationResponse<Instance[]>> {

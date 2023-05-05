@@ -30,30 +30,332 @@
     <template #action>
       <v-flex class="float-right">
         <v-sheet class="text-body-1 text--darken-1 primary white--text">
-          <BaseDatetimePicker v-model="date" color="primary" :default-value="30" />
+          <BaseDatetimePicker v-model="date" color="primary" :default-value="30" @change="datetimeChanged" />
         </v-sheet>
       </v-flex>
     </template>
     <template #content>
-      <v-card-text class="ma-0 pa-0" />
+      <v-card flat :max-height="height" :style="{ overflow: 'auto' }">
+        <v-card-text :class="`clear-zoom-${store.state.Scale.toString().replaceAll('.', '-')}`">
+          <v-row>
+            <v-col cols="6">
+              <BaseAreaChart
+                :global-plugins-check="false"
+                label="name"
+                :metrics="load"
+                :title="i18nLocal.t('tip.load')"
+                type=""
+              />
+            </v-col>
+            <v-col cols="6">
+              <BaseAreaChart
+                :global-plugins-check="false"
+                label="node"
+                :metrics="cpu"
+                :title="i18nLocal.t('tip.cpu_rate')"
+                type="%"
+              />
+            </v-col>
+          </v-row>
+          <v-row>
+            <v-col cols="6">
+              <BaseAreaChart
+                :global-plugins-check="false"
+                label="node"
+                :metrics="memory"
+                :title="i18nLocal.t('tip.memory_rate')"
+                type="%"
+              />
+            </v-col>
+            <v-col cols="6">
+              <BaseAreaChart
+                :global-plugins-check="false"
+                label="name"
+                :metrics="memoryUsed"
+                :title="i18nLocal.t('tip.memory_used_status')"
+                type="memory"
+              />
+            </v-col>
+          </v-row>
+          <v-row>
+            <v-col cols="6">
+              <BaseAreaChart
+                :global-plugins-check="false"
+                label="device"
+                :metrics="disk"
+                :title="i18nLocal.t('tip.remain_storage')"
+                type="storage"
+              />
+            </v-col>
+            <v-col cols="6">
+              <BaseAreaChart
+                :global-plugins-check="false"
+                label="name"
+                :metrics="diskiops"
+                :title="i18nLocal.t('tip.disk_iops')"
+                type=""
+              />
+            </v-col>
+          </v-row>
+          <v-row>
+            <v-col cols="6">
+              <BaseAreaChart
+                :global-plugins-check="false"
+                label="name"
+                :metrics="network"
+                :title="i18nLocal.t('tip.network')"
+                type="network"
+              />
+            </v-col>
+          </v-row>
+        </v-card-text>
+      </v-card>
     </template>
   </BasePanel>
 </template>
 
 <script lang="ts" setup>
-  import { reactive, ref } from 'vue';
+  import { Matrix } from '@kubegems/api/typed/prometheus';
+  import { useParams } from '@kubegems/extension/router';
+  import { useStore } from '@kubegems/extension/store';
+  import {
+    NODE_CPU_USAGE_PROMQL,
+    NODE_DISK_AVAILABLE_SIZE_PROMQL,
+    NODE_DISK_READ_IOPS_PROMQL,
+    NODE_DISK_WRITE_IOPS_PROMQL,
+    NODE_LOAD15_PROMQL,
+    NODE_LOAD1_PROMQL,
+    NODE_LOAD5_PROMQL,
+    NODE_MEMORY_BUFFER_PROMQL,
+    NODE_MEMORY_CACHED_PROMQL,
+    NODE_MEMORY_TOTAL_PROMQL,
+    NODE_MEMORY_USAGE_PROMQL,
+    NODE_MEMORY_USED_PROMQL,
+    NODE_NETWORK_IN_PROMQL,
+    NODE_NETWORK_OUT_PROMQL,
+  } from '@kubegems/libs/constants/prometheus';
+  import moment from 'moment';
+  import { ComputedRef, computed, onUnmounted, reactive, ref } from 'vue';
 
+  import { NodeSummary, Region } from '../../../api/region';
   import { useI18n } from '../i18n';
 
   const i18nLocal = useI18n();
+  const routeParams = useParams();
+  const store = useStore();
+
+  const props = withDefaults(
+    defineProps<{
+      cluster: Region;
+    }>(),
+    {
+      cluster: undefined,
+    },
+  );
+
+  const height: ComputedRef<number> = computed(() => {
+    return (window.innerHeight - 64) / store.state.Scale - 1;
+  });
 
   const state = reactive({
     panel: false,
   });
 
-  const date = ref([]);
+  const open = (): void => {
+    state.panel = true;
+  };
+
+  const node = ref<NodeSummary>(new NodeSummary());
+  const init = (item: NodeSummary): void => {
+    node.value = item;
+    loadMetrics();
+  };
+
+  defineExpose({
+    open,
+    init,
+  });
 
   const dispose = () => {
-    return;
+    node.value = new NodeSummary();
+    state.panel = false;
+    if (timeinterval.value) clearInterval(timeinterval.value);
+  };
+
+  const params = { start: '', end: '' };
+  const date = ref([]);
+  const datetimeChanged = (): void => {
+    params.start = moment(date.value[0]).utc().format();
+    params.end = moment(date.value[1]).utc().format();
+    loadMetrics();
+  };
+
+  const timeinterval = ref(null);
+  const loadMetrics = (): void => {
+    if (timeinterval.value) clearInterval(timeinterval.value);
+    loadData();
+    timeinterval.value = setInterval(() => {
+      params.start = moment(params.start).utc().add(30, 'seconds').format();
+      params.end = moment(params.end).utc().add(30, 'seconds').format();
+      loadData();
+    }, 1000 * 30);
+  };
+  onUnmounted(() => {
+    if (timeinterval.value) clearInterval(timeinterval.value);
+  });
+
+  const loadData = (): void => {
+    nodeLoadRange();
+    nodeCPUUsage();
+    nodeMemoryUsage();
+    nodeMemoryUsed();
+    nodeDiskSize();
+    nodeDiskIOPS();
+    nodeNetworkUsage();
+  };
+
+  const load = ref([]);
+  const nodeLoadRange = async (): Promise<void> => {
+    const data1 = await new Matrix().getMatrix(
+      props.cluster?.clusterName,
+      Object.assign(params, {
+        query: NODE_LOAD1_PROMQL.replaceAll('$1', node.value.name),
+      }),
+    );
+    if (data1?.length > 0) data1[0].metric['name'] = i18nLocal.t('tip.load_1').toString();
+    const data2 = await new Matrix().getMatrix(
+      props.cluster?.clusterName,
+      Object.assign(params, {
+        query: NODE_LOAD5_PROMQL.replaceAll('$1', node.value.name),
+      }),
+    );
+    if (data2?.length > 0) data2[0].metric['name'] = i18nLocal.t('tip.load_5').toString();
+    const data3 = await new Matrix().getMatrix(
+      props.cluster?.clusterName,
+      Object.assign(params, {
+        query: NODE_LOAD15_PROMQL.replaceAll('$1', node.value.name),
+      }),
+    );
+    if (data3?.length > 0) data3[0].metric['name'] = i18nLocal.t('tip.load_15').toString();
+    let data = [];
+    if (data1) data = data.concat(data1);
+    if (data2) data = data.concat(data2);
+    if (data3) data = data.concat(data3);
+    load.value = data;
+  };
+
+  const memoryUsed = ref([]);
+  const nodeMemoryUsed = async (): Promise<void> => {
+    const data1 = await new Matrix().getMatrix(
+      props.cluster?.clusterName,
+      Object.assign(params, {
+        query: NODE_MEMORY_TOTAL_PROMQL.replaceAll('$1', node.value.name),
+      }),
+    );
+    if (data1?.length > 0) data1[0].metric['name'] = i18nLocal.t('tip.total_memory').toString();
+    const data2 = await new Matrix().getMatrix(
+      props.cluster?.clusterName,
+      Object.assign(params, {
+        query: NODE_MEMORY_USED_PROMQL.replaceAll('$1', node.value.name),
+      }),
+    );
+    if (data2?.length > 0) data2[0].metric['name'] = i18nLocal.t('tip.used_memory').toString();
+    const data3 = await new Matrix().getMatrix(
+      props.cluster?.clusterName,
+      Object.assign(params, {
+        query: NODE_MEMORY_BUFFER_PROMQL.replaceAll('$1', node.value.name),
+      }),
+    );
+    if (data3?.length > 0) data3[0].metric['name'] = i18nLocal.t('tip.buffer_memory').toString();
+    const data4 = await new Matrix().getMatrix(
+      props.cluster?.clusterName,
+      Object.assign(params, {
+        query: NODE_MEMORY_CACHED_PROMQL.replaceAll('$1', node.value.name),
+      }),
+    );
+    if (data4?.length > 0) data4[0].metric['name'] = i18nLocal.t('tip.cached_memory').toString();
+    let data = [];
+    if (data1) data = data.concat(data1);
+    if (data2) data = data.concat(data2);
+    if (data3) data = data.concat(data3);
+    if (data4) data = data.concat(data4);
+    memoryUsed.value = data;
+  };
+
+  const cpu = ref([]);
+  const nodeCPUUsage = async (): Promise<void> => {
+    const data = await new Matrix().getMatrix(
+      props.cluster?.clusterName,
+      Object.assign(params, {
+        query: NODE_CPU_USAGE_PROMQL.replaceAll('$1', node.value.name),
+      }),
+    );
+    if (data) cpu.value = data;
+  };
+
+  const memory = ref([]);
+  const nodeMemoryUsage = async (): Promise<void> => {
+    const data = await new Matrix().getMatrix(
+      props.cluster?.clusterName,
+      Object.assign(params, {
+        query: NODE_MEMORY_USAGE_PROMQL.replaceAll('$1', node.value.name),
+      }),
+    );
+    if (data) memory.value = data;
+  };
+
+  const network = ref([]);
+  const nodeNetworkUsage = async (): Promise<void> => {
+    const data1 = await new Matrix().getMatrix(
+      props.cluster?.clusterName,
+      Object.assign(params, {
+        query: NODE_NETWORK_IN_PROMQL.replaceAll('$1', node.value.name),
+      }),
+    );
+    if (data1?.length > 0) data1[0].metric['name'] = i18nLocal.t('tip.in_traffic').toString();
+    const data2 = await new Matrix().getMatrix(
+      props.cluster?.clusterName,
+      Object.assign(params, {
+        query: NODE_NETWORK_OUT_PROMQL.replaceAll('$1', node.value.name),
+      }),
+    );
+    if (data2?.length > 0) data2[0].metric['name'] = i18nLocal.t('tip.out_traffic').toString();
+    let data = [];
+    if (data1) data = data.concat(data1);
+    if (data2) data = data.concat(data2);
+    network.value = data;
+  };
+
+  const disk = ref([]);
+  const nodeDiskSize = async (): Promise<void> => {
+    const data = await new Matrix().getMatrix(
+      props.cluster?.clusterName,
+      Object.assign(params, {
+        query: NODE_DISK_AVAILABLE_SIZE_PROMQL.replaceAll('$1', node.value.name),
+      }),
+    );
+    if (data) disk.value = data;
+  };
+
+  const diskiops = ref([]);
+  const nodeDiskIOPS = async (): Promise<void> => {
+    const data1 = await new Matrix().getMatrix(
+      props.cluster?.clusterName,
+      Object.assign(params, {
+        query: NODE_DISK_WRITE_IOPS_PROMQL.replaceAll('$1', node.value.name),
+      }),
+    );
+    if (data1?.length > 0) data1[0].metric['name'] = i18nLocal.t('tip.write_iops').toString();
+    const data2 = await new Matrix().getMatrix(
+      props.cluster?.clusterName,
+      Object.assign(params, {
+        query: NODE_DISK_READ_IOPS_PROMQL.replaceAll('$1', node.value.name),
+      }),
+    );
+    if (data2?.length > 0) data2[0].metric['name'] = i18nLocal.t('tip.read_iops').toString();
+    let data = [];
+    if (data1) data = data.concat(data1);
+    if (data2) data = data.concat(data2);
+    diskiops.value = data;
   };
 </script>

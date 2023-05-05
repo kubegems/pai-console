@@ -20,81 +20,153 @@
     <BaseRegionHeader />
     <BaseBreadcrumb />
 
-    <v-row class="mt-3">
-      <v-col v-for="(item, index) in pagination.items" :key="index" class="pt-0" cols="3">
-        <v-hover #default="{ hover }">
-          <v-card class="mx-auto" :elevation="hover ? 5 : 0" flat height="100%">
-            <v-list-item three-line>
-              <v-list-item-avatar class="primary--text" size="80" tile>
-                <BaseLogo :icon-name="item.Vendor" :width="70" />
-              </v-list-item-avatar>
-              <v-list-item-content>
-                <v-list-item-title class="text-h6 mb-1" />
-                <v-list-item-subtitle>
-                  <span class="text-body-2"> {{ $t('table.kubernetes_version') }} : </span>
-                  {{ item.Version === '' ? '-' : item.Version }}
-                </v-list-item-subtitle>
-                <v-list-item-subtitle>
-                  <span class="text-body-2"> APIServer : </span>
-                  {{ item.APIServer === '' ? '-' : item.APIServer }}
-                </v-list-item-subtitle>
-              </v-list-item-content>
-            </v-list-item>
+    <div id="model__set" class="card" :style="{ height: `${height}px`, overflowY: 'auto' }">
+      <v-row v-scroll:#model__set="_.debounce(scrolled, 50)" class="mt-0">
+        <v-col v-for="(item, index) in pagination.items" :key="index" class="pt-0" cols="3">
+          <v-hover #default="{ hover }">
+            <v-card class="mx-auto pa-3" :elevation="hover ? 5 : 0" flat height="100%">
+              <v-menu left>
+                <template #activator="{ on }">
+                  <v-btn class="float-right" icon>
+                    <v-icon color="primary" small v-on="on"> mdi-cog </v-icon>
+                  </v-btn>
+                </template>
+                <v-card>
+                  <v-card-text class="pa-2">
+                    <v-flex>
+                      <v-btn color="primary" small text @click="editModelset(item)">
+                        {{ i18n.t('operate.edit') }}
+                      </v-btn>
+                    </v-flex>
+                    <v-flex>
+                      <v-btn color="error" small text @click="removeModelset(item)">
+                        {{ i18n.t('operate.delete') }}
+                      </v-btn>
+                    </v-flex>
+                  </v-card-text>
+                </v-card>
+              </v-menu>
+              <div class="text-h6 primary--text">
+                <div class="float-left">
+                  <BaseLogo icon-name="kubegems" :ml="0" :mt="1" :width="22" />
+                </div>
+                <div class="float-left ml-1">
+                  {{ item.name }}
+                </div>
+                <div class="kubegems__clear-float" />
+              </div>
+              <div class="mb-2 text-caption">
+                {{ moment(item.updatedAt).format('YYYY-MM-DD HH:mm:ss') }} By {{ item.creator }}
+              </div>
 
-            <v-card-actions>
-              <v-spacer />
-            </v-card-actions>
-          </v-card>
-        </v-hover>
-      </v-col>
-      <v-col class="pt-0" cols="3">
-        <v-card class="kubegems__full-height" flat min-height="168">
-          <v-card-text class="pa-0 kubegems__full-height">
-            <v-list-item class="kubegems__full-height" three-line>
-              <v-list-item-content>
-                <v-btn block class="text-h6" color="primary" text @click="registModel">
-                  <v-icon left>mdi-plus-box</v-icon>
-                  {{ i18nLocal.t('operate.register_c', [i18nLocal.t('resource.model')]) }}
+              <v-divider />
+              <v-list-item class="px-0" three-line>
+                <v-list-item-avatar class="primary--text" size="80" tile>
+                  <BaseLogo icon-name="text" :width="70" />
+                </v-list-item-avatar>
+                <v-list-item-content class="card__content">
+                  {{ item.description }}
+                </v-list-item-content>
+              </v-list-item>
+
+              <v-card-actions>
+                <v-list-item-subtitle class="text-body-2 text--lighten-4 card__desc">
+                  <v-icon color="orange" small>mdi-file-settings</v-icon>
+                  {{ item.capacity }}
+                  <span class="mx-2" />
+                </v-list-item-subtitle>
+                <v-spacer />
+                <v-spacer />
+                <v-btn color="primary" icon small @click="publishModel(item)">
+                  <v-icon small>mdi-publish</v-icon>
                 </v-btn>
-              </v-list-item-content>
-            </v-list-item>
-          </v-card-text>
-        </v-card>
-      </v-col>
-    </v-row>
+              </v-card-actions>
+            </v-card>
+          </v-hover>
+        </v-col>
+        <v-col class="pt-0" cols="3">
+          <v-card class="kubegems__full-height" flat min-height="240">
+            <v-card-text class="pa-0 kubegems__full-height">
+              <v-list-item class="kubegems__full-height" three-line>
+                <v-list-item-content>
+                  <v-btn block class="text-h6" color="primary" text @click="registModel">
+                    <v-icon left>mdi-plus-box</v-icon>
+                    {{ i18nLocal.t('operate.register_c', [i18nLocal.t('resource.model')]) }}
+                  </v-btn>
+                </v-list-item-content>
+              </v-list-item>
+            </v-card-text>
+          </v-card>
+        </v-col>
+      </v-row>
 
-    <ModelForm ref="model" @refresh="getModelsetList" />
+      <div v-if="state.loading" class="my-3 py-2 text-center card__scroll__loading">
+        <BaseDropProgress :progress="config.layout.PLATFORM" />
+      </div>
+
+      <v-btn
+        v-if="offsetTop"
+        bottom
+        class="card__top"
+        color="primary"
+        direction="left"
+        fab
+        fixed
+        right
+        transition="slide-x-reverse-transition"
+        @click="goToTop"
+      >
+        <v-icon>mdi-chevron-double-up</v-icon>
+      </v-btn>
+    </div>
+
+    <ModelForm ref="modelset" @refresh="getModelsetList" />
     <Publish ref="publish" />
   </v-container>
 </template>
 
 <script lang="ts" setup>
+  import { convertResponse2Pagination } from '@kubegems/api/utils';
+  import { useGlobalI18n } from '@kubegems/extension/i18n';
   import { useStore } from '@kubegems/extension/store';
-  import { onMounted, reactive, ref } from 'vue';
+  import _ from 'lodash';
+  import moment from 'moment';
+  import { ComputedRef, computed, onMounted, reactive, ref } from 'vue';
 
   import { Modelset } from '../../api/modelset';
+  import config from '../../config.json';
   import { usePreCheck } from '../../hooks/precheck';
   import ModelForm from './components/ModelForm.vue';
   import Publish from './components/Publish.vue';
   import { useI18n } from './i18n';
 
   const i18nLocal = useI18n();
+  const i18n = useGlobalI18n();
   const store = useStore();
+
+  const height: ComputedRef<number> = computed(() => {
+    return parseInt(((window.innerHeight - 208) / store.state.Scale).toString());
+  });
 
   let pagination: Pagination<Modelset> = reactive<Pagination<Modelset>>({
     page: 1,
-    size: 10,
+    size: 28,
     pageCount: 0,
     items: [],
     search: '',
   });
 
-  const getModelsetList = async (params: KubePaginationRequest = pagination): Promise<void> => {
+  const getModelsetList = async (params: KubePaginationRequest = pagination, append = false): Promise<void> => {
     const data = await new Modelset({
       tenant: store.getters.Tenant().TenantName,
       region: store.getters.Region().RegionName,
-    }).getModelsetList({ page: params.page, size: params.size });
-    pagination = Object.assign(pagination, data);
+    }).getModelsetList({ page: params.page, size: params.size, noprocessing: append });
+
+    if (append) {
+      pagination.items = pagination.items.concat(convertResponse2Pagination(data).items);
+    } else {
+      pagination = Object.assign(pagination, convertResponse2Pagination(data));
+    }
   };
 
   onMounted(() => {
@@ -102,13 +174,103 @@
     getModelsetList();
   });
 
-  const model = ref(null);
+  const modelset = ref(null);
   const registModel = (): void => {
-    model.value.open();
+    modelset.value.open();
+  };
+
+  const editModelset = (item: Modelset): void => {
+    modelset.value.init(item);
+    modelset.value.open();
+  };
+
+  const removeModelset = (item: Modelset): void => {
+    store.commit('SET_CONFIRM', {
+      title: i18n.t('operate.delete_c', [i18nLocal.t('resource.model')]),
+      content: {
+        text: `${i18n.t('operate.delete_c', [i18nLocal.t('resource.model')])} ${item.name}`,
+        type: 'delete',
+        name: item.name,
+      },
+      param: { item },
+      doFunc: async (param) => {
+        if (param.item.name.length > 0) {
+          await new Modelset(param.item).deleteModelset();
+          getModelsetList();
+        }
+      },
+    });
+  };
+
+  const offsetTop = ref<number>(0);
+  const state = reactive({
+    loading: false,
+  });
+  const scrolled = async (e): Promise<void> => {
+    offsetTop.value = e.target.scrollTop;
+    if (e.target.scrollTop + document.getElementById('model__set').clientHeight >= e.target.scrollHeight - 1) {
+      pagination.page += 1;
+      if (pagination.pageCount < pagination.page) return;
+      state.loading = true;
+      await getModelsetList(pagination, true);
+      state.loading = false;
+    }
+  };
+
+  const goToTop = () => {
+    const container = document.getElementById('model__set');
+    container.scrollTo({
+      top: 0,
+      behavior: 'smooth',
+    });
   };
 
   const publish = ref(null);
-  const publishModel = (): void => {
+  const publishModel = (item: Modelset): void => {
     publish.value.open();
   };
 </script>
+
+<style lang="scss" scoped>
+  .card {
+    position: relative;
+
+    &__title {
+      word-break: break-word;
+      white-space: break-spaces;
+      font-weight: bold;
+      min-height: 38px;
+      max-height: 57px;
+    }
+
+    &__top {
+      bottom: 75px;
+      right: 20px;
+      z-index: 15;
+      height: 45px;
+      width: 45px;
+      border-radius: 45px;
+    }
+
+    &__scroll {
+      &__loading {
+        position: relative;
+        height: 70px;
+      }
+    }
+
+    &__desc {
+      line-height: 24px;
+    }
+
+    &__content {
+      max-height: 110px;
+      overflow: auto;
+      white-space: normal;
+      word-break: break-word;
+      font-size: 15px;
+      color: rgba(0, 0, 0, 0.6);
+      line-height: 20px;
+    }
+  }
+</style>

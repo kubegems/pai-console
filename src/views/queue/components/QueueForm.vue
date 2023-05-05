@@ -20,7 +20,7 @@
     v-model="state.dialog"
     icon="mdi-human-queue"
     :title="i18n.t('operate.add_c', [i18n.t('resource.queue')])"
-    :width="800"
+    :width="1000"
     @reset="reset"
   >
     <template #content>

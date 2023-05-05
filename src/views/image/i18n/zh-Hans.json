@@ -20,5 +20,8 @@
     "framework": "框架",
     "python_version": "Python版本",
     "model_info": "模型信息"
+  },
+  "ruler": {
+    "lt_length": "格式错误(小于{0}字符)"
   }
 }

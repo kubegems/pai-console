@@ -39,6 +39,7 @@
                 :items="clusterItems"
                 :label="i18nLocal.t('tip.cluster')"
                 :no-data-text="i18n.t('data.no_data')"
+                :readonly="state.edit"
                 :rules="objRules.clusterName"
               >
                 <template #selection="{ item }">
@@ -87,6 +88,7 @@
   const state = reactive({
     dialog: false,
     valid: false,
+    edit: false,
   });
 
   const obj = ref<Region>(new Region());
@@ -104,8 +106,13 @@
       return { text: d.ClusterName, value: d.ClusterName };
     });
   };
+  const init = async (item: Region): Promise<void> => {
+    state.edit = true;
+    obj.value = await new Region(item).getRegion();
+  };
   defineExpose({
     open,
+    init,
   });
 
   const form = ref(null);
@@ -121,6 +128,7 @@
   const reset = (): void => {
     state.dialog = false;
     form.value.resetValidation();
+    state.edit = false;
     obj.value = new Region();
   };
 </script>

@@ -17,6 +17,7 @@
  */
 import axios from 'axios';
 
+import { Base } from './base';
 import { Tenant } from './tenant';
 
 interface TenantInRegion {
@@ -34,21 +35,48 @@ class UsageStatus {
   status: string;
   total = 0;
   used = 0;
+  [others: string]: any;
 }
 
-class NodeSummary {
+class CpuInfo {
+  constructor(info?: { [key: string]: any }) {
+    Object.assign(this, info);
+  }
+
+  family: string;
+  name: string;
+  [others: string]: any;
+}
+
+class GpuInfo {
+  constructor(info?: { [key: string]: any }) {
+    Object.assign(this, info);
+  }
+
+  accelerator: string;
+  cores = 0;
+  memory = 0;
+  name: string;
+  [others: string]: any;
+}
+
+export class NodeSummary {
   constructor(node?: { [key: string]: any }) {
     Object.assign(this, node);
   }
 
   accelerator: string;
-  hostName: string;
+  name: string;
   phase: string;
   usage: UsageStatus[];
+  cpus: CpuInfo[];
+  gpus: GpuInfo[];
+  [others: string]: any;
 }
 
-export class Region implements TenantInRegion {
+export class Region extends Base implements TenantInRegion {
   constructor(region?: { [key: string]: any }) {
+    super();
     Object.assign(this, region);
   }
 
@@ -56,11 +84,6 @@ export class Region implements TenantInRegion {
   gpuCount = 0;
   kubernetesVersion: string;
   nodes: NodeSummary[];
-  createdAt: Date;
-  creator: string;
-  description: string;
-  name: string;
-  updatedAt: Date;
   [others: string]: any;
 
   public async getRegionList(params: KubeRequest = {}): Promise<Region[]> {

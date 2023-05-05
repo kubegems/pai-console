@@ -47,6 +47,9 @@
               <v-btn color="primary" small text @click="toClusterDetail(item)">
                 {{ i18n.t('operate.detail') }}
               </v-btn>
+              <v-btn color="primary" small text @click="editCluster(item)">
+                {{ i18n.t('operate.edit') }}
+              </v-btn>
               <v-btn color="error" small text @click="removeCluster(item)"> {{ i18n.t('operate.delete') }} </v-btn>
             </v-card-actions>
           </v-card>
@@ -111,6 +114,11 @@
         name: item.name,
       },
     });
+  };
+
+  const editCluster = (item: Region) => {
+    region.value.init(item);
+    region.value.open();
   };
 
   const removeCluster = (item: Region): void => {

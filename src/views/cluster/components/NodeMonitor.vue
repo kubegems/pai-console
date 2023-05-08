@@ -116,7 +116,6 @@
 
 <script lang="ts" setup>
   import { Matrix } from '@kubegems/api/typed/prometheus';
-  import { useParams } from '@kubegems/extension/router';
   import { useStore } from '@kubegems/extension/store';
   import {
     NODE_CPU_USAGE_PROMQL,
@@ -141,7 +140,6 @@
   import { useI18n } from '../i18n';
 
   const i18nLocal = useI18n();
-  const routeParams = useParams();
   const store = useStore();
 
   const props = withDefaults(
@@ -149,7 +147,7 @@
       cluster: Region;
     }>(),
     {
-      cluster: undefined,
+      cluster: void 0,
     },
   );
 

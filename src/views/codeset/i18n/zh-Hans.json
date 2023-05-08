@@ -17,9 +17,11 @@
     "mount_conf": "挂载配置",
     "branch": "Git分支",
     "use_commit": "使用commit号",
-    "commit": "Git Commit号"
+    "commit": "Git Commit号",
+    "code_capacity": "代码容量"
   },
   "ruler": {
-    "lt_length": "格式错误(小于{0}字符)"
+    "lt_length": "格式错误(小于{0}字符)",
+    "gt_zero": "格式错误(正数)"
   }
 }

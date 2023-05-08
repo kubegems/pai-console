@@ -69,7 +69,7 @@
       statistics?: any;
     }>(),
     {
-      statistics: undefined,
+      statistics: void 0,
     },
   );
 </script>

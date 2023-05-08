@@ -65,7 +65,7 @@
                 </v-list-item-content>
               </v-list-item>
 
-              <v-card-actions>
+              <v-card-actions class="px-0">
                 <v-list-item-subtitle class="text-body-2 text--lighten-4 card__desc">
                   <v-icon color="orange" small>mdi-source-branch</v-icon>
                   {{ item.extra ? item.extra.revision : '' }}
@@ -78,7 +78,7 @@
           </v-hover>
         </v-col>
         <v-col class="pt-0" cols="3">
-          <v-card class="kubegems__full-height" flat min-height="228">
+          <v-card class="kubegems__full-height" flat min-height="248">
             <v-card-text class="pa-0 kubegems__full-height">
               <v-list-item class="kubegems__full-height" three-line>
                 <v-list-item-content>
@@ -254,13 +254,13 @@
     }
 
     &__content {
-      max-height: 90px;
+      max-height: 82px;
       overflow: auto;
       white-space: normal;
       word-break: break-word;
       font-size: 15px;
       color: rgba(0, 0, 0, 0.6);
-      line-height: 20px;
+      line-height: 22px;
     }
   }
 </style>

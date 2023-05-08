@@ -72,18 +72,20 @@
               <v-divider />
               <v-list-item class="px-0" three-line>
                 <v-list-item-avatar class="primary--text" size="80" tile>
-                  <BaseLogo icon-name="text" :width="70" />
+                  <BaseLogo :icon-name="item.labels[PAI_DATASET_CATALOG_KEY] || 'mdi:collage'" :width="70" />
                 </v-list-item-avatar>
                 <v-list-item-content class="card__content">
                   {{ item.description }}
                 </v-list-item-content>
               </v-list-item>
 
-              <v-card-actions>
+              <v-card-actions class="px-0">
                 <v-list-item-subtitle class="text-body-2 text--lighten-4 card__desc">
                   <v-icon color="orange" small>mdi-file-settings</v-icon>
                   {{ item.capacity }}
-                  <span class="mx-2" />
+                  <v-btn color="primary" icon small>
+                    <v-icon small>mdi-folder-open</v-icon>
+                  </v-btn>
                 </v-list-item-subtitle>
                 <v-spacer />
                 <v-spacer />
@@ -92,7 +94,7 @@
           </v-hover>
         </v-col>
         <v-col class="pt-0" cols="3">
-          <v-card class="kubegems__full-height" flat min-height="240">
+          <v-card class="kubegems__full-height" flat min-height="244">
             <v-card-text class="pa-0 kubegems__full-height">
               <v-list-item class="kubegems__full-height" three-line>
                 <v-list-item-content>
@@ -135,6 +137,7 @@
   import { convertResponse2Pagination } from '@kubegems/api/utils';
   import { useGlobalI18n } from '@kubegems/extension/i18n';
   import { useStore } from '@kubegems/extension/store';
+  import { PAI_DATASET_CATALOG_KEY } from '@kubegems/libs/constants/label';
   import _ from 'lodash';
   import moment from 'moment';
   import { ComputedRef, computed, onMounted, reactive, ref } from 'vue';
@@ -155,11 +158,12 @@
 
   const tab = ref(0);
   const tabItems = [
-    { text: i18nLocal.t('tab.text'), value: '', tab: 'text' },
-    { text: i18nLocal.t('tab.img'), value: '', tab: 'image' },
-    { text: i18nLocal.t('tab.audio'), value: '', tab: 'audio' },
-    { text: i18nLocal.t('tab.video'), value: '', tab: 'video' },
-    { text: i18nLocal.t('tab.common'), value: '', tab: 'mdi:collage' },
+    { text: i18nLocal.t('tab.all'), value: 'all', tab: 'mdi:all-inclusive' },
+    { text: i18nLocal.t('tab.text'), value: 'text', tab: 'text' },
+    { text: i18nLocal.t('tab.img'), value: 'image', tab: 'image' },
+    { text: i18nLocal.t('tab.audio'), value: 'audio', tab: 'audio' },
+    { text: i18nLocal.t('tab.video'), value: 'video', tab: 'video' },
+    { text: i18nLocal.t('tab.common'), value: 'generic', tab: 'mdi:collage' },
   ];
 
   let pagination: Pagination<Dataset> = reactive<Pagination<Dataset>>({
@@ -273,13 +277,13 @@
     }
 
     &__content {
-      max-height: 110px;
+      max-height: 105px;
       overflow: auto;
       white-space: normal;
       word-break: break-word;
       font-size: 15px;
       color: rgba(0, 0, 0, 0.6);
-      line-height: 20px;
+      line-height: 22px;
     }
   }
 </style>

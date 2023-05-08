@@ -121,9 +121,9 @@
   const reload: reloadHandler = inject('reload') as reloadHandler;
   const state = reactive<any>({
     menu: false,
-    search: undefined,
+    search: void 0,
     width: 220,
-    region: undefined,
+    region: void 0,
     loading: false,
   });
 

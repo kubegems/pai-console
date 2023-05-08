@@ -36,6 +36,16 @@
                 :rules="objRules.name"
               />
             </v-col>
+            <v-col cols="6">
+              <v-text-field
+                v-model.number="capacity"
+                :label="i18nLocal.t('tip.code_capacity')"
+                required
+                :rules="objRules.capacity"
+                suffix="Gi"
+                type="number"
+              />
+            </v-col>
             <v-col cols="12">
               <v-textarea
                 v-model="obj.description"
@@ -79,18 +89,13 @@
             </v-col>
           </v-row>
           <v-row>
-            <!-- <v-col cols="12">
-              <v-switch v-model="useCommit" hide-details :label="i18nLocal.t('tip.use_commit')" />
-            </v-col> -->
             <v-col cols="6">
               <v-text-field
-                v-if="useCommit"
                 v-model="obj.extra.revision"
                 :label="i18nLocal.t('tip.commit')"
                 required
                 :rules="objRules.revision"
               />
-              <v-text-field v-else v-model="obj.extra.revision" label="Revision" required :rules="objRules.revision" />
             </v-col>
           </v-row>
         </v-card-text>
@@ -123,8 +128,7 @@
     edit: false,
   });
 
-  const useCommit = ref(false);
-
+  const capacity = ref<number>(void 0);
   const obj = ref<Codeset>(new Codeset());
   const objRules = {
     name: [required, (v) => (v && v.length > 3) || i18nLocal.t('ruler.lt_length', [3])],
@@ -132,7 +136,8 @@
     repo: [required],
     username: [required],
     password: [required],
-    revision: [required],
+    revision: [],
+    capacity: [required, (v) => parseFloat(v) > 0 || i18nLocal.t('ruler.gt_zero')],
   };
 
   const reset = (): void => {
@@ -149,6 +154,7 @@
     state.edit = true;
     const data = await new Codeset(item).getCodeset();
     obj.value = data;
+    capacity.value = parseFloat(obj.value.capacity.replace('Gi', ''));
   };
   defineExpose({
     open,
@@ -161,6 +167,7 @@
     if (form.value.validate(true)) {
       obj.value.region = store.getters.Region().RegionName;
       obj.value.tenant = store.getters.Tenant().TenantName;
+      obj.value.capacity = `${capacity.value}Gi`;
       if (state.edit) {
         await new Codeset(obj.value).updateCodeset();
       } else {

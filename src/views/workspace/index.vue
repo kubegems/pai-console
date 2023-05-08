@@ -1,0 +1,258 @@
+<!--
+ * kubegems-pai
+ * Copyright (C) 2023  kubegems.io
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
+-->
+<template>
+  <v-container fluid>
+    <BaseRegionHeader />
+    <BaseBreadcrumb />
+
+    <div id="workspace__set" class="card" :style="{ height: `${height}px`, overflowY: 'auto' }">
+      <v-row v-scroll:#workspace__set="_.debounce(scrolled, 50)" class="mt-0">
+        <v-col v-for="(item, index) in pagination.items" :key="index" class="pt-0" cols="3">
+          <v-hover #default="{ hover }">
+            <v-card class="mx-auto pa-3" :elevation="hover ? 5 : 0" flat height="100%">
+              <v-menu left>
+                <template #activator="{ on }">
+                  <v-btn class="float-right" icon>
+                    <v-icon color="primary" small v-on="on"> mdi-cog </v-icon>
+                  </v-btn>
+                </template>
+                <v-card>
+                  <v-card-text class="pa-2">
+                    <v-flex>
+                      <v-btn color="primary" small text @click="editWorkspaceset(item)">
+                        {{ i18n.t('operate.edit') }}
+                      </v-btn>
+                    </v-flex>
+                    <v-flex>
+                      <v-btn color="error" small text @click="removeWorkspaceset(item)">
+                        {{ i18n.t('operate.delete') }}
+                      </v-btn>
+                    </v-flex>
+                  </v-card-text>
+                </v-card>
+              </v-menu>
+              <div class="text-h6 primary--text">
+                {{ item.name }}
+              </div>
+              <div class="mb-2 text-caption">
+                {{ moment(item.updatedAt).format('YYYY-MM-DD HH:mm:ss') }} By {{ item.creator }}
+              </div>
+              <v-divider />
+              <v-list-item class="px-0" three-line>
+                <v-list-item-avatar class="primary--text mb-0" size="80" tile>
+                  <BaseLogo icon-name="mdi:git" :width="70" />
+                </v-list-item-avatar>
+                <v-list-item-content class="card__content">
+                  {{ item.description }}
+                </v-list-item-content>
+              </v-list-item>
+
+              <v-card-actions class="px-0">
+                <v-spacer />
+                <v-spacer />
+              </v-card-actions>
+            </v-card>
+          </v-hover>
+        </v-col>
+        <v-col class="pt-0" cols="3">
+          <v-card class="kubegems__full-height" flat min-height="248">
+            <v-card-text class="pa-0 kubegems__full-height">
+              <v-list-item class="kubegems__full-height" three-line>
+                <v-list-item-content>
+                  <v-btn block class="text-h6" color="primary" text @click="createWorkspaceset">
+                    <v-icon left>mdi-plus-box</v-icon>
+                    {{ i18n.t('operate.add_c', [i18nLocal.t('resource.workspace')]) }}
+                  </v-btn>
+                </v-list-item-content>
+              </v-list-item>
+            </v-card-text>
+          </v-card>
+        </v-col>
+      </v-row>
+
+      <div v-if="state.loading" class="my-3 py-2 text-center card__scroll__loading">
+        <BaseDropProgress :progress="config.layout.PLATFORM" />
+      </div>
+
+      <v-btn
+        v-if="offsetTop"
+        bottom
+        class="card__top"
+        color="primary"
+        direction="left"
+        fab
+        fixed
+        right
+        transition="slide-x-reverse-transition"
+        @click="goToTop"
+      >
+        <v-icon>mdi-chevron-double-up</v-icon>
+      </v-btn>
+    </div>
+
+    <WorkspaceForm ref="workspaceset" @refresh="getWorkspacesetList" />
+  </v-container>
+</template>
+
+<script lang="ts" setup>
+  import { convertResponse2Pagination } from '@kubegems/api/utils';
+  import { useGlobalI18n } from '@kubegems/extension/i18n';
+  import { useStore } from '@kubegems/extension/store';
+  import _ from 'lodash';
+  import moment from 'moment';
+  import { ComputedRef, computed, onMounted, reactive, ref } from 'vue';
+
+  import { Workspaceset } from '../../api/workspace';
+  import config from '../../config.json';
+  import { usePreCheck } from '../../hooks/precheck';
+  import WorkspaceForm from './components/WorkspaceForm.vue';
+  import { useI18n } from './i18n';
+
+  const i18nLocal = useI18n();
+  const i18n = useGlobalI18n();
+  const store = useStore();
+
+  const height: ComputedRef<number> = computed(() => {
+    return parseInt(((window.innerHeight - 208) / store.state.Scale).toString());
+  });
+
+  let pagination: Pagination<Workspaceset> = reactive<Pagination<Workspaceset>>({
+    page: 1,
+    size: 28,
+    pageCount: 0,
+    items: [],
+    search: '',
+  });
+
+  const getWorkspacesetList = async (params: KubePaginationRequest = pagination, append = false): Promise<void> => {
+    const data = await new Workspaceset({
+      region: store.getters.Region().RegionName,
+      tenant: store.getters.Tenant().TenantName,
+    }).getWorkspacesetList({
+      page: params.page,
+      size: params.size,
+      noprocessing: append,
+    });
+
+    if (append) {
+      pagination.items = pagination.items.concat(convertResponse2Pagination(data).items);
+    } else {
+      pagination = Object.assign(pagination, convertResponse2Pagination(data));
+    }
+  };
+
+  onMounted(() => {
+    if (!usePreCheck()) return;
+    getWorkspacesetList();
+  });
+
+  const workspaceset = ref<any>(null);
+  const createWorkspaceset = (): void => {
+    workspaceset.value.open();
+  };
+
+  const editWorkspaceset = (item: Workspaceset): void => {
+    workspaceset.value.init(item);
+    workspaceset.value.open();
+  };
+
+  const removeWorkspaceset = (item: Workspaceset): void => {
+    store.commit('SET_CONFIRM', {
+      title: i18n.t('operate.delete_c', [i18nLocal.t('resource.workspace')]),
+      content: {
+        text: `${i18n.t('operate.delete_c', [i18nLocal.t('resource.workspace')])} ${item.name}`,
+        type: 'delete',
+        name: item.name,
+      },
+      param: { item },
+      doFunc: async (param) => {
+        if (param.item.name.length > 0) {
+          await new Workspaceset(param.item).deleteWorkspaceset();
+          getWorkspacesetList();
+        }
+      },
+    });
+  };
+
+  const offsetTop = ref<number>(0);
+  const state = reactive({
+    loading: false,
+  });
+  const scrolled = async (e): Promise<void> => {
+    offsetTop.value = e.target.scrollTop;
+    if (e.target.scrollTop + document.getElementById('workspace__set').clientHeight >= e.target.scrollHeight - 1) {
+      pagination.page += 1;
+      if (pagination.pageCount < pagination.page) return;
+      state.loading = true;
+      await getWorkspacesetList(pagination, true);
+      state.loading = false;
+    }
+  };
+
+  const goToTop = () => {
+    const container = document.getElementById('workspace__set');
+    container.scrollTo({
+      top: 0,
+      behavior: 'smooth',
+    });
+  };
+</script>
+
+<style lang="scss" scoped>
+  .card {
+    position: relative;
+
+    &__title {
+      word-break: break-word;
+      white-space: break-spaces;
+      font-weight: bold;
+      min-height: 38px;
+      max-height: 57px;
+    }
+
+    &__top {
+      bottom: 75px;
+      right: 20px;
+      z-index: 15;
+      height: 45px;
+      width: 45px;
+      border-radius: 45px;
+    }
+
+    &__scroll {
+      &__loading {
+        position: relative;
+        height: 70px;
+      }
+    }
+
+    &__desc {
+      line-height: 24px;
+    }
+
+    &__content {
+      max-height: 82px;
+      overflow: auto;
+      white-space: normal;
+      word-break: break-word;
+      font-size: 15px;
+      color: rgba(0, 0, 0, 0.6);
+      line-height: 22px;
+    }
+  }
+</style>

@@ -17,9 +17,9 @@
 -->
 <template>
   <v-form ref="form" v-model="state.valid" lazy-validation @submit.prevent>
-    <BaseSubTitle :title="i18nLocal.t('tip.instance_conf')" />
+    <BaseSubTitle :title="i18nLocal.t('tip.task_conf')" />
 
-    <v-tabs v-model="tab" class="px-2 rounded-t mt-2 mb-3" height="28" @change="sss">
+    <v-tabs v-model="tab" class="px-2 rounded-t mt-2 mb-3" height="28">
       <v-tab v-for="(item, index) in tabItems" :key="item.value">
         {{ item.text }}
         <v-icon v-if="index > 0" right small @click="removeRole(index)">mdi-close-circle</v-icon>
@@ -62,7 +62,7 @@
     <BaseSubTitle :title="i18nLocal.t('tip.image_conf')" />
     <v-card-text class="pa-2">
       <v-row>
-        <v-col v-for="item in imageSourceItems" :key="item.value" cols="6">
+        <v-col v-for="item in imageSourceItems" :key="item.value" cols="4">
           <v-hover #default="{ hover }">
             <v-card class="kubegems__pointer image image__pos" :elevation="hover ? 2 : 0" flat>
               <v-list-item three-line>
@@ -118,85 +118,7 @@
 
     <BaseSubTitle :title="i18nLocal.t('tip.data_conf')" />
     <v-card-text class="pa-2">
-      <v-row>
-        <v-col class="pb-0" cols="4">
-          <v-autocomplete
-            v-model="obj.config.roles[tab].volumeMountSets[0].name"
-            color="primary"
-            hide-selected
-            :items="datasetItems"
-            :label="i18nLocal.t('tip.dataset')"
-            :no-data-text="i18n.t('data.no_data')"
-            :rules="roleItemsRules[tab].dataset"
-          >
-            <template #selection="{ item }">
-              <v-chip color="primary" small>
-                {{ item.text }}
-              </v-chip>
-            </template>
-          </v-autocomplete>
-        </v-col>
-        <v-col class="pb-0" cols="8">
-          <v-text-field
-            v-model="obj.config.roles[tab].volumeMountSets[0].targetPath"
-            :label="i18nLocal.t('tip.mount')"
-            required
-            :rules="roleItemsRules[tab].datasetMount"
-          />
-        </v-col>
-
-        <v-col class="pb-0" cols="4">
-          <v-autocomplete
-            v-model="obj.config.roles[tab].volumeMountSets[1].name"
-            color="primary"
-            hide-selected
-            :items="modelsetItems"
-            :label="i18nLocal.t('tip.codeset')"
-            :no-data-text="i18n.t('data.no_data')"
-            :rules="roleItemsRules[tab].modelset"
-          >
-            <template #selection="{ item }">
-              <v-chip color="primary" small>
-                {{ item.text }}
-              </v-chip>
-            </template>
-          </v-autocomplete>
-        </v-col>
-        <v-col class="pb-0" cols="8">
-          <v-text-field
-            v-model="obj.config.roles[tab].volumeMountSets[1].targetPath"
-            :label="i18nLocal.t('tip.mount')"
-            required
-            :rules="roleItemsRules[tab].modelsetMount"
-          />
-        </v-col>
-
-        <v-col class="pb-0" cols="4">
-          <v-autocomplete
-            v-model="obj.config.roles[tab].volumeMountSets[2].name"
-            color="primary"
-            hide-selected
-            :items="codesetItems"
-            :label="i18nLocal.t('tip.model')"
-            :no-data-text="i18n.t('data.no_data')"
-            :rules="roleItemsRules[tab].codeset"
-          >
-            <template #selection="{ item }">
-              <v-chip color="primary" small>
-                {{ item.text }}
-              </v-chip>
-            </template>
-          </v-autocomplete>
-        </v-col>
-        <v-col class="pb-0" cols="8">
-          <v-text-field
-            v-model="obj.config.roles[tab].volumeMountSets[2].targetPath"
-            :label="i18nLocal.t('tip.mount')"
-            required
-            :rules="roleItemsRules[tab].codesetMount"
-          />
-        </v-col>
-      </v-row>
+      <SetMount v-model="obj.config.roles[tab].volumeMountSets" />
     </v-card-text>
 
     <BaseSubTitle :title="i18nLocal.t('tip.command')" />
@@ -218,14 +140,12 @@
   import { deepCopy } from '@kubegems/libs/utils/helpers';
   import { onMounted, reactive, ref } from 'vue';
 
-  import { Codeset } from '../../../../api/codeset';
-  import { Dataset } from '../../../../api/dataset';
   import { Image } from '../../../../api/image';
   import { Job, Role } from '../../../../api/job';
-  import { Modelset } from '../../../../api/modelset';
   import Command from '../../../components/Command.vue';
   import SpecTable from '../../../components/SpecTable.vue';
   import { useI18n } from '../../i18n';
+  import SetMount from '@/views/components/SetMount.vue';
 
   const i18n = useGlobalI18n();
   const i18nLocal = useI18n();
@@ -236,7 +156,7 @@
       job?: Job;
     }>(),
     {
-      job: undefined,
+      job: void 0,
     },
   );
 
@@ -248,7 +168,7 @@
   const tabItems = ref([{ text: 'master', value: 'master' }]);
 
   const imageSourceItems = [
-    { text: i18nLocal.t('tip.self_image'), value: 'self', icon: 'mdi-archive' },
+    { text: i18nLocal.t('tip.self_image'), value: 'self', icon: 'mdi-box-shadow' },
     // { text: i18nLocal.t('tip.opensource_image'), value: 'opensource', icon: 'mdi-folder-open' },
   ];
 
@@ -257,12 +177,6 @@
   const roleRule = {
     name: [required],
     replicas: [required],
-    dataset: [required],
-    datasetMount: [required],
-    modelset: [required],
-    modelsetMount: [required],
-    codeset: [required],
-    codesetMount: [required],
   };
   const roleItemsRules = ref([roleRule]);
 
@@ -287,10 +201,6 @@
     reset,
   });
 
-  const sss = () => {
-    console.log(obj.value.config.roles);
-  };
-
   const copyFromTask1 = (): void => {
     obj.value.config.roles.push(new Role(deepCopy(obj.value.config.roles[0])));
     obj.value.config.roles[obj.value.config.roles.length - 1].name = `worker${obj.value.config.roles.length - 1}`;
@@ -308,39 +218,6 @@
     roleItemsRules.value.splice(index, 1);
   };
 
-  const datasetItems = ref([]);
-  const getDataSetItems = async (): Promise<void> => {
-    const data = await new Dataset({
-      tenant: store.getters.Tenant().TenantName,
-      region: store.getters.Region().RegionName,
-    }).getDatasetList({ page: 1, size: 1000 });
-    datasetItems.value = convertResponse2List(data).map((d) => {
-      return { text: d.name, value: d.name };
-    });
-  };
-
-  const modelsetItems = ref([]);
-  const getModelSetItems = async (): Promise<void> => {
-    const data = await new Modelset({
-      tenant: store.getters.Tenant().TenantName,
-      region: store.getters.Region().RegionName,
-    }).getModelsetList({ page: 1, size: 1000 });
-    modelsetItems.value = convertResponse2List(data).map((d) => {
-      return { text: d.name, value: d.name };
-    });
-  };
-
-  const codesetItems = ref([]);
-  const getCodeSetItems = async (): Promise<void> => {
-    const data = await new Codeset({
-      tenant: store.getters.Tenant().TenantName,
-      region: store.getters.Region().RegionName,
-    }).getCodesetList({ page: 1, size: 1000 });
-    codesetItems.value = convertResponse2List(data).map((d) => {
-      return { text: d.name, value: d.name };
-    });
-  };
-
   const imageItems = ref([]);
   const getImageItems = async (): Promise<void> => {
     const data = await new Image({
@@ -353,9 +230,6 @@
 
   onMounted(() => {
     getImageItems();
-    getDataSetItems();
-    getModelSetItems();
-    getCodeSetItems();
   });
 </script>
 

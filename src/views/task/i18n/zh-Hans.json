@@ -81,7 +81,11 @@
     "instance_conf": "实例配置",
     "queue": "任务队列",
     "command": "启动命令",
-    "priority": "优先级"
+    "priority": "优先级",
+    "task_conf": "任务配置",
+    "run_time": "运行时长",
+    "cost_optz": "成本优化",
+    "period": "有效期"
   },
   "tab": {
     "task_info": "任务信息",

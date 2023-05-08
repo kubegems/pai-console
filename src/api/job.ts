@@ -50,18 +50,22 @@ export class Role {
   sku: { [key: string]: string } = {};
   volumeMountSets: MountSet[] = [
     new MountSet({
-      kind: '',
+      kind: 'dataset',
     }),
     new MountSet({
-      kind: '',
+      kind: 'modelset',
     }),
     new MountSet({
-      kind: '',
+      kind: 'codeset',
     }),
   ];
 }
 
-export class Job extends Base {
+interface Operator {
+  startJob(): Promise<Job>;
+}
+
+export class Job extends Base implements Operator {
   constructor(job?: { [key: string]: any }) {
     super();
     Object.assign(this, job);
@@ -110,5 +114,13 @@ export class Job extends Base {
 
   public async deleteJob(): Promise<void> {
     await axios.delete(`pai/tenants/${this.tenant}/regions/${this.region}/jobs/${this.name}`);
+  }
+
+  // operate
+  public async startJob(): Promise<Job> {
+    const data: { [key: string]: any } = await axios.post(
+      `pai/tenants/${this.tenant}/regions/${this.region}/jobs/${this.name}`,
+    );
+    return data as Job;
   }
 }

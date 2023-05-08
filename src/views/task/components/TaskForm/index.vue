@@ -28,7 +28,7 @@
     </template>
     <template #action>
       <v-btn
-        v-if="state.step === 3"
+        v-if="state.step === 2"
         class="float-right mx-2"
         color="primary"
         :loading="store.state.Circular"
@@ -69,7 +69,6 @@
   import BaseInfo from './BaseInfo.vue';
   import Confirm from './Confirm.vue';
   import InstanceConf from './InstanceConf.vue';
-  import TaskInfo from './TaskInfo.vue';
 
   const i18n = useGlobalI18n();
   const i18nLocal = useI18n();
@@ -78,11 +77,11 @@
   const state = reactive({
     dialog: false,
     step: 0,
-    totalStep: 4,
+    totalStep: 3,
     edit: false,
   });
 
-  let components = ref([BaseInfo, TaskInfo, InstanceConf, Confirm]);
+  let components = ref([BaseInfo, InstanceConf, Confirm]);
 
   const obj = ref<Job>(new Job());
 

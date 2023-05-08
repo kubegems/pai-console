@@ -54,10 +54,10 @@ axios.interceptors.request.use(
       new RegExp('undefined|//', 'g').test(config.url) ||
       (config.method.toLocaleLowerCase() === 'get' &&
         config.params &&
-        Object.values(config.params).indexOf(undefined) > -1) ||
+        Object.values(config.params).indexOf(void 0) > -1) ||
       (config.method.toLocaleLowerCase() in ['post', 'patch', 'put', 'delete'] &&
         config.data &&
-        Object.values(config.data).indexOf(undefined) > -1)
+        Object.values(config.data).indexOf(void 0) > -1)
     ) {
       console.log(config);
       store.commit('SET_SNACKBAR', {

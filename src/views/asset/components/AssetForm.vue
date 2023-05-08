@@ -20,7 +20,7 @@
     v-model="state.dialog"
     icon="mdi-expansion-card"
     :title="i18n.t('operate.add_c', [i18nLocal.t('resource.spec')])"
-    :width="1000"
+    :width="800"
     @reset="reset"
   >
     <template #content>
@@ -30,7 +30,12 @@
           <v-row>
             <v-col v-for="item in specTypeItems" :key="item.value" cols="4">
               <v-hover #default="{ hover }">
-                <v-card class="kubegems__pointer instance instance__pos" :elevation="hover ? 2 : 0" flat>
+                <v-card
+                  class="kubegems__pointer instance instance__pos"
+                  :elevation="hover ? 2 : 0"
+                  flat
+                  @click="selcetSpecType(item)"
+                >
                   <v-list-item three-line>
                     <v-list-item-content>
                       <v-list-item-title class="text-body-2 kubegems__pointer">
@@ -42,7 +47,7 @@
                       </v-list-item-subtitle>
                     </v-list-item-content>
                   </v-list-item>
-                  <template v-if="item.value === 'single'">
+                  <template v-if="specTypes.indexOf(item.value) > -1">
                     <v-flex class="instance__watermark-bg" />
                     <v-flex class="instance__watermark font-weight-medium">
                       {{ i18nLocal.t('tip.now_select') }}
@@ -161,6 +166,16 @@
     { text: i18nLocal.t('tip.single_more'), value: 'single_more', icon: 'mdi-cards' },
     { text: i18nLocal.t('tip.multi'), value: 'multi', icon: 'mdi-animation' },
   ];
+  const specTypes = ref([]);
+  const selcetSpecType = (item: any): void => {
+    const index = specTypes.value.indexOf(item.value);
+    if (index > -1) {
+      specTypes.value.splice(index, 1);
+    } else {
+      specTypes.value.push(item.value);
+    }
+    console.log(specTypes.value);
+  };
 
   const obj = ref<Instance>(new Instance());
   const objRules = {};
@@ -216,16 +231,16 @@
       width: 100px;
       height: 90px;
       transform: rotate(47deg);
-      top: -46px;
-      right: -55px;
+      top: -42px;
+      right: -65px;
       background-color: var(--primary-color);
       padding: 0;
     }
 
     &__watermark {
       position: absolute;
-      top: 10px;
-      right: -4px;
+      top: 7px;
+      right: 3px;
       transform: rotate(47deg);
       text-transform: uppercase;
       color: white;

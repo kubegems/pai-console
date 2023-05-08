@@ -106,7 +106,7 @@
   });
 
   const routeParams = useParams();
-  const region = ref<Region>(undefined);
+  const region = ref<Region>(void 0);
   const itemsCopy = ref([]);
   const getRegion = async (): Promise<void> => {
     region.value = await new Region({ name: routeParams.value.name }).getRegion();

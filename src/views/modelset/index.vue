@@ -20,8 +20,19 @@
     <BaseRegionHeader />
     <BaseBreadcrumb />
 
+    <v-card>
+      <v-card-text class="pa-3">
+        <v-tabs v-model="tab" class="rounded-t" height="30">
+          <v-tab v-for="item in tabItems" :key="item.tab">
+            <BaseLogo class="mr-2" :icon-name="item.tab" :ml="0" :mt="1" :width="20" />
+            {{ item.text }}
+          </v-tab>
+        </v-tabs>
+      </v-card-text>
+    </v-card>
+
     <div id="model__set" class="card" :style="{ height: `${height}px`, overflowY: 'auto' }">
-      <v-row v-scroll:#model__set="_.debounce(scrolled, 50)" class="mt-0">
+      <v-row v-scroll:#model__set="_.debounce(scrolled, 50)" class="mt-3">
         <v-col v-for="(item, index) in pagination.items" :key="index" class="pt-0" cols="3">
           <v-hover #default="{ hover }">
             <v-card class="mx-auto pa-3" :elevation="hover ? 5 : 0" flat height="100%">
@@ -62,18 +73,20 @@
               <v-divider />
               <v-list-item class="px-0" three-line>
                 <v-list-item-avatar class="primary--text" size="80" tile>
-                  <BaseLogo icon-name="text" :width="70" />
+                  <BaseLogo :icon-name="item.labels[PAI_MODALSET_CATALOG_KEY] || 'mdi:collage'" :width="70" />
                 </v-list-item-avatar>
                 <v-list-item-content class="card__content">
                   {{ item.description }}
                 </v-list-item-content>
               </v-list-item>
 
-              <v-card-actions>
+              <v-card-actions class="px-0">
                 <v-list-item-subtitle class="text-body-2 text--lighten-4 card__desc">
                   <v-icon color="orange" small>mdi-file-settings</v-icon>
                   {{ item.capacity }}
-                  <span class="mx-2" />
+                  <v-btn color="primary" icon small>
+                    <v-icon small>mdi-folder-open</v-icon>
+                  </v-btn>
                 </v-list-item-subtitle>
                 <v-spacer />
                 <v-spacer />
@@ -85,7 +98,7 @@
           </v-hover>
         </v-col>
         <v-col class="pt-0" cols="3">
-          <v-card class="kubegems__full-height" flat min-height="240">
+          <v-card class="kubegems__full-height" flat min-height="244">
             <v-card-text class="pa-0 kubegems__full-height">
               <v-list-item class="kubegems__full-height" three-line>
                 <v-list-item-content>
@@ -129,6 +142,7 @@
   import { convertResponse2Pagination } from '@kubegems/api/utils';
   import { useGlobalI18n } from '@kubegems/extension/i18n';
   import { useStore } from '@kubegems/extension/store';
+  import { PAI_MODALSET_CATALOG_KEY } from '@kubegems/libs/constants/label';
   import _ from 'lodash';
   import moment from 'moment';
   import { ComputedRef, computed, onMounted, reactive, ref } from 'vue';
@@ -145,8 +159,19 @@
   const store = useStore();
 
   const height: ComputedRef<number> = computed(() => {
-    return parseInt(((window.innerHeight - 208) / store.state.Scale).toString());
+    return parseInt(((window.innerHeight - 262) / store.state.Scale).toString());
   });
+
+  const tab = ref(0);
+  const tabItems = [
+    { text: i18nLocal.t('tab.all'), value: 'all', tab: 'mdi:all-inclusive' },
+    { text: 'pytorch', value: 'pytorch', tab: 'pytorch' },
+    { text: 'transformers', value: 'transformers', tab: 'transformers' },
+    { text: 'tensorflow', value: 'tensorflow', tab: 'tensorflow' },
+    { text: 'onnx', value: 'onnx', tab: 'onnx' },
+    { text: 'keras', value: 'keras', tab: 'keras' },
+    { text: i18nLocal.t('tab.other'), value: 'other', tab: 'mdi:collage' },
+  ];
 
   let pagination: Pagination<Modelset> = reactive<Pagination<Modelset>>({
     page: 1,
@@ -264,13 +289,13 @@
     }
 
     &__content {
-      max-height: 110px;
+      max-height: 105px;
       overflow: auto;
       white-space: normal;
       word-break: break-word;
       font-size: 15px;
       color: rgba(0, 0, 0, 0.6);
-      line-height: 20px;
+      line-height: 22px;
     }
   }
 </style>

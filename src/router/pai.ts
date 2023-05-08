@@ -178,6 +178,20 @@ export const pai: RouteConfig[] = [
             },
           },
           {
+            path: `${prefix}/workspace`,
+            name: 'pai-workspace',
+            component: () => import('@/views/workspace/index.vue'),
+            meta: {
+              requireAuth: true,
+              title: 'routerbar.pai.workspace',
+              admin: true,
+              icon: 'mdi-home',
+              show: true,
+              rootName: 'pai',
+              tip: 'pai_workspace',
+            },
+          },
+          {
             path: `${prefix}/image`,
             name: 'pai-image',
             component: () => import('@/views/image/index.vue'),

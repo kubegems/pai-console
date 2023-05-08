@@ -72,8 +72,13 @@
                 :no-data-text="i18n.t('data.no_data')"
                 :rules="objRules.dataType"
               >
+                <template #item="{ item }">
+                  <BaseLogo class="mr-2" :icon-name="item.icon" :ml="0" :mt="1" :width="20" />
+                  {{ item.text }}
+                </template>
                 <template #selection="{ item }">
                   <v-chip color="primary" small>
+                    <BaseLogo class="mr-2" :icon-name="item.icon" :ml="0" :mt="1" :width="20" />
                     {{ item.text }}
                   </v-chip>
                 </template>
@@ -132,11 +137,11 @@
 
   const dataType = ref('');
   const datasetTypeItems = [
-    { text: i18nLocal.t('tab.text'), value: 'text' },
-    { text: i18nLocal.t('tab.img'), value: 'image' },
-    { text: i18nLocal.t('tab.audio'), value: 'audio' },
-    { text: i18nLocal.t('tab.video'), value: 'video' },
-    { text: i18nLocal.t('tab.common'), value: 'common' },
+    { text: i18nLocal.t('tab.text'), value: 'text', icon: 'text' },
+    { text: i18nLocal.t('tab.img'), value: 'image', icon: 'image' },
+    { text: i18nLocal.t('tab.audio'), value: 'audio', icon: 'audio' },
+    { text: i18nLocal.t('tab.video'), value: 'video', icon: 'video' },
+    { text: i18nLocal.t('tab.common'), value: 'generic', icon: 'mdi:collage' },
   ];
 
   const datasetItems = [
@@ -144,7 +149,7 @@
     // { text: i18nLocal.t('tip.opensource_dataset'), value: 'opensource', icon: 'mdi-folder-open' },
   ];
 
-  const capacity = ref<number>(undefined);
+  const capacity = ref<number>(void 0);
   const obj = ref<Dataset>(new Dataset());
   const objRules = {
     name: [required, (v) => (v && v.length > 3) || i18nLocal.t('ruler.lt_length', [3])],

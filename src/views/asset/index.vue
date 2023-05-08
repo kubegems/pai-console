@@ -136,16 +136,18 @@
   });
 
   const getInstanceList = async (params: KubePaginationRequest = pagination): Promise<void> => {
-    const data = await new Instance().getInstanceList({ page: params.page, size: params.size, search: params.search });
+    const data = await new Instance({
+      region: query.value.region,
+    }).getInstanceList({ page: params.page, size: params.size, search: params.search });
     pagination = Object.assign(pagination, data);
   };
 
-  const filters = [{ text: i18nLocal.t('filter.username_or_email'), value: 'search', items: [] }];
+  const filters = [{ text: i18nLocal.t('filter.spec'), value: 'search', items: [] }];
 
   watch(
     () => query,
     async (newValue) => {
-      if (!newValue) return;
+      if (!newValue.value.region && !newValue.value.catalog) return;
       if (newValue.value.search) {
         pagination.search = newValue.value.search;
       } else {

@@ -1,6 +1,6 @@
 {
   "tip": {
-    "select_instance": "请选择一个GPU",
+    "select_instance": "请选择一个GPU规格",
     "instance_info_conf": "名称及价格",
     "task_type": "任务类型",
     "gpu_type": "GPU类型",
@@ -15,13 +15,13 @@
     "price": "价格",
     "power_conf": "算力配置",
     "instance_spec": "实例规格",
-    "now_select": "当前选择",
+    "now_select": "已选",
     "single_desc": "使用位于单个主机的单张GPU卡",
     "single_more_desc": "使用位于单个主机的多张GPU卡",
     "multi_desc": "使用位于多个主机的多张GPU卡"
   },
   "resource": {
-    "instance": "实例",
+    "instance": "实例SKU",
     "spec": "实例规格"
   },
   "tab": {
@@ -40,6 +40,7 @@
     "gpu_model": "GPU型号",
     "price": "价格",
     "status": "状态",
-    "power": "算力"
+    "power": "算力",
+    "memory": "内存"
   }
 }

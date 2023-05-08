@@ -27,8 +27,7 @@ export class Image extends Base {
 
   framework: string;
   image: string;
-  public: boolean;
-  tags: string[];
+  public = false;
   tenant: string;
   [others: string]: any;
 

@@ -1,0 +1,133 @@
+<!--
+ * kubegems-pai
+ * Copyright (C) 2023  kubegems.io
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
+-->
+<template>
+  <BaseDialog
+    v-model="state.dialog"
+    icon="mdi-home"
+    :title="i18n.t('operate.create_c', [i18nLocal.t('resource.workspace')])"
+    :width="1000"
+    @reset="reset"
+  >
+    <template #content>
+      <v-form ref="form" v-model="state.valid" lazy-validation @submit.prevent>
+        <BaseSubTitle :title="i18n.t('form.definition', [i18nLocal.t('resource.workspace')])" />
+        <v-card-text class="pa-2">
+          <v-row>
+            <v-col cols="6">
+              <v-text-field
+                v-model.trim="obj.name"
+                :label="i18nLocal.t('tip.workspace_name')"
+                required
+                :rules="objRules.name"
+              />
+            </v-col>
+            <v-col cols="6">
+              <v-text-field
+                v-model.number="capacity"
+                :label="i18nLocal.t('tip.workspace_capacity')"
+                required
+                :rules="objRules.capacity"
+                suffix="Gi"
+                type="number"
+              />
+            </v-col>
+            <v-col cols="12">
+              <v-textarea
+                v-model="obj.description"
+                auto-grow
+                :label="i18nLocal.t('tip.workspace_desc')"
+                required
+                :rules="objRules.description"
+              />
+            </v-col>
+          </v-row>
+        </v-card-text>
+      </v-form>
+    </template>
+    <template #action>
+      <v-btn class="float-right mx-2" color="primary" :loading="store.state.Circular" text @click="confirm">
+        {{ i18n.t('operate.confirm') }}
+      </v-btn>
+    </template>
+  </BaseDialog>
+</template>
+
+<script lang="ts" setup>
+  import { useGlobalI18n } from '@kubegems/extension/i18n';
+  import { required } from '@kubegems/extension/ruler';
+  import { useStore } from '@kubegems/extension/store';
+  import { reactive, ref } from 'vue';
+
+  import { Workspaceset } from '../../../api/workspace';
+  import { useI18n } from '../i18n';
+
+  const i18nLocal = useI18n();
+  const i18n = useGlobalI18n();
+  const store = useStore();
+
+  const state = reactive({
+    dialog: false,
+    valid: false,
+    edit: false,
+  });
+
+  const capacity = ref<number>(void 0);
+  const obj = ref<Workspaceset>(new Workspaceset());
+  const objRules = {
+    name: [required, (v) => (v && v.length > 3) || i18nLocal.t('ruler.lt_length', [3])],
+    description: [required, (v) => (v && v.length > 6) || i18nLocal.t('ruler.lt_length', [6])],
+    capacity: [required, (v) => parseFloat(v) > 0 || i18nLocal.t('ruler.gt_zero')],
+  };
+
+  const open = (): void => {
+    state.dialog = true;
+  };
+  const init = async (item: Workspaceset): Promise<void> => {
+    state.edit = true;
+    obj.value = await new Workspaceset(item).getWorkspaceset();
+    capacity.value = parseFloat(obj.value.capacity.replace('Gi', ''));
+  };
+  defineExpose({
+    open,
+    init,
+  });
+
+  const form = ref(null);
+  const emit = defineEmits(['refresh']);
+  const confirm = async (): Promise<void> => {
+    if (form.value.validate(true)) {
+      obj.value.tenant = store.getters.Tenant().TenantName;
+      obj.value.region = store.getters.Region().RegionName;
+      obj.value.capacity = `${capacity.value}Gi`;
+      if (state.edit) {
+        await new Workspaceset(obj.value).updateWorkspaceset();
+      } else {
+        await new Workspaceset(obj.value).addWorkspaceset();
+      }
+      reset();
+      emit('refresh');
+    }
+  };
+
+  const reset = (): void => {
+    state.dialog = false;
+    state.edit = false;
+    form.value.resetValidation();
+    obj.value = new Workspaceset();
+  };
+</script>

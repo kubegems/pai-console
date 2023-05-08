@@ -72,8 +72,13 @@
                 :no-data-text="i18n.t('data.no_data')"
                 :rules="objRules.modelType"
               >
+                <template #item="{ item }">
+                  <BaseLogo class="mr-2" :icon-name="item.icon" :ml="0" :mt="1" :width="20" />
+                  {{ item.text }}
+                </template>
                 <template #selection="{ item }">
                   <v-chip color="primary" small>
+                    <BaseLogo class="mr-2" :icon-name="item.icon" :ml="0" :mt="1" :width="20" />
                     {{ item.text }}
                   </v-chip>
                 </template>
@@ -131,11 +136,18 @@
   });
 
   const modelType = ref('');
-  const modelTypeItems = [];
+  const modelTypeItems = [
+    { text: 'pytorch', value: 'pytorch', icon: 'pytorch' },
+    { text: 'transformers', value: 'transformers', icon: 'transformers' },
+    { text: 'tensorflow', value: 'tensorflow', icon: 'tensorflow' },
+    { text: 'onnx', value: 'onnx', icon: 'onnx' },
+    { text: 'keras', value: 'keras', icon: 'keras' },
+    { text: i18nLocal.t('tab.other'), value: 'other', icon: 'mdi:collage' },
+  ];
 
   const modelsetItems = [{ text: i18nLocal.t('tip.self'), value: 'self', icon: 'mdi-archive' }];
 
-  const capacity = ref<number>(undefined);
+  const capacity = ref<number>(void 0);
   const obj = ref<Modelset>(new Modelset());
   const objRules = {
     name: [required, (v) => (v && v.length > 3) || i18nLocal.t('ruler.lt_length', [3])],
@@ -171,7 +183,7 @@
       obj.value.tenant = store.getters.Tenant().TenantName;
       obj.value.region = store.getters.Region().RegionName;
       obj.value.capacity = `${capacity.value}Gi`;
-      obj.value.labels = Object.assign(obj.value.labels, { [PAI_MODALSET_CATALOG_KEY]: '' });
+      obj.value.labels = Object.assign(obj.value.labels, { [PAI_MODALSET_CATALOG_KEY]: modelType.value });
       if (state.edit) {
         await new Modelset(obj.value).updateModelset();
       } else {

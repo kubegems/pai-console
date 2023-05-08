@@ -71,7 +71,7 @@
                 </template>
               </v-autocomplete>
             </v-col>
-            <v-col cols="6">
+            <!-- <v-col cols="6">
               <v-autocomplete
                 color="primary"
                 hide-selected
@@ -84,7 +84,7 @@
                   </v-chip>
                 </template>
               </v-autocomplete>
-            </v-col>
+            </v-col> -->
           </v-row>
         </v-card-text>
       </v-form>
@@ -121,7 +121,7 @@
     name: [required, (v) => (v && v.length > 3) || i18nLocal.t('ruler.lt_length', [3])],
     description: [required, (v) => (v && v.length > 6) || i18nLocal.t('ruler.lt_length', [6])],
     image: [required],
-    framework: [required],
+    framework: [],
   };
 
   const open = (): void => {

@@ -25,7 +25,7 @@
       dense
       flat
       hide-details
-      :label="$root.$t('query')"
+      :label="i18n.t('query')"
       prepend-inner-icon="mdi-magnify"
       solo
     />
@@ -48,7 +48,7 @@
       <template #prepend="{ item }">
         <v-icon v-if="item.type === 'region'" color="primary" left small> mdi-map-marker-radius </v-icon>
 
-        <v-icon v-else color="primary" left small> mdi-cloud </v-icon>
+        <v-icon v-else color="primary" left small> mdi-expansion-card </v-icon>
       </template>
       <template #label="{ item }">
         <span class="text-body-2">{{ item.name }}</span>
@@ -58,6 +58,7 @@
 </template>
 
 <script lang="ts" setup>
+  import { useGlobalI18n } from '@kubegems/extension/i18n';
   import { useQuery } from '@kubegems/extension/router';
   import { onMounted, reactive, ref, watch } from 'vue';
 
@@ -68,10 +69,11 @@
       value: any;
     }>(),
     {
-      value: undefined,
+      value: void 0,
     },
   );
 
+  const i18n = useGlobalI18n();
   const query = useQuery();
   const state = reactive({
     active: [],
@@ -96,8 +98,8 @@
     getRegionList();
   });
 
-  const loadGpuInstanceTree = async (): Promise<void> => {
-    return;
+  const loadGpuInstanceTree = async (leaf: any): Promise<void> => {
+    leaf.children = [{ type: 'catalog', treeId: `catalog-1080`, id: '1080', name: 'nvidia-1080' }];
   };
 
   const emit = defineEmits(['input', 'change']);
@@ -107,36 +109,23 @@
     emit('change', v);
   };
 
-  const defaultActiveByQuery = () => {
-    const { env, proj } = query.value;
-    let projItem = void 0;
-    if (proj) {
-      projItem = treeItems.value.find((item) => item.name === proj);
-      projItem && 0;
+  const defaultActiveByQuery = async (): Promise<void> => {
+    const { region, catalog } = query.value;
+    let regionItem = void 0;
+    if (region) {
+      regionItem = treeItems.value.find((item) => item.name === region);
+      regionItem && (await loadGpuInstanceTree(regionItem));
     }
-    state.open = projItem ? [projItem] : [];
-    state.active = env
+    state.open = regionItem ? [regionItem] : [];
+    state.active = catalog
       ? [
           {
-            type: 'environment',
-            treeId: `env-${env}`,
+            type: 'catalog',
+            treeId: `catalog-1080`,
           },
         ]
       : [];
   };
-
-  watch(
-    () => props.value,
-    (newValue) => {
-      if (state.active !== newValue) {
-        state.active = newValue ? [newValue] : [];
-      }
-    },
-    {
-      deep: true,
-      immediate: true,
-    },
-  );
 
   watch(
     () => state.active,

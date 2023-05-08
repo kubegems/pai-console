@@ -1,0 +1,14 @@
+{
+  "resource": {
+    "workspace": "工作空间"
+  },
+  "tip": {
+    "workspace_name": "工作空间名称",
+    "workspace_desc": "工作空间描述",
+    "workspace_capacity": "工作空间容量"
+  },
+  "ruler": {
+    "lt_length": "格式错误(小于{0}字符)",
+    "gt_zero": "格式错误(正数)"
+  }
+}

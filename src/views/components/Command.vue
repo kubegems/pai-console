@@ -19,6 +19,7 @@
   <v-menu
     v-model="state.menu"
     bottom
+    :close-on-click="false"
     :close-on-content-click="false"
     left
     nudge-top="20"
@@ -27,23 +28,34 @@
     transition="scale-transition"
   >
     <template #activator="{ on }">
-      <v-autocomplete
-        v-model="command"
-        color="primary"
-        hide-no-data
-        hide-selected
-        :items="commandItems"
-        :label="i18nLocal.t('tip.command')"
-        multiple
-        :no-data-text="i18n.t('data.no_data')"
-        v-on="on"
-      >
-        <template #selection="{ item }">
-          <v-chip close close-icon="mdi-close-circle" color="primary" small @click:close="removeCommand(item)">
-            {{ item.text }}
-          </v-chip>
-        </template>
-      </v-autocomplete>
+      <v-flex v-if="command.length > 0" class="grey lighten-4 rounded">
+        <v-list-item two-line>
+          <v-list-item-content class="py-2">
+            <v-list-item-subtitle v-for="(item, index) in command" :key="index" class="text-body-1 py-0 text-start">
+              {{ item }}
+            </v-list-item-subtitle>
+          </v-list-item-content>
+          <v-btn color="primary" dark fab right text x-small @click="updateCommand">
+            <v-icon>mdi-pencil</v-icon>
+          </v-btn>
+          <v-btn color="error" dark fab right text x-small @click="removeCommand">
+            <v-icon>mdi-delete</v-icon>
+          </v-btn>
+        </v-list-item>
+      </v-flex>
+
+      <v-flex v-else class="grey lighten-4 rounded" v-on="on">
+        <v-list-item two-line>
+          <v-list-item-content class="py-2">
+            <v-list-item-subtitle class="text-body-2 py-0 text-center">
+              <v-btn color="primary" text @click="state.menu = true">
+                <v-icon left small> mdi-swap-horizontal </v-icon>
+                {{ i18n.t('operate.add_c', [i18nLocal.t('tip.command')]) }}
+              </v-btn>
+            </v-list-item-subtitle>
+          </v-list-item-content>
+        </v-list-item>
+      </v-flex>
     </template>
     <v-card>
       <v-card-text class="pa-2">
@@ -54,6 +66,9 @@
       </v-card-text>
       <v-card-title class="pa-0">
         <v-spacer />
+        <v-btn class="mr-2 mb-2" color="error" dark right small text @click="close">
+          {{ i18n.t('operate.close') }}
+        </v-btn>
         <v-btn class="mr-2 mb-2" color="primary" dark right small text @click="addCommand">
           {{ i18n.t('operate.confirm') }}
         </v-btn>
@@ -76,7 +91,7 @@
       value: string[];
     }>(),
     {
-      value: undefined,
+      value: void 0,
     },
   );
 
@@ -85,32 +100,35 @@
   });
 
   const command = ref<string[]>([]);
-  const commandItems = ref([]);
   const commandStr = ref<string>('');
   const emit = defineEmits(['input', 'change']);
   const addCommand = (): void => {
-    const commands = commandStr.value.split(new RegExp('[ \\n]', 'g'));
+    let commands = commandStr.value.split(new RegExp('[ \\n]', 'g'));
     if (commands?.length > 0) {
-      command.value = commands;
-      commandItems.value = command.value.map((c) => {
-        return { text: c, value: c };
+      commands = commands.filter((c) => {
+        return Boolean(c);
       });
+      command.value = commands;
     }
     state.menu = false;
-    emit('input', command.value);
-    emit('change', command.value);
+    if (command.value.length > 0) {
+      emit('input', command.value);
+      emit('change', command.value);
+    }
   };
 
-  const removeCommand = (item: { text: string; value: string }): void => {
-    const index = command.value.indexOf(item.value);
-    if (index > -1) command.value.splice(index, 1);
-    const itemIndex = commandItems.value.findIndex((c) => {
-      return c.value === item.value;
-    });
-    if (itemIndex > -1) commandItems.value.splice(itemIndex, 1);
+  const removeCommand = (): void => {
+    command.value = [];
+  };
+
+  const updateCommand = (): void => {
     commandStr.value = command.value.join(' ');
-    emit('input', command.value);
-    emit('change', command.value);
+    state.menu = true;
+  };
+
+  const close = (): void => {
+    state.menu = false;
+    commandStr.value = '';
   };
 
   watch(
@@ -118,9 +136,6 @@
     (newValue) => {
       if (newValue) {
         command.value = newValue;
-        commandItems.value = newValue.map((c) => {
-          return { text: c, value: c };
-        });
       }
     },
     {

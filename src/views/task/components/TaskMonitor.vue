@@ -100,11 +100,11 @@
   const i18nLocal = useI18n();
 
   const params = reactive({
-    start: undefined,
-    end: undefined,
+    start: void 0,
+    end: void 0,
   });
 
-  let timeinterval = ref(undefined);
+  let timeinterval = ref(void 0);
   const loadMetrics = () => {
     if (timeinterval) clearInterval(timeinterval);
     loadData();

@@ -46,7 +46,7 @@
 
 <script lang="ts" setup>
   import { useQuery, useRouter } from '@kubegems/extension/router';
-  import { ref, watch } from 'vue';
+  import { ref } from 'vue';
 
   import { useI18n } from '../i18n';
   import ClusterGpuInstanceTree from './ClusterGpuInstanceTree.vue';
@@ -56,33 +56,15 @@
   const router = useRouter();
   const query = useQuery();
 
-  const props = withDefaults(
-    defineProps<{
-      value: any;
-    }>(),
-    {
-      value: undefined,
-    },
-  );
-
-  const instance = ref(undefined);
+  const instance = ref(void 0);
 
   const instanceChanged = (): void => {
     router.replace({
       query: {
         ...query.value,
+        region: 'develop',
+        catalog: 'nvidia-1080',
       },
     });
   };
-
-  watch(
-    () => props.value,
-    (newValue) => {
-      return newValue;
-    },
-    {
-      deep: true,
-      immediate: true,
-    },
-  );
 </script>

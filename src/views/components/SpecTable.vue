@@ -19,6 +19,7 @@
   <v-data-table
     class="px-4 pt-4 rounded table"
     dense
+    disable-sort
     :footer-props="{
       'items-per-page-options': [3, 5],
       'items-per-page-text': i18nLocal.t('tip.per_page'),
@@ -115,16 +116,15 @@
 
   const headers = [
     {
-      text: 'Dessert (100g serving)',
+      text: i18nLocal.t('table.instance_spec'),
       align: 'start',
-      sortable: false,
       value: 'name',
     },
-    { text: 'Calories', value: 'calories' },
-    { text: 'Fat (g)', value: 'fat' },
-    { text: 'Carbs (g)', value: 'carbs' },
-    { text: 'Protein (g)', value: 'protein' },
-    { text: 'Iron (%)', value: 'iron' },
+    { text: i18nLocal.t('table.cpu'), value: 'calories' },
+    { text: i18nLocal.t('table.memory'), value: 'fat' },
+    { text: i18nLocal.t('table.cpu_spec'), value: 'calories' },
+    { text: i18nLocal.t('table.gpu'), value: 'carbs' },
+    { text: i18nLocal.t('table.gpu_spec'), value: 'carbs' },
   ];
 
   const selectedList = ref([]);

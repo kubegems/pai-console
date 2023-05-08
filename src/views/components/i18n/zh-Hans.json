@@ -3,6 +3,24 @@
     "search": "搜索",
     "per_page": "每页数量",
     "selected": "已选",
-    "command": "启动命令"
+    "command": "启动命令",
+    "volume": "卷",
+    "modelset": "模型集",
+    "dataset": "数据集",
+    "codeset": "代码集",
+    "data_conf": "数据管理",
+    "mount": "挂载路径",
+    "mount_path": "格式错误(绝对路径)"
+  },
+  "table": {
+    "instance_spec": "实例规格",
+    "cpu": "CPU",
+    "memory": "内存",
+    "gpu": "GPU",
+    "cpu_spec": "CPU规格",
+    "gpu_spec": "GPU规格"
+  },
+  "operate": {
+    "mount_c": "{0}挂载"
   }
 }

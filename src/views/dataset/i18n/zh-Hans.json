@@ -10,7 +10,8 @@
     "img": "图像",
     "audio": "音频",
     "video": "视频",
-    "common": "通用"
+    "common": "通用",
+    "all": "全部"
   },
   "tip": {
     "dataset_source": "数据集来源",

@@ -17,7 +17,7 @@
 -->
 <template>
   <div>
-    <label class="font-weight-medium text-caption primary--text">{{ title }}</label>
+    <label class="font-weight-medium text-caption grey--text">{{ title }}</label>
     <div class="text-button pl-2">
       <slot v-if="custom" />
       <template v-else> {{ content }}</template>

@@ -24,7 +24,7 @@
     "cluster": "集群",
     "node_monitor": "主机监控",
     "alias": "别名",
-    "name": "名称",
+    "name": "区域名称",
     "desc": "描述",
     "kubernetes_version": "Kubernetes版本",
     "load": "负载",

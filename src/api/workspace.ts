@@ -17,86 +17,78 @@
  */
 import axios from 'axios';
 
-import { HuggingfaceSet, Set, UrlSet } from './base';
-export class Workspaceset extends Set {
-  constructor(workspaceset?: { [key: string]: any }) {
+import { Set } from './base';
+
+export class Workspace extends Set {
+  constructor(workspace?: { [key: string]: any }) {
     super();
-    Object.assign(this, workspaceset);
+    Object.assign(this, workspace);
   }
 
-  extra: {
-    fromHuggingface?: HuggingfaceSet;
-    fromURL?: UrlSet;
-  };
   [others: string]: any;
 
-  public async getWorkspacesetListByAdmin(
-    params: KubePaginationRequest,
-  ): Promise<KubePaginationResponse<Workspaceset[]>> {
-    const data: { [key: string]: any } = await axios(`pai/workspacesets`, {
+  public async getWorkspaceListByAdmin(params: KubePaginationRequest): Promise<KubePaginationResponse<Workspace[]>> {
+    const data: { [key: string]: any } = await axios(`pai/workspaces`, {
       params: params,
     });
-    return data as KubePaginationResponse<Workspaceset[]>;
+    return data as KubePaginationResponse<Workspace[]>;
   }
 
-  public async getWorkspacesetByAdmin(params: KubeRequest = {}): Promise<Workspaceset> {
-    const data: { [key: string]: any } = await axios(`pai/workspacesets/${this.name}`, {
+  public async getWorkspaceByAdmin(params: KubeRequest = {}): Promise<Workspace> {
+    const data: { [key: string]: any } = await axios(`pai/workspaces/${this.name}`, {
       params: params,
     });
-    return data as Workspaceset;
+    return data as Workspace;
   }
 
-  public async addWorkspacesetByAdmin(): Promise<Workspaceset> {
-    const data: { [key: string]: any } = await axios.post(`pai/workspacesets`, this);
-    return data as Workspaceset;
+  public async addWorkspaceByAdmin(): Promise<Workspace> {
+    const data: { [key: string]: any } = await axios.post(`pai/workspaces`, this);
+    return data as Workspace;
   }
 
-  public async updateWorkspacesetByAdmin(): Promise<Workspaceset> {
-    const data: { [key: string]: any } = await axios.put(`pai/workspacesets/${this.name}`, this);
-    return data as Workspaceset;
+  public async updateWorkspaceByAdmin(): Promise<Workspace> {
+    const data: { [key: string]: any } = await axios.put(`pai/workspaces/${this.name}`, this);
+    return data as Workspace;
   }
 
-  public async deleteWorkspacesetByAdmin(): Promise<void> {
-    await axios.delete(`pai/workspacesets/${this.name}`);
+  public async deleteWorkspaceByAdmin(): Promise<void> {
+    await axios.delete(`pai/workspaces/${this.name}`);
   }
 
-  public async getWorkspacesetList(params: KubePaginationRequest): Promise<KubePaginationResponse<Workspaceset[]>> {
+  public async getWorkspaceList(params: KubePaginationRequest): Promise<KubePaginationResponse<Workspace[]>> {
+    const data: { [key: string]: any } = await axios(`pai/tenants/${this.tenant}/regions/${this.region}/workspaces`, {
+      params: params,
+    });
+    return data as KubePaginationResponse<Workspace[]>;
+  }
+
+  public async getWorkspace(params: KubeRequest = {}): Promise<Workspace> {
     const data: { [key: string]: any } = await axios(
-      `pai/tenants/${this.tenant}/regions/${this.region}/workspacesets`,
+      `pai/tenants/${this.tenant}/regions/${this.region}/workspaces/${this.name}`,
       {
         params: params,
       },
     );
-    return data as KubePaginationResponse<Workspaceset[]>;
+    return data as Workspace;
   }
 
-  public async getWorkspaceset(params: KubeRequest = {}): Promise<Workspaceset> {
-    const data: { [key: string]: any } = await axios(
-      `pai/tenants/${this.tenant}/regions/${this.region}/workspacesets/${this.name}`,
-      {
-        params: params,
-      },
-    );
-    return data as Workspaceset;
-  }
-
-  public async addWorkspaceset(): Promise<Workspaceset> {
+  public async addWorkspace(): Promise<Workspace> {
     const data: { [key: string]: any } = await axios.post(
-      `pai/tenants/${this.tenant}/regions/${this.region}/workspacesets`,
+      `pai/tenants/${this.tenant}/regions/${this.region}/workspaces`,
       this,
     );
-    return data as Workspaceset;
+    return data as Workspace;
   }
 
-  public async updateWorkspaceset(): Promise<Workspaceset> {
+  public async updateWorkspace(): Promise<Workspace> {
     const data: { [key: string]: any } = await axios.put(
-      `pai/tenants/${this.tenant}/regions/${this.region}/workspacesets/${this.name}`,
+      `pai/tenants/${this.tenant}/regions/${this.region}/workspaces/${this.name}`,
       this,
     );
-    return data as Workspaceset;
+    return data as Workspace;
   }
 
-  public async deleteWorkspaceset(): Promise<void> {
-    await axios.delete(`pai/tenants/${this.tenant}/regions/${this.region}/workspacesets/${this.name}`);
+  public async deleteWorkspace(): Promise<void> {
+    await axios.delete(`pai/tenants/${this.tenant}/regions/${this.region}/workspaces/${this.name}`);
   }
 }

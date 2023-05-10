@@ -27,8 +27,8 @@
     origin="top center"
     transition="scale-transition"
   >
-    <template #activator="{ on }">
-      <v-flex v-if="command.length > 0" class="grey lighten-4 rounded">
+    <template #activator="on">
+      <v-flex v-if="command.length > 0" class="grey lighten-4 rounded" v-on="on">
         <v-list-item two-line>
           <v-list-item-content class="py-2">
             <v-list-item-subtitle v-for="(item, index) in command" :key="index" class="text-body-1 py-0 text-start">
@@ -44,7 +44,7 @@
         </v-list-item>
       </v-flex>
 
-      <v-flex v-else class="grey lighten-4 rounded" v-on="on">
+      <v-flex v-else class="grey lighten-4 rounded">
         <v-list-item two-line>
           <v-list-item-content class="py-2">
             <v-list-item-subtitle class="text-body-2 py-0 text-center">
@@ -119,6 +119,7 @@
 
   const removeCommand = (): void => {
     command.value = [];
+    commandStr.value = '';
   };
 
   const updateCommand = (): void => {

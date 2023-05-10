@@ -62,7 +62,7 @@
           <v-row>
             <v-col cols="12">
               <v-text-field
-                v-model.trim="obj.extra.repo"
+                v-model.trim="obj.config.repo"
                 :label="i18nLocal.t('tip.git_address')"
                 required
                 :rules="objRules.repo"
@@ -72,7 +72,7 @@
           <v-row>
             <v-col cols="6">
               <v-text-field
-                v-model="obj.extra.username"
+                v-model="obj.config.username"
                 :label="i18nLocal.t('tip.git_user')"
                 required
                 :rules="objRules.username"
@@ -80,7 +80,7 @@
             </v-col>
             <v-col cols="6">
               <v-text-field
-                v-model="obj.extra.password"
+                v-model="obj.config.password"
                 :label="i18nLocal.t('tip.secret')"
                 required
                 :rules="objRules.password"
@@ -91,7 +91,7 @@
           <v-row>
             <v-col cols="6">
               <v-text-field
-                v-model="obj.extra.revision"
+                v-model="obj.config.revision"
                 :label="i18nLocal.t('tip.commit')"
                 required
                 :rules="objRules.revision"
@@ -145,6 +145,7 @@
     obj.value = new Codeset();
     state.edit = false;
     form.value.resetValidation();
+    capacity.value = 0;
   };
 
   const open = (): void => {
@@ -154,7 +155,7 @@
     state.edit = true;
     const data = await new Codeset(item).getCodeset();
     obj.value = data;
-    capacity.value = parseFloat(obj.value.capacity.replace('Gi', ''));
+    capacity.value = parseFloat(obj.value.config.capacity.replace('Gi', ''));
   };
   defineExpose({
     open,
@@ -167,7 +168,7 @@
     if (form.value.validate(true)) {
       obj.value.region = store.getters.Region().RegionName;
       obj.value.tenant = store.getters.Tenant().TenantName;
-      obj.value.capacity = `${capacity.value}Gi`;
+      obj.value.config.capacity = `${capacity.value}Gi`;
       if (state.edit) {
         await new Codeset(obj.value).updateCodeset();
       } else {

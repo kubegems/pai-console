@@ -21,7 +21,12 @@
     <BaseBreadcrumb />
     <v-card>
       <v-card-title class="py-4">
-        <BaseFilter1 :default="{ items: [], text: i18nLocal.t('filter.name'), value: 'search' }" :filters="filters" />
+        <BaseFilter1
+          :default="{ items: [], text: i18nLocal.t('filter.name'), value: 'search' }"
+          :filters="filters"
+          :reload="false"
+          @filter="customFilter"
+        />
         <v-spacer />
         <v-menu left>
           <template #activator="{ on }">
@@ -51,16 +56,49 @@
         :no-data-text="i18n.t('data.no_data')"
         :page.sync="pagination.page"
       >
-        <template #item.name="item">
-          <a class="text-subtitle-2">
-            {{ item.name }}
-          </a>
+        <template #item.updatedAt="{ item }">
+          {{ moment(item.updatedAt).format('YYYY-MM-DD HH:mm:ss') }}
+        </template>
+        <template #item.reclaimable="{ item }">
+          <span v-if="item.reclaimable">
+            <v-icon color="primary" small> mdi-check-circle </v-icon>
+            {{ i18nLocal.t('tip.reclaimabled') }}
+          </span>
+          <span v-else>
+            <v-icon color="error" small> mdi-minus-circle </v-icon>
+            {{ i18nLocal.t('tip.no_reclaimabled') }}
+          </span>
+        </template>
+        <template #item.action="{ item, index }">
+          <v-flex :id="`r-queue${index}`" />
+          <v-menu :attach="`#r-queue${index}`" left>
+            <template #activator="{ on }">
+              <v-btn icon>
+                <v-icon color="primary" small v-on="on"> mdi-dots-vertical </v-icon>
+              </v-btn>
+            </template>
+            <v-card>
+              <v-card-text class="pa-2">
+                <v-flex>
+                  <v-btn color="primary" small text @click="updateQueue(item)">
+                    {{ i18n.t('operate.edit') }}
+                  </v-btn>
+                </v-flex>
+                <v-flex>
+                  <v-btn color="error" small text @click="removeQueue(item)">
+                    {{ i18n.t('operate.delete') }}
+                  </v-btn>
+                </v-flex>
+              </v-card-text>
+            </v-card>
+          </v-menu>
         </template>
       </v-data-table>
 
       <BasePagination
         v-if="pagination.pageCount >= 1"
         v-model="pagination.page"
+        :front-page="true"
         :page-count="pagination.pageCount"
         :size="pagination.size"
         @changepage="pageChange"
@@ -77,7 +115,8 @@
   import { useGlobalI18n } from '@kubegems/extension/i18n';
   import { useQuery } from '@kubegems/extension/router';
   import { useStore } from '@kubegems/extension/store';
-  import { onMounted, reactive, ref, watch } from 'vue';
+  import moment from 'moment';
+  import { onMounted, reactive, ref } from 'vue';
 
   import { Queue } from '../../api/queue';
   import { usePreCheck } from '../../hooks/precheck';
@@ -107,33 +146,25 @@
     search: '',
   });
 
-  const getQueueList = async (params: KubePaginationRequest = pagination): Promise<void> => {
-    const data = await new Queue({ region: store.getters.Region().RegionName }).getQueueList({
-      page: params.page,
-      size: params.size,
-      search: params.search,
-    });
-    pagination = Object.assign(pagination, data);
+  const getQueueList = async (): Promise<void> => {
+    const data = await new Queue({ region: store.getters.Region().RegionName }).getQueueList();
+    pagination.items = data;
+    itemsCopy.value = data;
+    pagination.pageCount = Math.ceil(data.length / pagination.size);
   };
 
   const filters = [{ text: i18nLocal.t('filter.name'), value: 'search', items: [] }];
-
+  const itemsCopy = ref([]);
   const query = useQuery();
-  watch(
-    () => query,
-    async (newValue) => {
-      if (!newValue) return;
-      if (newValue.value.search) {
-        pagination.search = newValue.value.search;
-      } else {
-        pagination.search = '';
-      }
-      getQueueList();
-    },
-    {
-      deep: true,
-    },
-  );
+  const customFilter = () => {
+    if (query.value.search) {
+      pagination.items = itemsCopy.value.filter((item) => {
+        return item.name && item.name.toLocaleLowerCase().indexOf(query.value.search.toLocaleLowerCase()) > -1;
+      });
+    } else {
+      pagination.items = itemsCopy.value;
+    }
+  };
 
   onMounted(() => {
     if (!usePreCheck()) return;
@@ -152,5 +183,28 @@
   const queue = ref(null);
   const addQueue = (): void => {
     queue.value.open();
+  };
+
+  const updateQueue = (item: Queue): void => {
+    queue.value.init(item);
+    queue.value.open();
+  };
+
+  const removeQueue = (item: Queue): void => {
+    store.commit('SET_CONFIRM', {
+      title: i18n.t('operate.delete_c', [i18n.t('resource.queue')]),
+      content: {
+        text: `${i18n.t('operate.delete_c', [i18n.t('resource.queue')])} ${item.name}`,
+        type: 'delete',
+        name: item.name,
+      },
+      param: { item },
+      doFunc: async (param) => {
+        if (param.item.name.length > 0) {
+          await new Queue(param.item).deleteQueue();
+          getQueueList();
+        }
+      },
+    });
   };
 </script>

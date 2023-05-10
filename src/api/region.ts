@@ -43,8 +43,8 @@ class CpuInfo {
     Object.assign(this, info);
   }
 
-  family: string;
   name: string;
+  count: number;
   [others: string]: any;
 }
 
@@ -54,7 +54,7 @@ class GpuInfo {
   }
 
   accelerator: string;
-  cores = 0;
+  count = 0;
   memory = 0;
   name: string;
   [others: string]: any;
@@ -65,7 +65,7 @@ export class NodeSummary {
     Object.assign(this, node);
   }
 
-  accelerator: string;
+  annotations: { [key: string]: any } = {};
   name: string;
   phase: string;
   usage: UsageStatus[];

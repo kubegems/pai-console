@@ -32,8 +32,8 @@
                   <a @click="toClusterDetail(item)">{{ item.name }}</a>
                 </v-list-item-title>
                 <v-list-item-subtitle>
-                  <span class="text-body-2"> {{ i18nLocal.t('tip.kubernetes_version') }} : </span>
-                  {{ item.kubernetesVersion }}
+                  <span class="text-body-2"> {{ i18nLocal.t('tip.cluster_name') }} : </span>
+                  {{ item.clusterName }}
                 </v-list-item-subtitle>
                 <v-list-item-subtitle>
                   <span class="text-body-2"> {{ i18nLocal.t('tip.desc') }} : </span>
@@ -108,7 +108,7 @@
 
   const toClusterDetail = (item: Region) => {
     router.push({
-      name: 'pai-cluster-detail',
+      name: 'admin-pai-cluster-detail',
       params: {
         ...routeParams.value,
         name: item.name,

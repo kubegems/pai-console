@@ -45,7 +45,7 @@
             <v-col cols="12">
               <v-text-field
                 v-model="obj.image"
-                :label="i18nLocal.t('tip.image_registry')"
+                :label="i18nLocal.t('tip.image_address')"
                 required
                 :rules="objRules.image"
               />
@@ -60,12 +60,25 @@
                 v-model="obj.framework"
                 color="primary"
                 hide-selected
+                :items="frameworkItems"
                 :label="i18nLocal.t('tip.framework')"
                 :no-data-text="i18n.t('data.no_data')"
                 :rules="objRules.framework"
               >
+                <template #item="{ item }">
+                  <BaseLogo
+                    class="mr-2"
+                    :color="store.state.ThemeColor"
+                    :icon-name="item.icon"
+                    :ml="0"
+                    :mt="1"
+                    :width="20"
+                  />
+                  {{ item.text }}
+                </template>
                 <template #selection="{ item }">
                   <v-chip color="primary" small>
+                    <BaseLogo class="mr-2" :icon-name="item.icon" :ml="0" :mt="1" :width="20" />
                     {{ item.text }}
                   </v-chip>
                 </template>
@@ -116,12 +129,23 @@
     edit: false,
   });
 
+  const frameworkItems = [
+    { text: 'pytorch', value: 'pytorch', icon: 'pytorch' },
+    { text: 'tensorflow', value: 'tensorflow', icon: 'tensorflow' },
+    { text: 'caffe', value: 'caffe', icon: 'caffe' },
+    { text: 'keras', value: 'keras', icon: 'keras' },
+    { text: i18nLocal.t('tip.common'), value: 'generic', icon: 'mdi:widgets' },
+  ];
+
   const obj = ref<Image>(new Image());
   const objRules = {
     name: [required, (v) => (v && v.length > 3) || i18nLocal.t('ruler.lt_length', [3])],
     description: [required, (v) => (v && v.length > 6) || i18nLocal.t('ruler.lt_length', [6])],
-    image: [required],
-    framework: [],
+    image: [
+      required,
+      (v) => !v || !!new RegExp('^[-_a-zA-Z0-9/]+:?[-_a-zA-Z0-9\\.]+$').test(v) || i18nLocal.t('ruler.image_address'),
+    ],
+    framework: [required],
   };
 
   const open = (): void => {

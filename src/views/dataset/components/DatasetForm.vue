@@ -73,7 +73,14 @@
                 :rules="objRules.dataType"
               >
                 <template #item="{ item }">
-                  <BaseLogo class="mr-2" :icon-name="item.icon" :ml="0" :mt="1" :width="20" />
+                  <BaseLogo
+                    class="mr-2"
+                    :color="store.state.ThemeColor"
+                    :icon-name="item.icon"
+                    :ml="0"
+                    :mt="1"
+                    :width="20"
+                  />
                   {{ item.text }}
                 </template>
                 <template #selection="{ item }">
@@ -141,7 +148,7 @@
     { text: i18nLocal.t('tab.img'), value: 'image', icon: 'image' },
     { text: i18nLocal.t('tab.audio'), value: 'audio', icon: 'audio' },
     { text: i18nLocal.t('tab.video'), value: 'video', icon: 'video' },
-    { text: i18nLocal.t('tab.common'), value: 'generic', icon: 'mdi:collage' },
+    { text: i18nLocal.t('tab.common'), value: 'generic', icon: 'mdi:widgets' },
   ];
 
   const datasetItems = [
@@ -164,7 +171,7 @@
   const init = async (item: Dataset): Promise<void> => {
     state.edit = true;
     obj.value = await new Dataset(item).getDataset();
-    capacity.value = parseFloat(obj.value.capacity.replace('Gi', ''));
+    capacity.value = parseFloat(obj.value.config.capacity.replace('Gi', ''));
     dataType.value = obj.value.labels[PAI_DATASET_CATALOG_KEY];
   };
   defineExpose({
@@ -178,7 +185,7 @@
     if (form.value.validate(true)) {
       obj.value.tenant = store.getters.Tenant().TenantName;
       obj.value.region = store.getters.Region().RegionName;
-      obj.value.capacity = `${capacity.value}Gi`;
+      obj.value.config.capacity = `${capacity.value}Gi`;
       obj.value.labels = Object.assign(obj.value.labels, { [PAI_DATASET_CATALOG_KEY]: dataType.value });
       if (state.edit) {
         await new Dataset(obj.value).updateDataset();
@@ -195,6 +202,7 @@
     state.edit = false;
     form.value.resetValidation();
     obj.value = new Dataset();
+    capacity.value = 0;
   };
 </script>
 

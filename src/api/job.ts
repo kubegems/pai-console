@@ -47,7 +47,7 @@ export class Role {
   name = 'master';
   nodeSelector: { [key: string]: string } = {};
   replicas = 1;
-  sku: { [key: string]: string } = {};
+  sku = '';
   volumeMountSets: MountSet[] = [
     new MountSet({
       kind: 'dataset',

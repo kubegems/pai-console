@@ -4,11 +4,12 @@
     "opensource": "开源镜像"
   },
   "table": {
-    "scenes": "使用场景",
+    "description": "镜像描述",
     "base": "基础镜像",
     "version": "Python 版本",
     "framework": "框架",
-    "address": "镜像地址"
+    "address": "镜像地址",
+    "name": "名称"
   },
   "filter": {
     "name": "镜像名称"
@@ -16,12 +17,14 @@
   "tip": {
     "image_name": "镜像名称",
     "image_desc": "镜像描述",
-    "image_registry": "仓库地址",
+    "image_address": "镜像地址",
     "framework": "框架",
     "python_version": "Python版本",
-    "model_info": "模型信息"
+    "model_info": "模型信息",
+    "common": "通用"
   },
   "ruler": {
-    "lt_length": "格式错误(小于{0}字符)"
+    "lt_length": "格式错误(小于{0}字符)",
+    "image_address": "格式错误(不符合镜像地址规则)"
   }
 }

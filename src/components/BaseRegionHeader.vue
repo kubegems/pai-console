@@ -104,6 +104,8 @@
   import { useStore } from '@kubegems/extension/store';
   import { inject, reactive } from 'vue';
 
+  import { Tenant } from '../api/tenant';
+
   withDefaults(
     defineProps<{
       selectable?: boolean;
@@ -139,6 +141,9 @@
 
   const selectRegion = async (): Promise<void> => {
     if (state.region > -1) {
+      await new Tenant({ name: store.getters.Tenant().TenantName }).getRegionStatusInTenant(
+        store.state.pai.RegionStore[state.region]?.name,
+      );
       await router.replace({
         params: { region: store.state.pai.RegionStore[state.region]?.name || '' },
         query: { ...query.value, namespace: null, page: '1' },

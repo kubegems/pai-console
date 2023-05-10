@@ -62,6 +62,7 @@
   import { useQuery } from '@kubegems/extension/router';
   import { onMounted, reactive, ref, watch } from 'vue';
 
+  import { Instance } from '../../../api/instance';
   import { Region } from '../../../api/region';
 
   const props = withDefaults(
@@ -99,7 +100,16 @@
   });
 
   const loadGpuInstanceTree = async (leaf: any): Promise<void> => {
-    leaf.children = [{ type: 'catalog', treeId: `catalog-1080`, id: '1080', name: 'nvidia-1080' }];
+    const data = await new Instance({ region: leaf.name }).getInstanceResourceList();
+    leaf.children = data.gpu.map((d) => {
+      return {
+        type: 'catalog',
+        treeId: `catalog-${d.name}`,
+        id: d.name,
+        name: d.name,
+        region: leaf.name,
+      };
+    });
   };
 
   const emit = defineEmits(['input', 'change']);
@@ -121,7 +131,7 @@
       ? [
           {
             type: 'catalog',
-            treeId: `catalog-1080`,
+            treeId: `catalog-${catalog}`,
           },
         ]
       : [];

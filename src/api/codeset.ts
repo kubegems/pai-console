@@ -17,31 +17,14 @@
  */
 import axios from 'axios';
 
-import { Base } from './base';
+import { Set } from './base';
 
-class CodeAccess {
-  constructor(access?: { [key: string]: any }) {
-    Object.assign(this, access);
-  }
-
-  password: string;
-  repo: string;
-  revision: string;
-  username: string;
-}
-
-export class Codeset extends Base {
+export class Codeset extends Set {
   constructor(codeset?: { [key: string]: any }) {
     super();
     Object.assign(this, codeset);
   }
 
-  extra?: CodeAccess = new CodeAccess();
-  capacity: string;
-  status: string;
-  region: string;
-  tenant: string;
-  username: string;
   [others: string]: any;
 
   public async getCodesetList(params: KubePaginationRequest): Promise<KubePaginationResponse<Codeset[]>> {

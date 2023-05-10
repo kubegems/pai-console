@@ -60,7 +60,7 @@
     "codeset": "代码集",
     "model": "模型集",
     "mount": "挂载路径",
-    "version": "镜像版本",
+    "image": "镜像",
     "now_select": "当前选择",
     "self_image": "自有镜像",
     "opensource_image": "开源镜像",
@@ -85,7 +85,16 @@
     "task_conf": "任务配置",
     "run_time": "运行时长",
     "cost_optz": "成本优化",
-    "period": "有效期"
+    "period": "有效期",
+    "common": "通用",
+    "role_name": "任务角色名称",
+    "single_n_single_g": "单机单卡",
+    "single_n_multi_g": "单机多卡",
+    "multi_n_multi_g": "多机多卡",
+    "gpu_count": "GPU数量",
+    "sku_required": "请为任务{0}选择实例规格",
+    "flops": "算力(TFLOPS/S)",
+    "core": "核心"
   },
   "tab": {
     "task_info": "任务信息",

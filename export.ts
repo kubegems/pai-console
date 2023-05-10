@@ -115,6 +115,20 @@ export const paiAdmin: RouteConfig[] = [
           tip: 'pai_queue',
         },
       },
+      {
+        path: `${prefix}/priority`,
+        name: `${adminPrefix}-pai-priority`,
+        component: () => import('./src/views/priority/index.vue'),
+        meta: {
+          requireAuth: true,
+          title: 'routerbar.pai.priority',
+          admin: true,
+          icon: 'mdi-priority-high',
+          show: true,
+          rootName: 'admin-pai',
+          tip: 'pai_priority',
+        },
+      },
     ],
   },
   {
@@ -168,6 +182,20 @@ export const paiAdmin: RouteConfig[] = [
           show: true,
           rootName: 'admin-pai',
           tip: 'pai_code',
+        },
+      },
+      {
+        path: `${prefix}/workspace`,
+        name: `${adminPrefix}-pai-workspace`,
+        component: () => import('./src/views/workspace/index.vue'),
+        meta: {
+          requireAuth: true,
+          title: 'routerbar.pai.workspace',
+          admin: true,
+          icon: 'mdi-home',
+          show: true,
+          rootName: 'admin-pai',
+          tip: 'pai_workspace',
         },
       },
       {
@@ -283,7 +311,7 @@ export const paiAdmin: RouteConfig[] = [
   },
 ];
 
-const workspacePrefix = '/tenant/:tenant?/regions/:region?';
+const workspacePrefix = 'regions/:region?';
 export const paiWorkspace: RouteConfig[] = [
   // overview
   {
@@ -366,20 +394,6 @@ export const paiWorkspace: RouteConfig[] = [
           tip: 'pai_develop',
         },
       },
-      {
-        path: `${workspacePrefix}/queue`,
-        name: 'pai-queue',
-        component: () => import('./src/views/queue/index.vue'),
-        meta: {
-          requireAuth: true,
-          title: 'routerbar.pai.queue',
-          upToAdmin: true,
-          icon: 'mdi-human-queue',
-          show: true,
-          rootName: 'pai',
-          tip: 'pai_queue',
-        },
-      },
     ],
   },
   {
@@ -433,6 +447,20 @@ export const paiWorkspace: RouteConfig[] = [
           show: true,
           rootName: 'pai',
           tip: 'pai_code',
+        },
+      },
+      {
+        path: `${workspacePrefix}/workspace`,
+        name: 'pai-workspace',
+        component: () => import('./src/views/workspace/index.vue'),
+        meta: {
+          requireAuth: true,
+          title: 'routerbar.pai.workspace',
+          upToAdmin: true,
+          icon: 'mdi-home',
+          show: true,
+          rootName: 'pai',
+          tip: 'pai_workspace',
         },
       },
       {

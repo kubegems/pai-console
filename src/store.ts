@@ -46,18 +46,18 @@ store.registerModule('pai', {
         region = router.currentRoute.params.region;
       }
       if (region) {
-        const pro = store.find((v) => {
+        const reg = store.find((v) => {
           return v.name === region;
         });
-        if (pro) {
-          return { RegionName: pro.name };
+        if (reg) {
+          return { RegionName: reg.name };
         }
         return {
-          RegionName: '',
+          RegionName: void 0,
         };
       }
       return {
-        RegionName: '',
+        RegionName: void 0,
       };
     },
   },

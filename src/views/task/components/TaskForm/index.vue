@@ -20,7 +20,7 @@
     v-model="state.dialog"
     icon="mdi-function-variant"
     :title="i18n.t('operate.add_c', [i18nLocal.t('resource.task')])"
-    :width="1000"
+    :width="1200"
     @reset="reset"
   >
     <template #content>
@@ -102,7 +102,6 @@
   const confirm = async (): Promise<void> => {
     if (form.value.validate()) {
       obj.value.tenant = store.getters.Tenant().TenantName;
-      obj.value.region = store.getters.Region().RegionName;
       if (state.edit) {
         await new Job(obj.value).updateJob();
       } else {
@@ -115,6 +114,7 @@
 
   const next = async (): Promise<void> => {
     if (form.value.validate()) {
+      console.log(obj.value);
       state.step += 1;
     }
   };

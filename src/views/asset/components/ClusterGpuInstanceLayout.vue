@@ -58,12 +58,12 @@
 
   const instance = ref(void 0);
 
-  const instanceChanged = (): void => {
+  const instanceChanged = (leaf: any): void => {
     router.replace({
       query: {
         ...query.value,
-        region: 'develop',
-        catalog: 'nvidia-1080',
+        region: leaf.region,
+        catalog: leaf.name,
       },
     });
   };

@@ -40,7 +40,9 @@
     "in_traffic": "入口流量",
     "out_traffic": "出口流量",
     "write_iops": "写入IOPS",
-    "read_iops": "读取IOPS"
+    "read_iops": "读取IOPS",
+    "cluster_name": "集群名称",
+    "core": "核心"
   },
   "ruler": {
     "lt_length": "小于{0}字符"

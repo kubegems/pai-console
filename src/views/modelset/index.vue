@@ -73,7 +73,7 @@
               <v-divider />
               <v-list-item class="px-0" three-line>
                 <v-list-item-avatar class="primary--text" size="80" tile>
-                  <BaseLogo :icon-name="item.labels[PAI_MODALSET_CATALOG_KEY] || 'mdi:collage'" :width="70" />
+                  <BaseLogo :icon-name="item.labels[PAI_MODALSET_CATALOG_KEY] || 'mdi:widgets'" :width="70" />
                 </v-list-item-avatar>
                 <v-list-item-content class="card__content">
                   {{ item.description }}
@@ -83,7 +83,7 @@
               <v-card-actions class="px-0">
                 <v-list-item-subtitle class="text-body-2 text--lighten-4 card__desc">
                   <v-icon color="orange" small>mdi-file-settings</v-icon>
-                  {{ item.capacity }}
+                  {{ item.config ? item.config.capacity : '' }}
                   <v-btn color="primary" icon small>
                     <v-icon small>mdi-folder-open</v-icon>
                   </v-btn>
@@ -170,7 +170,7 @@
     { text: 'tensorflow', value: 'tensorflow', tab: 'tensorflow' },
     { text: 'onnx', value: 'onnx', tab: 'onnx' },
     { text: 'keras', value: 'keras', tab: 'keras' },
-    { text: i18nLocal.t('tab.other'), value: 'other', tab: 'mdi:collage' },
+    { text: i18nLocal.t('tab.other'), value: 'other', tab: 'mdi:widgets' },
   ];
 
   let pagination: Pagination<Modelset> = reactive<Pagination<Modelset>>({

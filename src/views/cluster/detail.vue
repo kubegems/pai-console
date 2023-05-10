@@ -55,6 +55,18 @@
           </v-avatar>
           {{ item.usage.phase.values.join(',') }}
         </template>
+        <template #item.cpu="{ item }">
+          <div v-for="(cpu, index) in item.cpus" :key="`c-${index}`">
+            {{ cpu.name }} {{ cpu.count }} {{ i18nLocal.t('tip.core') }}
+          </div>
+          <span v-if="item.cpus.length === 0"> -- </span>
+        </template>
+        <template #item.gpu="{ item }">
+          <div v-for="(gpu, index) in item.gpus" :key="`g-${index}`">
+            {{ gpu.name }} {{ gpu.count }} {{ i18nLocal.t('tip.core') }}
+          </div>
+          <span v-if="item.gpus.length === 0"> -- </span>
+        </template>
         <template #item.action="{ item }">
           <v-btn color="primary" icon small @click="showNodeMonitor(item)">
             <v-icon small>mdi-chart-areaspline-variant</v-icon>
@@ -70,7 +82,7 @@
 <script lang="ts" setup>
   import { useGlobalI18n } from '@kubegems/extension/i18n';
   import { useParams, useQuery } from '@kubegems/extension/router';
-  import { onMounted, reactive, ref, watch } from 'vue';
+  import { onMounted, reactive, ref } from 'vue';
 
   import { NodeSummary, Region } from '../../api/region';
   import config from '../../config.json';

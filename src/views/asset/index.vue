@@ -18,12 +18,6 @@
 
 <template>
   <ClusterGpuInstanceLayout>
-    <v-tabs v-model="tab" :height="30">
-      <v-tab v-for="item in tabItems" :key="item.tab">
-        {{ item.text }}
-      </v-tab>
-    </v-tabs>
-
     <v-container class="pa-0" fluid>
       <v-card flat>
         <v-card-title class="px-0">
@@ -58,7 +52,68 @@
             :items-per-page="pagination.size"
             :no-data-text="i18n.t('data.no_data')"
             :page.sync="pagination.page"
-          />
+          >
+            <template #item.cpu="{ item }">
+              {{ getSkuInfo(item, 'cpu').resourceQuantity }}
+            </template>
+            <template #item.cpuMode="{ item }">
+              {{ getSkuInfo(item, 'cpu').name }}
+            </template>
+            <template #item.gpu="{ item }">
+              {{ getSkuInfo(item, 'gpu').resourceQuantity }}
+            </template>
+            <template #item.gpuMode="{ item }">
+              {{ getSkuInfo(item, 'gpu').name }}
+            </template>
+            <template #item.flops="{ item }">
+              {{ item.config.flops }}
+            </template>
+            <template #item.enabled="{ item }">
+              <span v-if="item.enabled">
+                <v-icon color="primary" small> mdi-check-circle </v-icon>
+                {{ i18nLocal.t('operate.online') }}
+              </span>
+              <span v-else>
+                <v-icon color="error" small> mdi-minus-circle </v-icon>
+                {{ i18nLocal.t('operate.offline') }}
+              </span>
+            </template>
+            <template #item.price="{ item }"> ¥ {{ item.config.price }} </template>
+            <template #item.action="{ item }">
+              <v-flex :id="`r${item.name}`" />
+              <v-menu :attach="`#r${item.name}`" left>
+                <template #activator="{ on }">
+                  <v-btn icon>
+                    <v-icon color="primary" small v-on="on"> mdi-dots-vertical </v-icon>
+                  </v-btn>
+                </template>
+                <v-card>
+                  <v-card-text class="pa-2">
+                    <v-flex v-if="!item.enabled">
+                      <v-btn color="primary" small text @click="onlineInstance(item)">
+                        {{ i18nLocal.t('operate.online') }}
+                      </v-btn>
+                    </v-flex>
+                    <v-flex v-else>
+                      <v-btn color="error" small text @click="offlineInstance(item)">
+                        {{ i18nLocal.t('operate.offline') }}
+                      </v-btn>
+                    </v-flex>
+                    <v-flex>
+                      <v-btn color="primary" small text @click="updateInstance(item)">
+                        {{ i18n.t('operate.edit') }}
+                      </v-btn>
+                    </v-flex>
+                    <v-flex>
+                      <v-btn color="error" small text @click="removeInstance(item)">
+                        {{ i18n.t('operate.delete') }}
+                      </v-btn>
+                    </v-flex>
+                  </v-card-text>
+                </v-card>
+              </v-menu>
+            </template>
+          </v-data-table>
           <BasePagination
             v-if="pagination.pageCount >= 1"
             v-model="pagination.page"
@@ -77,53 +132,31 @@
 </template>
 
 <script lang="ts" setup>
+  import { convertResponse2Pagination } from '@kubegems/api/utils';
   import { useGlobalI18n } from '@kubegems/extension/i18n';
-  import { useQuery, useRouter } from '@kubegems/extension/router';
+  import { useQuery } from '@kubegems/extension/router';
+  import { useStore } from '@kubegems/extension/store';
   import { reactive, ref, watch } from 'vue';
 
-  import { Instance } from '../../api/instance';
+  import { Instance, SkuResource } from '../../api/instance';
   import AssetForm from './components/AssetForm.vue';
   import ClusterGpuInstanceLayout from './components/ClusterGpuInstanceLayout.vue';
   import { useI18n } from './i18n';
 
   const query = useQuery();
-  const router = useRouter();
   const i18nLocal = useI18n();
   const i18n = useGlobalI18n();
-
-  const tabMap = {};
-  const tab = ref<number>(tabMap[query.value.tab] || 0);
-  const tabItems = [
-    { text: i18nLocal.t('tab.single'), tab: 'single' },
-    { text: i18nLocal.t('tab.single_more'), tab: 'singleMore' },
-    { text: i18nLocal.t('tab.multi'), tab: 'multi' },
-  ];
-
-  watch(
-    () => tab,
-    (newValue) => {
-      router.replace({
-        query: {
-          ...query.value,
-          tab: tabItems[newValue.value].tab,
-        },
-      });
-    },
-    {
-      deep: true,
-    },
-  );
+  const store = useStore();
 
   const headers = [
-    { text: i18nLocal.t('table.instance'), value: 'instance', align: 'start' },
+    { text: i18nLocal.t('table.instance'), value: 'name', align: 'start' },
     { text: i18nLocal.t('table.cpu'), value: 'cpu', align: 'start' },
-    { text: i18nLocal.t('table.cpu_model'), value: 'cpuModel', align: 'start' },
-    { text: i18nLocal.t('table.memory'), value: 'memory', align: 'start' },
+    { text: i18nLocal.t('table.cpu_mode'), value: 'cpuMode', align: 'start' },
     { text: i18nLocal.t('table.gpu'), value: 'gpu', align: 'start' },
-    { text: i18nLocal.t('table.gpu_model'), value: 'gpuModel', align: 'start' },
-    { text: i18nLocal.t('table.power'), value: 'power', align: 'start' },
+    { text: i18nLocal.t('table.gpu_mode'), value: 'gpuMode', align: 'start' },
+    { text: i18nLocal.t('table.flops'), value: 'flops', align: 'start' },
     { text: i18nLocal.t('table.price'), value: 'price', align: 'start' },
-    { text: i18nLocal.t('table.status'), value: 'status', align: 'start' },
+    { text: i18nLocal.t('table.status'), value: 'enabled', align: 'start' },
     { text: '', value: 'action', align: 'center', width: 20 },
   ];
 
@@ -138,8 +171,13 @@
   const getInstanceList = async (params: KubePaginationRequest = pagination): Promise<void> => {
     const data = await new Instance({
       region: query.value.region,
-    }).getInstanceList({ page: params.page, size: params.size, search: params.search });
-    pagination = Object.assign(pagination, data);
+    }).getInstanceList({
+      page: params.page,
+      size: params.size,
+      search: params.search,
+      'device-name': query.value.catalog,
+    });
+    pagination = Object.assign(pagination, convertResponse2Pagination(data));
   };
 
   const filters = [{ text: i18nLocal.t('filter.spec'), value: 'search', items: [] }];
@@ -170,8 +208,74 @@
     pagination.size = size;
   };
 
+  const getSkuInfo = (item: Instance, type: string): SkuResource => {
+    const resource = item.resources.find((r) => {
+      return r.resourceName.indexOf(type) > -1;
+    });
+    return new SkuResource(resource);
+  };
+
   const asset = ref(null);
   const addInstance = (): void => {
     asset.value.open();
+  };
+
+  const updateInstance = (item: Instance): void => {
+    asset.value.init(item);
+    asset.value.open();
+  };
+
+  const removeInstance = (item: Instance): void => {
+    store.commit('SET_CONFIRM', {
+      title: i18n.t('operate.delete_c', [i18nLocal.t('resource.spec')]),
+      content: {
+        text: `${i18n.t('operate.delete_c', [i18nLocal.t('resource.spec')])} ${item.name}`,
+        type: 'delete',
+        name: item.name,
+      },
+      param: { item },
+      doFunc: async (param) => {
+        if (param.item.name.length > 0) {
+          await new Instance(param.item).deleteInstance();
+          getInstanceList();
+        }
+      },
+    });
+  };
+
+  const onlineInstance = (item: Instance): void => {
+    store.commit('SET_CONFIRM', {
+      title: i18nLocal.t('operate.online_c', [i18nLocal.t('resource.spec')]),
+      content: {
+        text: `${i18nLocal.t('operate.online_c', [i18nLocal.t('resource.spec')])} ${item.name}`,
+        type: 'confirm',
+      },
+      param: { item },
+      doFunc: async (param) => {
+        if (param.item.name.length > 0) {
+          param.item.enabled = true;
+          await new Instance(param.item).updateInstance();
+          getInstanceList();
+        }
+      },
+    });
+  };
+
+  const offlineInstance = (item: Instance): void => {
+    store.commit('SET_CONFIRM', {
+      title: i18nLocal.t('operate.offline_c', [i18nLocal.t('resource.spec')]),
+      content: {
+        text: `${i18nLocal.t('operate.offline_c', [i18nLocal.t('resource.spec')])} ${item.name}`,
+        type: 'confirm',
+      },
+      param: { item },
+      doFunc: async (param) => {
+        if (param.item.name.length > 0) {
+          param.item.enabled = false;
+          await new Instance(param.item).updateInstance();
+          getInstanceList();
+        }
+      },
+    });
   };
 </script>

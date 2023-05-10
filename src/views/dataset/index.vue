@@ -72,7 +72,7 @@
               <v-divider />
               <v-list-item class="px-0" three-line>
                 <v-list-item-avatar class="primary--text" size="80" tile>
-                  <BaseLogo :icon-name="item.labels[PAI_DATASET_CATALOG_KEY] || 'mdi:collage'" :width="70" />
+                  <BaseLogo :icon-name="item.labels[PAI_DATASET_CATALOG_KEY] || 'mdi:widgets'" :width="70" />
                 </v-list-item-avatar>
                 <v-list-item-content class="card__content">
                   {{ item.description }}
@@ -82,7 +82,7 @@
               <v-card-actions class="px-0">
                 <v-list-item-subtitle class="text-body-2 text--lighten-4 card__desc">
                   <v-icon color="orange" small>mdi-file-settings</v-icon>
-                  {{ item.capacity }}
+                  {{ item.config ? item.config.capacity : '' }}
                   <v-btn color="primary" icon small>
                     <v-icon small>mdi-folder-open</v-icon>
                   </v-btn>
@@ -163,7 +163,7 @@
     { text: i18nLocal.t('tab.img'), value: 'image', tab: 'image' },
     { text: i18nLocal.t('tab.audio'), value: 'audio', tab: 'audio' },
     { text: i18nLocal.t('tab.video'), value: 'video', tab: 'video' },
-    { text: i18nLocal.t('tab.common'), value: 'generic', tab: 'mdi:collage' },
+    { text: i18nLocal.t('tab.common'), value: 'generic', tab: 'mdi:widgets' },
   ];
 
   let pagination: Pagination<Dataset> = reactive<Pagination<Dataset>>({

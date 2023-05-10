@@ -55,7 +55,7 @@
               <v-divider />
               <v-list-item class="px-0" three-line>
                 <v-list-item-avatar class="primary--text mb-0" size="80" tile>
-                  <BaseLogo icon-name="mdi:git" :width="70" />
+                  <BaseLogo icon-name="mdi:home" :width="70" />
                 </v-list-item-avatar>
                 <v-list-item-content class="card__content">
                   {{ item.description }}
@@ -63,6 +63,13 @@
               </v-list-item>
 
               <v-card-actions class="px-0">
+                <v-list-item-subtitle class="text-body-2 text--lighten-4 card__desc">
+                  <v-icon color="orange" small>mdi-file-settings</v-icon>
+                  {{ item.config ? item.config.capacity : '' }}
+                  <v-btn color="primary" icon small>
+                    <v-icon small>mdi-folder-open</v-icon>
+                  </v-btn>
+                </v-list-item-subtitle>
                 <v-spacer />
                 <v-spacer />
               </v-card-actions>
@@ -70,7 +77,7 @@
           </v-hover>
         </v-col>
         <v-col class="pt-0" cols="3">
-          <v-card class="kubegems__full-height" flat min-height="248">
+          <v-card class="kubegems__full-height" flat min-height="224">
             <v-card-text class="pa-0 kubegems__full-height">
               <v-list-item class="kubegems__full-height" three-line>
                 <v-list-item-content>
@@ -117,7 +124,7 @@
   import moment from 'moment';
   import { ComputedRef, computed, onMounted, reactive, ref } from 'vue';
 
-  import { Workspaceset } from '../../api/workspace';
+  import { Workspace } from '../../api/workspace';
   import config from '../../config.json';
   import { usePreCheck } from '../../hooks/precheck';
   import WorkspaceForm from './components/WorkspaceForm.vue';
@@ -131,7 +138,7 @@
     return parseInt(((window.innerHeight - 208) / store.state.Scale).toString());
   });
 
-  let pagination: Pagination<Workspaceset> = reactive<Pagination<Workspaceset>>({
+  let pagination: Pagination<Workspace> = reactive<Pagination<Workspace>>({
     page: 1,
     size: 28,
     pageCount: 0,
@@ -140,10 +147,10 @@
   });
 
   const getWorkspacesetList = async (params: KubePaginationRequest = pagination, append = false): Promise<void> => {
-    const data = await new Workspaceset({
+    const data = await new Workspace({
       region: store.getters.Region().RegionName,
       tenant: store.getters.Tenant().TenantName,
-    }).getWorkspacesetList({
+    }).getWorkspaceList({
       page: params.page,
       size: params.size,
       noprocessing: append,
@@ -166,12 +173,12 @@
     workspaceset.value.open();
   };
 
-  const editWorkspaceset = (item: Workspaceset): void => {
+  const editWorkspaceset = (item: Workspace): void => {
     workspaceset.value.init(item);
     workspaceset.value.open();
   };
 
-  const removeWorkspaceset = (item: Workspaceset): void => {
+  const removeWorkspaceset = (item: Workspace): void => {
     store.commit('SET_CONFIRM', {
       title: i18n.t('operate.delete_c', [i18nLocal.t('resource.workspace')]),
       content: {
@@ -182,7 +189,7 @@
       param: { item },
       doFunc: async (param) => {
         if (param.item.name.length > 0) {
-          await new Workspaceset(param.item).deleteWorkspaceset();
+          await new Workspace(param.item).deleteWorkspace();
           getWorkspacesetList();
         }
       },

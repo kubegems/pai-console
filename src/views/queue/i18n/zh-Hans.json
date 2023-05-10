@@ -17,7 +17,11 @@
     "queue_weight": "权重",
     "queue_reclaimable": "资源回收",
     "basic": "基本信息",
-    "resource_conf": "资源配置"
+    "resource_conf": "资源配置",
+    "queue_cpu": "CPU",
+    "queue_memory": "内存",
+    "no_reclaimabled": "否",
+    "reclaimabled": "是"
   },
   "ruler": {
     "lt_length": "格式错误(小于{0}字符)"

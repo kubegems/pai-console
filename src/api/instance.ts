@@ -19,16 +19,38 @@ import axios from 'axios';
 
 import { Base } from './base';
 
+export class SkuResource {
+  constructor(resource?: { [key: string]: any }) {
+    Object.assign(this, resource);
+  }
+
+  name: string;
+  resourceName: string;
+  resourceQuantity: string;
+  labels: { [key: string]: string };
+  enabled = false;
+  [others: string]: any;
+}
+
+export class SkuConfig {
+  constructor(config?: { [key: string]: any }) {
+    Object.assign(this, config);
+  }
+
+  flops: string;
+  accelerator: string;
+  price = 0;
+}
+
 export class Instance extends Base {
   constructor(instance?: { [key: string]: any }) {
     super();
     Object.assign(this, instance);
   }
 
-  flops: string;
+  config: SkuConfig = new SkuConfig();
   region: string;
-  price = 0;
-  resources: { [key: string]: string } = {};
+  resources: SkuResource[] = [];
   [others: string]: any;
 
   public async getInstanceList(params: KubePaginationRequest): Promise<KubePaginationResponse<Instance[]>> {
@@ -55,5 +77,15 @@ export class Instance extends Base {
 
   public async deleteInstance(): Promise<void> {
     await axios.delete(`pai/regions/${this.region}/skus/${this.name}`);
+  }
+
+  public async getInstanceResourceList(params: KubeRequest = {}): Promise<{ cpu: SkuResource[]; gpu: SkuResource[] }> {
+    const data: { [key: string]: any } = await axios(`pai/regions/${this.region}/sku-resources`, { params: params });
+    return data as { cpu: SkuResource[]; gpu: SkuResource[] };
+  }
+
+  public async getInstanceInfoList(params: KubeRequest = {}): Promise<Instance[]> {
+    const data: { [key: string]: any } = await axios(`pai/regions/${this.region}/sku-infos`, { params: params });
+    return data as Instance[];
   }
 }

@@ -73,7 +73,14 @@
                 :rules="objRules.modelType"
               >
                 <template #item="{ item }">
-                  <BaseLogo class="mr-2" :icon-name="item.icon" :ml="0" :mt="1" :width="20" />
+                  <BaseLogo
+                    class="mr-2"
+                    :color="store.state.ThemeColor"
+                    :icon-name="item.icon"
+                    :ml="0"
+                    :mt="1"
+                    :width="20"
+                  />
                   {{ item.text }}
                 </template>
                 <template #selection="{ item }">
@@ -142,7 +149,7 @@
     { text: 'tensorflow', value: 'tensorflow', icon: 'tensorflow' },
     { text: 'onnx', value: 'onnx', icon: 'onnx' },
     { text: 'keras', value: 'keras', icon: 'keras' },
-    { text: i18nLocal.t('tab.other'), value: 'other', icon: 'mdi:collage' },
+    { text: i18nLocal.t('tab.other'), value: 'other', icon: 'mdi:widgets' },
   ];
 
   const modelsetItems = [{ text: i18nLocal.t('tip.self'), value: 'self', icon: 'mdi-archive' }];
@@ -160,6 +167,7 @@
     state.dialog = false;
     state.edit = false;
     obj.value = new Modelset();
+    capacity.value = 0;
   };
 
   const open = (): void => {
@@ -168,7 +176,7 @@
   const init = async (item: Modelset): Promise<void> => {
     state.edit = true;
     obj.value = await new Modelset(item).getModelset();
-    capacity.value = parseFloat(obj.value.capacity.replace('Gi', ''));
+    capacity.value = parseFloat(obj.value.config.capacity.replace('Gi', ''));
     modelType.value = obj.value.labels[PAI_MODALSET_CATALOG_KEY];
   };
   defineExpose({
@@ -182,7 +190,7 @@
     if (form.value.validate(true)) {
       obj.value.tenant = store.getters.Tenant().TenantName;
       obj.value.region = store.getters.Region().RegionName;
-      obj.value.capacity = `${capacity.value}Gi`;
+      obj.value.config.capacity = `${capacity.value}Gi`;
       obj.value.labels = Object.assign(obj.value.labels, { [PAI_MODALSET_CATALOG_KEY]: modelType.value });
       if (state.edit) {
         await new Modelset(obj.value).updateModelset();

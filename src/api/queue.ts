@@ -30,9 +30,9 @@ export class Queue extends Base {
   region: string;
   [others: string]: any;
 
-  public async getQueueList(params: KubePaginationRequest): Promise<KubePaginationResponse<Queue[]>> {
+  public async getQueueList(params: KubeRequest = {}): Promise<Queue[]> {
     const data: { [key: string]: any } = await axios(`pai/regions/${this.region}/queues`, { params: params });
-    return data as KubePaginationResponse<Queue[]>;
+    return data as Queue[];
   }
 
   public async getQueue(params: KubeRequest = {}): Promise<Queue> {

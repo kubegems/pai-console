@@ -49,8 +49,8 @@
               <div class="text-h6 primary--text">
                 {{ item.name }}
               </div>
-              <div class="mb-2 text-caption">
-                {{ item.extra ? item.extra.repo : '' }}
+              <div class="mb-1 text-caption">
+                {{ item.config ? item.config.repo : '' }}
               </div>
               <div class="mb-2 text-caption">
                 {{ moment(item.updatedAt).format('YYYY-MM-DD HH:mm:ss') }} By {{ item.creator }}
@@ -67,8 +67,15 @@
 
               <v-card-actions class="px-0">
                 <v-list-item-subtitle class="text-body-2 text--lighten-4 card__desc">
+                  <v-icon color="orange" small>mdi-file-settings</v-icon>
+                  {{ item.config ? item.config.capacity : '' }}
+                  <v-btn color="primary" icon small>
+                    <v-icon small>mdi-folder-open</v-icon>
+                  </v-btn>
+                </v-list-item-subtitle>
+                <v-list-item-subtitle class="text-body-2 text--lighten-4 card__desc">
                   <v-icon color="orange" small>mdi-source-branch</v-icon>
-                  {{ item.extra ? item.extra.revision : '' }}
+                  {{ item.config ? item.config.revision : '' }}
                   <span class="mx-2" />
                 </v-list-item-subtitle>
                 <v-spacer />

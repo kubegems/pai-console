@@ -36,7 +36,7 @@
         <v-col cols="6">
           <v-text-field
             v-model="obj.config.roles[tab].name"
-            :label="i18nLocal.t('tip.name')"
+            :label="i18nLocal.t('tip.role_name')"
             required
             :rules="roleItemsRules[tab].name"
             @input="inputName"
@@ -56,7 +56,7 @@
 
     <BaseSubTitle :title="i18nLocal.t('tip.spec')" />
     <v-card-text class="pa-2">
-      <SpecTable />
+      <SpecTable v-model="obj.config.roles[tab].sku" :job="job" />
     </v-card-text>
 
     <BaseSubTitle :title="i18nLocal.t('tip.image_conf')" />
@@ -87,13 +87,29 @@
       <v-row>
         <v-col cols="4">
           <v-autocomplete
+            v-model="framework"
             color="primary"
             hide-selected
+            :items="frameworkItems"
             :label="i18nLocal.t('tip.framework')"
             :no-data-text="i18n.t('data.no_data')"
+            :rules="roleItemsRules[tab].framework"
+            @change="frameworkChanged"
           >
+            <template #item="{ item }">
+              <BaseLogo
+                class="mr-2"
+                :color="store.state.ThemeColor"
+                :icon-name="item.icon"
+                :ml="0"
+                :mt="1"
+                :width="20"
+              />
+              {{ item.text }}
+            </template>
             <template #selection="{ item }">
               <v-chip color="primary" small>
+                <BaseLogo class="mr-2" :icon-name="item.icon" :ml="0" :mt="1" :width="20" />
                 {{ item.text }}
               </v-chip>
             </template>
@@ -101,10 +117,13 @@
         </v-col>
         <v-col cols="8">
           <v-autocomplete
+            v-model="obj.config.roles[tab].image"
             color="primary"
             hide-selected
-            :label="i18nLocal.t('tip.version')"
+            :items="imageItems"
+            :label="i18nLocal.t('tip.image')"
             :no-data-text="i18n.t('data.no_data')"
+            :rules="roleItemsRules[tab].image"
           >
             <template #selection="{ item }">
               <v-chip color="primary" small>
@@ -133,19 +152,18 @@
 </template>
 
 <script lang="ts" setup>
-  import { convertResponse2List } from '@kubegems/api/utils';
   import { useGlobalI18n } from '@kubegems/extension/i18n';
   import { required } from '@kubegems/extension/ruler';
   import { useStore } from '@kubegems/extension/store';
   import { deepCopy } from '@kubegems/libs/utils/helpers';
-  import { onMounted, reactive, ref } from 'vue';
+  import { onMounted, reactive, ref, watch } from 'vue';
 
   import { Image } from '../../../../api/image';
   import { Job, Role } from '../../../../api/job';
   import Command from '../../../components/Command.vue';
+  import SetMount from '../../../components/SetMount.vue';
   import SpecTable from '../../../components/SpecTable.vue';
   import { useI18n } from '../../i18n';
-  import SetMount from '@/views/components/SetMount.vue';
 
   const i18n = useGlobalI18n();
   const i18nLocal = useI18n();
@@ -173,12 +191,31 @@
   ];
 
   const obj = ref(props.job);
-
   const roleRule = {
     name: [required],
     replicas: [required],
+    image: [required],
+    framework: [required],
   };
   const roleItemsRules = ref([roleRule]);
+
+  watch(
+    () => obj.value.config.roles.length,
+    (newValue) => {
+      if (newValue) {
+        tabItems.value = obj.value.config.roles.map((r) => {
+          return { text: r.name, value: r.name };
+        });
+        roleItemsRules.value = obj.value.config.roles.map(() => {
+          return roleRule;
+        });
+      }
+    },
+    {
+      immediate: true,
+      deep: true,
+    },
+  );
 
   const inputName = (): void => {
     tabItems.value[tab.value] = {
@@ -189,7 +226,21 @@
 
   const form = ref(null);
   const validate = (): boolean => {
-    return form.value.validate();
+    const valid = form.value.validate();
+    if (!valid) return false;
+
+    let v = true;
+    obj.value.config.roles.forEach((r) => {
+      if (!r.sku) {
+        store.commit('SET_CONFIRM', {
+          text: i18nLocal.t('tip.sku_required', [r.name]),
+          color: 'warning',
+        });
+        v = false;
+        return;
+      }
+    });
+    return v;
   };
 
   const reset = (): void => {
@@ -218,14 +269,38 @@
     roleItemsRules.value.splice(index, 1);
   };
 
+  const framework = ref('');
+  const frameworkItems = [
+    { text: 'pytorch', value: 'pytorch', icon: 'pytorch' },
+    { text: 'tensorflow', value: 'tensorflow', icon: 'tensorflow' },
+    { text: 'caffe', value: 'caffe', icon: 'caffe' },
+    { text: 'keras', value: 'keras', icon: 'keras' },
+    { text: i18nLocal.t('tip.common'), value: 'generic', icon: 'mdi:widgets' },
+  ];
+  const frameworkChanged = (): void => {
+    imageItems.value = imageItemsCopy.value.filter((d) => {
+      return d.image.framework === framework.value;
+    });
+  };
   const imageItems = ref([]);
+  const imageItemsCopy = ref([]);
   const getImageItems = async (): Promise<void> => {
     const data = await new Image({
       tenant: store.getters.Tenant().TenantName,
     }).getImageList({ page: 1, size: 1000 });
-    imageItems.value = convertResponse2List(data).map((d) => {
-      return { text: d.name, value: d.name };
+    imageItemsCopy.value = data.map((d) => {
+      return { text: d.image, value: d.image, image: d };
     });
+
+    if (obj.value.config.roles[tab.value].image) {
+      const image = imageItemsCopy.value.find((d) => {
+        return d.value === obj.value.config.roles[tab.value].image;
+      });
+      if (image) {
+        framework.value = image.image.framework;
+        frameworkChanged();
+      }
+    }
   };
 
   onMounted(() => {

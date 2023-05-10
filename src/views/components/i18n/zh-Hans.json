@@ -22,5 +22,9 @@
   },
   "operate": {
     "mount_c": "{0}挂载"
+  },
+  "tab": {
+    "single": "单卡",
+    "multi": "多卡"
   }
 }

@@ -59,22 +59,6 @@
         </v-col>
         <v-col cols="6">
           <v-autocomplete
-            v-model="obj.type"
-            color="primary"
-            hide-selected
-            :label="i18nLocal.t('tip.task_type')"
-            :no-data-text="i18n.t('data.no_data')"
-            :rules="objRules.type"
-          >
-            <template #selection="{ item }">
-              <v-chip color="primary" small>
-                {{ item.text }}
-              </v-chip>
-            </template>
-          </v-autocomplete>
-        </v-col>
-        <v-col cols="6">
-          <v-autocomplete
             v-model="obj.queue"
             color="primary"
             hide-selected
@@ -113,12 +97,12 @@
 </template>
 
 <script lang="ts" setup>
-  import { convertResponse2List } from '@kubegems/api/utils';
   import { useGlobalI18n } from '@kubegems/extension/i18n';
   import { required } from '@kubegems/extension/ruler';
   import { onMounted, reactive, ref } from 'vue';
 
   import { Job } from '../../../../api/job';
+  import { Priority } from '../../../../api/priority';
   import { Queue } from '../../../../api/queue';
   import { Region } from '../../../../api/region';
   import { useI18n } from '../../i18n';
@@ -143,10 +127,9 @@
   const objRules = {
     name: [required, (v) => (v && v.length > 3) || i18nLocal.t('ruler.lt_length', [3])],
     description: [required, (v) => (v && v.length > 6) || i18nLocal.t('ruler.lt_length', [6])],
-    region: [],
-    queue: [],
-    type: [],
-    priority: [],
+    region: [required],
+    queue: [required],
+    priority: [required],
   };
 
   const form = ref(null);
@@ -172,6 +155,7 @@
   };
   const regionChanged = (): void => {
     getQueueItems();
+    getPriorityItems();
   };
 
   const queueItems = ref([]);
@@ -179,12 +163,20 @@
     const data = await new Queue({
       region: obj.value.region,
     }).getQueueList({ page: 1, size: 1000 });
-    queueItems.value = convertResponse2List(data).map((d) => {
+    queueItems.value = data.map((d) => {
       return { text: d.name, value: d.name };
     });
   };
 
   const priorityItems = ref([]);
+  const getPriorityItems = async (): Promise<void> => {
+    const data = await new Priority({
+      region: obj.value.region,
+    }).getPriorityList({ page: 1, size: 1000 });
+    priorityItems.value = data.map((d) => {
+      return { text: d.name, value: d.name };
+    });
+  };
 
   onMounted(() => {
     getRegionItems();

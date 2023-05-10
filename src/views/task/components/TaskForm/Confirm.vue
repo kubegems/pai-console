@@ -17,59 +17,60 @@
 -->
 <template>
   <v-form ref="form" v-model="state.valid" lazy-validation @submit.prevent>
-    <BaseSubTitle :title="i18nLocal.t('tip.basic')" />
-    <v-card-text class="pa-2">
-      <v-row>
-        <v-col cols="12">
-          <v-row>
-            <v-col class="py-1" cols="4">
-              <OrderItem :content="job.name" :title="i18nLocal.t('tip.name')" />
-            </v-col>
-            <v-col class="py-1" cols="4">
-              <OrderItem :content="job.region" :title="i18nLocal.t('tip.region')" />
-            </v-col>
-            <v-col class="py-1" cols="4">
-              <OrderItem :content="job.type" :title="i18nLocal.t('tip.task_type')" />
-            </v-col>
-            <v-col class="py-1" cols="4">
-              <OrderItem content="pytorch" :title="i18nLocal.t('tip.framework')" />
-            </v-col>
-            <v-col class="py-1" cols="4">
-              <OrderItem content="p-1-l" :title="i18nLocal.t('tip.spec')" />
-            </v-col>
-            <v-col class="py-1" cols="4">
-              <OrderItem content="1" :title="i18nLocal.t('tip.instance_count')" />
-            </v-col>
-          </v-row>
-        </v-col>
-      </v-row>
-    </v-card-text>
     <BaseSubTitle :title="i18nLocal.t('tip.power_info')" />
     <v-card-text class="pa-2">
-      <v-row>
-        <v-col cols="12">
-          <v-row>
-            <v-col class="py-1" cols="6">
-              <OrderItem content="nlp-ner" :title="i18nLocal.t('tip.name')" />
-            </v-col>
-            <v-col class="py-1" cols="6">
-              <OrderItem content="KugeGems-trainning M7" :title="i18nLocal.t('tip.region')" />
-            </v-col>
-            <v-col class="py-1" cols="6">
-              <OrderItem content="单机多卡" :title="i18nLocal.t('tip.task_type')" />
-            </v-col>
-            <v-col class="py-1" cols="6">
-              <OrderItem content="pytorch" :title="i18nLocal.t('tip.framework')" />
-            </v-col>
-            <v-col class="py-1" cols="6">
-              <OrderItem content="p-1-l" :title="i18nLocal.t('tip.spec')" />
-            </v-col>
-            <v-col class="py-1" cols="6">
-              <OrderItem content="1" :title="i18nLocal.t('tip.instance_count')" />
-            </v-col>
-          </v-row>
-        </v-col>
-      </v-row>
+      <v-flex class="grey lighten-4 rounded">
+        <v-list-item two-line>
+          <v-list-item-content class="py-2">
+            <v-list-item-subtitle
+              v-for="(item, index) in job.config.roles"
+              :key="index"
+              class="text-body-1 py-0 text-start"
+            >
+              <v-row class="py-2">
+                <v-col cols="4">
+                  <div class="text-body-2">
+                    {{ i18nLocal.t('tip.name') }}:
+                    {{ item.name }}
+                  </div>
+                </v-col>
+                <v-col cols="4">
+                  <div class="text-body-2">
+                    {{ i18nLocal.t('tip.instance_count') }}:
+                    {{ item.replicas }}
+                  </div>
+                </v-col>
+                <v-col cols="4">
+                  <div class="text-body-2">
+                    {{ i18nLocal.t('tip.flops') }}:
+                    {{ instanceMap[item.name] ? instanceMap[item.name].config.flops : '' }}
+                  </div>
+                </v-col>
+                <v-col cols="4">
+                  <div class="text-body-2">
+                    CPU:
+                    {{ getSkuInfo(instanceMap[item.name], 'cpu').name }}
+                    {{ getSkuInfo(instanceMap[item.name], 'cpu').resourceQuantity }} {{ i18nLocal.t('tip.core') }}
+                  </div>
+                </v-col>
+                <v-col cols="4">
+                  <div class="text-body-2">
+                    GPU:
+                    {{ getSkuInfo(instanceMap[item.name], 'gpu').name }}
+                    {{ getSkuInfo(instanceMap[item.name], 'gpu').resourceQuantity }} {{ i18nLocal.t('tip.core') }}
+                  </div>
+                </v-col>
+                <v-col cols="12">
+                  <div class="text-body-2">
+                    {{ i18nLocal.t('tip.command') }}:
+                    {{ item.command.join(' ') }}
+                  </div>
+                </v-col>
+              </v-row>
+            </v-list-item-subtitle>
+          </v-list-item-content>
+        </v-list-item>
+      </v-flex>
     </v-card-text>
     <BaseSubTitle :title="i18nLocal.t('tip.period')" />
     <v-card-text class="pa-2">
@@ -103,15 +104,15 @@
 </template>
 
 <script lang="ts" setup>
-  import { reactive, ref } from 'vue';
+  import { ComputedRef, computed, onMounted, reactive, ref } from 'vue';
 
+  import { Instance, SkuResource } from '../../../../api/instance';
   import { Job } from '../../../../api/job';
-  import OrderItem from '../../../components/OrderItem.vue';
   import { useI18n } from '../../i18n';
 
   const i18nLocal = useI18n();
 
-  withDefaults(
+  const props = withDefaults(
     defineProps<{
       job?: Job;
     }>(),
@@ -122,6 +123,35 @@
 
   const state = reactive({
     valid: false,
+  });
+  const instanceItems = ref([]);
+  const getInstanceList = async () => {
+    const data = await new Instance({ region: props.job.region }).getInstanceInfoList();
+    instanceItems.value = data;
+  };
+
+  const instanceMap: ComputedRef<{ [key: string]: Instance }> = computed(() => {
+    const insMap = {};
+    props.job.config.roles.forEach((r) => {
+      const ins = instanceItems.value.find((item) => {
+        return item.name === r.sku;
+      });
+      if (ins) {
+        insMap[r.name] = ins;
+      }
+    });
+    return insMap;
+  });
+
+  const getSkuInfo = (item: Instance, type: string): SkuResource => {
+    const resource = item?.resources?.find((r) => {
+      return r.resourceName.indexOf(type) > -1;
+    });
+    return new SkuResource(resource);
+  };
+
+  onMounted(() => {
+    getInstanceList();
   });
 
   const tickLabels = [

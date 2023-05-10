@@ -29,14 +29,31 @@ export class Base {
   updatedAt: Date;
 }
 
+export class SetConfig {
+  constructor(config?: { [key: string]: any }) {
+    Object.assign(this, config);
+  }
+
+  capacity: string;
+  username?: string;
+  revision?: string;
+  password?: string;
+  repo?: string;
+  extra?: {
+    fromHuggingface?: HuggingfaceSet;
+    fromURL?: UrlSet;
+  };
+}
+
 export class Set extends Base {
   constructor(set?: { [key: string]: any }) {
     super();
     Object.assign(this, set);
   }
 
-  capacity: string;
-  status: string;
+  config: SetConfig = new SetConfig();
+  kind?: string;
+  status?: { pvcName: string };
   region: string;
   tenant: string;
   labels: { [key: string]: string } = {};

@@ -36,16 +36,6 @@
                 :rules="objRules.name"
               />
             </v-col>
-            <v-col cols="6">
-              <v-text-field
-                v-model.number="capacity"
-                :label="i18nLocal.t('tip.workspace_capacity')"
-                required
-                :rules="objRules.capacity"
-                suffix="Gi"
-                type="number"
-              />
-            </v-col>
             <v-col cols="12">
               <v-textarea
                 v-model="obj.description"
@@ -53,6 +43,21 @@
                 :label="i18nLocal.t('tip.workspace_desc')"
                 required
                 :rules="objRules.description"
+              />
+            </v-col>
+          </v-row>
+        </v-card-text>
+        <BaseSubTitle :title="i18nLocal.t('tip.workspace_conf')" />
+        <v-card-text class="pa-2">
+          <v-row>
+            <v-col cols="6">
+              <v-text-field
+                v-model="capacity"
+                :label="i18nLocal.t('tip.workspace_capacity')"
+                required
+                :rules="objRules.capacity"
+                suffix="Gi"
+                type="number"
               />
             </v-col>
           </v-row>
@@ -73,7 +78,7 @@
   import { useStore } from '@kubegems/extension/store';
   import { reactive, ref } from 'vue';
 
-  import { Workspaceset } from '../../../api/workspace';
+  import { Workspace } from '../../../api/workspace';
   import { useI18n } from '../i18n';
 
   const i18nLocal = useI18n();
@@ -86,8 +91,8 @@
     edit: false,
   });
 
-  const capacity = ref<number>(void 0);
-  const obj = ref<Workspaceset>(new Workspaceset());
+  const capacity = ref(0);
+  const obj = ref<Workspace>(new Workspace());
   const objRules = {
     name: [required, (v) => (v && v.length > 3) || i18nLocal.t('ruler.lt_length', [3])],
     description: [required, (v) => (v && v.length > 6) || i18nLocal.t('ruler.lt_length', [6])],
@@ -97,10 +102,10 @@
   const open = (): void => {
     state.dialog = true;
   };
-  const init = async (item: Workspaceset): Promise<void> => {
+  const init = async (item: Workspace): Promise<void> => {
     state.edit = true;
-    obj.value = await new Workspaceset(item).getWorkspaceset();
-    capacity.value = parseFloat(obj.value.capacity.replace('Gi', ''));
+    obj.value = await new Workspace(item).getWorkspace();
+    capacity.value = parseFloat(obj.value.config.capacity.replace('Gi', ''));
   };
   defineExpose({
     open,
@@ -113,11 +118,11 @@
     if (form.value.validate(true)) {
       obj.value.tenant = store.getters.Tenant().TenantName;
       obj.value.region = store.getters.Region().RegionName;
-      obj.value.capacity = `${capacity.value}Gi`;
+      obj.value.config.capacity = `${capacity.value}Gi`;
       if (state.edit) {
-        await new Workspaceset(obj.value).updateWorkspaceset();
+        await new Workspace(obj.value).updateWorkspace();
       } else {
-        await new Workspaceset(obj.value).addWorkspaceset();
+        await new Workspace(obj.value).addWorkspace();
       }
       reset();
       emit('refresh');
@@ -128,6 +133,7 @@
     state.dialog = false;
     state.edit = false;
     form.value.resetValidation();
-    obj.value = new Workspaceset();
+    obj.value = new Workspace();
+    capacity.value = 0;
   };
 </script>

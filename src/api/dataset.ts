@@ -17,17 +17,13 @@
  */
 import axios from 'axios';
 
-import { HuggingfaceSet, Set, UrlSet } from './base';
+import { Set } from './base';
 export class Dataset extends Set {
   constructor(dataset?: { [key: string]: any }) {
     super();
     Object.assign(this, dataset);
   }
 
-  extra: {
-    fromHuggingface?: HuggingfaceSet;
-    fromURL?: UrlSet;
-  };
   [others: string]: any;
 
   public async getDatasetListByAdmin(params: KubePaginationRequest): Promise<KubePaginationResponse<Dataset[]>> {

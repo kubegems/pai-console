@@ -31,9 +31,9 @@ export class Image extends Base {
   tenant: string;
   [others: string]: any;
 
-  public async getImageList(params: KubePaginationRequest): Promise<KubePaginationResponse<Image[]>> {
+  public async getImageList(params: KubePaginationRequest): Promise<Image[]> {
     const data: { [key: string]: any } = await axios(`pai/tenants/${this.tenant}/images`, { params: params });
-    return data as KubePaginationResponse<Image[]>;
+    return data as Image[];
   }
 
   public async getImage(params: KubeRequest = {}): Promise<Image> {

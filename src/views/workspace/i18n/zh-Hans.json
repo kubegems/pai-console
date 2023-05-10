@@ -5,7 +5,11 @@
   "tip": {
     "workspace_name": "工作空间名称",
     "workspace_desc": "工作空间描述",
-    "workspace_capacity": "工作空间容量"
+    "workspace_capacity": "工作空间容量",
+    "workspace_addr": "工作空间地址",
+    "workspace_username": "工作空间用户名",
+    "workspace_password": "工作空间密码",
+    "workspace_conf": "工作空间配置"
   },
   "ruler": {
     "lt_length": "格式错误(小于{0}字符)",

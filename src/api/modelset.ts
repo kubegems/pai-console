@@ -17,7 +17,7 @@
  */
 import axios from 'axios';
 
-import { HuggingfaceSet, Set, UrlSet } from './base';
+import { Set } from './base';
 
 export class Modelset extends Set {
   constructor(modelset?: { [key: string]: any }) {
@@ -25,10 +25,6 @@ export class Modelset extends Set {
     Object.assign(this, modelset);
   }
 
-  extra: {
-    fromHuggingface?: HuggingfaceSet;
-    fromURL?: UrlSet;
-  };
   [others: string]: any;
 
   public async getModelsetListByAdmin(params: KubePaginationRequest): Promise<KubePaginationResponse<Modelset[]>> {

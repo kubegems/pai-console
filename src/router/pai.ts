@@ -122,6 +122,20 @@ export const pai: RouteConfig[] = [
               tip: 'pai_queue',
             },
           },
+          {
+            path: `${prefix}/priority`,
+            name: `pai-priority`,
+            component: () => import('@/views/priority/index.vue'),
+            meta: {
+              requireAuth: true,
+              title: 'routerbar.pai.priority',
+              admin: true,
+              icon: 'mdi-priority-high',
+              show: true,
+              rootName: 'pai',
+              tip: 'pai_priority',
+            },
+          },
         ],
       },
       {

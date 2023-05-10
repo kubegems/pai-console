@@ -22,7 +22,12 @@
 
     <v-card>
       <v-card-title class="py-4">
-        <BaseFilter1 :default="{ items: [], text: i18nLocal.t('filter.name'), value: 'search' }" :filters="filters" />
+        <BaseFilter1
+          :default="{ items: [], text: i18nLocal.t('filter.name'), value: 'search' }"
+          :filters="filters"
+          :reload="false"
+          @filter="customFilter"
+        />
         <v-spacer />
         <v-menu v-if="tab === 0" left>
           <template #activator="{ on }">
@@ -56,10 +61,36 @@
           :items-per-page="pagination.size"
           :no-data-text="i18n.t('data.no_data')"
           :page.sync="pagination.page"
-        />
+        >
+          <template #item.action="{ item, index }">
+            <v-flex :id="`r-image${index}`" />
+            <v-menu :attach="`#r-image${index}`" left>
+              <template #activator="{ on }">
+                <v-btn icon>
+                  <v-icon color="primary" small v-on="on"> mdi-dots-vertical </v-icon>
+                </v-btn>
+              </template>
+              <v-card>
+                <v-card-text class="pa-2">
+                  <v-flex>
+                    <v-btn color="primary" small text @click="updateImage(item)">
+                      {{ i18n.t('operate.edit') }}
+                    </v-btn>
+                  </v-flex>
+                  <v-flex>
+                    <v-btn color="error" small text @click="removeImage(item)">
+                      {{ i18n.t('operate.delete') }}
+                    </v-btn>
+                  </v-flex>
+                </v-card-text>
+              </v-card>
+            </v-menu>
+          </template>
+        </v-data-table>
         <BasePagination
           v-if="pagination.pageCount >= 1"
           v-model="pagination.page"
+          :front-page="true"
           :page-count="pagination.pageCount"
           :size="pagination.size"
           @changepage="pageChange"
@@ -75,6 +106,7 @@
 
 <script lang="ts" setup>
   import { useGlobalI18n } from '@kubegems/extension/i18n';
+  import { useQuery } from '@kubegems/extension/router';
   import { useStore } from '@kubegems/extension/store';
   import { computed, onMounted, reactive, ref } from 'vue';
 
@@ -95,16 +127,16 @@
 
   const headers = computed(() => {
     return [
-      { text: i18nLocal.t('table.base'), value: 'base', align: 'start' },
+      { text: i18nLocal.t('table.name'), value: 'name', align: 'start' },
       { text: i18nLocal.t('table.framework'), value: 'framework', align: 'start' },
       { text: i18nLocal.t('table.version'), value: 'version', align: 'start' },
-      { text: i18nLocal.t('table.scenes'), value: 'scenes', align: 'start' },
-      { text: i18nLocal.t('table.address'), value: 'address', align: 'start' },
+      { text: i18nLocal.t('table.description'), value: 'description', align: 'start', width: 700 },
+      { text: i18nLocal.t('table.address'), value: 'image', align: 'start' },
       { text: '', value: 'action', align: 'center', width: 20 },
     ];
   });
 
-  let pagination: Pagination<Task> = reactive<Pagination<Task>>({
+  let pagination: Pagination<Image> = reactive<Pagination<Image>>({
     page: 1,
     size: 10,
     pageCount: 0,
@@ -118,10 +150,23 @@
       size: params.size,
       search: params.search,
     });
-    pagination = Object.assign(pagination, data);
+    pagination.items = data;
+    itemsCopy.value = data;
+    pagination.pageCount = Math.ceil(data.length / pagination.size);
   };
 
   const filters = [{ text: i18nLocal.t('filter.name'), value: 'search', items: [] }];
+  const query = useQuery();
+  const itemsCopy = ref([]);
+  const customFilter = () => {
+    if (query.value.search) {
+      pagination.items = itemsCopy.value.filter((item) => {
+        return item.name && item.name.toLocaleLowerCase().indexOf(query.value.search.toLocaleLowerCase()) > -1;
+      });
+    } else {
+      pagination.items = itemsCopy.value;
+    }
+  };
 
   onMounted(() => {
     if (!usePreCheck()) return;
@@ -140,10 +185,39 @@
   const tabChanged = (): void => {
     pagination.page = 1;
     pagination.size = 10;
+    if (tab.value == 0) {
+      getImageList();
+    } else {
+      pagination.items = [];
+      pagination.pageCount = 0;
+    }
   };
 
   const image = ref(null);
   const addSelfImage = (): void => {
     image.value.open();
+  };
+
+  const updateImage = (item: Image): void => {
+    image.value.init(item);
+    image.value.open();
+  };
+
+  const removeImage = (item: Image): void => {
+    store.commit('SET_CONFIRM', {
+      title: i18n.t('operate.delete_c', [i18nLocal.t('resource.self')]),
+      content: {
+        text: `${i18n.t('operate.delete_c', [i18nLocal.t('resource.self')])} ${item.name}`,
+        type: 'delete',
+        name: item.name,
+      },
+      param: { item },
+      doFunc: async (param) => {
+        if (param.item.name.length > 0) {
+          await new Image(param.item).deleteImage();
+          getImageList();
+        }
+      },
+    });
   };
 </script>

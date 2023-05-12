@@ -18,47 +18,31 @@
 <template>
   <div>
     <v-card>
-      <v-sheet class="pa-2">
-        <BaseListItemForDetail :title="i18nLocal.t('tip.cpu')">
-          <template #content />
-        </BaseListItemForDetail>
-        <BaseListItemForDetail :title="i18nLocal.t('tip.cpu_core')">
-          <template #content />
-        </BaseListItemForDetail>
-        <BaseListItemForDetail :title="i18nLocal.t('tip.cpu_memory')">
-          <template #content />
-        </BaseListItemForDetail>
-        <BaseListItemForDetail :title="i18nLocal.t('tip.gpu')">
-          <template #content />
-        </BaseListItemForDetail>
-        <BaseListItemForDetail :title="i18nLocal.t('tip.gpu_memory')">
-          <template #content />
-        </BaseListItemForDetail>
-        <BaseListItemForDetail :title="i18nLocal.t('tip.power')">
-          <template #content />
-        </BaseListItemForDetail>
-        <BaseListItemForDetail :title="i18nLocal.t('tip.dataset')">
-          <template #content />
-        </BaseListItemForDetail>
-        <BaseListItemForDetail :title="i18nLocal.t('tip.mount_path')">
-          <template #content />
-        </BaseListItemForDetail>
-        <BaseListItemForDetail :title="i18nLocal.t('tip.expired')">
-          <template #content />
-        </BaseListItemForDetail>
-      </v-sheet>
+      <BaseSubTitle class="pt-2" :divider="false" :title="i18nLocal.t('tip.job_role')" />
+      <JobRoleList :job="job" />
     </v-card>
 
     <v-card class="mt-3" flat>
       <BaseSubTitle class="pt-2" :divider="false" :title="i18nLocal.t('resource.instance')" />
-      <InstanceList />
+      <InstanceList :job="job" />
     </v-card>
   </div>
 </template>
 
 <script lang="ts" setup>
+  import { Job } from '../../../../api/job';
   import { useI18n } from '../../i18n';
   import InstanceList from './InstanceList/index.vue';
+  import JobRoleList from './JobRoleList.vue';
+
+  withDefaults(
+    defineProps<{
+      job?: Job;
+    }>(),
+    {
+      job: void 0,
+    },
+  );
 
   const i18nLocal = useI18n();
 </script>

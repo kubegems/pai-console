@@ -56,18 +56,26 @@
         </v-hover>
       </v-col>
       <v-col class="pt-0" cols="3">
-        <v-card class="kubegems__full-height" flat min-height="168">
-          <v-card-text class="pa-0 kubegems__full-height">
-            <v-list-item class="kubegems__full-height" three-line>
-              <v-list-item-content>
-                <v-btn block class="text-h6" color="primary" text @click="importCluster">
-                  <v-icon left>mdi-download-box</v-icon>
-                  {{ i18nLocal.t('operate.import_c', [i18n.t('resource.cluster')]) }}
-                </v-btn>
-              </v-list-item-content>
-            </v-list-item>
-          </v-card-text>
-        </v-card>
+        <v-hover #default="{ hover }">
+          <v-card
+            class="kubegems__full-height kubegems__pointer"
+            :elevation="hover ? 5 : 0"
+            flat
+            min-height="168"
+            @click="importCluster"
+          >
+            <v-card-text class="pa-0 kubegems__full-height">
+              <v-list-item class="kubegems__full-height" three-line>
+                <v-list-item-content>
+                  <div block class="text-h6 primary--text text-center">
+                    <v-icon class="mt-n1" color="primary">mdi-download-box</v-icon>
+                    {{ i18nLocal.t('operate.import_c', [i18n.t('resource.cluster')]) }}
+                  </div>
+                </v-list-item-content>
+              </v-list-item>
+            </v-card-text>
+          </v-card>
+        </v-hover>
       </v-col>
     </v-row>
 

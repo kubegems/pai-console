@@ -29,7 +29,13 @@
         <v-card-text class="pa-2">
           <v-row>
             <v-col cols="6">
-              <v-text-field v-model="obj.name" :label="i18nLocal.t('tip.image_name')" required :rules="objRules.name" />
+              <v-text-field
+                v-model="obj.name"
+                :label="i18nLocal.t('tip.image_name')"
+                :readonly="state.edit"
+                required
+                :rules="objRules.name"
+              />
             </v-col>
           </v-row>
           <v-row>

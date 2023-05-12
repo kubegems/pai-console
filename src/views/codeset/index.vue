@@ -67,36 +67,43 @@
 
               <v-card-actions class="px-0">
                 <v-list-item-subtitle class="text-body-2 text--lighten-4 card__desc">
-                  <v-icon color="orange" small>mdi-file-settings</v-icon>
-                  {{ item.config ? item.config.capacity : '' }}
-                  <v-btn color="primary" icon small>
-                    <v-icon small>mdi-folder-open</v-icon>
-                  </v-btn>
-                </v-list-item-subtitle>
-                <v-list-item-subtitle class="text-body-2 text--lighten-4 card__desc">
                   <v-icon color="orange" small>mdi-source-branch</v-icon>
                   {{ item.config ? item.config.revision : '' }}
                   <span class="mx-2" />
                 </v-list-item-subtitle>
                 <v-spacer />
                 <v-spacer />
+                <v-list-item-subtitle class="text-body-2 text--lighten-4 card__desc text-end">
+                  <v-btn color="primary" small text>
+                    <v-icon left small>mdi-folder-open</v-icon>
+                    {{ i18nLocal.t('operate.view_c', [i18nLocal.t('resource.codeset')]) }}
+                  </v-btn>
+                </v-list-item-subtitle>
               </v-card-actions>
             </v-card>
           </v-hover>
         </v-col>
         <v-col class="pt-0" cols="3">
-          <v-card class="kubegems__full-height" flat min-height="248">
-            <v-card-text class="pa-0 kubegems__full-height">
-              <v-list-item class="kubegems__full-height" three-line>
-                <v-list-item-content>
-                  <v-btn block class="text-h6" color="primary" text @click="createCodeset">
-                    <v-icon left>mdi-plus-box</v-icon>
-                    {{ i18nLocal.t('operate.add_c', [i18nLocal.t('resource.codeset')]) }}
-                  </v-btn>
-                </v-list-item-content>
-              </v-list-item>
-            </v-card-text>
-          </v-card>
+          <v-hover #default="{ hover }">
+            <v-card
+              class="kubegems__full-height kubegems__pointer"
+              :elevation="hover ? 5 : 0"
+              flat
+              min-height="248"
+              @click="createCodeset"
+            >
+              <v-card-text class="pa-0 kubegems__full-height">
+                <v-list-item class="kubegems__full-height" three-line>
+                  <v-list-item-content>
+                    <div block class="text-h6 primary--text text-center">
+                      <v-icon class="mt-n1" color="primary">mdi-plus-box</v-icon>
+                      {{ i18nLocal.t('operate.add_c', [i18nLocal.t('resource.codeset')]) }}
+                    </div>
+                  </v-list-item-content>
+                </v-list-item>
+              </v-card-text>
+            </v-card>
+          </v-hover>
         </v-col>
       </v-row>
 

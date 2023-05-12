@@ -28,7 +28,6 @@ export class SkuResource {
   resourceName: string;
   resourceQuantity: string;
   labels: { [key: string]: string };
-  enabled = false;
   [others: string]: any;
 }
 
@@ -50,6 +49,7 @@ export class Instance extends Base {
 
   config: SkuConfig = new SkuConfig();
   region: string;
+  enabled = false;
   resources: SkuResource[] = [];
   [others: string]: any;
 

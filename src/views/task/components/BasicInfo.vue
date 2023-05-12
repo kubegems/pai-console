@@ -23,7 +23,7 @@
     <v-list-item two-line>
       <v-list-item-content class="kubegems__text">
         <v-list-item-title class="text-subtitle-2"> {{ i18nLocal.t('tip.region') }} </v-list-item-title>
-        <v-list-item-subtitle class="text-body-2" />
+        <v-list-item-subtitle class="text-body-2">{{ store.getters.Region().RegionName }}</v-list-item-subtitle>
       </v-list-item-content>
     </v-list-item>
     <v-list-item two-line>
@@ -41,18 +41,30 @@
     <v-list-item two-line>
       <v-list-item-content class="kubegems__text">
         <v-list-item-title class="text-subtitle-2"> {{ i18nLocal.t('tip.creator') }} </v-list-item-title>
-        <v-list-item-subtitle class="text-body-2" />
+        <v-list-item-subtitle class="text-body-2">
+          {{ job.creator }}
+        </v-list-item-subtitle>
       </v-list-item-content>
     </v-list-item>
     <v-list-item two-line>
       <v-list-item-content class="kubegems__text">
         <v-list-item-title class="text-subtitle-2"> {{ i18nLocal.t('tip.create_at') }} </v-list-item-title>
-        <v-list-item-subtitle class="text-body-2" />
+        <v-list-item-subtitle class="text-body-2">
+          {{ moment(job.createdAt).format('YYYY-MM-DD HH:mm:ss') }}
+        </v-list-item-subtitle>
       </v-list-item-content>
     </v-list-item>
     <v-list-item two-line>
       <v-list-item-content class="kubegems__text">
         <v-list-item-title class="text-subtitle-2"> {{ i18nLocal.t('tip.desc') }} </v-list-item-title>
+        <v-list-item-subtitle class="text-body-2">
+          {{ job.description }}
+        </v-list-item-subtitle>
+      </v-list-item-content>
+    </v-list-item>
+    <v-list-item two-line>
+      <v-list-item-content class="kubegems__text">
+        <v-list-item-title class="text-subtitle-2"> {{ i18nLocal.t('tip.expired') }} </v-list-item-title>
         <v-list-item-subtitle class="text-body-2" />
       </v-list-item-content>
     </v-list-item>
@@ -61,9 +73,22 @@
 
 <script lang="ts" setup>
   import { useParams } from '@kubegems/extension/router';
+  import { useStore } from '@kubegems/extension/store';
+  import moment from 'moment';
 
+  import { Job } from '../../../api/job';
   import { useI18n } from '../i18n';
+
+  withDefaults(
+    defineProps<{
+      job?: Job;
+    }>(),
+    {
+      job: void 0,
+    },
+  );
 
   const i18nLocal = useI18n();
   const routeParams = useParams();
+  const store = useStore();
 </script>

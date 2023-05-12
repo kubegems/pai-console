@@ -51,10 +51,61 @@
         :no-data-text="i18n.t('data.no_data')"
         :page.sync="pagination.page"
       >
-        <template #item.name="item">
+        <template #item.name="{ item }">
           <a class="text-subtitle-2" @click.stop="toTaskDetail(item)">
             {{ item.name }}
           </a>
+        </template>
+        <template #item.status="{ item, index }">
+          <TaskStatusTip
+            :job="item"
+            :top="pagination.size - index <= 5 || (pagination.items.length <= 5 && index >= 1)"
+          >
+            <template #trigger>
+              <BaseStatus bg-color="red" status="Failed" />
+            </template>
+          </TaskStatusTip>
+        </template>
+        <template #item.type="{ item }">
+          {{ getTaskType(item.config.roles) }}
+        </template>
+        <template #item.flops="{ item }">
+          {{ getFlops(item.config.roles) }}
+        </template>
+        <template #item.spec="{ item }">
+          <BaseCollapseChips :chips="getSpecs(item.config.roles) || {}" icon="mdi-label-variant" single-line />
+        </template>
+        <template #item.gpu="{ item }">
+          <BaseCollapseChips
+            :chips="getGpus(item.config.roles) || {}"
+            force-show
+            icon="mdi-expansion-card"
+            single-line
+          />
+        </template>
+        <template #item.action="{ item, index }">
+          <v-flex :id="`r-task${index}`" />
+          <v-menu :attach="`#r-task${index}`" left>
+            <template #activator="{ on }">
+              <v-btn icon>
+                <v-icon color="primary" small v-on="on"> mdi-dots-vertical </v-icon>
+              </v-btn>
+            </template>
+            <v-card>
+              <v-card-text class="pa-2">
+                <v-flex>
+                  <v-btn color="warning" small text @click="stopTask(item)">
+                    {{ i18nLocal.t('operate.stop') }}
+                  </v-btn>
+                </v-flex>
+                <v-flex>
+                  <v-btn color="primary" small text @click="changePriority(item)">
+                    {{ i18nLocal.t('operate.change_priority') }}
+                  </v-btn>
+                </v-flex>
+              </v-card-text>
+            </v-card>
+          </v-menu>
         </template>
       </v-data-table>
 
@@ -74,27 +125,32 @@
 </template>
 
 <script lang="ts" setup>
+  import { convertResponse2Pagination } from '@kubegems/api/utils';
   import { useGlobalI18n } from '@kubegems/extension/i18n';
-  import { useQuery, useRouter } from '@kubegems/extension/router';
+  import { useParams, useQuery, useRouter } from '@kubegems/extension/router';
   import { useStore } from '@kubegems/extension/store';
   import { onMounted, reactive, ref, watch } from 'vue';
 
-  import { Job } from '../../api/job';
+  import { Instance } from '../../api/instance';
+  import { Job, Role } from '../../api/job';
   import { usePreCheck } from '../../hooks/precheck';
   import TaskFrom from './components/TaskForm/index.vue';
+  import TaskStatusTip from './components/TaskStatusTip.vue';
   import { useI18n } from './i18n';
 
   const i18n = useGlobalI18n();
   const i18nLocal = useI18n();
   const router = useRouter();
   const store = useStore();
+  const routeParams = useParams();
 
   const headers = [
     { text: i18nLocal.t('table.name'), value: 'name', align: 'start' },
     { text: i18nLocal.t('table.type'), value: 'type', align: 'start' },
     { text: i18nLocal.t('table.framework'), value: 'framework', align: 'start' },
-    { text: i18nLocal.t('table.power'), value: 'power', align: 'start' },
+    { text: i18nLocal.t('table.spec'), value: 'spec', align: 'start' },
     { text: i18nLocal.t('table.gpu'), value: 'gpu', align: 'start' },
+    { text: i18nLocal.t('table.flops'), value: 'flops', align: 'start' },
     { text: i18nLocal.t('table.deadline'), value: 'deadline', align: 'start' },
     { text: i18nLocal.t('table.creator'), value: 'creator', align: 'start' },
     { text: i18nLocal.t('table.status'), value: 'status', align: 'start' },
@@ -118,7 +174,7 @@
       size: params.size,
       search: params.search,
     });
-    pagination = Object.assign(pagination, data);
+    pagination = Object.assign(pagination, convertResponse2Pagination(data));
   };
 
   const filters = [{ text: i18nLocal.t('filter.name'), value: 'search', items: [] }];
@@ -140,8 +196,9 @@
     },
   );
 
-  onMounted(() => {
+  onMounted(async () => {
     if (!usePreCheck()) return;
+    await getInstanceList();
     getTaskList();
   });
 
@@ -159,12 +216,69 @@
       name: 'pai-train-detail',
       params: {
         name: item.name,
+        ...routeParams.value,
       },
+    });
+  };
+
+  const instanceMap = ref<{ [key: string]: Instance }>({});
+  const getInstanceList = async () => {
+    const data = await new Instance({ region: store.getters.Region().RegionName }).getInstanceInfoList();
+    data.forEach((d) => {
+      instanceMap.value[d.name] = d;
+    });
+  };
+
+  const getTaskType = (roles: Role[]): string => {
+    if (roles.length > 1) {
+      return i18nLocal.t('tip.multi_n_multi_g').toString();
+    }
+    const single = roles.some((role) => {
+      const instance = instanceMap.value?.[role.sku];
+      return instance?.resources?.some((r) => {
+        return r.resourceName.indexOf('gpu') > -1 && r.resourceQuantity === '1';
+      });
+    });
+    if (single) return i18nLocal.t('tip.single_n_single_g').toString();
+    return i18nLocal.t('tip.single_n_multi_g').toString();
+  };
+
+  const getFlops = (roles: Role[]): number => {
+    let flops = 0;
+    roles.forEach((r) => {
+      flops = parseFloat(instanceMap.value?.[r.sku]?.config?.flops || '0');
+    });
+    return flops;
+  };
+
+  const getGpus = (roles: Role[]): { text: string; value: string }[] => {
+    return roles.map((r) => {
+      const sku = instanceMap.value?.[r.sku]?.resources?.find((res) => {
+        return res.resourceName.indexOf('gpu') > -1;
+      });
+      return {
+        value: sku?.name?.replaceAll('-', ' '),
+        text: `${sku?.resourceQuantity || ''} ${i18nLocal.t('tip.core')}`,
+      };
+    });
+  };
+
+  const getSpecs = (roles: Role[]): string[] => {
+    return roles.map((r) => {
+      return r.sku;
     });
   };
 
   const task = ref(null);
   const addTask = (): void => {
     task.value.open();
+  };
+
+  const stopTask = (item: Job) => {
+    return;
+  };
+
+  const changePriority = (item: Job) => {
+    return;
   };
 </script>

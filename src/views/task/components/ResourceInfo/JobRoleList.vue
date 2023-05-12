@@ -1,0 +1,92 @@
+<!--
+ * kubegems-pai
+ * Copyright (C) 2023  kubegems.io
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
+-->
+<template>
+  <v-simple-table class="mx-2 pa-2 pb-3">
+    <template #default>
+      <thead>
+        <tr>
+          <th class="text-left">{{ i18nLocal.t('table.role_name') }}</th>
+          <th class="text-left"> {{ i18nLocal.t('table.replicas') }} </th>
+          <th class="text-left"> {{ i18nLocal.t('table.cpu') }} </th>
+          <th class="text-left"> {{ i18nLocal.t('table.memory') }} </th>
+          <th class="text-left">{{ i18nLocal.t('table.gpu') }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr v-for="(item, index) in job ? job.config.roles : []" :key="index">
+          <td>{{ item.name }}</td>
+          <td>{{ item.replicas }}</td>
+          <td>
+            <BaseCollapseChips :chips="getResources(item, 'cpu') || {}" force-show icon="mdi-memory" single-line />
+          </td>
+          <td>
+            {{ getResources(item, 'memory').text }}
+          </td>
+          <td>
+            <BaseCollapseChips
+              :chips="getResources(item, 'gpu') || {}"
+              force-show
+              icon="mdi-expansion-card"
+              single-line
+            />
+          </td>
+        </tr>
+      </tbody>
+    </template>
+  </v-simple-table>
+</template>
+
+<script lang="ts" setup>
+  import { useStore } from '@kubegems/extension/store';
+  import { onMounted, ref } from 'vue';
+
+  import { Instance } from '../../../../api/instance';
+  import { Job, Role } from '../../../../api/job';
+  import { useI18n } from '../../i18n';
+
+  withDefaults(
+    defineProps<{
+      job?: Job;
+    }>(),
+    {
+      job: void 0,
+    },
+  );
+
+  const i18nLocal = useI18n();
+  const store = useStore();
+
+  const instanceMap = ref<{ [key: string]: Instance }>({});
+  const getInstanceList = async () => {
+    const data = await new Instance({ region: store.getters.Region().RegionName }).getInstanceInfoList();
+    data.forEach((d) => {
+      instanceMap.value[d.name] = d;
+    });
+  };
+
+  const getResources = (role: Role, type: string): { text: string; value: string } => {
+    const sku = instanceMap.value?.[role.sku]?.resources?.find((res) => {
+      return res.resourceName.indexOf(type) > -1;
+    });
+    return { value: sku.name, text: sku.resourceQuantity };
+  };
+
+  onMounted(() => {
+    getInstanceList();
+  });
+</script>

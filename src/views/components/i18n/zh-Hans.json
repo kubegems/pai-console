@@ -10,15 +10,20 @@
     "codeset": "代码集",
     "data_conf": "数据管理",
     "mount": "挂载路径",
-    "mount_path": "格式错误(绝对路径)"
+    "mount_path": "格式错误(绝对路径)",
+    "typed": "规格类型",
+    "named": "显卡分类",
+    "serie": "系列"
   },
   "table": {
     "instance_spec": "实例规格",
-    "cpu": "CPU",
+    "cpu": "CPU核心",
     "memory": "内存",
-    "gpu": "GPU",
+    "gpu": "GPU核心",
     "cpu_spec": "CPU规格",
-    "gpu_spec": "GPU规格"
+    "gpu_spec": "GPU规格",
+    "flops": "算力(TFLOPS/S)",
+    "price": "价格(¥/月)"
   },
   "operate": {
     "mount_c": "{0}挂载"

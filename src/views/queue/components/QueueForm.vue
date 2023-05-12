@@ -32,6 +32,7 @@
               <v-text-field
                 v-model.trim="obj.name"
                 :label="i18nLocal.t('tip.queue_name')"
+                :readonly="state.edit"
                 required
                 :rules="objRules.name"
               />

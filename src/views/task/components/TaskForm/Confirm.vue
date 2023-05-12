@@ -17,20 +17,16 @@
 -->
 <template>
   <v-form ref="form" v-model="state.valid" lazy-validation @submit.prevent>
-    <BaseSubTitle :title="i18nLocal.t('tip.power_info')" />
+    <BaseSubTitle :title="i18nLocal.t('tip.power_list')" />
     <v-card-text class="pa-2">
-      <v-flex class="grey lighten-4 rounded">
+      <v-flex v-for="(item, index) in job.config.roles" :key="index" class="grey lighten-4 rounded mb-3">
         <v-list-item two-line>
           <v-list-item-content class="py-2">
-            <v-list-item-subtitle
-              v-for="(item, index) in job.config.roles"
-              :key="index"
-              class="text-body-1 py-0 text-start"
-            >
+            <v-list-item-subtitle class="text-body-1 py-0 text-start">
               <v-row class="py-2">
                 <v-col cols="4">
                   <div class="text-body-2">
-                    {{ i18nLocal.t('tip.name') }}:
+                    {{ i18nLocal.t('tip.role_name') }}:
                     {{ item.name }}
                   </div>
                 </v-col>
@@ -81,7 +77,7 @@
         <v-col v-if="!customTime" cols="9">
           <div class="text-body-1 mb-2">{{ i18nLocal.t('tip.run_time') }}</div>
           <v-btn-toggle color="primary" dense>
-            <v-btn v-for="(item, index) in tickLabels" :key="index" class="px-5" depressed>
+            <v-btn v-for="(item, index) in tickLabels" :key="index" class="px-6" depressed>
               {{ item }}
             </v-btn>
           </v-btn-toggle>

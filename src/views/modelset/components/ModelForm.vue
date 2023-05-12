@@ -58,11 +58,12 @@
               <v-text-field
                 v-model.trim="obj.name"
                 :label="i18nLocal.t('tip.model_name')"
+                :readonly="state.edit"
                 required
                 :rules="objRules.name"
               />
             </v-col>
-            <v-col cols="3">
+            <v-col cols="6">
               <v-autocomplete
                 v-model="modelType"
                 color="primary"
@@ -90,16 +91,6 @@
                   </v-chip>
                 </template>
               </v-autocomplete>
-            </v-col>
-            <v-col cols="3">
-              <v-text-field
-                v-model.number="capacity"
-                :label="i18nLocal.t('tip.model_capacity')"
-                required
-                :rules="objRules.capacity"
-                suffix="Gi"
-                type="number"
-              />
             </v-col>
             <v-col cols="12">
               <v-textarea
@@ -159,7 +150,6 @@
   const objRules = {
     name: [required, (v) => (v && v.length > 3) || i18nLocal.t('ruler.lt_length', [3])],
     description: [required, (v) => (v && v.length > 6) || i18nLocal.t('ruler.lt_length', [6])],
-    capacity: [required, (v) => parseFloat(v) > 0 || i18nLocal.t('ruler.gt_zero')],
     modelType: [],
   };
 

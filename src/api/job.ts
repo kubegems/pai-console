@@ -77,6 +77,9 @@ export class Job extends Base implements Operator {
   region: string;
   tenant: string;
   type: string;
+  status: {
+    message?: string;
+  };
   [others: string]: any;
 
   public async getJobList(params: KubePaginationRequest): Promise<KubePaginationResponse<Job[]>> {

@@ -45,7 +45,7 @@
         <v-col cols="6">
           <v-text-field
             v-model="obj.config.roles[tab].replicas"
-            :label="i18nLocal.t('tip.instance_count')"
+            :label="i18nLocal.t('tip.replicas')"
             required
             :rules="roleItemsRules[tab].replicas"
             type="number"

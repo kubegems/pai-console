@@ -17,6 +17,7 @@
 -->
 <template>
   <v-container fluid>
+    <BaseRegionHeader />
     <BaseBreadcrumb>
       <template #extend>
         <v-flex class="kubegems__full-right">
@@ -39,7 +40,7 @@
     </BaseBreadcrumb>
     <v-row class="mt-0">
       <v-col class="pt-0" cols="2">
-        <BasicInfo />
+        <BasicInfo :job="job" />
       </v-col>
       <v-col class="pt-0" cols="10">
         <v-card flat>
@@ -52,25 +53,43 @@
           </v-card-text>
         </v-card>
 
-        <component :is="tabItems[tab].value" class="mt-3" />
+        <component :is="tabItems[tab].value" class="mt-3" :job="job" />
       </v-col>
     </v-row>
   </v-container>
 </template>
 
 <script lang="ts" setup>
-  import { ref } from 'vue';
+  import { useParams } from '@kubegems/extension/router';
+  import { useStore } from '@kubegems/extension/store';
+  import { onMounted, ref } from 'vue';
 
+  import { Job } from '../../api/job';
   import BasicInfo from './components/BasicInfo.vue';
   import ResourceInfo from './components/ResourceInfo/index.vue';
   import TaskMonitor from './components/TaskMonitor.vue';
   import { useI18n } from './i18n';
 
   const i18nLocal = useI18n();
+  const routerParams = useParams();
+  const store = useStore();
 
   const tab = ref(0);
   const tabItems = [
     { text: i18nLocal.t('tab.task_info'), value: ResourceInfo, tab: 'info' },
     { text: i18nLocal.t('tab.task_monitor'), value: TaskMonitor, tab: 'monitor' },
   ];
+
+  const job = ref<Job>(new Job());
+  const getJobDetail = async () => {
+    job.value = await new Job({
+      name: routerParams.value.name,
+      region: store.getters.Region().RegionName,
+      tenant: store.getters.Tenant().TenantName,
+    }).getJob();
+  };
+
+  onMounted(() => {
+    getJobDetail();
+  });
 </script>

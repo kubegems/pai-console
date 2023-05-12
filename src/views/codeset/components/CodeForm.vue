@@ -32,18 +32,9 @@
               <v-text-field
                 v-model.trim="obj.name"
                 :label="i18nLocal.t('tip.code_name')"
+                :readonly="state.edit"
                 required
                 :rules="objRules.name"
-              />
-            </v-col>
-            <v-col cols="6">
-              <v-text-field
-                v-model.number="capacity"
-                :label="i18nLocal.t('tip.code_capacity')"
-                required
-                :rules="objRules.capacity"
-                suffix="Gi"
-                type="number"
               />
             </v-col>
             <v-col cols="12">
@@ -137,7 +128,6 @@
     username: [required],
     password: [required],
     revision: [],
-    capacity: [required, (v) => parseFloat(v) > 0 || i18nLocal.t('ruler.gt_zero')],
   };
 
   const reset = (): void => {

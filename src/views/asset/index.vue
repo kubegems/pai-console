@@ -30,11 +30,23 @@
               </v-btn>
             </template>
             <v-card>
-              <v-card-text class="pa-2">
+              <v-card-text class="pa-2 text-center">
                 <v-flex>
                   <v-btn color="primary" text @click="addInstance">
                     <v-icon left>mdi-plus-box</v-icon>
-                    {{ i18n.t('operate.create_c', [i18nLocal.t('resource.spec')]) }}
+                    {{ i18n.t('operate.create_c', [i18nLocal.t('resource.instance')]) }}
+                  </v-btn>
+                </v-flex>
+                <v-flex>
+                  <v-btn color="primary" text @click="batchOnOrOffLine(true)">
+                    <v-icon left>mdi-arrow-up-bold</v-icon>
+                    {{ i18nLocal.t('operate.batch_online') }}
+                  </v-btn>
+                </v-flex>
+                <v-flex>
+                  <v-btn color="error" text @click="batchOnOrOffLine(false)">
+                    <v-icon left>mdi-arrow-down-bold</v-icon>
+                    {{ i18nLocal.t('operate.batch_offline') }}
                   </v-btn>
                 </v-flex>
               </v-card-text>
@@ -52,18 +64,24 @@
             :items-per-page="pagination.size"
             :no-data-text="i18n.t('data.no_data')"
             :page.sync="pagination.page"
+            show-select
+            @item-selected="selected"
+            @toggle-select-all="toggleSelectAll"
           >
             <template #item.cpu="{ item }">
               {{ getSkuInfo(item, 'cpu').resourceQuantity }}
             </template>
             <template #item.cpuMode="{ item }">
-              {{ getSkuInfo(item, 'cpu').name }}
+              {{ getSkuInfo(item, 'cpu').name.replaceAll('-', ' ') }}
+            </template>
+            <template #item.memory="{ item }">
+              {{ getSkuInfo(item, 'memory').resourceQuantity }}
             </template>
             <template #item.gpu="{ item }">
               {{ getSkuInfo(item, 'gpu').resourceQuantity }}
             </template>
             <template #item.gpuMode="{ item }">
-              {{ getSkuInfo(item, 'gpu').name }}
+              {{ getSkuInfo(item, 'gpu').name.replaceAll('-', ' ') }}
             </template>
             <template #item.flops="{ item }">
               {{ item.config.flops }}
@@ -79,9 +97,9 @@
               </span>
             </template>
             <template #item.price="{ item }"> ¥ {{ item.config.price }} </template>
-            <template #item.action="{ item }">
-              <v-flex :id="`r${item.name}`" />
-              <v-menu :attach="`#r${item.name}`" left>
+            <template #item.action="{ item, index }">
+              <v-flex :id="`r_sku${index}`" />
+              <v-menu :attach="`#r_sku${index}`" left>
                 <template #activator="{ on }">
                   <v-btn icon>
                     <v-icon color="primary" small v-on="on"> mdi-dots-vertical </v-icon>
@@ -136,6 +154,7 @@
   import { useGlobalI18n } from '@kubegems/extension/i18n';
   import { useQuery } from '@kubegems/extension/router';
   import { useStore } from '@kubegems/extension/store';
+  import { deepCopy } from '@kubegems/libs/utils/helpers';
   import { reactive, ref, watch } from 'vue';
 
   import { Instance, SkuResource } from '../../api/instance';
@@ -151,6 +170,7 @@
   const headers = [
     { text: i18nLocal.t('table.instance'), value: 'name', align: 'start' },
     { text: i18nLocal.t('table.cpu'), value: 'cpu', align: 'start' },
+    { text: i18nLocal.t('table.memory'), value: 'memory', align: 'start' },
     { text: i18nLocal.t('table.cpu_mode'), value: 'cpuMode', align: 'start' },
     { text: i18nLocal.t('table.gpu'), value: 'gpu', align: 'start' },
     { text: i18nLocal.t('table.gpu_mode'), value: 'gpuMode', align: 'start' },
@@ -275,6 +295,68 @@
           await new Instance(param.item).updateInstance();
           getInstanceList();
         }
+      },
+    });
+  };
+
+  const selectedInstanceList = ref<Instance[]>([]);
+  const toggleSelectAll = (params: { items: Instance[]; value: boolean }): void => {
+    if (params.value) {
+      selectedInstanceList.value = deepCopy(params.items);
+    } else {
+      selectedInstanceList.value = [];
+    }
+  };
+  const selected = (params: { item: Instance; value: boolean }): void => {
+    const index = selectedInstanceList.value.findIndex((u) => {
+      return u.name === params.item.name;
+    });
+    if (params.value) {
+      if (index === -1) selectedInstanceList.value.push(params.item);
+    } else {
+      if (index > -1) selectedInstanceList.value.splice(index, 1);
+    }
+  };
+
+  const batchOnOrOffLine = (online = true): void => {
+    if (selectedInstanceList.value.length === 0) {
+      store.commit('SET_SNACKBAR', {
+        text: i18n.t('tip.batch_select_c', [i18nLocal.t('resource.instance')]),
+        color: 'warning',
+      });
+      return;
+    }
+    const resources: string[] = selectedInstanceList.value.map((c: Instance) => c.name);
+    store.commit('SET_CONFIRM', {
+      title: online
+        ? `${i18n.t('operate.batch')} ${i18nLocal.t('operate.online')} ${i18nLocal.t('resource.instance')}`
+        : `${i18n.t('operate.batch')} ${i18nLocal.t('operate.offline')} ${i18nLocal.t('resource.instance')}`,
+      content: {
+        text: `${resources.join(',')}`,
+        type: 'batch_delete',
+        one: resources.length === 1 ? resources[0] : undefined,
+        status: {},
+        tip: online ? `${i18nLocal.t('operate.online')}` : `${i18nLocal.t('operate.offline')}`,
+      },
+      param: {},
+      doFunc: async (): Promise<void> => {
+        for (const index in selectedInstanceList.value) {
+          const model = selectedInstanceList.value[index];
+          try {
+            model.enabled = online;
+            await new Instance(model).updateInstance();
+            store.commit('SET_CONFIRM_STATUS', {
+              key: model.name,
+              value: true,
+            });
+          } catch {
+            store.commit('SET_CONFIRM_STATUS', {
+              key: model.name,
+              value: false,
+            });
+          }
+        }
+        getInstanceList();
       },
     });
   };

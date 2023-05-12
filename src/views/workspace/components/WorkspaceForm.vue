@@ -32,6 +32,7 @@
               <v-text-field
                 v-model.trim="obj.name"
                 :label="i18nLocal.t('tip.workspace_name')"
+                :readonly="state.edit"
                 required
                 :rules="objRules.name"
               />
@@ -47,7 +48,7 @@
             </v-col>
           </v-row>
         </v-card-text>
-        <BaseSubTitle :title="i18nLocal.t('tip.workspace_conf')" />
+        <!-- <BaseSubTitle :title="i18nLocal.t('tip.workspace_conf')" />
         <v-card-text class="pa-2">
           <v-row>
             <v-col cols="6">
@@ -61,7 +62,7 @@
               />
             </v-col>
           </v-row>
-        </v-card-text>
+        </v-card-text> -->
       </v-form>
     </template>
     <template #action>
@@ -96,7 +97,7 @@
   const objRules = {
     name: [required, (v) => (v && v.length > 3) || i18nLocal.t('ruler.lt_length', [3])],
     description: [required, (v) => (v && v.length > 6) || i18nLocal.t('ruler.lt_length', [6])],
-    capacity: [required, (v) => parseFloat(v) > 0 || i18nLocal.t('ruler.gt_zero')],
+    // capacity: [required, (v) => parseFloat(v) > 0 || i18nLocal.t('ruler.gt_zero')],
   };
 
   const open = (): void => {

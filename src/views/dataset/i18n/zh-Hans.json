@@ -3,7 +3,8 @@
     "dataset": "数据集"
   },
   "operate": {
-    "create_c": "创建{0}"
+    "create_c": "创建{0}",
+    "view_c": "浏览{0}"
   },
   "tab": {
     "text": "文本",

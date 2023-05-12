@@ -1,6 +1,7 @@
 {
   "operate": {
-    "add_c": "新增{0}"
+    "add_c": "新增{0}",
+    "view_c": "浏览{0}"
   },
   "resource": {
     "codeset": "代码集"

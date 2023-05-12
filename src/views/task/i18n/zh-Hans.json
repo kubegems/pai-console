@@ -3,7 +3,7 @@
     "name": "任务名称",
     "type": "任务类型",
     "framework": "训练框架",
-    "power": "算力",
+    "flops": "算力(TFLOPS/S)",
     "gpu": "GPU信息",
     "deadline": "截止时间",
     "creator": "创建者",
@@ -12,7 +12,12 @@
     "instance_spec": "实例规格",
     "instance_status": "实例状态",
     "instance_ip": "实例IP",
-    "host_ip": "主机IP"
+    "host_ip": "主机IP",
+    "role_name": "角色名称",
+    "replicas": "副本数量",
+    "cpu": "CPU信息",
+    "memory": "内存",
+    "spec": "规格"
   },
   "resource": {
     "task": "训练任务",
@@ -30,7 +35,7 @@
     "task_type": "任务类型",
     "region": "地域或集群",
     "base": "基本配置",
-    "spec": "实例规格",
+    "spec": "规格",
     "image_conf": "训练镜像",
     "cpu": "CPU",
     "cpu_core": "CPU核心",
@@ -54,7 +59,7 @@
     "pod_gpu_memory": "显存",
     "traffic_in": "入口流量",
     "traffic_out": "出口流量",
-    "power_info": "算力信息",
+    "power_list": "算力清单",
     "data_conf": "数据管理",
     "dataset": "数据集",
     "codeset": "代码集",
@@ -66,7 +71,7 @@
     "opensource_image": "开源镜像",
     "self_desc": "来自用户自定义的基础镜像",
     "opensource_desc": "来自PAI官方开源镜像",
-    "instance_count": "实例数量",
+    "replicas": "副本数量",
 
     "monitor_report": "监控报表",
     "one_week": "一周",
@@ -94,14 +99,17 @@
     "gpu_count": "GPU数量",
     "sku_required": "请为任务{0}选择实例规格",
     "flops": "算力(TFLOPS/S)",
-    "core": "核心"
+    "core": "核心",
+    "error_info": "错误信息",
+    "job_role": "任务角色"
   },
   "tab": {
     "task_info": "任务信息",
     "task_monitor": "监控"
   },
   "operate": {
-    "stop": "暂停"
+    "stop": "暂停",
+    "change_priority": "调整优先级"
   },
   "ruler": {
     "lt_length": "格式错误(小于{0}字符)"

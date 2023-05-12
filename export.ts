@@ -143,6 +143,20 @@ export const paiAdmin: RouteConfig[] = [
     component: () => import('@kubegems/components/layouts/Container.vue'),
     children: [
       {
+        path: `${prefix}/workspace`,
+        name: `${adminPrefix}-pai-workspace`,
+        component: () => import('./src/views/workspace/index.vue'),
+        meta: {
+          requireAuth: true,
+          title: 'routerbar.pai.workspace',
+          admin: true,
+          icon: 'mdi-home',
+          show: true,
+          rootName: 'admin-pai',
+          tip: 'pai_workspace',
+        },
+      },
+      {
         path: `${prefix}/dataset`,
         name: `${adminPrefix}-pai-dataset`,
         component: () => import('./src/views/dataset/index.vue'),
@@ -154,20 +168,6 @@ export const paiAdmin: RouteConfig[] = [
           show: true,
           rootName: 'admin-pai',
           tip: 'pai_dataset',
-        },
-      },
-      {
-        path: `${prefix}/modelset`,
-        name: `${adminPrefix}-pai-modelset`,
-        component: () => import('./src/views/modelset/index.vue'),
-        meta: {
-          requireAuth: true,
-          title: 'routerbar.pai.modelset',
-          admin: true,
-          icon: 'mdi-database-lock',
-          show: true,
-          rootName: 'admin-pai',
-          tip: 'pai_model',
         },
       },
       {
@@ -185,17 +185,17 @@ export const paiAdmin: RouteConfig[] = [
         },
       },
       {
-        path: `${prefix}/workspace`,
-        name: `${adminPrefix}-pai-workspace`,
-        component: () => import('./src/views/workspace/index.vue'),
+        path: `${prefix}/modelset`,
+        name: `${adminPrefix}-pai-modelset`,
+        component: () => import('./src/views/modelset/index.vue'),
         meta: {
           requireAuth: true,
-          title: 'routerbar.pai.workspace',
+          title: 'routerbar.pai.modelset',
           admin: true,
-          icon: 'mdi-home',
+          icon: 'mdi-database-lock',
           show: true,
           rootName: 'admin-pai',
-          tip: 'pai_workspace',
+          tip: 'pai_model',
         },
       },
       {
@@ -408,6 +408,20 @@ export const paiWorkspace: RouteConfig[] = [
     component: () => import('@kubegems/components/layouts/Container.vue'),
     children: [
       {
+        path: `${workspacePrefix}/workspace`,
+        name: 'pai-workspace',
+        component: () => import('./src/views/workspace/index.vue'),
+        meta: {
+          requireAuth: true,
+          title: 'routerbar.pai.workspace',
+          upToAdmin: true,
+          icon: 'mdi-home',
+          show: true,
+          rootName: 'pai',
+          tip: 'pai_workspace',
+        },
+      },
+      {
         path: `${workspacePrefix}/dataset`,
         name: 'pai-dataset',
         component: () => import('./src/views/dataset/index.vue'),
@@ -419,20 +433,6 @@ export const paiWorkspace: RouteConfig[] = [
           show: true,
           rootName: 'pai',
           tip: 'pai_dataset',
-        },
-      },
-      {
-        path: `${workspacePrefix}/modelset`,
-        name: 'pai-modelset',
-        component: () => import('./src/views/modelset/index.vue'),
-        meta: {
-          requireAuth: true,
-          title: 'routerbar.pai.modelset',
-          upToAdmin: true,
-          icon: 'mdi-database-lock',
-          show: true,
-          rootName: 'pai',
-          tip: 'pai_model',
         },
       },
       {
@@ -450,17 +450,17 @@ export const paiWorkspace: RouteConfig[] = [
         },
       },
       {
-        path: `${workspacePrefix}/workspace`,
-        name: 'pai-workspace',
-        component: () => import('./src/views/workspace/index.vue'),
+        path: `${workspacePrefix}/modelset`,
+        name: 'pai-modelset',
+        component: () => import('./src/views/modelset/index.vue'),
         meta: {
           requireAuth: true,
-          title: 'routerbar.pai.workspace',
+          title: 'routerbar.pai.modelset',
           upToAdmin: true,
-          icon: 'mdi-home',
+          icon: 'mdi-database-lock',
           show: true,
           rootName: 'pai',
-          tip: 'pai_workspace',
+          tip: 'pai_model',
         },
       },
       {

@@ -33,10 +33,11 @@
                 v-model="gpu"
                 color="primary"
                 hide-selected
-                :items="gpuSpecItem"
+                :items="gpuSpecItems"
                 :label="i18nLocal.t('tip.gpu_type')"
                 :no-data-text="i18n.t('data.no_data')"
                 :rules="objRules.gpu"
+                @change="gpuChanged"
               >
                 <template #selection="{ item }">
                   <v-chip color="primary" small>
@@ -47,13 +48,43 @@
             </v-col>
             <v-col cols="6">
               <v-autocomplete
+                v-model="gpuCore"
+                color="primary"
+                hide-selected
+                :items="gpuCoreItems"
+                :label="`GPU ${i18nLocal.t('tip.core')}`"
+                :no-data-text="i18n.t('data.no_data')"
+                :rules="objRules.gpuCore"
+              >
+                <template #selection="{ item }">
+                  <v-chip color="primary" small> {{ item.text }} </v-chip>
+                </template>
+              </v-autocomplete>
+            </v-col>
+            <v-col cols="6">
+              <v-autocomplete
                 v-model="cpu"
                 color="primary"
                 hide-selected
-                :items="cpuSpecItem"
+                :items="cpuSpecItems"
                 :label="i18nLocal.t('tip.cpu_type')"
                 :no-data-text="i18n.t('data.no_data')"
                 :rules="objRules.cpu"
+              >
+                <template #selection="{ item }">
+                  <v-chip color="primary" small> {{ item.text }} </v-chip>
+                </template>
+              </v-autocomplete>
+            </v-col>
+            <v-col cols="6">
+              <v-autocomplete
+                v-model="cpuSku"
+                color="primary"
+                hide-selected
+                :items="cpuSkuItems"
+                :label="i18nLocal.t('tip.spec')"
+                :no-data-text="i18n.t('data.no_data')"
+                :rules="objRules.cpuSpec"
               >
                 <template #selection="{ item }">
                   <v-chip color="primary" small> {{ item.text }} </v-chip>
@@ -66,7 +97,13 @@
         <v-card-text class="pa-2">
           <v-row>
             <v-col cols="4">
-              <v-text-field v-model="obj.name" :label="i18nLocal.t('tip.name')" required :rules="objRules.name" />
+              <v-text-field
+                v-model="specName"
+                :label="i18nLocal.t('tip.name')"
+                readonly
+                required
+                :rules="objRules.name"
+              />
             </v-col>
             <v-col cols="4">
               <v-text-field
@@ -74,14 +111,19 @@
                 :label="i18nLocal.t('tip.flops')"
                 required
                 :rules="objRules.flops"
+                suffix="TFLOPS/S"
+                type="number"
               />
             </v-col>
             <v-col cols="4">
               <v-text-field
                 v-model.number="obj.config.price"
                 :label="i18nLocal.t('tip.price')"
+                prefix="¥"
                 required
                 :rules="objRules.price"
+                :suffix="`/${i18nLocal.t('tip.month')}`"
+                type="number"
               />
             </v-col>
           </v-row>
@@ -101,7 +143,8 @@
   import { useQuery } from '@kubegems/extension/router';
   import { required } from '@kubegems/extension/ruler';
   import { useStore } from '@kubegems/extension/store';
-  import { reactive, ref } from 'vue';
+  import { SKU_PREFIX_LIST } from '@kubegems/libs/constants/sku';
+  import { ComputedRef, computed, reactive, ref } from 'vue';
 
   import { Instance, SkuResource } from '../../../api/instance';
   import { useI18n } from '../i18n';
@@ -123,33 +166,94 @@
     flops: [required, (v) => parseFloat(v) > 0 || i18nLocal.t('ruler.gt_zero')],
     price: [required, (v) => parseFloat(v) > 0 || i18nLocal.t('ruler.gt_zero')],
     cpu: [required],
+    cpuSpec: [required],
     gpu: [required],
+    gpuCore: [required],
   };
+
+  const gpuCore = ref(0);
+  const gpuCoreItems = computed(() => {
+    return Array.from({ length: parseInt(gpuObj.value.resourceQuantity) }, (v, i) => i + 1).map((item) => {
+      return { text: `${item} ${i18nLocal.t('tip.core')}`, value: item };
+    });
+  });
+
+  const cpuSku = ref(void 0);
+  const cpuSkuMapItems = [
+    { text: `4${i18nLocal.t('tip.core')} 30Gi`, value: 'large', cpu: 4, menory: '30Gi' },
+    { text: `8${i18nLocal.t('tip.core')} 60Gi`, value: '2xlarge', cpu: 8, menory: '60Gi' },
+    { text: `12${i18nLocal.t('tip.core')} 60Gi`, value: '3xslarge', cpu: 12, menory: '60Gi' },
+    { text: `12${i18nLocal.t('tip.core')} 90Gi`, value: '3xlarge', cpu: 12, menory: '90Gi' },
+    { text: `16${i18nLocal.t('tip.core')} 90Gi`, value: '4xslarge', cpu: 16, menory: '90Gi' },
+    { text: `16${i18nLocal.t('tip.core')} 112Gi`, value: '4xlarge', cpu: 16, menory: '112Gi' },
+    { text: `32${i18nLocal.t('tip.core')} 112Gi`, value: '8xslarge', cpu: 32, menory: '112Gi' },
+    { text: `32${i18nLocal.t('tip.core')} 224Gi`, value: '8xlarge', cpu: 32, menory: '224Gi' },
+    { text: `48${i18nLocal.t('tip.core')} 224Gi`, value: '12xlarge', cpu: 48, menory: '224Gi' },
+  ];
+  const cpuSkuItems = computed(() => {
+    return cpuSkuMapItems.map((item) => {
+      if (item.cpu <= parseInt(cpuObj.value.resourceQuantity)) {
+        return item;
+      }
+    });
+  });
 
   const open = (): void => {
     state.dialog = true;
     getResourceItems();
   };
   const init = async (item: Instance): Promise<void> => {
+    state.edit = true;
     obj.value = await new Instance(item).getInstance();
-    cpu.value = obj.value.resources.find((r) => {
+    const _cpu = obj.value.resources.find((r) => {
       return r.resourceName.indexOf('cpu') > -1;
     });
-    gpu.value = obj.value.resources.find((r) => {
+    const _gpu = obj.value.resources.find((r) => {
       return r.resourceName.indexOf('gpu') > -1;
     });
+    const _memory = obj.value.resources.find((r) => {
+      return r.resourceName.indexOf('memory') > -1;
+    });
+    cpu.value = _cpu.name;
+    gpu.value = _gpu.name;
+    cpuSku.value = cpuSkuMapItems.find((c) => {
+      return c.cpu === parseInt(_cpu.resourceQuantity) && c.menory === _memory.resourceQuantity;
+    })?.value;
+    gpuCore.value = parseInt(_gpu.resourceQuantity);
+    gpuChanged();
   };
   defineExpose({
     open,
     init,
   });
 
+  const cpuObj: ComputedRef<SkuResource> = computed(() => {
+    const _cpu = cpuSpecItems.value.find((c) => {
+      return c.value === cpu.value;
+    });
+    return new SkuResource(_cpu?.cpu);
+  });
+  const gpuObj: ComputedRef<SkuResource> = computed(() => {
+    const _gpu = gpuSpecItems.value.find((c) => {
+      return c.value === gpu.value;
+    });
+    return new SkuResource(_gpu?.gpu);
+  });
+
   const form = ref(null);
   const emit = defineEmits(['refresh']);
   const confirm = async (): Promise<void> => {
     if (form.value.validate(true)) {
+      const cpuSpec = cpuSkuMapItems.find((c) => {
+        return c.value === cpuSku.value;
+      });
+      obj.value.name = specName.value;
       obj.value.region = query.value.region;
-      obj.value.resources = [new SkuResource(cpu.value), new SkuResource(gpu.value)];
+      obj.value.resources = [
+        new SkuResource({ ...cpuObj.value, resourceQuantity: cpuSpec.cpu }),
+        new SkuResource({ name: 'memory', resourceName: 'memory', resourceQuantity: cpuSpec.menory }),
+        new SkuResource({ ...gpuObj.value, resourceQuantity: gpuCore.value }),
+      ];
       if (state.edit) {
         await new Instance(obj.value).updateInstance();
       } else {
@@ -165,23 +269,38 @@
     state.edit = false;
     form.value.resetValidation();
     obj.value = new Instance();
-    cpu.value = new SkuResource();
-    gpu.value = new SkuResource();
+    cpu.value = void 0;
+    gpu.value = void 0;
+    gpuCore.value = 0;
+    cpuSku.value = void 0;
+    prefix.value = '';
   };
 
-  const cpu = ref<SkuResource>(new SkuResource());
-  const cpuSpecItem = ref([]);
-  const gpu = ref<SkuResource>(new SkuResource());
-  const gpuSpecItem = ref([]);
+  const cpu = ref<string>(void 0);
+  const cpuSpecItems = ref([]);
+  const gpu = ref<string>(void 0);
+  const gpuSpecItems = ref([]);
   const getResourceItems = async (): Promise<void> => {
     const data = await new Instance({ region: query.value.region }).getInstanceResourceList();
-    cpuSpecItem.value = data.cpu.map((c) => {
-      return { text: `${c.name}  ${c.resourceQuantity}${i18nLocal.t('tip.core')}`, value: c };
+    cpuSpecItems.value = data.cpu.map((c) => {
+      return { text: c.name, value: c.name, cpu: c };
     });
-    gpuSpecItem.value = data.gpu.map((c) => {
-      return { text: `${c.name}  ${c.resourceQuantity}${i18nLocal.t('tip.core')}`, value: c };
+    gpuSpecItems.value = data.gpu.map((c) => {
+      return { text: c.name, value: c.name, gpu: c };
     });
   };
+
+  const prefix = ref('');
+  const gpuChanged = (): void => {
+    const pr = SKU_PREFIX_LIST.find((pre) => {
+      return gpu.value.indexOf(pre.sku) > -1;
+    });
+    prefix.value = pr.prefix;
+  };
+
+  const specName = computed(() => {
+    return `${prefix.value}-${gpuCore.value}.${cpuSku.value || ''}`;
+  });
 </script>
 
 <style lang="scss" scoped>

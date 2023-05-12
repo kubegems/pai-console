@@ -18,7 +18,7 @@
 
 <template>
   <transition name="fade">
-    <v-flex v-if="visible" class="empty-overlay">
+    <v-flex v-if="visible" class="empty-overlay mt-3">
       <slot>{{ text }}</slot>
     </v-flex>
   </transition>

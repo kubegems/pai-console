@@ -26,24 +26,24 @@
     <template #content>
       <v-card class="pa-0" flat>
         <v-card-text class="px-2 pt-0 pb-2">
-          <v-card>
+          <v-card class="my-2 pa-3 card kubegems__pointer" @click="openWebShell">
             <v-card-text class="pa-1">
               <v-flex class="float-left">
-                <v-icon color="primary" left> mdi-console </v-icon>
+                <v-icon color="primary" left> mdi-console-line </v-icon>
               </v-flex>
               <v-flex class="text-subtitle-2 primary--text">{{ i18nLocal.t('tip.webshell') }}</v-flex>
-              <v-flex class="text-caption"> {{ i18nLocal.t('tip.webshell_desc') }} </v-flex>
+              <v-flex class="text-body-2"> {{ i18nLocal.t('tip.webshell_desc') }} </v-flex>
               <div class="kubegems__clear-float" />
             </v-card-text>
           </v-card>
 
-          <v-card>
+          <v-card class="my-2 pa-3 card kubegems__pointer">
             <v-card-text class="pa-1">
               <v-flex class="float-left">
                 <v-icon color="primary" left> mdi-ssh </v-icon>
               </v-flex>
               <v-flex class="text-subtitle-2 primary--text">{{ i18nLocal.t('tip.ssh') }}</v-flex>
-              <v-flex class="text-caption"> {{ i18nLocal.t('tip.ssh_desc') }} </v-flex>
+              <v-flex class="text-body-2"> {{ i18nLocal.t('tip.ssh_desc') }} </v-flex>
               <div class="kubegems__clear-float" />
             </v-card-text>
           </v-card>
@@ -54,7 +54,9 @@
 </template>
 
 <script lang="ts" setup>
-  import { reactive } from 'vue';
+  import { Pod } from '@kubegems/api/typed/pod';
+  import { deepCopy } from '@kubegems/libs/utils/helpers';
+  import { reactive, ref } from 'vue';
 
   import { useI18n } from '../../../i18n';
 
@@ -65,13 +67,31 @@
   });
 
   const reset = () => {
-    return;
+    state.dialog = false;
   };
+
+  const pod = ref<Pod>(new Pod());
 
   const open = () => {
     state.dialog = true;
   };
+  const init = (item: Pod) => {
+    pod.value = deepCopy(item);
+  };
   defineExpose({
     open,
+    init,
   });
+
+  const emit = defineEmits(['openWebShell']);
+  const openWebShell = (): void => {
+    emit('openWebShell', pod.value);
+    reset();
+  };
 </script>
+
+<style lang="scss" scoped>
+  .card {
+    border: 2px solid var(--primary-color);
+  }
+</style>

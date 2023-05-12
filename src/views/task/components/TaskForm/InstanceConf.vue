@@ -124,6 +124,8 @@
             :label="i18nLocal.t('tip.image')"
             :no-data-text="i18n.t('data.no_data')"
             :rules="roleItemsRules[tab].image"
+            :search-input.sync="imageInputText"
+            @keyup.enter="imageInput"
           >
             <template #selection="{ item }">
               <v-chip color="primary" small>
@@ -232,7 +234,7 @@
     let v = true;
     obj.value.config.roles.forEach((r) => {
       if (!r.sku) {
-        store.commit('SET_CONFIRM', {
+        store.commit('SET_SNACKBAR', {
           text: i18nLocal.t('tip.sku_required', [r.name]),
           color: 'warning',
         });
@@ -300,6 +302,21 @@
         framework.value = image.image.framework;
         frameworkChanged();
       }
+    }
+  };
+  const imageInputText = ref('');
+  const imageInput = (): void => {
+    const image = imageInputText.value.trim();
+    if (image) {
+      obj.value.config.roles[tab.value].image = image;
+      imageItemsCopy.value.push({
+        text: image,
+        value: image,
+        image: {
+          framework: framework.value,
+        },
+      });
+      frameworkChanged();
     }
   };
 

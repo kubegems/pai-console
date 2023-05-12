@@ -31,6 +31,7 @@
     :items-per-page="5"
     :no-data-text="i18n.t('data.no_data')"
     :no-results-text="i18n.t('data.no_data')"
+    selectable-key="onSale"
     show-select
     single-select
     @item-selected="instanceSelected"
@@ -56,6 +57,19 @@
           </v-btn-toggle>
         </div>
       </div>
+    </template>
+    <template #item.name="{ item }">
+      <template v-if="!item.onSale">
+        <v-menu :close-delay="200" nudge-right="17px" nudge-top="-9px" open-on-hover top>
+          <template #activator="{ on }">
+            <v-icon color="error" small v-on="on"> mdi-cart-off </v-icon>
+          </template>
+          <v-card>
+            <v-card-text class="pa-2 text-caption"> {{ i18nLocal.t('tip.soldout') }} </v-card-text>
+          </v-card>
+        </v-menu>
+      </template>
+      {{ item.name }}
     </template>
     <template #item.cpu="{ item }">
       {{ getSkuInfo(item, 'cpu').resourceQuantity }}
@@ -123,7 +137,7 @@
   const selected = ref([]);
   const instanceItems = ref([]);
   const headers = [
-    { text: i18nLocal.t('table.instance_spec'), align: 'start', value: 'name' },
+    { text: i18nLocal.t('table.instance_spec'), align: 'start', value: 'name', width: '160' },
     { text: i18nLocal.t('table.cpu'), value: 'cpu' },
     { text: i18nLocal.t('table.cpu_spec'), value: 'cpuMode' },
     { text: i18nLocal.t('table.memory'), value: 'memory' },

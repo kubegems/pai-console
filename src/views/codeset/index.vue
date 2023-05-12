@@ -74,8 +74,7 @@
                 <v-spacer />
                 <v-spacer />
                 <v-list-item-subtitle class="text-body-2 text--lighten-4 card__desc text-end">
-                  <v-btn color="primary" small text>
-                    <v-icon left small>mdi-folder-open</v-icon>
+                  <v-btn color="primary" small text @click="viewSet(item)">
                     {{ i18nLocal.t('operate.view_c', [i18nLocal.t('resource.codeset')]) }}
                   </v-btn>
                 </v-list-item-subtitle>
@@ -128,6 +127,7 @@
     </div>
 
     <CodeForm ref="codeset" @refresh="getCodesetList" />
+    <ViewSet ref="viewer" />
   </v-container>
 </template>
 
@@ -142,6 +142,7 @@
   import { Codeset } from '../../api/codeset';
   import config from '../../config.json';
   import { usePreCheck } from '../../hooks/precheck';
+  import ViewSet from '../components/ViewSet.vue';
   import CodeForm from './components/CodeForm.vue';
   import { useI18n } from './i18n';
 
@@ -209,6 +210,12 @@
         }
       },
     });
+  };
+
+  const viewer = ref(null);
+  const viewSet = (item: Codeset): void => {
+    viewer.value.open();
+    viewer.value.init(item, i18nLocal.t('resource.codeset'));
   };
 
   const offsetTop = ref<number>(0);

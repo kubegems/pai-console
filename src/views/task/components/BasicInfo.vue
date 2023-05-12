@@ -29,7 +29,9 @@
     <v-list-item two-line>
       <v-list-item-content class="kubegems__text">
         <v-list-item-title class="text-subtitle-2"> {{ i18nLocal.t('tip.task_type') }} </v-list-item-title>
-        <v-list-item-subtitle class="text-body-2" />
+        <v-list-item-subtitle class="text-body-2">
+          {{ taskType }}
+        </v-list-item-subtitle>
       </v-list-item-content>
     </v-list-item>
     <v-list-item two-line>
@@ -75,11 +77,13 @@
   import { useParams } from '@kubegems/extension/router';
   import { useStore } from '@kubegems/extension/store';
   import moment from 'moment';
+  import { computed, onMounted, ref } from 'vue';
 
+  import { Instance } from '../../../api/instance';
   import { Job } from '../../../api/job';
   import { useI18n } from '../i18n';
 
-  withDefaults(
+  const props = withDefaults(
     defineProps<{
       job?: Job;
     }>(),
@@ -91,4 +95,30 @@
   const i18nLocal = useI18n();
   const routeParams = useParams();
   const store = useStore();
+
+  const instanceMap = ref<{ [key: string]: Instance }>({});
+  const getInstanceList = async () => {
+    const data = await new Instance({ region: store.getters.Region().RegionName }).getInstanceInfoList();
+    data.forEach((d) => {
+      instanceMap.value[d.name] = d;
+    });
+  };
+
+  onMounted(() => {
+    getInstanceList();
+  });
+
+  const taskType = computed(() => {
+    if (props.job.config.roles.length > 1) {
+      return i18nLocal.t('tip.multi_n_multi_g').toString();
+    }
+    const single = props.job.config.roles.some((role) => {
+      const instance = instanceMap.value?.[role.sku];
+      return instance?.resources?.some((r) => {
+        return r.resourceName.indexOf('gpu') > -1 && r.resourceQuantity === '1';
+      });
+    });
+    if (single) return i18nLocal.t('tip.single_n_single_g').toString();
+    return i18nLocal.t('tip.single_n_multi_g').toString();
+  });
 </script>

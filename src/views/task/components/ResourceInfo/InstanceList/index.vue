@@ -16,25 +16,125 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
 -->
 <template>
-  <v-simple-table class="mx-2 pa-2 pb-3">
-    <template #default>
-      <thead>
-        <tr>
-          <th class="text-left">{{ i18nLocal.t('table.instance_id') }}</th>
-          <th class="text-left"> {{ i18nLocal.t('table.instance_spec') }} </th>
-          <th class="text-left"> {{ i18nLocal.t('table.instance_status') }} </th>
-          <th class="text-left">{{ i18nLocal.t('table.instance_ip') }}</th>
-          <th class="text-left"> {{ i18nLocal.t('table.host_ip') }} </th>
-          <th class="text-left" />
-        </tr>
-      </thead>
-      <tbody />
-    </template>
-  </v-simple-table>
+  <div>
+    <v-simple-table class="mx-2 pa-2 pb-3">
+      <template #default>
+        <thead>
+          <tr>
+            <th class="text-left">{{ i18nLocal.t('table.instance_id') }}</th>
+            <th class="text-left"> {{ i18nLocal.t('table.instance_spec') }} </th>
+            <th class="text-left"> {{ i18nLocal.t('table.instance_status') }} </th>
+            <th class="text-left">{{ i18nLocal.t('table.age') }}</th>
+            <th class="text-left">{{ i18nLocal.t('table.instance_ip') }}</th>
+            <th class="text-left"> {{ i18nLocal.t('table.host_ip') }} </th>
+            <th class="text-left" />
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="(item, index) in podItems" :key="index">
+            <td>
+              {{ item.metadata.name }}
+              <v-btn color="primary" icon small @click="openTerminal(item)">
+                <v-icon color="primary" small>mdi-console</v-icon>
+              </v-btn>
+            </td>
+            <td />
+            <td>
+              <span
+                :class="`v-avatar mr-2 ${
+                  ['ContainerCreating', 'Pending', 'Terminating', 'PodInitializing'].indexOf(usePodStatus(item)) > -1
+                    ? 'kubegems__waiting-flashing'
+                    : ''
+                }`"
+                :style="{
+                  height: '10px',
+                  minWidth: '10px',
+                  width: '10px',
+                  backgroundColor: `${POD_STATUS_COLOR[usePodStatus(item)] || config.theme.THEME_COLOR_EXTEND.error}`,
+                }"
+              />
+              <span>
+                {{ usePodStatus(item) }}
+              </span>
+              <span>
+                ({{
+                  item.status && item.status.containerStatuses
+                    ? item.status.containerStatuses.filter((c) => {
+                        return c.ready;
+                      }).length
+                    : 0
+                }}/{{ item.spec.containers.length }})
+              </span>
+            </td>
+            <td>{{ item.status.startTime ? moment(item.status.startTime, 'YYYY-MM-DDTHH:mm:ssZ').fromNow() : '' }}</td>
+            <td>{{ item.status.podIP }}</td>
+            <td>{{ item.status.hostIP }}</td>
+          </tr>
+        </tbody>
+      </template>
+    </v-simple-table>
+
+    <RemoteShell ref="shell" @openWebShell="openWebShell" />
+    <Terminal ref="terminal" />
+  </div>
 </template>
 
 <script lang="ts" setup>
+  import { usePodStatus } from '@kubegems/api/hooks/pod';
+  import { Pod } from '@kubegems/api/typed/pod';
+  import Terminal from '@kubegems/components/logicComponents/Terminal/index.vue';
+  import { POD_STATUS_COLOR } from '@kubegems/libs/constants/resource';
+  import moment from 'moment';
+  import { ref, watch } from 'vue';
+
+  import { Job } from '../../../../../api/job';
+  import config from '../../../../../config.json';
   import { useI18n } from '../../../i18n';
+  import RemoteShell from './RemoteShell.vue';
+
+  const props = withDefaults(
+    defineProps<{
+      job?: Job;
+    }>(),
+    {
+      job: void 0,
+    },
+  );
 
   const i18nLocal = useI18n();
+
+  const podItems = ref<Pod[]>([]);
+  const getPodList = async (): Promise<void> => {
+    podItems.value = await new Job(props.job).getPodListInJob();
+  };
+
+  watch(
+    () => props.job,
+    (newValue) => {
+      if (newValue) {
+        getPodList();
+      }
+    },
+    {
+      deep: true,
+    },
+  );
+
+  const shell = ref(null);
+  const openTerminal = (item: Pod): void => {
+    shell.value.init(item);
+    shell.value.open();
+  };
+
+  const terminal = ref(null);
+  const openWebShell = (pod: Pod): void => {
+    const container = pod.spec.containers[0].name;
+    const item = {
+      namespace: pod.metadata.namespace,
+      name: pod.metadata.name,
+      containers: pod.status.containerStatuses,
+    };
+    terminal.value.init(container, item, 'shell', false);
+    terminal.value.open();
+  };
 </script>

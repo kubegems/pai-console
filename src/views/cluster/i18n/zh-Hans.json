@@ -10,7 +10,7 @@
     "gpu": "GPU信息",
     "memory": "内存信息",
     "driver": "驱动",
-    "allocate": "分配情况",
+    "cpu_allocate": "CPU分配情况",
     "gpuUsed": "GPU使用",
     "gpuMemoryUsed": "显存使用",
     "cpuUsed": "CPU使用",

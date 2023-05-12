@@ -15,6 +15,7 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
+import { Pod } from '@kubegems/api/typed/pod';
 import axios from 'axios';
 
 import { Base } from './base';
@@ -63,6 +64,7 @@ export class Role {
 
 interface Operator {
   startJob(): Promise<Job>;
+  stopJob(): Promise<Job>;
 }
 
 export class Job extends Base implements Operator {
@@ -78,7 +80,10 @@ export class Job extends Base implements Operator {
   tenant: string;
   type: string;
   status: {
-    message?: string;
+    state: {
+      lastTransitionTime?: Date;
+      phase: string;
+    };
   };
   [others: string]: any;
 
@@ -122,8 +127,25 @@ export class Job extends Base implements Operator {
   // operate
   public async startJob(): Promise<Job> {
     const data: { [key: string]: any } = await axios.post(
-      `pai/tenants/${this.tenant}/regions/${this.region}/jobs/${this.name}`,
+      `pai/tenants/${this.tenant}/regions/${this.region}/jobs/${this.name}:start`,
     );
     return data as Job;
+  }
+
+  public async stopJob(): Promise<Job> {
+    const data: { [key: string]: any } = await axios.post(
+      `pai/tenants/${this.tenant}/regions/${this.region}/jobs/${this.name}:stop`,
+    );
+    return data as Job;
+  }
+
+  public async getPodListInJob(params: KubeRequest = {}): Promise<Pod[]> {
+    const data: { [key: string]: any } = await axios(
+      `pai/tenants/${this.tenant}/regions/${this.region}/jobs/${this.name}/pods`,
+      {
+        params: params,
+      },
+    );
+    return data as Pod[];
   }
 }

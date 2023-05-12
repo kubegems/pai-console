@@ -57,12 +57,18 @@
           </a>
         </template>
         <template #item.status="{ item, index }">
+          <BaseStatus
+            v-if="item.status.state.phase === 'Running'"
+            :bg-color="POD_STATUS_COLOR[item.status.state.phase]"
+            :status="item.status.state.phase"
+          />
           <TaskStatusTip
+            v-else
             :job="item"
             :top="pagination.size - index <= 5 || (pagination.items.length <= 5 && index >= 1)"
           >
             <template #trigger>
-              <BaseStatus bg-color="red" status="Failed" />
+              <BaseStatus :bg-color="POD_STATUS_COLOR[item.status.state.phase]" :status="item.status.state.phase" />
             </template>
           </TaskStatusTip>
         </template>
@@ -99,6 +105,11 @@
                   </v-btn>
                 </v-flex>
                 <v-flex>
+                  <v-btn color="primary" small text @click="startTask(item)">
+                    {{ i18nLocal.t('operate.start') }}
+                  </v-btn>
+                </v-flex>
+                <v-flex>
                   <v-btn color="primary" small text @click="changePriority(item)">
                     {{ i18nLocal.t('operate.change_priority') }}
                   </v-btn>
@@ -129,6 +140,7 @@
   import { useGlobalI18n } from '@kubegems/extension/i18n';
   import { useParams, useQuery, useRouter } from '@kubegems/extension/router';
   import { useStore } from '@kubegems/extension/store';
+  import { POD_STATUS_COLOR } from '@kubegems/libs/constants/resource';
   import { onMounted, reactive, ref, watch } from 'vue';
 
   import { Instance } from '../../api/instance';
@@ -275,7 +287,37 @@
   };
 
   const stopTask = (item: Job) => {
-    return;
+    store.commit('SET_CONFIRM', {
+      title: i18n.t('operate.stop_c', [i18nLocal.t('resource.task')]),
+      content: {
+        text: `${i18n.t('operate.stop_c', [i18nLocal.t('resource.task')])} ${item.name}`,
+        type: 'confirm',
+      },
+      param: { item },
+      doFunc: async (param) => {
+        if (param.item.name.length > 0) {
+          await new Job(param.item).stopJob();
+          getTaskList();
+        }
+      },
+    });
+  };
+
+  const startTask = (item: Job) => {
+    store.commit('SET_CONFIRM', {
+      title: i18n.t('operate.start_c', [i18nLocal.t('resource.task')]),
+      content: {
+        text: `${i18n.t('operate.start_c', [i18nLocal.t('resource.task')])} ${item.name}`,
+        type: 'confirm',
+      },
+      param: { item },
+      doFunc: async (param) => {
+        if (param.item.name.length > 0) {
+          await new Job(param.item).startJob();
+          getTaskList();
+        }
+      },
+    });
   };
 
   const changePriority = (item: Job) => {

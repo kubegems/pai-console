@@ -56,16 +56,40 @@
           {{ item.usage.phase.values.join(',') }}
         </template>
         <template #item.cpu="{ item }">
-          <div v-for="(cpu, index) in item.cpus" :key="`c-${index}`">
-            {{ cpu.name }} {{ cpu.count }} {{ i18nLocal.t('tip.core') }}
-          </div>
-          <span v-if="item.cpus.length === 0"> -- </span>
+          <BaseCollapseChips
+            :chips="item.resources.cpu ? [item.resources.cpu.productName] : []"
+            icon="mdi-label-variant"
+            single-line
+          />
+        </template>
+        <template #item.memory="{ item }">
+          {{
+            item.resources.memory
+              ? beautifyStorageUnit(parseFloat(item.resources.memory.total.replaceAll('Ki', '')) * 1024, 1)
+              : '-'
+          }}
         </template>
         <template #item.gpu="{ item }">
-          <div v-for="(gpu, index) in item.gpus" :key="`g-${index}`">
-            {{ gpu.name }} {{ gpu.count }} {{ i18nLocal.t('tip.core') }}
+          <BaseCollapseChips
+            :chips="item.resources['nvidia.com/gpu'] ? [item.resources['nvidia.com/gpu'].productName] : []"
+            icon="mdi-expansion-card"
+            single-line
+          />
+        </template>
+        <template #item.cpuAllocate="{ item }">
+          <div v-if="item.resources.cpu">
+            {{ item.resources.cpu.used }}
+            /
+            {{ item.resources.cpu.total }}
+            <v-progress-linear
+              class="rounded font-weight-medium"
+              :color="getColor((item.resources.cpu.used / item.resources.cpu.total) * 100)"
+              height="15"
+              :value="(item.resources.cpu.used / item.resources.cpu.total) * 100"
+            >
+              <span class="white--text"> {{ (item.resources.cpu.used / item.resources.cpu.total) * 100 }}% </span>
+            </v-progress-linear>
           </div>
-          <span v-if="item.gpus.length === 0"> -- </span>
         </template>
         <template #item.action="{ item }">
           <v-btn color="primary" icon small @click="showNodeMonitor(item)">
@@ -82,6 +106,7 @@
 <script lang="ts" setup>
   import { useGlobalI18n } from '@kubegems/extension/i18n';
   import { useParams, useQuery } from '@kubegems/extension/router';
+  import { beautifyStorageUnit } from '@kubegems/libs/utils/helpers';
   import { onMounted, reactive, ref } from 'vue';
 
   import { NodeSummary, Region } from '../../api/region';
@@ -98,14 +123,14 @@
     { text: i18nLocal.t('table.cpu'), value: 'cpu', align: 'start' },
     { text: i18nLocal.t('table.memory'), value: 'memory', align: 'start' },
     { text: i18nLocal.t('table.gpu'), value: 'gpu', align: 'start' },
-    { text: i18nLocal.t('table.driver'), value: 'driver', align: 'start' },
-    { text: 'Cuda', value: 'cuda', align: 'start' },
-    { text: i18nLocal.t('table.allocate'), value: 'allocate', align: 'start' },
-    { text: i18nLocal.t('table.gpuUsed'), value: 'gpuUsed', align: 'start' },
-    { text: i18nLocal.t('table.gpuMemoryUsed'), value: 'gpuMemoryUsed', align: 'start' },
-    { text: i18nLocal.t('table.load'), value: 'load', align: 'start' },
-    { text: i18nLocal.t('table.cpuUsed'), value: 'cpuUsed', align: 'start' },
-    { text: i18nLocal.t('table.memoryUsed'), value: 'memoryUsed', align: 'start' },
+    // { text: i18nLocal.t('table.driver'), value: 'driver', align: 'start' },
+    // { text: 'Cuda', value: 'cuda', align: 'start' },
+    { text: i18nLocal.t('table.cpu_allocate'), value: 'cpuAllocate', align: 'start', width: 150 },
+    // { text: i18nLocal.t('table.gpuUsed'), value: 'gpuUsed', align: 'start' },
+    // { text: i18nLocal.t('table.gpuMemoryUsed'), value: 'gpuMemoryUsed', align: 'start' },
+    // { text: i18nLocal.t('table.load'), value: 'load', align: 'start' },
+    // { text: i18nLocal.t('table.cpuUsed'), value: 'cpuUsed', align: 'start' },
+    // { text: i18nLocal.t('table.memoryUsed'), value: 'memoryUsed', align: 'start' },
     { text: '', value: 'action', align: 'center', width: 20 },
   ];
 
@@ -127,6 +152,10 @@
   };
 
   const filters = [{ text: i18nLocal.t('filter.name'), value: 'search', items: [] }];
+
+  const getColor = (percentage: number): string => {
+    return percentage ? (percentage < 60 ? 'primary' : percentage < 80 ? 'warning' : 'red darken-1') : 'primary';
+  };
 
   const query = useQuery();
   const customFilter = () => {

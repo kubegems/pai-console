@@ -45,6 +45,18 @@ export class SetConfig {
   };
 }
 
+export class SetStatus {
+  constructor(status?: { [key: string]: any }) {
+    Object.assign(this, status);
+  }
+
+  Status?: string;
+  bucket: string;
+  host: string;
+  password: string;
+  username: string;
+}
+
 export class Set extends Base {
   constructor(set?: { [key: string]: any }) {
     super();
@@ -53,8 +65,10 @@ export class Set extends Base {
 
   config: SetConfig = new SetConfig();
   kind?: string;
-  status?: { pvcName: string };
+  status: SetStatus = new SetStatus();
   region: string;
   tenant: string;
   labels: { [key: string]: string } = {};
+
+  [others: string]: any;
 }

@@ -32,31 +32,19 @@ class UsageStatus {
     Object.assign(this, status);
   }
 
-  status: string;
-  total = 0;
-  used = 0;
   [others: string]: any;
 }
 
-class CpuInfo {
+class ResourceUsage {
   constructor(info?: { [key: string]: any }) {
     Object.assign(this, info);
   }
 
   name: string;
-  count: number;
-  [others: string]: any;
-}
-
-class GpuInfo {
-  constructor(info?: { [key: string]: any }) {
-    Object.assign(this, info);
-  }
-
-  accelerator: string;
-  count = 0;
-  memory = 0;
-  name: string;
+  productName: string;
+  selector?: { [key: string]: string };
+  total: string;
+  used: string;
   [others: string]: any;
 }
 
@@ -69,8 +57,12 @@ export class NodeSummary {
   name: string;
   phase: string;
   usage: UsageStatus[];
-  cpus: CpuInfo[];
-  gpus: GpuInfo[];
+  resources: {
+    cpu: ResourceUsage;
+    gpu: ResourceUsage;
+    'nvidia.com/gpu'?: ResourceUsage;
+    [others: string]: any;
+  };
   [others: string]: any;
 }
 

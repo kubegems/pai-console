@@ -28,6 +28,7 @@ export class SkuResource {
   resourceName: string;
   resourceQuantity: string;
   labels: { [key: string]: string };
+  onSale?: boolean;
   [others: string]: any;
 }
 

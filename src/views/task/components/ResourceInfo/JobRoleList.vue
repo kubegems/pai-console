@@ -32,18 +32,11 @@
           <td>{{ item.name }}</td>
           <td>{{ item.replicas }}</td>
           <td>
-            <BaseCollapseChips :chips="getResources(item, 'cpu') || {}" force-show icon="mdi-memory" single-line />
+            <BaseCollapseChips :chips="getResources(item, 'cpu') || {}" icon="mdi-memory" single-line />
           </td>
+          <td> {{ getResources(item, 'memory') ? getResources(item, 'memory').memory : '-' }}</td>
           <td>
-            {{ getResources(item, 'memory').text }}
-          </td>
-          <td>
-            <BaseCollapseChips
-              :chips="getResources(item, 'gpu') || {}"
-              force-show
-              icon="mdi-expansion-card"
-              single-line
-            />
+            <BaseCollapseChips :chips="getResources(item, 'gpu') || {}" icon="mdi-expansion-card" single-line />
           </td>
         </tr>
       </tbody>
@@ -79,11 +72,11 @@
     });
   };
 
-  const getResources = (role: Role, type: string): { text: string; value: string } => {
+  const getResources = (role: Role, type: string): { [key: string]: string } => {
     const sku = instanceMap.value?.[role.sku]?.resources?.find((res) => {
       return res.resourceName.indexOf(type) > -1;
     });
-    return { value: sku.name, text: sku.resourceQuantity };
+    return sku ? { [sku.name]: sku.resourceQuantity } : undefined;
   };
 
   onMounted(() => {

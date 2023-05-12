@@ -17,7 +17,8 @@
     "replicas": "副本数量",
     "cpu": "CPU信息",
     "memory": "内存",
-    "spec": "规格"
+    "spec": "规格",
+    "age": "Age"
   },
   "resource": {
     "task": "训练任务",
@@ -97,7 +98,7 @@
     "single_n_multi_g": "单机多卡",
     "multi_n_multi_g": "多机多卡",
     "gpu_count": "GPU数量",
-    "sku_required": "请为任务{0}选择实例规格",
+    "sku_required": "请为任务{0}选择规格",
     "flops": "算力(TFLOPS/S)",
     "core": "核心",
     "error_info": "错误信息",
@@ -109,7 +110,10 @@
   },
   "operate": {
     "stop": "暂停",
-    "change_priority": "调整优先级"
+    "stop_c": "暂停{0}",
+    "change_priority": "调整优先级",
+    "start": "启动",
+    "start_c": "启动{0}"
   },
   "ruler": {
     "lt_length": "格式错误(小于{0}字符)"

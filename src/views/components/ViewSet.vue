@@ -37,7 +37,13 @@
         <v-list-item two-line>
           <v-list-item-content class="py-2">
             <v-list-item-title>{{ i18nLocal.t('tip.username') }}</v-list-item-title>
-            <v-list-item-subtitle class="mt-1">{{ set.status.username }}</v-list-item-subtitle>
+            <v-list-item-subtitle class="mt-1">
+              {{ set.status.username }}
+              <v-btn color="primary" icon small @click="copyed('username')">
+                <v-icon small> mdi-content-copy</v-icon>
+              </v-btn>
+              <input id="username" type="hidden" :value="set.status.username" />
+            </v-list-item-subtitle>
           </v-list-item-content>
         </v-list-item>
         <v-list-item two-line>
@@ -50,6 +56,10 @@
             </v-list-item-title>
             <v-list-item-subtitle class="mt-1">
               {{ state.pwdShow ? set.status.password || '-' : '****************' }}
+              <v-btn color="primary" icon small @click="copyed('password')">
+                <v-icon small> mdi-content-copy</v-icon>
+              </v-btn>
+              <input id="password" type="hidden" :value="set.status.password" />
             </v-list-item-subtitle>
           </v-list-item-content>
         </v-list-item>
@@ -59,12 +69,14 @@
 </template>
 
 <script lang="ts" setup>
+  import { useStore } from '@kubegems/extension/store';
   import { reactive, ref } from 'vue';
 
   import { Set } from '../../api/base';
   import { useI18n } from './i18n';
 
   const i18nLocal = useI18n();
+  const store = useStore();
 
   const state = reactive({
     dialog: false,
@@ -88,6 +100,15 @@
 
   const openNewTab = () => {
     window.open(`http://${set.value.status.host}`);
+  };
+
+  const copyed = async (id: string): Promise<void> => {
+    let text = (document.getElementById(id) as HTMLInputElement).value;
+    await navigator.clipboard?.writeText(text);
+    store.commit('SET_SNACKBAR', {
+      text: i18nLocal.t('tip.copyed'),
+      color: 'success',
+    });
   };
 
   defineExpose({

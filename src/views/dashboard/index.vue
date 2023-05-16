@@ -25,6 +25,14 @@
 </template>
 
 <script lang="ts" setup>
+  import { useStore } from '@kubegems/extension/store';
+
   import ResourceCard from './components/ResourceCard.vue';
   import TaskView from './components/TaskView.vue';
+
+  const store = useStore();
+
+  if (store.state.pai.RegionStore?.length === 0) {
+    store.dispatch('UPDATE_REGION_DATA');
+  }
 </script>

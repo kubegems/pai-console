@@ -152,6 +152,9 @@
     regionItems.value = data.map((d) => {
       return { text: d.name, value: d.name };
     });
+    if (obj.value.region) {
+      regionChanged();
+    }
   };
   const regionChanged = (): void => {
     getQueueItems();

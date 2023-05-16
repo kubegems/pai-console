@@ -18,22 +18,27 @@
     "onsale": "售卖中",
     "host": "访问地址",
     "username": "用户名",
-    "password": "密码"
+    "password": "密码",
+    "kind": "类型",
+    "name": "名称",
+
+    "copyed": "已复制到粘贴板"
   },
   "table": {
     "instance_spec": "实例规格",
-    "cpu": "CPU核心",
+    "cpu": "vCPU",
     "memory": "内存",
     "gpu": "GPU核心",
-    "cpu_spec": "CPU规格",
-    "gpu_spec": "GPU规格",
+    "cpu_spec": "处理器型号",
+    "gpu_spec": "GPU型号",
     "flops": "算力(TFLOPS/S)",
     "price": "价格(¥/月)",
     "status": "状态"
   },
   "operate": {
     "mount_c": "{0}挂载",
-    "view_c": "浏览{0}"
+    "view_c": "浏览{0}",
+    "another_mount_c": "继续{0}挂载"
   },
   "tab": {
     "single": "单卡",

@@ -22,7 +22,7 @@
         <thead>
           <tr>
             <th class="text-left">{{ i18nLocal.t('table.instance_id') }}</th>
-            <th class="text-left"> {{ i18nLocal.t('table.instance_spec') }} </th>
+            <!-- <th class="text-left"> {{ i18nLocal.t('table.instance_spec') }} </th> -->
             <th class="text-left"> {{ i18nLocal.t('table.instance_status') }} </th>
             <th class="text-left">{{ i18nLocal.t('table.age') }}</th>
             <th class="text-left">{{ i18nLocal.t('table.instance_ip') }}</th>
@@ -38,33 +38,40 @@
                 <v-icon color="primary" small>mdi-console</v-icon>
               </v-btn>
             </td>
-            <td />
+            <!-- <td /> -->
             <td>
-              <span
-                :class="`v-avatar mr-2 ${
-                  ['ContainerCreating', 'Pending', 'Terminating', 'PodInitializing'].indexOf(usePodStatus(item)) > -1
-                    ? 'kubegems__waiting-flashing'
-                    : ''
-                }`"
-                :style="{
-                  height: '10px',
-                  minWidth: '10px',
-                  width: '10px',
-                  backgroundColor: `${POD_STATUS_COLOR[usePodStatus(item)] || config.theme.THEME_COLOR_EXTEND.error}`,
-                }"
-              />
-              <span>
-                {{ usePodStatus(item) }}
-              </span>
-              <span>
-                ({{
-                  item.status && item.status.containerStatuses
-                    ? item.status.containerStatuses.filter((c) => {
-                        return c.ready;
-                      }).length
-                    : 0
-                }}/{{ item.spec.containers.length }})
-              </span>
+              <EventTip :item="item" kind="Pod">
+                <template #trigger>
+                  <span
+                    :class="`v-avatar mr-2 ${
+                      ['ContainerCreating', 'Pending', 'Terminating', 'PodInitializing'].indexOf(usePodStatus(item)) >
+                      -1
+                        ? 'kubegems__waiting-flashing'
+                        : ''
+                    }`"
+                    :style="{
+                      height: '10px',
+                      minWidth: '10px',
+                      width: '10px',
+                      backgroundColor: `${
+                        POD_STATUS_COLOR[usePodStatus(item)] || config.theme.THEME_COLOR_EXTEND.error
+                      }`,
+                    }"
+                  />
+                  <span>
+                    {{ usePodStatus(item) }}
+                  </span>
+                  <span>
+                    ({{
+                      item.status && item.status.containerStatuses
+                        ? item.status.containerStatuses.filter((c) => {
+                            return c.ready;
+                          }).length
+                        : 0
+                    }}/{{ item.spec.containers.length }})
+                  </span>
+                </template>
+              </EventTip>
             </td>
             <td>{{ item.status.startTime ? moment(item.status.startTime, 'YYYY-MM-DDTHH:mm:ssZ').fromNow() : '' }}</td>
             <td>{{ item.status.podIP }}</td>
@@ -82,6 +89,7 @@
 <script lang="ts" setup>
   import { usePodStatus } from '@kubegems/api/hooks/pod';
   import { Pod } from '@kubegems/api/typed/pod';
+  import EventTip from '@kubegems/components/logicComponents/EventTip.vue';
   import Terminal from '@kubegems/components/logicComponents/Terminal/index.vue';
   import { POD_STATUS_COLOR } from '@kubegems/libs/constants/resource';
   import moment from 'moment';
@@ -111,12 +119,13 @@
   watch(
     () => props.job,
     (newValue) => {
-      if (newValue) {
+      if (newValue && newValue.name) {
         getPodList();
       }
     },
     {
       deep: true,
+      immediate: true,
     },
   );
 

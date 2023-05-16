@@ -65,11 +65,11 @@
               <v-card-actions class="px-0">
                 <v-spacer />
                 <v-spacer />
-                <v-list-item-subtitle class="text-body-2 text--lighten-4 card__desc text-end">
+                <!-- <v-list-item-subtitle class="text-body-2 text--lighten-4 card__desc text-end">
                   <v-btn color="primary" small text @click="viewSet(item)">
                     {{ i18nLocal.t('operate.view_c', [i18nLocal.t('resource.workspace')]) }}
                   </v-btn>
-                </v-list-item-subtitle>
+                </v-list-item-subtitle> -->
               </v-card-actions>
             </v-card>
           </v-hover>
@@ -80,7 +80,7 @@
               class="kubegems__full-height kubegems__pointer"
               :elevation="hover ? 5 : 0"
               flat
-              min-height="224"
+              min-height="196"
               @click="createWorkspaceset"
             >
               <v-card-text class="pa-0 kubegems__full-height">

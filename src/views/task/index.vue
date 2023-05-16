@@ -68,7 +68,11 @@
             :top="pagination.size - index <= 5 || (pagination.items.length <= 5 && index >= 1)"
           >
             <template #trigger>
-              <BaseStatus :bg-color="POD_STATUS_COLOR[item.status.state.phase]" :status="item.status.state.phase" />
+              <BaseStatus
+                :bg-color="POD_STATUS_COLOR[item.status.state.phase]"
+                :flashing="item.status.state.phase === 'Pending'"
+                :status="item.status.state.phase"
+              />
             </template>
           </TaskStatusTip>
         </template>
@@ -89,6 +93,18 @@
             single-line
           />
         </template>
+        <template #item.creatAt="{ item, index }">
+          <RealDatetimeTip
+            :datetime="item.createdAt"
+            :top="pagination.size - index <= 5 || (pagination.items.length <= 5 && index >= 1)"
+          >
+            <template #trigger>
+              <span>
+                {{ item.createdAt ? moment(item.createdAt, 'YYYY-MM-DDTHH:mm:ssZ').fromNow() : '' }}
+              </span>
+            </template>
+          </RealDatetimeTip>
+        </template>
         <template #item.action="{ item, index }">
           <v-flex :id="`r-task${index}`" />
           <v-menu :attach="`#r-task${index}`" left>
@@ -99,19 +115,24 @@
             </template>
             <v-card>
               <v-card-text class="pa-2">
-                <v-flex>
+                <v-flex v-if="item.status.state.phase">
                   <v-btn color="warning" small text @click="stopTask(item)">
                     {{ i18nLocal.t('operate.stop') }}
                   </v-btn>
                 </v-flex>
-                <v-flex>
+                <v-flex v-else>
                   <v-btn color="primary" small text @click="startTask(item)">
                     {{ i18nLocal.t('operate.start') }}
                   </v-btn>
                 </v-flex>
-                <v-flex>
+                <v-flex v-if="item.status.state.phase === 'Pending'">
                   <v-btn color="primary" small text @click="changePriority(item)">
                     {{ i18nLocal.t('operate.change_priority') }}
+                  </v-btn>
+                </v-flex>
+                <v-flex>
+                  <v-btn color="error" small text @click="removeTask(item)">
+                    {{ i18n.t('operate.delete') }}
                   </v-btn>
                 </v-flex>
               </v-card-text>
@@ -137,10 +158,12 @@
 
 <script lang="ts" setup>
   import { convertResponse2Pagination } from '@kubegems/api/utils';
+  import RealDatetimeTip from '@kubegems/components/logicComponents/RealDatetimeTip';
   import { useGlobalI18n } from '@kubegems/extension/i18n';
   import { useParams, useQuery, useRouter } from '@kubegems/extension/router';
   import { useStore } from '@kubegems/extension/store';
   import { POD_STATUS_COLOR } from '@kubegems/libs/constants/resource';
+  import moment from 'moment';
   import { onMounted, reactive, ref, watch } from 'vue';
 
   import { Instance } from '../../api/instance';
@@ -162,10 +185,11 @@
     { text: i18nLocal.t('table.framework'), value: 'framework', align: 'start' },
     { text: i18nLocal.t('table.spec'), value: 'spec', align: 'start' },
     { text: i18nLocal.t('table.gpu'), value: 'gpu', align: 'start' },
-    { text: i18nLocal.t('table.flops'), value: 'flops', align: 'start' },
-    { text: i18nLocal.t('table.deadline'), value: 'deadline', align: 'start' },
-    { text: i18nLocal.t('table.creator'), value: 'creator', align: 'start' },
+    // { text: i18nLocal.t('table.flops'), value: 'flops', align: 'start' },
+    // { text: i18nLocal.t('table.deadline'), value: 'deadline', align: 'start' },
     { text: i18nLocal.t('table.status'), value: 'status', align: 'start' },
+    { text: i18nLocal.t('table.creator'), value: 'creator', align: 'start' },
+    { text: i18nLocal.t('table.creat_at'), value: 'creatAt', align: 'start' },
     { text: '', value: 'action', align: 'center', width: 20 },
   ];
 
@@ -185,6 +209,7 @@
       page: params.page,
       size: params.size,
       search: params.search,
+      sort: 'createTimeAsc',
     });
     pagination = Object.assign(pagination, convertResponse2Pagination(data));
   };
@@ -225,7 +250,7 @@
 
   const toTaskDetail = (item: Job): void => {
     router.push({
-      name: 'pai-train-detail',
+      name: 'admin-pai-train-detail',
       params: {
         name: item.name,
         ...routeParams.value,
@@ -237,7 +262,7 @@
   const getInstanceList = async () => {
     const data = await new Instance({ region: store.getters.Region().RegionName }).getInstanceInfoList();
     data.forEach((d) => {
-      instanceMap.value[d.name] = d;
+      instanceMap.value[d.name.toLocaleLowerCase()] = d;
     });
   };
 
@@ -246,7 +271,7 @@
       return i18nLocal.t('tip.multi_n_multi_g').toString();
     }
     const single = roles.some((role) => {
-      const instance = instanceMap.value?.[role.sku];
+      const instance = instanceMap.value?.[role.sku.toLocaleLowerCase()];
       return instance?.resources?.some((r) => {
         return r.resourceName.indexOf('gpu') > -1 && r.resourceQuantity === '1';
       });
@@ -258,14 +283,14 @@
   const getFlops = (roles: Role[]): number => {
     let flops = 0;
     roles.forEach((r) => {
-      flops = parseFloat(instanceMap.value?.[r.sku]?.config?.flops || '0');
+      flops = parseFloat(instanceMap.value?.[r.sku.toLocaleLowerCase()]?.config?.flops || '0');
     });
     return flops;
   };
 
   const getGpus = (roles: Role[]): { text: string; value: string }[] => {
     return roles.map((r) => {
-      const sku = instanceMap.value?.[r.sku]?.resources?.find((res) => {
+      const sku = instanceMap.value?.[r.sku.toLocaleLowerCase()]?.resources?.find((res) => {
         return res.resourceName.indexOf('gpu') > -1;
       });
       return {
@@ -286,11 +311,11 @@
     task.value.open();
   };
 
-  const stopTask = (item: Job) => {
+  const stopTask = (item: Job): void => {
     store.commit('SET_CONFIRM', {
-      title: i18n.t('operate.stop_c', [i18nLocal.t('resource.task')]),
+      title: i18nLocal.t('operate.stop_c', [i18nLocal.t('resource.task')]),
       content: {
-        text: `${i18n.t('operate.stop_c', [i18nLocal.t('resource.task')])} ${item.name}`,
+        text: `${i18nLocal.t('operate.stop_c', [i18nLocal.t('resource.task')])} ${item.name}`,
         type: 'confirm',
       },
       param: { item },
@@ -303,11 +328,11 @@
     });
   };
 
-  const startTask = (item: Job) => {
+  const startTask = (item: Job): void => {
     store.commit('SET_CONFIRM', {
-      title: i18n.t('operate.start_c', [i18nLocal.t('resource.task')]),
+      title: i18nLocal.t('operate.start_c', [i18nLocal.t('resource.task')]),
       content: {
-        text: `${i18n.t('operate.start_c', [i18nLocal.t('resource.task')])} ${item.name}`,
+        text: `${i18nLocal.t('operate.start_c', [i18nLocal.t('resource.task')])} ${item.name}`,
         type: 'confirm',
       },
       param: { item },
@@ -320,7 +345,25 @@
     });
   };
 
-  const changePriority = (item: Job) => {
+  const removeTask = (item: Job): void => {
+    store.commit('SET_CONFIRM', {
+      title: i18n.t('operate.delete_c', [i18nLocal.t('resource.task')]),
+      content: {
+        text: `${i18n.t('operate.delete_c', [i18nLocal.t('resource.task')])} ${item.name}`,
+        type: 'delete',
+        name: item.name,
+      },
+      param: { item },
+      doFunc: async (param) => {
+        if (param.item.name.length > 0) {
+          await new Job(param.item).deleteJob();
+          getTaskList();
+        }
+      },
+    });
+  };
+
+  const changePriority = (item: Job): void => {
     return;
   };
 </script>

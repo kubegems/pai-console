@@ -33,8 +33,8 @@
         <v-col cols="6">
           <BaseAreaChart
             :global-plugins-check="false"
-            label="name"
-            :metrics="[]"
+            label="pod"
+            :metrics="cpu"
             :title="i18nLocal.t('tip.pod_cpu')"
             type=""
           />
@@ -42,8 +42,8 @@
         <v-col cols="6">
           <BaseAreaChart
             :global-plugins-check="false"
-            label="name"
-            :metrics="[]"
+            label="pod"
+            :metrics="memory"
             :title="i18nLocal.t('tip.pod_memory')"
             type=""
           />
@@ -51,8 +51,8 @@
         <v-col cols="6">
           <BaseAreaChart
             :global-plugins-check="false"
-            label="name"
-            :metrics="[]"
+            label="pod"
+            :metrics="gpu"
             :title="i18nLocal.t('tip.pod_gpu')"
             type=""
           />
@@ -60,8 +60,8 @@
         <v-col cols="6">
           <BaseAreaChart
             :global-plugins-check="false"
-            label="name"
-            :metrics="[]"
+            label="pod"
+            :metrics="gpuMemory"
             :title="i18nLocal.t('tip.pod_gpu_memory')"
             type=""
           />
@@ -69,8 +69,8 @@
         <v-col cols="6">
           <BaseAreaChart
             :global-plugins-check="false"
-            label="name"
-            :metrics="[]"
+            label="pod"
+            :metrics="networkin"
             :title="i18nLocal.t('tip.traffic_in')"
             type=""
           />
@@ -78,8 +78,8 @@
         <v-col cols="6">
           <BaseAreaChart
             :global-plugins-check="false"
-            label="name"
-            :metrics="[]"
+            label="pod"
+            :metrics="networkout"
             :title="i18nLocal.t('tip.traffic_out')"
             type=""
           />
@@ -90,11 +90,32 @@
 </template>
 
 <script lang="ts" setup>
+  import { Pod } from '@kubegems/api/typed/pod';
+  import { Matrix } from '@kubegems/api/typed/prometheus';
+  import { useCluster } from '@kubegems/extension/resource';
   import { useStore } from '@kubegems/extension/store';
+  import {
+    N_GPU_MEMORY_USAGE_PROMQL,
+    N_GPU_USAGE_PROMQL,
+    POD_CPU_USAGE_PROMQL,
+    POD_MEMORY_USAGE_PROMQL,
+    POD_NETWORK_IN_PROMQL,
+    POD_NETWORK_OUT_PROMQL,
+  } from '@kubegems/libs/constants/prometheus';
   import moment from 'moment';
-  import { reactive, ref } from 'vue';
+  import { onUnmounted, reactive, ref, watch } from 'vue';
 
+  import { Job } from '../../../api/job';
   import { useI18n } from '../i18n';
+
+  const props = withDefaults(
+    defineProps<{
+      job?: Job;
+    }>(),
+    {
+      job: void 0,
+    },
+  );
 
   const store = useStore();
   const i18nLocal = useI18n();
@@ -103,6 +124,25 @@
     start: void 0,
     end: void 0,
   });
+
+  const podItems = ref<Pod[]>([]);
+  const getPodList = async (): Promise<void> => {
+    podItems.value = await new Job(props.job).getPodListInJob();
+    datetimeChanged();
+  };
+
+  watch(
+    () => props.job,
+    (newValue) => {
+      if (newValue && newValue.name) {
+        getPodList();
+      }
+    },
+    {
+      deep: true,
+      immediate: true,
+    },
+  );
 
   let timeinterval = ref(void 0);
   const loadMetrics = () => {
@@ -115,8 +155,143 @@
     }, 1000 * 30);
   };
 
+  onUnmounted(() => {
+    if (timeinterval.value) clearInterval(timeinterval.value);
+  });
+
   const loadData = () => {
-    return;
+    podCPUUsage();
+    podMemoryUsage();
+    podNetworkIn();
+    podNetworkOut();
+    podGpuUsage();
+    podGpuMemoryUsage();
+  };
+
+  const cpu = ref<Matrix[]>([]);
+  const podCPUUsage = async (): Promise<void> => {
+    const query = POD_CPU_USAGE_PROMQL.replaceAll(
+      '$1',
+      podItems.value
+        .map((p) => {
+          return p.metadata.name;
+        })
+        .join('|'),
+    ).replaceAll(
+      '$2',
+      podItems.value
+        .map((p) => {
+          return p.metadata.namespace;
+        })
+        .join('|'),
+    );
+    const data = await new Matrix().getMatrix(useCluster(), Object.assign(params, { query: query }));
+    if (data) cpu.value = data;
+  };
+
+  const memory = ref<Matrix[]>([]);
+  const podMemoryUsage = async (): Promise<void> => {
+    const query = POD_MEMORY_USAGE_PROMQL.replaceAll(
+      '$1',
+      podItems.value
+        .map((p) => {
+          return p.metadata.name;
+        })
+        .join('|'),
+    ).replaceAll(
+      '$2',
+      podItems.value
+        .map((p) => {
+          return p.metadata.namespace;
+        })
+        .join('|'),
+    );
+    const data = await new Matrix().getMatrix(useCluster(), Object.assign(params, { query: query }));
+    if (data) memory.value = data;
+  };
+
+  const networkin = ref<Matrix[]>([]);
+  const podNetworkIn = async (): Promise<void> => {
+    const query = POD_NETWORK_IN_PROMQL.replaceAll(
+      '$1',
+      podItems.value
+        .map((p) => {
+          return p.metadata.name;
+        })
+        .join('|'),
+    ).replaceAll(
+      '$2',
+      podItems.value
+        .map((p) => {
+          return p.metadata.namespace;
+        })
+        .join('|'),
+    );
+    const data = await new Matrix().getMatrix(useCluster(), Object.assign(params, { query: query }));
+    if (data) networkin.value = data;
+  };
+
+  const networkout = ref<Matrix[]>([]);
+  const podNetworkOut = async (): Promise<void> => {
+    const query = POD_NETWORK_OUT_PROMQL.replaceAll(
+      '$1',
+      podItems.value
+        .map((p) => {
+          return p.metadata.name;
+        })
+        .join('|'),
+    ).replaceAll(
+      '$2',
+      podItems.value
+        .map((p) => {
+          return p.metadata.namespace;
+        })
+        .join('|'),
+    );
+    const data = await new Matrix().getMatrix(useCluster(), Object.assign(params, { query: query }));
+    if (data) networkout.value = data;
+  };
+
+  const gpu = ref<Matrix[]>([]);
+  const podGpuUsage = async (): Promise<void> => {
+    const query = N_GPU_USAGE_PROMQL.replaceAll(
+      '$1',
+      podItems.value
+        .map((p) => {
+          return p.metadata.name;
+        })
+        .join('|'),
+    ).replaceAll(
+      '$2',
+      podItems.value
+        .map((p) => {
+          return p.metadata.namespace;
+        })
+        .join('|'),
+    );
+    const data = await new Matrix().getMatrix(useCluster(), Object.assign(params, { query: query }));
+    if (data) gpu.value = data;
+  };
+
+  const gpuMemory = ref<Matrix[]>([]);
+  const podGpuMemoryUsage = async (): Promise<void> => {
+    const query = N_GPU_MEMORY_USAGE_PROMQL.replaceAll(
+      '$1',
+      podItems.value
+        .map((p) => {
+          return p.metadata.name;
+        })
+        .join('|'),
+    ).replaceAll(
+      '$2',
+      podItems.value
+        .map((p) => {
+          return p.metadata.namespace;
+        })
+        .join('|'),
+    );
+    const data = await new Matrix().getMatrix(useCluster(), Object.assign(params, { query: query }));
+    if (data) gpuMemory.value = data;
   };
 
   const date = ref([]);

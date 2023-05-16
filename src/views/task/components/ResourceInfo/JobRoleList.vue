@@ -21,6 +21,7 @@
       <thead>
         <tr>
           <th class="text-left">{{ i18nLocal.t('table.role_name') }}</th>
+          <th class="text-left">{{ i18nLocal.t('table.image') }}</th>
           <th class="text-left"> {{ i18nLocal.t('table.replicas') }} </th>
           <th class="text-left"> {{ i18nLocal.t('table.cpu') }} </th>
           <th class="text-left"> {{ i18nLocal.t('table.memory') }} </th>
@@ -30,6 +31,7 @@
       <tbody>
         <tr v-for="(item, index) in job ? job.config.roles : []" :key="index">
           <td>{{ item.name }}</td>
+          <td>{{ item.image }}</td>
           <td>{{ item.replicas }}</td>
           <td>
             <BaseCollapseChips :chips="getResources(item, 'cpu') || {}" icon="mdi-memory" single-line />

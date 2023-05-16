@@ -102,6 +102,12 @@
   const confirm = async (): Promise<void> => {
     if (form.value.validate()) {
       obj.value.tenant = store.getters.Tenant().TenantName;
+      obj.value.config.roles = obj.value.config.roles.map((r) => {
+        r.volumeMountSets = r.volumeMountSets.filter((m) => {
+          return Boolean(m.name) && Boolean(m.targetPath);
+        });
+        return r;
+      });
       if (state.edit) {
         await new Job(obj.value).updateJob();
       } else {

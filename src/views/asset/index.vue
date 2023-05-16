@@ -88,11 +88,11 @@
             </template>
             <template #item.enabled="{ item }">
               <span v-if="item.enabled">
-                <v-icon color="primary" small> mdi-check-circle </v-icon>
+                <v-icon color="primary" small> mdi-cart </v-icon>
                 {{ i18nLocal.t('operate.online') }}
               </span>
               <span v-else>
-                <v-icon color="error" small> mdi-minus-circle </v-icon>
+                <v-icon color="error" small> mdi-cart-off </v-icon>
                 {{ i18nLocal.t('operate.offline') }}
               </span>
             </template>

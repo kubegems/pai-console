@@ -94,6 +94,12 @@
           {{ store.getters.Region().RegionName }}
         </v-btn>
       </v-sheet>
+      <v-spacer />
+      <v-sheet>
+        <span class="text-body-2 kubegems__text">
+          <span class="ml-4">{{ i18n.t('resource.tenant') }} : {{ store.getters.Tenant().TenantName }}</span>
+        </span>
+      </v-sheet>
     </v-card-title>
   </v-card>
 </template>

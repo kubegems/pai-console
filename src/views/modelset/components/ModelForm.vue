@@ -167,7 +167,7 @@
     state.edit = true;
     obj.value = await new Modelset(item).getModelset();
     capacity.value = parseFloat(obj.value.config.capacity.replace('Gi', ''));
-    modelType.value = obj.value.labels[PAI_MODALSET_CATALOG_KEY];
+    modelType.value = obj.value.labels?.[PAI_MODALSET_CATALOG_KEY];
   };
   defineExpose({
     open,

@@ -29,8 +29,20 @@
             </template>
             <v-card>
               <v-card-text class="pa-2">
+                <v-flex v-if="job.status ? job.status.state.phase : ''">
+                  <v-btn color="warning" small text @click="stopTask">
+                    {{ i18nLocal.t('operate.stop') }}
+                  </v-btn>
+                </v-flex>
+                <v-flex v-else>
+                  <v-btn color="primary" small text @click="startTask">
+                    {{ i18nLocal.t('operate.start') }}
+                  </v-btn>
+                </v-flex>
                 <v-flex>
-                  <v-btn color="error" small text> {{ i18nLocal.t('operate.stop') }} </v-btn>
+                  <v-btn color="error" small text @click="removeTask">
+                    {{ i18n.t('operate.delete') }}
+                  </v-btn>
                 </v-flex>
               </v-card-text>
             </v-card>
@@ -60,7 +72,8 @@
 </template>
 
 <script lang="ts" setup>
-  import { useParams } from '@kubegems/extension/router';
+  import { useGlobalI18n } from '@kubegems/extension/i18n';
+  import { useParams, useRouter } from '@kubegems/extension/router';
   import { useStore } from '@kubegems/extension/store';
   import { onMounted, ref } from 'vue';
 
@@ -71,8 +84,10 @@
   import { useI18n } from './i18n';
 
   const i18nLocal = useI18n();
+  const i18n = useGlobalI18n();
   const routerParams = useParams();
   const store = useStore();
+  const router = useRouter();
 
   const tab = ref(0);
   const tabItems = [
@@ -92,4 +107,58 @@
   onMounted(() => {
     getJobDetail();
   });
+
+  const stopTask = (): void => {
+    store.commit('SET_CONFIRM', {
+      title: i18nLocal.t('operate.stop_c', [i18nLocal.t('resource.task')]),
+      content: {
+        text: `${i18nLocal.t('operate.stop_c', [i18nLocal.t('resource.task')])} ${job.value.name}`,
+        type: 'confirm',
+      },
+      param: { job },
+      doFunc: async (param) => {
+        if (param.job.value.name.length > 0) {
+          await new Job(param.job.value).stopJob();
+          getJobDetail();
+        }
+      },
+    });
+  };
+
+  const startTask = (): void => {
+    store.commit('SET_CONFIRM', {
+      title: i18nLocal.t('operate.start_c', [i18nLocal.t('resource.task')]),
+      content: {
+        text: `${i18nLocal.t('operate.start_c', [i18nLocal.t('resource.task')])} ${job.value.name}`,
+        type: 'confirm',
+      },
+      param: { job },
+      doFunc: async (param) => {
+        if (param.job.value.name.length > 0) {
+          await new Job(param.job.value).startJob();
+          getJobDetail();
+        }
+      },
+    });
+  };
+
+  const removeTask = (): void => {
+    store.commit('SET_CONFIRM', {
+      title: i18n.t('operate.delete_c', [i18nLocal.t('resource.task')]),
+      content: {
+        text: `${i18n.t('operate.delete_c', [i18nLocal.t('resource.task')])} ${job.value.name}`,
+        type: 'delete',
+        name: job.value.name,
+      },
+      param: { job },
+      doFunc: async (param) => {
+        if (param.job.value.name.length > 0) {
+          await new Job(param.item).deleteJob();
+          router.push({
+            name: 'pai-train',
+          });
+        }
+      },
+    });
+  };
 </script>

@@ -162,7 +162,7 @@
     state.edit = true;
     obj.value = await new Dataset(item).getDataset();
     capacity.value = parseFloat(obj.value.config.capacity.replace('Gi', ''));
-    dataType.value = obj.value.labels[PAI_DATASET_CATALOG_KEY];
+    dataType.value = obj.value.labels?.[PAI_DATASET_CATALOG_KEY];
   };
   defineExpose({
     open,

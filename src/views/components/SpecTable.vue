@@ -22,13 +22,13 @@
     dense
     disable-sort
     :footer-props="{
-      'items-per-page-options': [5, 10],
+      'items-per-page-options': [10, 20],
       'items-per-page-text': i18nLocal.t('tip.per_page'),
     }"
     :headers="headers"
     item-key="name"
     :items="filterInstanceItems"
-    :items-per-page="5"
+    :items-per-page="10"
     :no-data-text="i18n.t('data.no_data')"
     :no-results-text="i18n.t('data.no_data')"
     selectable-key="onSale"
@@ -38,42 +38,33 @@
   >
     <template #top>
       <div class="mb-1">
-        <div class="mb-2">
+        <div>
           <div class="float-left mr-2 filter__label text-body-2">{{ i18nLocal.t('tip.typed') }}</div>
-          <v-btn-toggle v-model="typed" borderless color="primary">
-            <v-btn v-for="(item, index) in typedItems" :key="index" small>
-              <v-icon color="primary" small>{{ item.icon }}</v-icon>
+          <v-chip-group v-model="typed" borderless color="primary">
+            <v-chip v-for="(item, index) in typedItems" :key="index" label small>
+              <!-- <v-icon color="primary" small>{{ item.icon }}</v-icon> -->
               {{ item.text }}
-            </v-btn>
-          </v-btn-toggle>
+            </v-chip>
+          </v-chip-group>
         </div>
-        <div class="mb-2">
+        <div>
           <div class="float-left mr-2 filter__label text-body-2">{{ i18nLocal.t('tip.named') }}</div>
-          <v-btn-toggle v-model="named" borderless color="primary">
-            <v-btn v-for="(item, index) in namedItems" :key="index" small>
-              <BaseLogo class="mr-1" :icon-name="item.icon" :mt="1" :width="20" />
+          <v-chip-group v-model="named" borderless color="primary">
+            <v-chip v-for="(item, index) in namedItems" :key="index" label small>
+              <BaseLogo class="mr-1" :icon-name="item.icon" :ml="0" :mt="1" :width="20" />
               {{ item.text }}
-            </v-btn>
-          </v-btn-toggle>
+            </v-chip>
+          </v-chip-group>
         </div>
       </div>
     </template>
     <template #item.name="{ item }">
-      <template v-if="!item.onSale">
-        <v-menu :close-delay="200" nudge-right="17px" nudge-top="-9px" open-on-hover top>
-          <template #activator="{ on }">
-            <v-icon color="error" small v-on="on"> mdi-cart-off </v-icon>
-          </template>
-          <v-card>
-            <v-card-text class="pa-2 text-caption"> {{ i18nLocal.t('tip.soldout') }} </v-card-text>
-          </v-card>
-        </v-menu>
-      </template>
       {{ item.name }}
+      <div v-if="!item.onSale">
+        <v-chip class="lighten-1" color="grey" label x-small>{{ i18nLocal.t('tip.soldout') }}</v-chip>
+      </div>
     </template>
-    <template #item.cpu="{ item }">
-      {{ getSkuInfo(item, 'cpu').resourceQuantity }}
-    </template>
+    <template #item.cpu="{ item }"> {{ getSkuInfo(item, 'cpu').resourceQuantity }} vCPU </template>
     <template #item.cpuMode="{ item }">
       {{ getSkuInfo(item, 'cpu').name ? getSkuInfo(item, 'cpu').name.replaceAll('-', ' ') : '-' }}
     </template>
@@ -84,7 +75,7 @@
       {{ getSkuInfo(item, 'gpu').resourceQuantity }}
     </template>
     <template #item.gpuMode="{ item }">
-      {{ getSkuInfo(item, 'gpu').name ? getSkuInfo(item, 'gpu').name.replaceAll('-', ' ') : '-' }}
+      {{ getGpuInfo(item) }}
     </template>
     <template #item.flops="{ item }">
       {{ item.config.flops }}
@@ -97,7 +88,7 @@
 
 <script lang="ts" setup>
   import { useGlobalI18n } from '@kubegems/extension/i18n';
-  import { ComputedRef, computed, ref, watch } from 'vue';
+  import { ComputedRef, computed, onUnmounted, ref, watch } from 'vue';
 
   import { Instance, SkuResource } from '../../api/instance';
   import { Job } from '../../api/job';
@@ -117,7 +108,7 @@
   const i18nLocal = useI18n();
   const i18n = useGlobalI18n();
 
-  const typed = ref(0);
+  const typed = ref(void 0);
   const typedItems = [
     { text: i18nLocal.t('tab.single'), icon: 'mdi-numeric-1-circle' },
     { text: i18nLocal.t('tab.multi'), icon: 'mdi-cards' },
@@ -125,10 +116,7 @@
 
   const named = ref(void 0);
   const namedItems = [
-    { text: `10${i18nLocal.t('tip.serie')}`, value: 'G.1M', icon: 'nvidia_geforce' },
-    { text: `20${i18nLocal.t('tip.serie')}`, value: 'G.2M', icon: 'nvidia_geforce' },
-    { text: `30${i18nLocal.t('tip.serie')}`, value: 'G.3M', icon: 'nvidia_geforce' },
-    { text: `40${i18nLocal.t('tip.serie')}`, value: 'G.4M', icon: 'nvidia_geforce' },
+    { text: `GTX ${i18nLocal.t('tip.serie')}`, value: 'G.', icon: 'nvidia_geforce' },
     { text: `Telsa P${i18nLocal.t('tip.serie')}`, value: 'T.P', icon: 'nvidia_tesla' },
     { text: `Telsa A${i18nLocal.t('tip.serie')}`, value: 'T.A', icon: 'nvidia_tesla' },
     { text: `Telsa T${i18nLocal.t('tip.serie')}`, value: 'T.T', icon: 'nvidia_tesla' },
@@ -138,12 +126,12 @@
   const instanceItems = ref([]);
   const headers = [
     { text: i18nLocal.t('table.instance_spec'), align: 'start', value: 'name', width: '160' },
-    { text: i18nLocal.t('table.cpu'), value: 'cpu' },
-    { text: i18nLocal.t('table.cpu_spec'), value: 'cpuMode' },
+    { text: i18nLocal.t('table.cpu'), value: 'cpu', width: '90' },
     { text: i18nLocal.t('table.memory'), value: 'memory' },
-    { text: i18nLocal.t('table.gpu'), value: 'gpu' },
+    // { text: i18nLocal.t('table.gpu'), value: 'gpu' },
     { text: i18nLocal.t('table.gpu_spec'), value: 'gpuMode' },
-    { text: i18nLocal.t('table.flops'), value: 'flops' },
+    { text: i18nLocal.t('table.cpu_spec'), value: 'cpuMode' },
+    // { text: i18nLocal.t('table.flops'), value: 'flops' },
     { text: i18nLocal.t('table.price'), value: 'price' },
   ];
 
@@ -169,9 +157,7 @@
 
     const instance = instanceItems.value.find((item) => item.name === props.value);
     selected.value = [instance];
-    if (getSkuInfo(instance, 'gpu').resourceQuantity > '1') {
-      typed.value = 1;
-    }
+    disabledColor();
   };
 
   const emit = defineEmits(['input', 'change']);
@@ -186,6 +172,24 @@
     });
     return new SkuResource(resource);
   };
+
+  const getGpuInfo = (item: Instance): string => {
+    const gpu = getSkuInfo(item, 'gpu').name ? getSkuInfo(item, 'gpu').name.replaceAll('-', ' ') : '-';
+    if (gpu === '-') return gpu;
+    return `${gpu}  × ${getSkuInfo(item, 'gpu').resourceQuantity}`;
+  };
+
+  const timeout = ref(void 0);
+  const disabledColor = () => {
+    timeout.value = setInterval(() => {
+      document.querySelectorAll('.v-simple-checkbox--disabled')?.forEach((item) => {
+        (item.parentNode.parentNode as any).style.color = 'grey';
+      });
+    }, 200);
+  };
+  onUnmounted(() => {
+    if (timeout.value) clearInterval(timeout.value);
+  });
 
   watch(
     () => props.job.region,
@@ -250,7 +254,11 @@
 
   .filter {
     &__label {
-      line-height: 28px;
+      line-height: 39px;
     }
+  }
+
+  tbody tr {
+    color: grey;
   }
 </style>

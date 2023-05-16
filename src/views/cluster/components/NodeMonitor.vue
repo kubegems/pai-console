@@ -166,7 +166,7 @@
   const node = ref<NodeSummary>(new NodeSummary());
   const init = (item: NodeSummary): void => {
     node.value = item;
-    loadMetrics();
+    datetimeChanged();
   };
 
   defineExpose({

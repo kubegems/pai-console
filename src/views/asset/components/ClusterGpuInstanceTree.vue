@@ -124,9 +124,14 @@
     let regionItem = void 0;
     if (region) {
       regionItem = treeItems.value.find((item) => item.name === region);
-      regionItem && (await loadGpuInstanceTree(regionItem));
+    } else {
+      regionItem = treeItems.value?.length > 0 ? treeItems.value[0] : void 0;
     }
+    regionItem && (await loadGpuInstanceTree(regionItem));
     state.open = regionItem ? [regionItem] : [];
+    if (state.open.length === 0) {
+      return;
+    }
     state.active = catalog
       ? [
           {
@@ -134,7 +139,12 @@
             treeId: `catalog-${catalog}`,
           },
         ]
-      : [];
+      : [
+          {
+            type: 'catalog',
+            treeId: `catalog-${regionItem.children[0].name}`,
+          },
+        ];
   };
 
   watch(

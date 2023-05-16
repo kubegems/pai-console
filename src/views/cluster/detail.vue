@@ -125,7 +125,7 @@
     { text: i18nLocal.t('table.gpu'), value: 'gpu', align: 'start' },
     // { text: i18nLocal.t('table.driver'), value: 'driver', align: 'start' },
     // { text: 'Cuda', value: 'cuda', align: 'start' },
-    { text: i18nLocal.t('table.cpu_allocate'), value: 'cpuAllocate', align: 'start', width: 150 },
+    // { text: i18nLocal.t('table.cpu_allocate'), value: 'cpuAllocate', align: 'start', width: 150 },
     // { text: i18nLocal.t('table.gpuUsed'), value: 'gpuUsed', align: 'start' },
     // { text: i18nLocal.t('table.gpuMemoryUsed'), value: 'gpuMemoryUsed', align: 'start' },
     // { text: i18nLocal.t('table.load'), value: 'load', align: 'start' },

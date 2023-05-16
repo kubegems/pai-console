@@ -17,7 +17,14 @@
 -->
 <template>
   <v-form ref="form" v-model="state.valid" lazy-validation @submit.prevent>
-    <BaseSubTitle :title="i18nLocal.t('tip.task_conf')" />
+    <BaseSubTitle :title="i18nLocal.t('tip.task_conf')">
+      <template #action>
+        <v-btn color="primary" small text @click="switchMode">
+          <v-icon small>mdi-swap-horizontal</v-icon>
+          {{ mode === 0 ? i18nLocal.t('operate.multi') : i18nLocal.t('operate.single') }}
+        </v-btn>
+      </template>
+    </BaseSubTitle>
 
     <v-tabs v-model="tab" class="px-2 rounded-t mt-2 mb-3" height="28">
       <v-tab v-for="(item, index) in tabItems" :key="item.value">
@@ -25,7 +32,7 @@
         <v-icon v-if="index > 0" right small @click="removeRole(index)">mdi-close-circle</v-icon>
       </v-tab>
 
-      <v-btn class="ml-2" color="primary" depressed icon small @click="copyFromTask1">
+      <v-btn v-if="mode === 1" class="ml-2" color="primary" depressed icon small @click="copyFromJob">
         <v-icon>mdi-plus-circle</v-icon>
       </v-btn>
     </v-tabs>
@@ -254,7 +261,23 @@
     reset,
   });
 
-  const copyFromTask1 = (): void => {
+  const mode = ref(0);
+  const switchMode = async () => {
+    if (mode.value === 0) {
+      mode.value = 1;
+      obj.value.config.roles[0].name = 'master';
+    } else {
+      mode.value = 0;
+      tab.value = 0;
+      tabItems.value = [tabItems.value[0]];
+      roleItemsRules.value = [roleItemsRules.value[0]];
+      obj.value.config.roles = [obj.value.config.roles[0]];
+      obj.value.config.roles[0].name = 'job';
+    }
+    tabItems.value[0].text = obj.value.config.roles[0].name;
+  };
+
+  const copyFromJob = (): void => {
     obj.value.config.roles.push(new Role(deepCopy(obj.value.config.roles[0])));
     obj.value.config.roles[obj.value.config.roles.length - 1].name = `worker${obj.value.config.roles.length - 1}`;
     roleItemsRules.value.push(deepCopy(roleRule));

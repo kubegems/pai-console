@@ -3,6 +3,7 @@ import { useStore } from '@kubegems/extension/store';
 import { ActionContext } from 'vuex';
 
 import { Region } from './api/region';
+import { Tenant } from './api/tenant';
 
 const store = useStore();
 const router = useRouter();
@@ -56,8 +57,10 @@ store.registerModule('pai', {
           RegionName: void 0,
         };
       }
+      const _region = store.length > 0 ? store[0] : void 0;
+      new Tenant({ name: _region?.name }).getRegionStatusInTenant(_region?.name as string);
       return {
-        RegionName: void 0,
+        RegionName: _region?.name,
       };
     },
   },

@@ -4,7 +4,7 @@
     "type": "任务类型",
     "framework": "训练框架",
     "flops": "算力(TFLOPS/S)",
-    "gpu": "GPU信息",
+    "gpu": "GPU型号",
     "deadline": "截止时间",
     "creator": "创建者",
     "status": "状态",
@@ -18,7 +18,9 @@
     "cpu": "CPU信息",
     "memory": "内存",
     "spec": "规格",
-    "age": "Age"
+    "age": "Age",
+    "image": "镜像",
+    "creat_at": "创建时间"
   },
   "resource": {
     "task": "训练任务",
@@ -113,7 +115,9 @@
     "stop_c": "暂停{0}",
     "change_priority": "调整优先级",
     "start": "启动",
-    "start_c": "启动{0}"
+    "start_c": "启动{0}",
+    "multi": "分布式训练",
+    "single": "单机训练"
   },
   "ruler": {
     "lt_length": "格式错误(小于{0}字符)"

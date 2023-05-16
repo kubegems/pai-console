@@ -280,14 +280,19 @@
   const cpuSpecItems = ref([]);
   const gpu = ref<string>(void 0);
   const gpuSpecItems = ref([]);
-  const getResourceItems = async (): Promise<void> => {
-    const data = await new Instance({ region: query.value.region }).getInstanceResourceList();
-    cpuSpecItems.value = data.cpu.map((c) => {
-      return { text: c.name, value: c.name, cpu: c };
-    });
-    gpuSpecItems.value = data.gpu.map((c) => {
-      return { text: c.name, value: c.name, gpu: c };
-    });
+  const getResourceItems = async (gpu: string): Promise<void> => {
+    const data = await new Instance({ region: query.value.region }).getInstanceResourceList(
+      gpu ? { 'gpu-name': gpu } : {},
+    );
+    if (gpu) {
+      cpuSpecItems.value = data.cpu.map((c) => {
+        return { text: c.name, value: c.name, cpu: c };
+      });
+    } else {
+      gpuSpecItems.value = data.gpu.map((c) => {
+        return { text: c.name, value: c.name, gpu: c };
+      });
+    }
   };
 
   const prefix = ref('');
@@ -296,6 +301,7 @@
       return gpu.value.indexOf(pre.sku) > -1;
     });
     prefix.value = pr.prefix;
+    getResourceItems(gpu.value);
   };
 
   const specName = computed(() => {

@@ -45,7 +45,7 @@ export class Role {
 
   command: string[] = [];
   image: string;
-  name = 'master';
+  name = 'job';
   nodeSelector: { [key: string]: string } = {};
   replicas = 1;
   sku = '';

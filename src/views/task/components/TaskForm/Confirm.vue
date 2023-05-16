@@ -32,7 +32,7 @@
                 </v-col>
                 <v-col cols="4">
                   <div class="text-body-2">
-                    {{ i18nLocal.t('tip.instance_count') }}:
+                    {{ i18nLocal.t('tip.replicas') }}:
                     {{ item.replicas }}
                   </div>
                 </v-col>

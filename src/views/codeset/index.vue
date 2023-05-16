@@ -73,11 +73,11 @@
                 </v-list-item-subtitle>
                 <v-spacer />
                 <v-spacer />
-                <v-list-item-subtitle class="text-body-2 text--lighten-4 card__desc text-end">
+                <!-- <v-list-item-subtitle class="text-body-2 text--lighten-4 card__desc text-end">
                   <v-btn color="primary" small text @click="viewSet(item)">
                     {{ i18nLocal.t('operate.view_c', [i18nLocal.t('resource.codeset')]) }}
                   </v-btn>
-                </v-list-item-subtitle>
+                </v-list-item-subtitle> -->
               </v-card-actions>
             </v-card>
           </v-hover>

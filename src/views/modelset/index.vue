@@ -73,7 +73,10 @@
               <v-divider />
               <v-list-item class="px-0" three-line>
                 <v-list-item-avatar class="primary--text" size="80" tile>
-                  <BaseLogo :icon-name="item.labels[PAI_MODALSET_CATALOG_KEY] || 'mdi:widgets'" :width="70" />
+                  <BaseLogo
+                    :icon-name="(item.labels && item.labels[PAI_MODALSET_CATALOG_KEY]) || 'mdi:widgets'"
+                    :width="70"
+                  />
                 </v-list-item-avatar>
                 <v-list-item-content class="card__content">
                   {{ item.description }}

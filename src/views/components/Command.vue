@@ -103,11 +103,19 @@
   const commandStr = ref<string>('');
   const emit = defineEmits(['input', 'change']);
   const addCommand = (): void => {
+    const matches = commandStr.value.match(new RegExp(`['"].*?['"]`, 'g'));
+    matches?.forEach((m) => {
+      commandStr.value = commandStr.value.replace(m, m.replaceAll(' ', '%space%'));
+    });
     let commands = commandStr.value.split(new RegExp('[ \\n]', 'g'));
     if (commands?.length > 0) {
-      commands = commands.filter((c) => {
-        return Boolean(c);
-      });
+      commands = commands
+        .filter((c) => {
+          return Boolean(c);
+        })
+        .map((c) => {
+          return c.replaceAll('%space%', ' ');
+        });
       command.value = commands;
     }
     state.menu = false;

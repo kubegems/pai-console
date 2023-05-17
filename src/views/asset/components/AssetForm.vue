@@ -280,7 +280,7 @@
   const cpuSpecItems = ref([]);
   const gpu = ref<string>(void 0);
   const gpuSpecItems = ref([]);
-  const getResourceItems = async (gpu: string): Promise<void> => {
+  const getResourceItems = async (gpu: string = void 0): Promise<void> => {
     const data = await new Instance({ region: query.value.region }).getInstanceResourceList(
       gpu ? { 'gpu-name': gpu } : {},
     );

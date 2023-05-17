@@ -22,7 +22,7 @@
 
     <v-card>
       <v-card-text class="pa-3">
-        <v-tabs v-model="tab" class="rounded-t" height="30">
+        <v-tabs v-model="tab" class="rounded-t" height="30" @change="getModelsetList({ page: 1, size: 28 })">
           <v-tab v-for="item in tabItems" :key="item.tab">
             <BaseLogo class="mr-2" :icon-name="item.tab" :ml="0" :mt="1" :width="20" />
             {{ item.text }}
@@ -74,6 +74,7 @@
               <v-list-item class="px-0" three-line>
                 <v-list-item-avatar class="primary--text" size="80" tile>
                   <BaseLogo
+                    default-logo="pai"
                     :icon-name="(item.labels && item.labels[PAI_MODALSET_CATALOG_KEY]) || 'mdi:widgets'"
                     :width="70"
                   />
@@ -153,6 +154,7 @@
   import { useGlobalI18n } from '@kubegems/extension/i18n';
   import { useStore } from '@kubegems/extension/store';
   import { PAI_MODALSET_CATALOG_KEY } from '@kubegems/libs/constants/label';
+  import { stringifySelector } from '@kubegems/libs/utils/k8s_selector';
   import _ from 'lodash';
   import moment from 'moment';
   import { ComputedRef, computed, onMounted, reactive, ref } from 'vue';
@@ -193,10 +195,22 @@
   });
 
   const getModelsetList = async (params: KubePaginationRequest = pagination, append = false): Promise<void> => {
+    const labelSelector: string =
+      tab.value === 0
+        ? null
+        : stringifySelector({
+            matchExpressions: [
+              {
+                key: PAI_MODALSET_CATALOG_KEY,
+                operator: 'in',
+                values: [tabItems[tab.value].value],
+              },
+            ],
+          });
     const data = await new Modelset({
       tenant: store.getters.Tenant().TenantName,
       region: store.getters.Region().RegionName,
-    }).getModelsetList({ page: params.page, size: params.size, noprocessing: append });
+    }).getModelsetList({ page: params.page, size: params.size, noprocessing: append, 'label-selector': labelSelector });
 
     if (append) {
       pagination.items = pagination.items.concat(convertResponse2Pagination(data).items);

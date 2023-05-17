@@ -68,20 +68,15 @@
             @item-selected="selected"
             @toggle-select-all="toggleSelectAll"
           >
-            <template #item.cpu="{ item }">
-              {{ getSkuInfo(item, 'cpu').resourceQuantity }}
-            </template>
+            <template #item.cpu="{ item }"> {{ getSkuInfo(item, 'cpu').resourceQuantity }} vCPU </template>
             <template #item.cpuMode="{ item }">
               {{ getSkuInfo(item, 'cpu').name.replaceAll('-', ' ') }}
             </template>
             <template #item.memory="{ item }">
               {{ getSkuInfo(item, 'memory').resourceQuantity }}
             </template>
-            <template #item.gpu="{ item }">
-              {{ getSkuInfo(item, 'gpu').resourceQuantity }}
-            </template>
             <template #item.gpuMode="{ item }">
-              {{ getSkuInfo(item, 'gpu').name.replaceAll('-', ' ') }}
+              {{ getSkuInfo(item, 'gpu').name.replaceAll('-', ' ') }} × {{ getSkuInfo(item, 'gpu').resourceQuantity }}
             </template>
             <template #item.flops="{ item }">
               {{ item.config.flops }}
@@ -172,7 +167,6 @@
     { text: i18nLocal.t('table.cpu'), value: 'cpu', align: 'start' },
     { text: i18nLocal.t('table.memory'), value: 'memory', align: 'start' },
     { text: i18nLocal.t('table.cpu_mode'), value: 'cpuMode', align: 'start' },
-    { text: i18nLocal.t('table.gpu'), value: 'gpu', align: 'start' },
     { text: i18nLocal.t('table.gpu_mode'), value: 'gpuMode', align: 'start' },
     { text: i18nLocal.t('table.flops'), value: 'flops', align: 'start' },
     { text: i18nLocal.t('table.price'), value: 'price', align: 'start' },

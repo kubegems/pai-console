@@ -1,6 +1,6 @@
 {
   "resource": {
-    "instance": "开发实例"
+    "instance": "实例"
   },
   "table": {
     "name": "实例名称",

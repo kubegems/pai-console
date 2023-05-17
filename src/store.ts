@@ -41,13 +41,13 @@ store.registerModule('pai', {
   },
   getters: {
     Region: (state) => (): { [key: string]: string | number } => {
-      const store: { [key: string]: string | number }[] = state.RegionStore;
+      const _store: { [key: string]: string | number }[] = state.RegionStore;
       let region: string = window.location.pathname.split('/')[5];
       if (router) {
         region = router.currentRoute.params.region;
       }
       if (region) {
-        const reg = store.find((v) => {
+        const reg = _store.find((v) => {
           return v.name === region;
         });
         if (reg) {
@@ -57,8 +57,9 @@ store.registerModule('pai', {
           RegionName: void 0,
         };
       }
-      const _region = store.length > 0 ? store[0] : void 0;
-      new Tenant({ name: _region?.name }).getRegionStatusInTenant(_region?.name as string);
+      const _region = _store.length > 0 ? _store[0] : void 0;
+      if (_region)
+        new Tenant({ name: store.getters.Tenant().TenantName }).getRegionStatusInTenant(_region?.name as string);
       return {
         RegionName: _region?.name,
       };

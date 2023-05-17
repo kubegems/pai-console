@@ -61,7 +61,7 @@
             class="kubegems__full-height kubegems__pointer"
             :elevation="hover ? 5 : 0"
             flat
-            min-height="168"
+            min-height="156"
             @click="importCluster"
           >
             <v-card-text class="pa-0 kubegems__full-height">

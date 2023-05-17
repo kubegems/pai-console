@@ -3,9 +3,9 @@
     "select_instance": "请选择一个GPU规格",
     "instance_info_conf": "名称及价格",
     "task_type": "任务类型",
-    "gpu_type": "GPU类型",
+    "gpu_type": "GPU型号",
     "gpu_core": "GPU核心",
-    "cpu_type": "CPU类型",
+    "cpu_type": "CPU型号",
     "cpu_core": "CPU核心",
     "single": "单机单卡",
     "single_more": "单机多卡",
@@ -23,7 +23,7 @@
     "core": "核心",
     "month": "月",
     "memory": "内存",
-    "spec": "CPU/内存规格"
+    "spec": "vCPU/内存规格"
   },
   "resource": {
     "instance": "规格",
@@ -34,8 +34,8 @@
   },
   "table": {
     "instance": "规格",
-    "cpu": "CPU数",
-    "cpu_mode": "CPU型号",
+    "cpu": "vCPU",
+    "cpu_mode": "处理器型号",
     "gpu": "GPU数",
     "gpu_mode": "GPU型号",
     "price": "价格(元/月)",

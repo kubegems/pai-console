@@ -71,14 +71,8 @@
     <template #item.memory="{ item }">
       {{ getSkuInfo(item, 'memory').resourceQuantity }}
     </template>
-    <template #item.gpu="{ item }">
-      {{ getSkuInfo(item, 'gpu').resourceQuantity }}
-    </template>
     <template #item.gpuMode="{ item }">
       {{ getGpuInfo(item) }}
-    </template>
-    <template #item.flops="{ item }">
-      {{ item.config.flops }}
     </template>
     <template #item.price="{ item }">
       <span class="orange--text"> ¥ {{ item.config.price }} </span>
@@ -128,10 +122,8 @@
     { text: i18nLocal.t('table.instance_spec'), align: 'start', value: 'name', width: '160' },
     { text: i18nLocal.t('table.cpu'), value: 'cpu', width: '90' },
     { text: i18nLocal.t('table.memory'), value: 'memory' },
-    // { text: i18nLocal.t('table.gpu'), value: 'gpu' },
     { text: i18nLocal.t('table.gpu_spec'), value: 'gpuMode' },
     { text: i18nLocal.t('table.cpu_spec'), value: 'cpuMode' },
-    // { text: i18nLocal.t('table.flops'), value: 'flops' },
     { text: i18nLocal.t('table.price'), value: 'price' },
   ];
 

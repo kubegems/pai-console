@@ -60,6 +60,7 @@ export class Role {
   nodeSelector: { [key: string]: string } = {};
   replicas = 1;
   sku = '';
+  shmSize = '0';
   volumeMountSets: MountSet[] = [];
   [others: string]: any;
 }

@@ -46,7 +46,7 @@
             </v-list-item-subtitle>
           </v-list-item-content>
         </v-list-item>
-        <v-divider class="my-3 mx-2" />
+        <v-divider class="my-3 mx-3" />
         <v-list-item two-line>
           <v-list-item-content class="py-2">
             <v-list-item-title>{{ i18nLocal.t('tip.cret') }}</v-list-item-title>
@@ -75,7 +75,7 @@
 
 <script lang="ts" setup>
   import { useStore } from '@kubegems/extension/store';
-  import { reactive, ref } from 'vue';
+  import { reactive, ref, computed, ComputedRef } from 'vue';
 
   import { Set } from '../../api/base';
   import { useI18n } from './i18n';
@@ -102,9 +102,9 @@
     title.value = _title;
   };
 
-  const mcCommand = ref(
-    `mc alias set ss http://s3-${set.value.status.host} ${set.value.status.username} ${set.value.status.password} --api "s3v4" --path "auto"`,
-  );
+  const mcCommand: ComputedRef<string> = computed(() => {
+    return `mc alias set ss http://s3-${set.value.status.host} ${set.value.status.username} ${set.value.status.password} --api "s3v4" --path "auto"`;
+  });
 
   const openNewTab = () => {
     window.open(`http://${set.value.status.host}`);

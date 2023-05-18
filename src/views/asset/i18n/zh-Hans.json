@@ -1,6 +1,6 @@
 {
   "tip": {
-    "select_instance": "请选择一个GPU规格",
+    "select_instance": "请选择一个规格",
     "instance_info_conf": "名称及价格",
     "task_type": "任务类型",
     "gpu_type": "GPU型号",

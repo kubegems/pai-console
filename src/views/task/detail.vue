@@ -29,14 +29,14 @@
             </template>
             <v-card>
               <v-card-text class="pa-2">
-                <v-flex v-if="job.status ? job.status.state.phase : ''">
-                  <v-btn color="warning" small text @click="stopTask">
-                    {{ i18nLocal.t('operate.stop') }}
+                <v-flex v-if="job.status ? job.status.state.phase === 'Paused' : ''">
+                  <v-btn color="primary" small text @click="startTask">
+                    {{ i18nLocal.t('operate.start') }}
                   </v-btn>
                 </v-flex>
                 <v-flex v-else>
-                  <v-btn color="primary" small text @click="startTask">
-                    {{ i18nLocal.t('operate.start') }}
+                  <v-btn color="warning" small text @click="stopTask">
+                    {{ i18nLocal.t('operate.stop') }}
                   </v-btn>
                 </v-flex>
                 <v-flex>

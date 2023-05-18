@@ -27,40 +27,43 @@
       <v-form ref="form" v-model="state.valid" lazy-validation @submit.prevent>
         <BaseSubTitle :title="i18nLocal.t('tip.power_conf')" />
         <v-card-text class="pa-2">
+          <!-- <v-switch v-model="state.needGpu" class="mb-2" hide-details label="GPU规格" @change="needGpuChanged" /> -->
           <v-row>
-            <v-col cols="6">
-              <v-autocomplete
-                v-model="gpu"
-                color="primary"
-                hide-selected
-                :items="gpuSpecItems"
-                :label="i18nLocal.t('tip.gpu_type')"
-                :no-data-text="i18n.t('data.no_data')"
-                :rules="objRules.gpu"
-                @change="gpuChanged"
-              >
-                <template #selection="{ item }">
-                  <v-chip color="primary" small>
-                    {{ item.text }}
-                  </v-chip>
-                </template>
-              </v-autocomplete>
-            </v-col>
-            <v-col cols="6">
-              <v-autocomplete
-                v-model="gpuCore"
-                color="primary"
-                hide-selected
-                :items="gpuCoreItems"
-                :label="`GPU ${i18nLocal.t('tip.core')}`"
-                :no-data-text="i18n.t('data.no_data')"
-                :rules="objRules.gpuCore"
-              >
-                <template #selection="{ item }">
-                  <v-chip color="primary" small> {{ item.text }} </v-chip>
-                </template>
-              </v-autocomplete>
-            </v-col>
+            <template v-if="state.needGpu">
+              <v-col cols="6">
+                <v-autocomplete
+                  v-model="gpu"
+                  color="primary"
+                  hide-selected
+                  :items="gpuSpecItems"
+                  :label="i18nLocal.t('tip.gpu_type')"
+                  :no-data-text="i18n.t('data.no_data')"
+                  :rules="objRules.gpu"
+                  @change="gpuChanged"
+                >
+                  <template #selection="{ item }">
+                    <v-chip color="primary" small>
+                      {{ item.text }}
+                    </v-chip>
+                  </template>
+                </v-autocomplete>
+              </v-col>
+              <v-col cols="6">
+                <v-autocomplete
+                  v-model="gpuCore"
+                  color="primary"
+                  hide-selected
+                  :items="gpuCoreItems"
+                  :label="`GPU ${i18nLocal.t('tip.core')}`"
+                  :no-data-text="i18n.t('data.no_data')"
+                  :rules="objRules.gpuCore"
+                >
+                  <template #selection="{ item }">
+                    <v-chip color="primary" small> {{ item.text }} </v-chip>
+                  </template>
+                </v-autocomplete>
+              </v-col>
+            </template>
             <v-col cols="6">
               <v-autocomplete
                 v-model="cpu"
@@ -158,11 +161,16 @@
     dialog: false,
     valid: false,
     edit: false,
+    needGpu: true,
   });
+
+  const needGpuChanged = (): void => {
+    if (!state.needGpu) getResourceItems();
+  };
 
   const obj = ref<Instance>(new Instance());
   const objRules = {
-    name: [required, (v) => (v && v.length > 3) || i18nLocal.t('ruler.lt_length', [3])],
+    name: [],
     flops: [required, (v) => parseFloat(v) > 0 || i18nLocal.t('ruler.gt_zero')],
     price: [required, (v) => parseFloat(v) > 0 || i18nLocal.t('ruler.gt_zero')],
     cpu: [required],
@@ -252,8 +260,10 @@
       obj.value.resources = [
         new SkuResource({ ...cpuObj.value, resourceQuantity: cpuSpec.cpu }),
         new SkuResource({ name: 'memory', resourceName: 'memory', resourceQuantity: cpuSpec.menory }),
-        new SkuResource({ ...gpuObj.value, resourceQuantity: gpuCore.value }),
       ];
+      if (state.needGpu) {
+        obj.value.resources.concat([new SkuResource({ ...gpuObj.value, resourceQuantity: gpuCore.value })]);
+      }
       if (state.edit) {
         await new Instance(obj.value).updateInstance();
       } else {
@@ -292,6 +302,9 @@
       gpuSpecItems.value = data.gpu.map((c) => {
         return { text: c.name, value: c.name, gpu: c };
       });
+      // cpuSpecItems.value = data.cpu.map((c) => {
+      //   return { text: c.name, value: c.name, cpu: c };
+      // });
     }
   };
 
@@ -305,7 +318,11 @@
   };
 
   const specName = computed(() => {
-    return `${prefix.value}-${gpuCore.value}.${cpuSku.value || ''}`;
+    if (state.needGpu) {
+      return `${prefix.value}-${gpuCore.value}.${cpuSku.value || ''}`;
+    } else {
+      return `${cpuSku.value || ''}`;
+    }
   });
 </script>
 

@@ -118,13 +118,14 @@
                 <v-icon small> mdi-pencil </v-icon>
               </v-btn>
             </template>
-            <v-form v-else class="pb-1">
+            <v-form v-else class="pb-1" @submit.prevent>
               <v-text-field
                 v-model="item._targetPath"
                 dense
                 hide-details
                 :placeholder="i18nLocal.t('tip.mount')"
                 required
+                @keyup.enter="addTargetMount(item)"
               >
                 <template #append>
                   <v-btn color="success" icon small @click.stop="addTargetMount(item)">
@@ -245,7 +246,7 @@
 
   const selected = ref([]);
   const headers = [
-    { text: i18nLocal.t('table.name'), value: 'name' },
+    { text: i18nLocal.t('table.name'), value: 'name', cellClass: 'set_mount' },
     { text: i18nLocal.t('table.description'), value: 'description' },
     { text: i18nLocal.t('table.type'), value: 'type' },
     { text: i18nLocal.t('table.created_at'), value: 'createdAt' },
@@ -417,5 +418,11 @@
 
   .table {
     border: 2px solid var(--primary-color);
+  }
+</style>
+
+<style>
+  .set_mount {
+    height: 36.5px !important;
   }
 </style>

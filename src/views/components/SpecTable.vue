@@ -69,7 +69,7 @@
       {{ getSkuInfo(item, 'cpu').name ? getSkuInfo(item, 'cpu').name.replaceAll('-', ' ') : '-' }}
     </template>
     <template #item.memory="{ item }">
-      {{ getSkuInfo(item, 'memory').resourceQuantity }}
+      {{ getSkuInfo(item, 'memory').resourceQuantity || '-' }}
     </template>
     <template #item.gpuMode="{ item }">
       {{ getGpuInfo(item) }}

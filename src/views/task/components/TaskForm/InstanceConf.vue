@@ -50,13 +50,21 @@
             @input="inputName"
           />
         </v-col>
-        <v-col cols="6">
+        <v-col cols="3">
           <v-text-field
             v-model="obj.config.roles[tab].replicas"
             :label="i18nLocal.t('tip.replicas')"
             required
             :rules="roleItemsRules[tab].replicas"
             type="number"
+          />
+        </v-col>
+        <v-col cols="3">
+          <v-text-field
+            v-model="obj.config.roles[tab].shmSize"
+            :label="i18nLocal.t('tip.shmSize')"
+            required
+            :rules="roleItemsRules[tab].shmSize"
           />
         </v-col>
       </v-row>
@@ -221,6 +229,7 @@
     replicas: [required],
     image: [required],
     framework: [required],
+    shmSize: [(v) => !!new RegExp('(^\\d+[K|M|G|T]i$)|(^0$)').test(v) || i18nLocal.t('tip.storage_rule')],
   };
   const roleItemsRules = ref([roleRule]);
 

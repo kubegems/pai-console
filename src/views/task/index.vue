@@ -115,14 +115,14 @@
             </template>
             <v-card>
               <v-card-text class="pa-2">
-                <v-flex v-if="item.status.state.phase">
-                  <v-btn color="warning" small text @click="stopTask(item)">
-                    {{ i18nLocal.t('operate.stop') }}
+                <v-flex v-if="item.status.state.phase === 'Paused'">
+                  <v-btn color="primary" small text @click="startTask(item)">
+                    {{ i18nLocal.t('operate.start') }}
                   </v-btn>
                 </v-flex>
                 <v-flex v-else>
-                  <v-btn color="primary" small text @click="startTask(item)">
-                    {{ i18nLocal.t('operate.start') }}
+                  <v-btn color="warning" small text @click="stopTask(item)">
+                    {{ i18nLocal.t('operate.stop') }}
                   </v-btn>
                 </v-flex>
                 <v-flex v-if="item.status.state.phase === 'Pending'">
@@ -158,7 +158,7 @@
 
 <script lang="ts" setup>
   import { convertResponse2Pagination } from '@kubegems/api/utils';
-  import RealDatetimeTip from '@kubegems/components/logicComponents/RealDatetimeTip';
+  import RealDatetimeTip from '@kubegems/components/logicComponents/RealDatetimeTip.vue';
   import { useGlobalI18n } from '@kubegems/extension/i18n';
   import { useParams, useQuery, useRouter } from '@kubegems/extension/router';
   import { useStore } from '@kubegems/extension/store';

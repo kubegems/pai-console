@@ -146,7 +146,7 @@
   const obj = ref<Image>(new Image());
   const objRules = {
     name: [required, (v) => (v && v.length > 3) || i18nLocal.t('ruler.lt_length', [3])],
-    description: [required, (v) => (v && v.length > 6) || i18nLocal.t('ruler.lt_length', [6])],
+    description: [],
     image: [
       required,
       (v) => !v || !!new RegExp('^[-_a-zA-Z0-9/]+:?[-_a-zA-Z0-9\\.]+$').test(v) || i18nLocal.t('ruler.image_address'),

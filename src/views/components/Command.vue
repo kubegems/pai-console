@@ -31,8 +31,8 @@
       <v-flex v-if="command.length > 0" class="grey lighten-4 rounded" v-on="on">
         <v-list-item two-line>
           <v-list-item-content class="py-2">
-            <v-list-item-subtitle v-for="(item, index) in command" :key="index" class="text-body-1 py-0 text-start">
-              {{ item }}
+            <v-list-item-subtitle class="text-body-1 py-0 text-start">
+              {{ command }}
             </v-list-item-subtitle>
           </v-list-item-content>
           <v-btn color="primary" dark fab right text x-small @click="updateCommand">
@@ -48,8 +48,8 @@
         <v-list-item two-line>
           <v-list-item-content class="py-2">
             <v-list-item-subtitle class="text-body-2 py-0 text-center">
-              <v-btn color="primary" text @click="state.menu = true">
-                <v-icon left small> mdi-swap-horizontal </v-icon>
+              <v-btn color="primary" text @click="open">
+                <v-icon left small> mdi-plus-box </v-icon>
                 {{ i18n.t('operate.add_c', [i18nLocal.t('tip.command')]) }}
               </v-btn>
             </v-list-item-subtitle>
@@ -101,7 +101,7 @@
 
   const command = ref<string[]>([]);
   const commandStr = ref<string>('');
-  const emit = defineEmits(['input', 'change']);
+  const emit = defineEmits(['input', 'change', 'overlay']);
   const addCommand = (): void => {
     const matches = commandStr.value.match(new RegExp(`['"].*?['"]`, 'g'));
     matches?.forEach((m) => {
@@ -133,11 +133,18 @@
   const updateCommand = (): void => {
     commandStr.value = command.value.join(' ');
     state.menu = true;
+    emit('overlay', true);
   };
 
   const close = (): void => {
     state.menu = false;
     commandStr.value = '';
+    emit('overlay', false);
+  };
+
+  const open = (): void => {
+    state.menu = true;
+    emit('overlay', true);
   };
 
   watch(

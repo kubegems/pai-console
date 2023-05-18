@@ -18,48 +18,53 @@
     v-model="state.dialog"
     icon="mdi-folder"
     :title="i18nLocal.t('operate.view_c', [title])"
-    :width="500"
+    :width="550"
     @reset="reset"
   >
     <template #content>
-      <v-list>
+      <v-list class="pa-0">
         <v-list-item two-line>
           <v-list-item-content class="py-2">
             <v-list-item-title>
               {{ i18nLocal.t('tip.host') }}
-              <v-btn color="primary" icon small @click="openNewTab">
-                <v-icon small>mdi-open-in-new</v-icon>
-              </v-btn>
             </v-list-item-title>
-            <v-list-item-subtitle class="mt-1">{{ set.status.host }}</v-list-item-subtitle>
-          </v-list-item-content>
-        </v-list-item>
-        <v-list-item two-line>
-          <v-list-item-content class="py-2">
-            <v-list-item-title>{{ i18nLocal.t('tip.username') }}</v-list-item-title>
             <v-list-item-subtitle class="mt-1">
-              {{ set.status.username }}
-              <v-btn color="primary" icon small @click="copyed('username')">
-                <v-icon small> mdi-content-copy</v-icon>
-              </v-btn>
-              <input id="username" type="hidden" :value="set.status.username" />
+              <div>
+                {{ i18nLocal.t('tip.browser') }}: http://{{ set.status.host }}
+                <v-btn color="primary" icon small @click="openNewTab">
+                  <v-icon small> mdi-open-in-new </v-icon>
+                </v-btn>
+              </div>
+              <div>
+                {{ i18nLocal.t('tip.client') }}: http://s3-{{ set.status.host }}
+                <v-btn color="primary" small text @click="copyed('s3')"> 复制配置 </v-btn>
+                <input id="s3" type="hidden" :value="mcCommand" />
+              </div>
+              <div>
+                <v-btn class="px-0" color="primary" small text @click="toMinioDownloadPage"> 下载 Minio Client </v-btn>
+              </div>
             </v-list-item-subtitle>
           </v-list-item-content>
         </v-list-item>
+        <v-divider class="my-3 mx-2" />
         <v-list-item two-line>
           <v-list-item-content class="py-2">
-            <v-list-item-title>
-              {{ i18nLocal.t('tip.password') }}
-              <v-btn color="primary" icon small @click="state.pwdShow = !state.pwdShow">
-                <v-icon small>{{ state.pwdShow ? 'mdi-eye-off' : 'mdi-eye' }}</v-icon>
-              </v-btn>
-            </v-list-item-title>
+            <v-list-item-title>{{ i18nLocal.t('tip.cret') }}</v-list-item-title>
             <v-list-item-subtitle class="mt-1">
-              {{ state.pwdShow ? set.status.password || '-' : '****************' }}
-              <v-btn color="primary" icon small @click="copyed('password')">
-                <v-icon small> mdi-content-copy</v-icon>
-              </v-btn>
-              <input id="password" type="hidden" :value="set.status.password" />
+              <div>
+                {{ i18nLocal.t('tip.username') }}: {{ set.status.username }}
+                <v-btn color="primary" icon small @click="copyed('username')">
+                  <v-icon small> mdi-content-copy </v-icon>
+                </v-btn>
+                <input id="username" type="hidden" :value="set.status.username" />
+              </div>
+              <div>
+                {{ i18nLocal.t('tip.password') }}: {{ '****************' }}
+                <v-btn color="primary" icon small @click="copyed('password')">
+                  <v-icon small> mdi-content-copy </v-icon>
+                </v-btn>
+                <input id="password" type="hidden" :value="set.status.password" />
+              </div>
             </v-list-item-subtitle>
           </v-list-item-content>
         </v-list-item>
@@ -80,7 +85,6 @@
 
   const state = reactive({
     dialog: false,
-    pwdShow: false,
   });
 
   const reset = () => {
@@ -98,6 +102,10 @@
     title.value = _title;
   };
 
+  const mcCommand = ref(
+    `mc alias set ss http://s3-${set.value.status.host} ${set.value.status.username} ${set.value.status.password} --api "s3v4" --path "auto"`,
+  );
+
   const openNewTab = () => {
     window.open(`http://${set.value.status.host}`);
   };
@@ -109,6 +117,10 @@
       text: i18nLocal.t('tip.copyed'),
       color: 'success',
     });
+  };
+
+  const toMinioDownloadPage = () => {
+    window.open(`https://min.io/docs/minio/linux/reference/minio-mc.html#id2`);
   };
 
   defineExpose({

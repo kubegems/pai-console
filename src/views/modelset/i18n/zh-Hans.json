@@ -2,7 +2,8 @@
   "operate": {
     "register_c": "注册{0}",
     "publish_c": "发布{0}",
-    "view_c": "浏览{0}"
+    "view_c": "浏览{0}",
+    "publish": "发布"
   },
   "resource": {
     "model": "模型集"

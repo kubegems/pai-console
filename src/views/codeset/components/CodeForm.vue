@@ -119,11 +119,11 @@
     edit: false,
   });
 
-  const capacity = ref<number>(void 0);
+  // const capacity = ref<number>(void 0);
   const obj = ref<Codeset>(new Codeset());
   const objRules = {
     name: [required, (v) => (v && v.length > 3) || i18nLocal.t('ruler.lt_length', [3])],
-    description: [required, (v) => (v && v.length > 3) || i18nLocal.t('ruler.lt_length', [3])],
+    description: [],
     repo: [required],
     username: [required],
     password: [required],
@@ -135,7 +135,7 @@
     obj.value = new Codeset();
     state.edit = false;
     form.value.resetValidation();
-    capacity.value = 0;
+    // capacity.value = 0;
   };
 
   const open = (): void => {
@@ -145,7 +145,7 @@
     state.edit = true;
     const data = await new Codeset(item).getCodeset();
     obj.value = data;
-    capacity.value = parseFloat(obj.value.config.capacity.replace('Gi', ''));
+    // capacity.value = parseFloat(obj.value.config.capacity.replace('Gi', ''));
   };
   defineExpose({
     open,
@@ -158,7 +158,7 @@
     if (form.value.validate(true)) {
       obj.value.region = store.getters.Region().RegionName;
       obj.value.tenant = store.getters.Tenant().TenantName;
-      obj.value.config.capacity = `${capacity.value}Gi`;
+      // obj.value.config.capacity = `${capacity.value}Gi`;
       if (state.edit) {
         await new Codeset(obj.value).updateCodeset();
       } else {

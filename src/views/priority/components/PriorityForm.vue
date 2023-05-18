@@ -96,7 +96,7 @@
   const obj = ref<Priority>(new Priority());
   const objRules = {
     name: [required, (v) => (v && v.length > 3) || i18nLocal.t('ruler.lt_length', [3])],
-    description: [required, (v) => (v && v.length > 6) || i18nLocal.t('ruler.lt_length', [6])],
+    description: [],
     weight: [required, positiveInteger],
   };
 

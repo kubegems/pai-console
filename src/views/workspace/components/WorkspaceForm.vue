@@ -92,11 +92,11 @@
     edit: false,
   });
 
-  const capacity = ref(0);
+  // const capacity = ref(0);
   const obj = ref<Workspace>(new Workspace());
   const objRules = {
     name: [required, (v) => (v && v.length > 3) || i18nLocal.t('ruler.lt_length', [3])],
-    description: [required, (v) => (v && v.length > 6) || i18nLocal.t('ruler.lt_length', [6])],
+    description: [],
     // capacity: [required, (v) => parseFloat(v) > 0 || i18nLocal.t('ruler.gt_zero')],
   };
 
@@ -106,7 +106,7 @@
   const init = async (item: Workspace): Promise<void> => {
     state.edit = true;
     obj.value = await new Workspace(item).getWorkspace();
-    capacity.value = parseFloat(obj.value.config.capacity.replace('Gi', ''));
+    // capacity.value = parseFloat(obj.value.config.capacity.replace('Gi', ''));
   };
   defineExpose({
     open,
@@ -119,7 +119,7 @@
     if (form.value.validate(true)) {
       obj.value.tenant = store.getters.Tenant().TenantName;
       obj.value.region = store.getters.Region().RegionName;
-      obj.value.config.capacity = `${capacity.value}Gi`;
+      // obj.value.config.capacity = `${capacity.value}Gi`;
       if (state.edit) {
         await new Workspace(obj.value).updateWorkspace();
       } else {
@@ -135,6 +135,6 @@
     state.edit = false;
     form.value.resetValidation();
     obj.value = new Workspace();
-    capacity.value = 0;
+    // capacity.value = 0;
   };
 </script>

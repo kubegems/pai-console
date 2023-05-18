@@ -34,7 +34,7 @@ export class SetConfig {
     Object.assign(this, config);
   }
 
-  capacity: string;
+  capacity = '10Gi';
   username?: string;
   revision?: string;
   password?: string;

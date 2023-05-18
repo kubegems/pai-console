@@ -58,9 +58,9 @@
                 </v-card>
               </v-menu>
               <div class="text-h6 primary--text">
-                <div class="float-left">
+                <!-- <div class="float-left">
                   <BaseLogo icon-name="kubegems" :ml="0" :mt="1" :width="22" />
-                </div>
+                </div> -->
                 <div class="float-left ml-1">
                   {{ item.name }}
                 </div>
@@ -83,6 +83,17 @@
               </v-list-item>
 
               <v-card-actions class="px-0">
+                <v-list-item-subtitle class="text-body-2 text--lighten-4 card__desc">
+                  <v-icon color="orange" small>mdi-chart-donut</v-icon>
+                  Usage: 0
+                  <span class="mx-2" />
+                </v-list-item-subtitle>
+                <v-list-item-subtitle class="text-body-2 text--lighten-4 card__desc">
+                  <v-icon color="orange" small>mdi-bucket</v-icon>
+                  Objects: 0
+                  <span class="mx-2" />
+                </v-list-item-subtitle>
+                <v-spacer />
                 <v-spacer />
                 <v-spacer />
                 <v-list-item-subtitle class="text-body-2 text--lighten-4 card__desc text-end">
@@ -252,7 +263,7 @@
   const viewer = ref(null);
   const viewSet = (item: Dataset): void => {
     viewer.value.open();
-    viewer.value.init(item, i18nLocal.t('resource.dataset'));
+    viewer.value.init(item, `${i18nLocal.t('resource.dataset')} ${item.name}`);
   };
 
   const offsetTop = ref<number>(0);

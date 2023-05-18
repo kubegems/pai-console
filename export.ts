@@ -171,20 +171,6 @@ export const paiAdmin: RouteConfig[] = [
         },
       },
       {
-        path: `${prefix}/code`,
-        name: `${adminPrefix}-pai-code`,
-        component: () => import('./src/views/codeset/index.vue'),
-        meta: {
-          requireAuth: true,
-          title: 'routerbar.pai.code',
-          admin: true,
-          icon: 'mdi-code-json',
-          show: true,
-          rootName: 'admin-pai',
-          tip: 'pai_code',
-        },
-      },
-      {
         path: `${prefix}/modelset`,
         name: `${adminPrefix}-pai-modelset`,
         component: () => import('./src/views/modelset/index.vue'),
@@ -196,6 +182,20 @@ export const paiAdmin: RouteConfig[] = [
           show: true,
           rootName: 'admin-pai',
           tip: 'pai_model',
+        },
+      },
+      {
+        path: `${prefix}/code`,
+        name: `${adminPrefix}-pai-code`,
+        component: () => import('./src/views/codeset/index.vue'),
+        meta: {
+          requireAuth: true,
+          title: 'routerbar.pai.code',
+          admin: true,
+          icon: 'mdi-code-json',
+          show: true,
+          rootName: 'admin-pai',
+          tip: 'pai_code',
         },
       },
       {
@@ -436,20 +436,6 @@ export const paiWorkspace: RouteConfig[] = [
         },
       },
       {
-        path: `${workspacePrefix}/code`,
-        name: 'pai-code',
-        component: () => import('./src/views/codeset/index.vue'),
-        meta: {
-          requireAuth: true,
-          title: 'routerbar.pai.code',
-          upToAdmin: true,
-          icon: 'mdi-code-json',
-          show: true,
-          rootName: 'pai',
-          tip: 'pai_code',
-        },
-      },
-      {
         path: `${workspacePrefix}/modelset`,
         name: 'pai-modelset',
         component: () => import('./src/views/modelset/index.vue'),
@@ -461,6 +447,20 @@ export const paiWorkspace: RouteConfig[] = [
           show: true,
           rootName: 'pai',
           tip: 'pai_model',
+        },
+      },
+      {
+        path: `${workspacePrefix}/code`,
+        name: 'pai-code',
+        component: () => import('./src/views/codeset/index.vue'),
+        meta: {
+          requireAuth: true,
+          title: 'routerbar.pai.code',
+          upToAdmin: true,
+          icon: 'mdi-code-json',
+          show: true,
+          rootName: 'pai',
+          tip: 'pai_code',
         },
       },
       {

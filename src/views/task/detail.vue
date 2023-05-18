@@ -115,10 +115,10 @@
         text: `${i18nLocal.t('operate.stop_c', [i18nLocal.t('resource.task')])} ${job.value.name}`,
         type: 'confirm',
       },
-      param: { job },
-      doFunc: async (param) => {
-        if (param.job.value.name.length > 0) {
-          await new Job(param.job.value).stopJob();
+      param: {},
+      doFunc: async () => {
+        if (job.value.name.length > 0) {
+          await new Job(job.value).stopJob();
           getJobDetail();
         }
       },
@@ -132,10 +132,10 @@
         text: `${i18nLocal.t('operate.start_c', [i18nLocal.t('resource.task')])} ${job.value.name}`,
         type: 'confirm',
       },
-      param: { job },
-      doFunc: async (param) => {
-        if (param.job.value.name.length > 0) {
-          await new Job(param.job.value).startJob();
+      param: {},
+      doFunc: async () => {
+        if (job.value.name.length > 0) {
+          await new Job(job.value).startJob();
           getJobDetail();
         }
       },

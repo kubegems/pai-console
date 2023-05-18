@@ -27,6 +27,10 @@ export class Modelset extends Set {
 
   [others: string]: any;
 
+  public toClassName(): string {
+    return 'modelset';
+  }
+
   public async getModelsetListByAdmin(params: KubePaginationRequest): Promise<KubePaginationResponse<Modelset[]>> {
     const data: { [key: string]: any } = await axios(`pai/modelsets`, {
       params: params,

@@ -51,10 +51,11 @@ store.registerModule('pai', {
           return v.name === region;
         });
         if (reg) {
-          return { RegionName: reg.name };
+          return { RegionName: reg.name, ClusterName: reg.clusterName };
         }
         return {
           RegionName: void 0,
+          ClusterName: void 0,
         };
       }
       const _region = _store.length > 0 ? _store[0] : void 0;
@@ -62,6 +63,7 @@ store.registerModule('pai', {
         new Tenant({ name: store.getters.Tenant().TenantName }).getRegionStatusInTenant(_region?.name as string);
       return {
         RegionName: _region?.name,
+        ClusterName: _region?.clusterName,
       };
     },
   },

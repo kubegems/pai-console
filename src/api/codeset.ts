@@ -27,6 +27,10 @@ export class Codeset extends Set {
 
   [others: string]: any;
 
+  public toClassName(): string {
+    return 'codeset';
+  }
+
   public async getCodesetList(params: KubePaginationRequest): Promise<KubePaginationResponse<Codeset[]>> {
     const data: { [key: string]: any } = await axios(`pai/tenants/${this.tenant}/regions/${this.region}/codesets`, {
       params: params,

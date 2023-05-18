@@ -31,16 +31,10 @@
   >
     <template #activator="on">
       <v-row class="mt-0">
-        <template v-for="(item, index) in objCopy">
-          <v-col v-if="item.name" :key="index" cols="4">
+        <template v-for="(item, index) in obj">
+          <v-col v-if="item.name" :key="index" class="pt-0" cols="4">
             <v-hover #default="{ hover }">
-              <v-card
-                class="kubegems__pointer volume volume__pos"
-                :elevation="hover ? 2 : 0"
-                flat
-                v-on="on"
-                @click.stop="edit(item, index)"
-              >
+              <v-card class="kubegems__pointer volume volume__pos" :elevation="hover ? 2 : 0" flat v-on="on">
                 <v-list-item three-line>
                   <v-list-item-content>
                     <v-list-item-title class="text-body-2 kubegems__pointer">
@@ -51,19 +45,6 @@
                       <span class="text-body-2"> {{ item.targetPath }} </span>
                     </v-list-item-subtitle>
                   </v-list-item-content>
-                  <v-btn
-                    v-if="index >= 3"
-                    class="mr-4"
-                    color="error"
-                    dark
-                    fab
-                    right
-                    text
-                    x-small
-                    @click.stop="remove(index)"
-                  >
-                    <v-icon>mdi-delete</v-icon>
-                  </v-btn>
                 </v-list-item>
                 <v-flex class="volume__watermark-bg" />
                 <v-flex class="volume__watermark font-weight-medium"> {{ i18nLocal.t(`tip.${item.kind}`) }} </v-flex>
@@ -78,11 +59,7 @@
             <v-list-item-subtitle class="text-body-2 py-0 text-center">
               <v-btn color="primary" text @click="open">
                 <v-icon left small> mdi-swap-horizontal </v-icon>
-                {{
-                  !mounted
-                    ? i18nLocal.t('operate.another_mount_c', [i18nLocal.t('tip.volume')])
-                    : i18nLocal.t('operate.mount_c', [i18nLocal.t('tip.volume')])
-                }}
+                {{ i18nLocal.t('operate.mount_c', [i18nLocal.t('tip.volume')]) }}
               </v-btn>
             </v-list-item-subtitle>
           </v-list-item-content>
@@ -91,136 +68,76 @@
     </template>
     <v-card>
       <v-card-text class="pa-2 py-3">
-        <v-form ref="form" v-model="state.valid" lazy-validation @submit.prevent>
-          <BaseSubTitle :title="i18nLocal.t('tip.data_conf')" />
-          <div v-if="!state.append && !state.edit" class="px-2">
-            <v-row class="mt-0" :style="{ width: '1130px' }">
-              <v-col class="pb-0" cols="4">
-                <v-autocomplete
-                  v-model="obj[0].name"
-                  color="primary"
-                  hide-selected
-                  :items="datasetItems"
-                  :label="i18nLocal.t('tip.dataset')"
-                  :no-data-text="i18n.t('data.no_data')"
-                  :rules="objRules.dataset"
-                >
-                  <template #selection="{ item }">
-                    <v-chip color="primary" small>
-                      {{ item.text }}
-                    </v-chip>
+        <BaseSubTitle :title="i18nLocal.t('tip.data_conf')" />
+        <v-data-table
+          v-model="selected"
+          class="mx-2 mt-2 pa-2 rounded table"
+          dense
+          disable-sort
+          :footer-props="{
+            'items-per-page-options': [10, 20],
+            'items-per-page-text': i18nLocal.t('tip.per_page'),
+          }"
+          :headers="headers"
+          item-key="name"
+          item-selected="id"
+          :items="setItems"
+          :items-per-page="10"
+          :no-data-text="i18n.t('data.no_data')"
+          :no-results-text="i18n.t('data.no_data')"
+          show-select
+        >
+          <template #top>
+            <div class="mb-1">
+              <div>
+                <v-switch v-model="state.viewSelectData" hide-details>
+                  <template #label>
+                    <span class="text-body-2">{{ i18nLocal.t('tip.view_select') }}</span>
                   </template>
-                </v-autocomplete>
-              </v-col>
-              <v-col class="pb-0" cols="8">
-                <v-text-field
-                  v-model="obj[0].targetPath"
-                  :label="i18nLocal.t('tip.mount')"
-                  required
-                  :rules="objRules.datasetMount"
-                />
-              </v-col>
-
-              <v-col class="pb-0" cols="4">
-                <v-autocomplete
-                  v-model="obj[1].name"
-                  color="primary"
-                  hide-selected
-                  :items="modelsetItems"
-                  :label="i18nLocal.t('tip.modelset')"
-                  :no-data-text="i18n.t('data.no_data')"
-                  :rules="objRules.modelset"
-                >
-                  <template #selection="{ item }">
-                    <v-chip color="primary" small>
-                      {{ item.text }}
-                    </v-chip>
-                  </template>
-                </v-autocomplete>
-              </v-col>
-              <v-col class="pb-0" cols="8">
-                <v-text-field
-                  v-model="obj[1].targetPath"
-                  :label="i18nLocal.t('tip.mount')"
-                  required
-                  :rules="objRules.modelsetMount"
-                />
-              </v-col>
-
-              <v-col class="pb-0" cols="4">
-                <v-autocomplete
-                  v-model="obj[2].name"
-                  color="primary"
-                  hide-selected
-                  :items="codesetItems"
-                  :label="i18nLocal.t('tip.codeset')"
-                  :no-data-text="i18n.t('data.no_data')"
-                  :rules="objRules.codeset"
-                >
-                  <template #selection="{ item }">
-                    <v-chip color="primary" small>
-                      {{ item.text }}
-                    </v-chip>
-                  </template>
-                </v-autocomplete>
-              </v-col>
-              <v-col class="pb-0" cols="8">
-                <v-text-field
-                  v-model="obj[2].targetPath"
-                  :label="i18nLocal.t('tip.mount')"
-                  required
-                  :rules="objRules.codesetMount"
-                />
-              </v-col>
-            </v-row>
-          </div>
-          <div v-else class="px-2">
-            <v-row class="mt-0" :style="{ width: '1130px' }">
-              <v-col class="pb-0" cols="6">
-                <v-autocomplete
-                  v-model="set.kind"
-                  color="primary"
-                  hide-selected
-                  :items="kindItems"
-                  :label="i18nLocal.t('tip.kind')"
-                  :no-data-text="i18n.t('data.no_data')"
-                  :rules="setRules.kind"
-                >
-                  <template #selection="{ item }">
-                    <v-chip color="primary" small>
-                      {{ item.text }}
-                    </v-chip>
-                  </template>
-                </v-autocomplete>
-              </v-col>
-              <v-col class="pb-0" cols="6">
-                <v-autocomplete
-                  v-model="set.name"
-                  color="primary"
-                  hide-selected
-                  :items="setItems"
-                  :label="i18nLocal.t('tip.name')"
-                  :no-data-text="i18n.t('data.no_data')"
-                  :rules="setRules.name"
-                >
-                  <template #selection="{ item }">
-                    <v-chip color="primary" small>
-                      {{ item.text }}
-                    </v-chip>
-                  </template>
-                </v-autocomplete>
-              </v-col>
-              <v-col class="pb-0" cols="12">
-                <v-text-field
-                  v-model="set.targetPath"
-                  :label="i18nLocal.t('tip.mount')"
-                  required
-                  :rules="setRules.mount"
-                />
-              </v-col>
-            </v-row>
-          </div>
-        </v-form>
+                </v-switch>
+                <div class="float-left mr-2 filter__label text-body-2">{{ i18nLocal.t('tip.kind') }}</div>
+                <v-chip-group v-model="kind" borderless color="primary">
+                  <v-chip v-for="(item, index) in kindItems" :key="index" label small>
+                    <!-- <v-icon color="primary" small>{{ item.icon }}</v-icon> -->
+                    {{ item.text }}
+                  </v-chip>
+                </v-chip-group>
+              </div>
+            </div>
+          </template>
+          <template #item.createdAt="{ item }">
+            {{ moment(item.createdAt).format('YYYY-MM-DD HH:mm:ss') }}
+          </template>
+          <template #item.type="{ item }">
+            {{ i18nLocal.t(`tip.${item.type}`) }}
+          </template>
+          <template #item.targetPath="{ item }">
+            <template v-if="!item.edit">
+              {{ item.targetPath || '--' }}
+              <v-btn color="orange" icon small @click="updateTargetMount(item)">
+                <v-icon small> mdi-pencil </v-icon>
+              </v-btn>
+            </template>
+            <v-form v-else class="pb-1">
+              <v-text-field
+                v-model="item._targetPath"
+                dense
+                hide-details
+                :placeholder="i18nLocal.t('tip.mount')"
+                required
+              >
+                <template #append>
+                  <v-btn color="success" icon small @click.stop="addTargetMount(item)">
+                    <v-icon small> mdi-check </v-icon>
+                  </v-btn>
+                  <v-btn color="error" icon small @click.stop="closeTargetMount(item)">
+                    <v-icon small> mdi-close </v-icon>
+                  </v-btn>
+                </template>
+              </v-text-field>
+            </v-form>
+          </template>
+        </v-data-table>
       </v-card-text>
       <v-card-title class="pa-0">
         <v-spacer />
@@ -236,17 +153,19 @@
 </template>
 
 <script lang="ts" setup>
-  import { convertResponse2List } from '@kubegems/api/utils';
+  import { convertResponse2Pagination } from '@kubegems/api/utils';
   import { useGlobalI18n } from '@kubegems/extension/i18n';
-  import { required } from '@kubegems/extension/ruler';
   import { useStore } from '@kubegems/extension/store';
   import { deepCopy } from '@kubegems/libs/utils/helpers';
+  import moment from 'moment';
   import { ComputedRef, computed, onMounted, reactive, ref, watch } from 'vue';
 
+  import { Set } from '../../api/base';
   import { Codeset } from '../../api/codeset';
   import { Dataset } from '../../api/dataset';
   import { MountSet } from '../../api/job';
   import { Modelset } from '../../api/modelset';
+  import { Workspace } from '../../api/workspace';
   import { useI18n } from './i18n';
 
   const i18n = useGlobalI18n();
@@ -265,109 +184,168 @@
   const state = reactive({
     menu: false,
     valid: false,
-    append: false,
-    edit: false,
-    index: -1,
+    viewSelectData: false,
   });
 
   const icon = {
     modelset: 'mdi-package-variant',
     codeset: 'mdi-code-json',
     dataset: 'mdi-database',
+    workspaceset: 'mdi-home',
   };
 
-  const edit = (item: MountSet, index: number) => {
-    state.append = true;
-    state.edit = true;
-    set.value = deepCopy(item);
-    state.menu = true;
-    state.index = index;
-  };
-
+  const emit = defineEmits(['input', 'change', 'overlay']);
   const open = (): void => {
     state.menu = true;
-    if (!mounted.value) {
-      form.value.resetValidation();
-      state.append = true;
-    }
+    emit('overlay', true);
   };
 
+  const mountSet = (): void => {
+    const noPassedItems = selected.value.filter((item) => {
+      return !Boolean(item.targetPath);
+    });
+    if (noPassedItems?.length > 0) {
+      store.commit('SET_SNACKBAR', {
+        text: i18nLocal.t('tip.mount_path_nil'),
+        color: 'warning',
+      });
+      return;
+    }
+
+    constructObj();
+
+    emit('input', obj.value);
+    emit('change', obj.value);
+    close();
+  };
+
+  const constructObj = (): void => {
+    obj.value = selected.value.map((item) => {
+      return {
+        name: item.name,
+        kind: item.type,
+        targetPath: item.targetPath,
+      };
+    });
+  };
+
+  const close = (): void => {
+    state.menu = false;
+    selected.value = [];
+    emit('overlay', false);
+  };
+
+  const kind = ref(void 0);
   const kindItems = [
     { text: i18nLocal.t('tip.modelset'), value: 'modelset' },
     { text: i18nLocal.t('tip.codeset'), value: 'codeset' },
     { text: i18nLocal.t('tip.dataset'), value: 'dataset' },
+    { text: i18nLocal.t('tip.workspaceset'), value: 'workspace' },
   ];
-  const set = ref<MountSet>(new MountSet());
-  const setRules = {
-    kind: [required],
-    name: [required],
-    mount: [required, (v: string) => v?.startsWith('/') || i18nLocal.t('tip.mount_path')],
-  };
-  const setItems = computed(() => {
-    if (set.value.kind === 'modelset') return modelsetItems.value;
-    if (set.value.kind === 'codeset') return codesetItems.value;
-    if (set.value.kind === 'dataset') return datasetItems.value;
-    return [];
-  });
-  const remove = (index: number) => {
-    obj.value.splice(index, 1);
-  };
 
+  const selected = ref([]);
+  const headers = [
+    { text: i18nLocal.t('table.name'), value: 'name' },
+    { text: i18nLocal.t('table.description'), value: 'description' },
+    { text: i18nLocal.t('table.type'), value: 'type' },
+    { text: i18nLocal.t('table.created_at'), value: 'createdAt' },
+    { text: i18nLocal.t('table.creator'), value: 'creator' },
+    { text: i18nLocal.t('table.target_mount'), value: 'targetPath', width: 400 },
+  ];
   const obj = ref<MountSet[]>([]);
-  const objCopy = ref<MountSet[]>([]);
-  const objRules = computed(() => {
-    return {
-      dataset: [required],
-      datasetMount: [
-        (v: string) => !obj.value[0].name || (obj.value[0].name && v?.startsWith('/')) || i18nLocal.t('tip.mount_path'),
-      ],
-      modelset: [required],
-      modelsetMount: [
-        (v: string) => !obj.value[1].name || (obj.value[1].name && v?.startsWith('/')) || i18nLocal.t('tip.mount_path'),
-      ],
-      codeset: [required],
-      codesetMount: [
-        (v: string) => !obj.value[2].name || (obj.value[2].name && v?.startsWith('/')) || i18nLocal.t('tip.mount_path'),
-      ],
-    };
-  });
 
-  const mounted: ComputedRef<boolean> = computed(() => {
-    return !objCopy.value.some((v) => {
-      return Boolean(v.targetPath);
+  const addTargetMount = (item: Set): void => {
+    if (!new RegExp('^/').test(item._targetPath)) {
+      store.commit('SET_SNACKBAR', {
+        text: i18nLocal.t('tip.mount_path'),
+        color: 'warning',
+      });
+      return;
+    }
+    item.targetPath = item._targetPath;
+    item.edit = false;
+  };
+  const closeTargetMount = (item: Set): void => {
+    item._targetPath = '';
+    item.edit = false;
+  };
+  const updateTargetMount = (item: Set): void => {
+    item._targetPath = item.targetPath;
+    item.edit = true;
+  };
+
+  const setItems: ComputedRef<Set[]> = computed(() => {
+    let items = datasetItems.value
+      .concat(modelsetItems.value)
+      .concat(codesetItems.value)
+      .concat(workspaceSetItems.value);
+
+    if (kind.value > -1) {
+      items = items.filter((item) => item.type === kindItems[kind.value].value);
+    }
+    if (state.viewSelectData) {
+      items = items.filter((item) => selected.value.some((s) => s.id === item.id));
+    }
+    return items.sort((a, b) => {
+      return Date.parse(b.createdAt.toString()) - Date.parse(a.createdAt.toString());
     });
   });
 
-  const datasetItems = ref([]);
+  const _itemHandler = (d: Set, type: string): Set => {
+    const _selected = props.value.find((s) => `${s.kind}-${s.name}` === `${type}-${d.name}`);
+    const item = {
+      ...d,
+      type: type,
+      targetPath: _selected?.targetPath || '',
+      _targetPath: '',
+      edit: false,
+      id: `${type}-${d.name}`,
+    };
+    if (_selected) selected.value.push(item);
+    return item;
+  };
+
+  const datasetItems = ref<Set[]>([]);
   const getDataSetItems = async (): Promise<void> => {
     const data = await new Dataset({
       tenant: store.getters.Tenant().TenantName,
       region: store.getters.Region().RegionName,
     }).getDatasetList({ page: 1, size: 1000 });
-    datasetItems.value = convertResponse2List(data).map((d) => {
-      return { text: d.name, value: d.name };
+    datasetItems.value = convertResponse2Pagination(data).items.map((d) => {
+      return _itemHandler(d, 'dataset');
     });
   };
 
-  const modelsetItems = ref([]);
+  const modelsetItems = ref<Set[]>([]);
   const getModelSetItems = async (): Promise<void> => {
     const data = await new Modelset({
       tenant: store.getters.Tenant().TenantName,
       region: store.getters.Region().RegionName,
     }).getModelsetList({ page: 1, size: 1000 });
-    modelsetItems.value = convertResponse2List(data).map((d) => {
-      return { text: d.name, value: d.name };
+    modelsetItems.value = convertResponse2Pagination(data).items.map((d) => {
+      return _itemHandler(d, 'modelset');
     });
   };
 
-  const codesetItems = ref([]);
+  const codesetItems = ref<Set[]>([]);
   const getCodeSetItems = async (): Promise<void> => {
     const data = await new Codeset({
       tenant: store.getters.Tenant().TenantName,
       region: store.getters.Region().RegionName,
     }).getCodesetList({ page: 1, size: 1000 });
-    codesetItems.value = convertResponse2List(data).map((d) => {
-      return { text: d.name, value: d.name };
+    codesetItems.value = convertResponse2Pagination(data).items.map((d) => {
+      return _itemHandler(d, 'codeset');
+    });
+  };
+
+  const workspaceSetItems = ref<Set[]>([]);
+  const getWorkspaceSetItemsItems = async (): Promise<void> => {
+    const data = await new Workspace({
+      tenant: store.getters.Tenant().TenantName,
+      region: store.getters.Region().RegionName,
+    }).getWorkspaceList({ page: 1, size: 1000 });
+    workspaceSetItems.value = convertResponse2Pagination(data).items.map((d) => {
+      return _itemHandler(d, 'workspace');
     });
   };
 
@@ -375,41 +353,14 @@
     getDataSetItems();
     getModelSetItems();
     getCodeSetItems();
+    getWorkspaceSetItemsItems();
   });
-
-  const form = ref(null);
-  const emit = defineEmits(['input', 'change']);
-  const mountSet = (): void => {
-    if (form.value.validate(true)) {
-      if (state.append && !state.edit) {
-        obj.value.push(deepCopy(set.value));
-      }
-      if (state.edit) {
-        obj.value.splice(state.index, 1, deepCopy(set.value));
-      }
-      objCopy.value = deepCopy(obj.value);
-      emit('input', obj.value);
-      emit('change', obj.value);
-      close();
-    }
-  };
-
-  const close = (): void => {
-    state.menu = false;
-    state.append = false;
-    state.edit = false;
-    state.index = -1;
-    set.value = new MountSet();
-    obj.value = deepCopy(props.value);
-    form.value.resetValidation();
-  };
 
   watch(
     () => props.value,
     (newValue) => {
       if (newValue) {
         obj.value = deepCopy(newValue);
-        objCopy.value = deepCopy(newValue);
       }
     },
     {
@@ -456,5 +407,15 @@
   .v-list--three-line .v-list-item,
   .v-list-item--three-line {
     min-height: 48px;
+  }
+
+  .filter {
+    &__label {
+      line-height: 39px;
+    }
+  }
+
+  .table {
+    border: 2px solid var(--primary-color);
   }
 </style>

@@ -145,11 +145,11 @@
 
   const modelsetItems = [{ text: i18nLocal.t('tip.self'), value: 'self', icon: 'mdi-archive' }];
 
-  const capacity = ref<number>(void 0);
+  // const capacity = ref<number>(void 0);
   const obj = ref<Modelset>(new Modelset());
   const objRules = {
     name: [required, (v) => (v && v.length > 3) || i18nLocal.t('ruler.lt_length', [3])],
-    description: [required, (v) => (v && v.length > 6) || i18nLocal.t('ruler.lt_length', [6])],
+    description: [],
     modelType: [],
   };
 
@@ -157,7 +157,7 @@
     state.dialog = false;
     state.edit = false;
     obj.value = new Modelset();
-    capacity.value = 0;
+    // capacity.value = 0;
   };
 
   const open = (): void => {
@@ -166,7 +166,7 @@
   const init = async (item: Modelset): Promise<void> => {
     state.edit = true;
     obj.value = await new Modelset(item).getModelset();
-    capacity.value = parseFloat(obj.value.config.capacity.replace('Gi', ''));
+    // capacity.value = parseFloat(obj.value.config.capacity.replace('Gi', ''));
     modelType.value = obj.value.labels?.[PAI_MODALSET_CATALOG_KEY];
   };
   defineExpose({
@@ -180,7 +180,7 @@
     if (form.value.validate(true)) {
       obj.value.tenant = store.getters.Tenant().TenantName;
       obj.value.region = store.getters.Region().RegionName;
-      obj.value.config.capacity = `${capacity.value}Gi`;
+      // obj.value.config.capacity = `${capacity.value}Gi`;
       obj.value.labels = Object.assign(obj.value.labels, { [PAI_MODALSET_CATALOG_KEY]: modelType.value });
       if (state.edit) {
         await new Modelset(obj.value).updateModelset();

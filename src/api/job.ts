@@ -38,28 +38,30 @@ export class MountSet {
   targetPath: string;
 }
 
+export class Env {
+  constructor(env?: { [key: string]: any }) {
+    Object.assign(this, env);
+  }
+
+  name: string;
+  value: string;
+  [others: string]: any;
+}
+
 export class Role {
   constructor(role?: { [key: string]: any }) {
     Object.assign(this, role);
   }
 
   command: string[] = [];
+  env: Env[] = [];
   image: string;
   name = 'job';
   nodeSelector: { [key: string]: string } = {};
   replicas = 1;
   sku = '';
-  volumeMountSets: MountSet[] = [
-    new MountSet({
-      kind: 'dataset',
-    }),
-    new MountSet({
-      kind: 'modelset',
-    }),
-    new MountSet({
-      kind: 'codeset',
-    }),
-  ];
+  volumeMountSets: MountSet[] = [];
+  [others: string]: any;
 }
 
 interface Operator {

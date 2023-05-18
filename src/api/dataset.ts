@@ -26,6 +26,10 @@ export class Dataset extends Set {
 
   [others: string]: any;
 
+  public toClassName(): string {
+    return 'dataset';
+  }
+
   public async getDatasetListByAdmin(params: KubePaginationRequest): Promise<KubePaginationResponse<Dataset[]>> {
     const data: { [key: string]: any } = await axios(`pai/datasets`, {
       params: params,

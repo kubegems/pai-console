@@ -147,11 +147,11 @@
     // { text: i18nLocal.t('tip.opensource_dataset'), value: 'opensource', icon: 'mdi-folder-open' },
   ];
 
-  const capacity = ref<number>(void 0);
+  // const capacity = ref<number>(void 0);
   const obj = ref<Dataset>(new Dataset());
   const objRules = {
     name: [required, (v) => (v && v.length > 3) || i18nLocal.t('ruler.lt_length', [3])],
-    description: [required, (v) => (v && v.length > 6) || i18nLocal.t('ruler.lt_length', [6])],
+    description: [],
     dataType: [required],
   };
 
@@ -161,7 +161,7 @@
   const init = async (item: Dataset): Promise<void> => {
     state.edit = true;
     obj.value = await new Dataset(item).getDataset();
-    capacity.value = parseFloat(obj.value.config.capacity.replace('Gi', ''));
+    // capacity.value = parseFloat(obj.value.config.capacity.replace('Gi', ''));
     dataType.value = obj.value.labels?.[PAI_DATASET_CATALOG_KEY];
   };
   defineExpose({
@@ -175,7 +175,7 @@
     if (form.value.validate(true)) {
       obj.value.tenant = store.getters.Tenant().TenantName;
       obj.value.region = store.getters.Region().RegionName;
-      obj.value.config.capacity = `${capacity.value}Gi`;
+      // obj.value.config.capacity = `${capacity.value}Gi`;
       obj.value.labels = Object.assign(obj.value.labels, { [PAI_DATASET_CATALOG_KEY]: dataType.value });
       if (state.edit) {
         await new Dataset(obj.value).updateDataset();
@@ -192,7 +192,7 @@
     state.edit = false;
     form.value.resetValidation();
     obj.value = new Dataset();
-    capacity.value = 0;
+    // capacity.value = 0;
   };
 </script>
 

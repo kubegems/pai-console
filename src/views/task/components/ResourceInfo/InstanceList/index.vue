@@ -24,6 +24,7 @@
             <th class="text-left">{{ i18nLocal.t('table.instance_id') }}</th>
             <!-- <th class="text-left"> {{ i18nLocal.t('table.instance_spec') }} </th> -->
             <th class="text-left"> {{ i18nLocal.t('table.instance_status') }} </th>
+            <th class="text-left"> {{ i18nLocal.t('table.restart') }} </th>
             <th class="text-left">{{ i18nLocal.t('table.age') }}</th>
             <th class="text-left">{{ i18nLocal.t('table.instance_ip') }}</th>
             <th class="text-left"> {{ i18nLocal.t('table.host_ip') }} </th>
@@ -73,6 +74,7 @@
                 </template>
               </EventTip>
             </td>
+            <td>{{ getRestart(item.status.containerStatuses) }}</td>
             <td>{{ item.status.startTime ? moment(item.status.startTime, 'YYYY-MM-DDTHH:mm:ssZ').fromNow() : '' }}</td>
             <td>{{ item.status.podIP }}</td>
             <td>{{ item.status.hostIP }}</td>
@@ -116,6 +118,16 @@
     podItems.value = await new Job(props.job).getPodListInJob();
   };
 
+  const getRestart = (containerStatuses: any[]): number => {
+    let sum = 0;
+    if (containerStatuses) {
+      containerStatuses.forEach((con) => {
+        sum += con.restartCount;
+      });
+    }
+    return sum;
+  };
+
   watch(
     () => props.job,
     (newValue) => {
@@ -143,7 +155,7 @@
       name: pod.metadata.name,
       containers: pod.status.containerStatuses,
     };
-    terminal.value.init(container, item, 'shell', false);
+    terminal.value.init(container, item, 'shell', false, true);
     terminal.value.open();
   };
 </script>

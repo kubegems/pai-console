@@ -17,6 +17,7 @@
 -->
 <template>
   <v-form ref="form" v-model="state.valid" lazy-validation @submit.prevent>
+    <v-flex :class="state.overlay ? 'kubegems__overlay' : ''" />
     <BaseSubTitle :title="i18nLocal.t('tip.task_conf')">
       <template #action>
         <v-btn color="primary" small text @click="switchMode">
@@ -146,14 +147,23 @@
 
     <BaseSubTitle :title="i18nLocal.t('tip.data_conf')" />
     <v-card-text class="pa-2">
-      <SetMount v-model="obj.config.roles[tab].volumeMountSets" />
+      <SetMount v-model="obj.config.roles[tab].volumeMountSets" @overlay="changeOverlayState" />
+    </v-card-text>
+
+    <BaseSubTitle :title="i18nLocal.t('tip.env')" />
+    <v-card-text class="pa-2">
+      <v-row>
+        <v-col cols="12">
+          <Env v-model="obj.config.roles[tab].env" @overlay="changeOverlayState" />
+        </v-col>
+      </v-row>
     </v-card-text>
 
     <BaseSubTitle :title="i18nLocal.t('tip.command')" />
     <v-card-text class="pa-2">
       <v-row>
         <v-col cols="12">
-          <Command v-model="obj.config.roles[tab].command" />
+          <Command v-model="obj.config.roles[tab].command" @overlay="changeOverlayState" />
         </v-col>
       </v-row>
     </v-card-text>
@@ -170,6 +180,7 @@
   import { Image } from '../../../../api/image';
   import { Job, Role } from '../../../../api/job';
   import Command from '../../../components/Command.vue';
+  import Env from '../../../components/Env.vue';
   import SetMount from '../../../components/SetMount.vue';
   import SpecTable from '../../../components/SpecTable.vue';
   import { useI18n } from '../../i18n';
@@ -189,7 +200,12 @@
 
   const state = reactive({
     valid: false,
+    overlay: false,
   });
+
+  const changeOverlayState = (_overlay): void => {
+    state.overlay = _overlay;
+  };
 
   const tab = ref(0);
   const tabItems = ref([{ text: 'master', value: 'master' }]);

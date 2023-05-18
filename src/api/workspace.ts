@@ -27,6 +27,10 @@ export class Workspace extends Set {
 
   [others: string]: any;
 
+  public toClassName(): string {
+    return 'workspace';
+  }
+
   public async getWorkspaceListByAdmin(params: KubePaginationRequest): Promise<KubePaginationResponse<Workspace[]>> {
     const data: { [key: string]: any } = await axios(`pai/workspaces`, {
       params: params,

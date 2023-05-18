@@ -41,24 +41,6 @@
       <v-row>
         <v-col cols="6">
           <v-autocomplete
-            v-model="obj.region"
-            color="primary"
-            hide-selected
-            :items="regionItems"
-            :label="i18nLocal.t('tip.region')"
-            :no-data-text="i18n.t('data.no_data')"
-            :rules="objRules.region"
-            @change="regionChanged"
-          >
-            <template #selection="{ item }">
-              <v-chip color="primary" small>
-                {{ item.text }}
-              </v-chip>
-            </template>
-          </v-autocomplete>
-        </v-col>
-        <v-col cols="6">
-          <v-autocomplete
             v-model="obj.queue"
             color="primary"
             hide-selected
@@ -99,16 +81,17 @@
 <script lang="ts" setup>
   import { useGlobalI18n } from '@kubegems/extension/i18n';
   import { required } from '@kubegems/extension/ruler';
+  import { useStore } from '@kubegems/extension/store';
   import { onMounted, reactive, ref } from 'vue';
 
   import { Job } from '../../../../api/job';
   import { Priority } from '../../../../api/priority';
   import { Queue } from '../../../../api/queue';
-  import { Region } from '../../../../api/region';
   import { useI18n } from '../../i18n';
 
   const i18nLocal = useI18n();
   const i18n = useGlobalI18n();
+  const store = useStore();
 
   const props = withDefaults(
     defineProps<{
@@ -124,6 +107,7 @@
   });
 
   const obj = ref<Job>(props.job);
+  obj.value.region = store.getters.Region().RegionName;
   const objRules = {
     name: [required, (v) => (v && v.length > 3) || i18nLocal.t('ruler.lt_length', [3])],
     description: [],
@@ -146,21 +130,6 @@
     reset,
   });
 
-  const regionItems = ref([]);
-  const getRegionItems = async (): Promise<void> => {
-    const data = await new Region().getRegionList();
-    regionItems.value = data.map((d) => {
-      return { text: d.name, value: d.name };
-    });
-    if (obj.value.region) {
-      regionChanged();
-    }
-  };
-  const regionChanged = (): void => {
-    getQueueItems();
-    getPriorityItems();
-  };
-
   const queueItems = ref([]);
   const getQueueItems = async (): Promise<void> => {
     const data = await new Queue({
@@ -182,6 +151,7 @@
   };
 
   onMounted(() => {
-    getRegionItems();
+    getQueueItems();
+    getPriorityItems();
   });
 </script>

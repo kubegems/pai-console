@@ -75,7 +75,7 @@
 
 <script lang="ts" setup>
   import { useStore } from '@kubegems/extension/store';
-  import { reactive, ref, computed, ComputedRef } from 'vue';
+  import { ComputedRef, computed, reactive, ref } from 'vue';
 
   import { Set } from '../../api/base';
   import { useI18n } from './i18n';

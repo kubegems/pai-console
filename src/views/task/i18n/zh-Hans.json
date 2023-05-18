@@ -108,7 +108,9 @@
     "job_role": "任务角色",
     "env": "环境变量",
     "shmSize": "共享内存",
-    "storage_rule": "格式错误(示例:1Ki,1Mi,1Gi,1Ti)"
+    "storage_rule": "格式错误(示例:1Ki,1Mi,1Gi,1Ti)",
+    "advanced": "高级配置",
+    "enabled": "启用"
   },
   "tab": {
     "task_info": "任务信息",

@@ -50,21 +50,13 @@
             @input="inputName"
           />
         </v-col>
-        <v-col cols="3">
+        <v-col cols="6">
           <v-text-field
             v-model="obj.config.roles[tab].replicas"
             :label="i18nLocal.t('tip.replicas')"
             required
             :rules="roleItemsRules[tab].replicas"
             type="number"
-          />
-        </v-col>
-        <v-col cols="3">
-          <v-text-field
-            v-model="obj.config.roles[tab].shmSize"
-            :label="i18nLocal.t('tip.shmSize')"
-            required
-            :rules="roleItemsRules[tab].shmSize"
           />
         </v-col>
       </v-row>
@@ -175,6 +167,22 @@
         </v-col>
       </v-row>
     </v-card-text>
+
+    <BaseSubTitle :title="i18nLocal.t('tip.advanced')" />
+    <v-card-text class="pa-2">
+      <v-switch v-model="state.advanced" class="float-left" hide-details :label="i18nLocal.t('tip.enabled')" />
+      <div class="kubegems__clear-float" />
+      <v-row v-if="state.advanced" class="mt-0">
+        <v-col cols="6">
+          <v-text-field
+            v-model="obj.config.roles[tab].shmSize"
+            :label="i18nLocal.t('tip.shmSize')"
+            required
+            :rules="roleItemsRules[tab].shmSize"
+          />
+        </v-col>
+      </v-row>
+    </v-card-text>
   </v-form>
 </template>
 
@@ -209,6 +217,7 @@
   const state = reactive({
     valid: false,
     overlay: false,
+    advanced: false,
   });
 
   const changeOverlayState = (_overlay): void => {

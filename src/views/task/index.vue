@@ -250,7 +250,7 @@
 
   const toTaskDetail = (item: Job): void => {
     router.push({
-      name: 'admin-pai-train-detail',
+      name: 'pai-train-detail',
       params: {
         name: item.name,
         ...routeParams.value,

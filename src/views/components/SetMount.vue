@@ -24,7 +24,7 @@
     left
     min-width="1160px"
     nudge-right="12"
-    nudge-top="20"
+    nudge-top="300"
     offset-y
     origin="top center"
     transition="scale-transition"
@@ -71,7 +71,7 @@
         <BaseSubTitle :title="i18nLocal.t('tip.data_conf')" />
         <v-data-table
           v-model="selected"
-          class="mx-2 mt-2 pa-2 rounded table"
+          class="mx-2 mt-2 pa-2 rounded table mount__table"
           dense
           disable-sort
           :footer-props="{
@@ -79,7 +79,7 @@
             'items-per-page-text': i18nLocal.t('tip.per_page'),
           }"
           :headers="headers"
-          item-key="name"
+          item-key="id"
           item-selected="id"
           :items="setItems"
           :items-per-page="10"
@@ -88,21 +88,24 @@
           show-select
         >
           <template #top>
-            <div class="mb-1">
-              <div>
-                <v-switch v-model="state.viewSelectData" hide-details>
-                  <template #label>
-                    <span class="text-body-2">{{ i18nLocal.t('tip.view_select') }}</span>
-                  </template>
-                </v-switch>
-                <div class="float-left mr-2 filter__label text-body-2">{{ i18nLocal.t('tip.kind') }}</div>
-                <v-chip-group v-model="kind" borderless color="primary">
-                  <v-chip v-for="(item, index) in kindItems" :key="index" label small>
-                    <!-- <v-icon color="primary" small>{{ item.icon }}</v-icon> -->
-                    {{ item.text }}
-                  </v-chip>
-                </v-chip-group>
-              </div>
+            <div class="mb-1 mx-1">
+              <v-text-field v-model="search" class="pt-0 my-2" hide-details prepend-inner-icon="mdi-magnify">
+                <template #append>
+                  <v-switch v-model="state.viewSelectData" class="filter__label__switch" hide-details>
+                    <template #label>
+                      <div class="text-body-2 mt-n3">{{ i18nLocal.t('tip.view_select') }}</div>
+                    </template>
+                  </v-switch>
+                </template>
+              </v-text-field>
+
+              <div class="float-left mr-2 filter__label text-body-2">{{ i18nLocal.t('tip.kind') }}</div>
+              <v-chip-group v-model="kind" borderless color="primary" mandatory>
+                <v-chip v-for="(item, index) in kindItems" :key="index" label small>
+                  <!-- <v-icon color="primary" small>{{ item.icon }}</v-icon> -->
+                  {{ item.text }}
+                </v-chip>
+              </v-chip-group>
             </div>
           </template>
           <template #item.createdAt="{ item }">
@@ -110,6 +113,30 @@
           </template>
           <template #item.type="{ item }">
             {{ i18nLocal.t(`tip.${item.type}`) }}
+          </template>
+          <template #item.description="{ item }">
+            <v-menu
+              v-if="item.description.length > 30"
+              :close-delay="200"
+              max-width="300"
+              min-width="80"
+              nudge-right="25px"
+              nudge-top="-5px"
+              open-on-hover
+              top
+            >
+              <template #activator="{ on }">
+                <div class="table__descritpion" v-on="on">
+                  {{ item.description }}
+                </div>
+              </template>
+              <v-card>
+                <v-card-text class="pa-3 text-caption"> {{ item.description }} </v-card-text>
+              </v-card>
+            </v-menu>
+            <div v-else class="table__descritpion">
+              {{ item.description }}
+            </div>
           </template>
           <template #item.targetPath="{ item }">
             <template v-if="!item.edit">
@@ -233,14 +260,15 @@
   const close = (): void => {
     state.menu = false;
     selected.value = [];
+    kind.value = 0;
     emit('overlay', false);
   };
 
-  const kind = ref(void 0);
+  const kind = ref(0);
   const kindItems = [
+    { text: i18nLocal.t('tip.dataset'), value: 'dataset' },
     { text: i18nLocal.t('tip.modelset'), value: 'modelset' },
     { text: i18nLocal.t('tip.codeset'), value: 'codeset' },
-    { text: i18nLocal.t('tip.dataset'), value: 'dataset' },
     { text: i18nLocal.t('tip.workspaceset'), value: 'workspace' },
   ];
 
@@ -251,7 +279,7 @@
     { text: i18nLocal.t('table.type'), value: 'type' },
     { text: i18nLocal.t('table.created_at'), value: 'createdAt' },
     { text: i18nLocal.t('table.creator'), value: 'creator' },
-    { text: i18nLocal.t('table.target_mount'), value: 'targetPath', width: 400 },
+    { text: i18nLocal.t('table.target_mount'), value: 'targetPath', width: 300 },
   ];
   const obj = ref<MountSet[]>([]);
 
@@ -275,6 +303,7 @@
     item.edit = true;
   };
 
+  const search = ref(void 0);
   const setItems: ComputedRef<Set[]> = computed(() => {
     let items = datasetItems.value
       .concat(modelsetItems.value)
@@ -287,6 +316,22 @@
     if (state.viewSelectData) {
       items = items.filter((item) => selected.value.some((s) => s.id === item.id));
     }
+    if (search.value) {
+      items = items.filter((item) => item.name.indexOf(search.value) > -1);
+    }
+
+    items.forEach((item) => {
+      const _selected = props.value.find((s) => `${s.kind}-${s.name}` === `${item.type}-${item.name}`);
+      if (_selected) {
+        if (
+          !selected.value.some((s) => {
+            return s.id === item.id;
+          })
+        )
+          selected.value.push(item);
+      }
+    });
+
     return items.sort((a, b) => {
       return Date.parse(b.createdAt.toString()) - Date.parse(a.createdAt.toString());
     });
@@ -302,8 +347,7 @@
       edit: false,
       id: `${type}-${d.name}`,
     };
-    if (_selected) selected.value.push(item);
-    return item;
+    return new Set(item);
   };
 
   const datasetItems = ref<Set[]>([]);
@@ -415,14 +459,28 @@
       line-height: 39px;
     }
   }
-
   .table {
     border: 2px solid var(--primary-color);
+
+    &__descritpion {
+      max-width: 250px;
+      text-overflow: ellipsis;
+      overflow: hidden;
+      white-space: pre;
+    }
   }
 </style>
 
 <style>
   .set_mount {
     height: 36.5px !important;
+  }
+
+  .filter__label__switch .v-label {
+    height: 26px !important;
+  }
+
+  .mount__table .v-data-table__wrapper {
+    max-height: 350px;
   }
 </style>

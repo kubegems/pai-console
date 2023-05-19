@@ -140,7 +140,7 @@
     { text: 'tensorflow', value: 'tensorflow', icon: 'tensorflow' },
     { text: 'onnx', value: 'onnx', icon: 'onnx' },
     { text: 'keras', value: 'keras', icon: 'keras' },
-    { text: i18nLocal.t('tab.other'), value: 'other', icon: 'mdi:widgets' },
+    { text: i18nLocal.t('tab.other'), value: 'other', icon: 'modelgeneric' },
   ];
 
   const modelsetItems = [{ text: i18nLocal.t('tip.self'), value: 'self', icon: 'mdi-archive' }];

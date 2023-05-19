@@ -63,10 +63,10 @@
                 </v-card>
               </v-menu>
               <div class="text-h6 primary--text">
-                <!-- <div class="float-left">
+                <!-- <div class="float-left mr-1">
                   <BaseLogo icon-name="kubegems" :ml="0" :mt="1" :width="22" />
                 </div> -->
-                <div class="float-left ml-1">
+                <div class="float-left">
                   {{ item.name }}
                 </div>
                 <div class="kubegems__clear-float" />
@@ -80,7 +80,7 @@
                 <v-list-item-avatar class="primary--text" size="80" tile>
                   <BaseLogo
                     default-logo="pai"
-                    :icon-name="(item.labels && item.labels[PAI_MODALSET_CATALOG_KEY]) || 'mdi:widgets'"
+                    :icon-name="(item.labels && item.labels[PAI_MODALSET_CATALOG_KEY]) || 'modelgeneric'"
                     :width="70"
                   />
                 </v-list-item-avatar>
@@ -90,20 +90,20 @@
               </v-list-item>
 
               <v-card-actions class="px-0">
-                <v-list-item-subtitle class="text-body-2 text--lighten-4 card__desc">
+                <v-list-item-subtitle class="text-body-2 text--lighten-4 card__desc card__desc__wd">
                   <v-icon color="orange" small>mdi-chart-donut</v-icon>
-                  Usage: 0
+                  Size: {{ item.status.size || 0 }}
                   <span class="mx-2" />
                 </v-list-item-subtitle>
-                <v-list-item-subtitle class="text-body-2 text--lighten-4 card__desc">
+                <v-list-item-subtitle class="text-body-2 text--lighten-4 card__desc card__desc__wd">
                   <v-icon color="orange" small>mdi-bucket</v-icon>
-                  Objects: 0
+                  Objects: {{ item.status.count || 0 }}
                   <span class="mx-2" />
                 </v-list-item-subtitle>
                 <v-spacer />
                 <v-spacer />
                 <v-list-item-subtitle class="text-body-2 text--lighten-4 card__desc text-end">
-                  <v-btn color="primary" small text @click="viewSet(item)">
+                  <v-btn class="px-1" color="primary" small text @click="viewSet(item)">
                     {{ i18nLocal.t('operate.view_c', [i18nLocal.t('resource.model')]) }}
                   </v-btn>
                 </v-list-item-subtitle>
@@ -166,11 +166,13 @@
   import { useGlobalI18n } from '@kubegems/extension/i18n';
   import { useStore } from '@kubegems/extension/store';
   import { PAI_MODALSET_CATALOG_KEY } from '@kubegems/libs/constants/label';
+  import { beautifyFloatNum, beautifyStorageUnit } from '@kubegems/libs/utils/helpers';
   import { stringifySelector } from '@kubegems/libs/utils/k8s_selector';
   import _ from 'lodash';
   import moment from 'moment';
   import { ComputedRef, computed, onMounted, reactive, ref } from 'vue';
 
+  import { Set } from '../../api/base';
   import { Modelset } from '../../api/modelset';
   import config from '../../config.json';
   import { usePreCheck } from '../../hooks/precheck';
@@ -195,7 +197,7 @@
     { text: 'tensorflow', value: 'tensorflow', tab: 'tensorflow' },
     { text: 'onnx', value: 'onnx', tab: 'onnx' },
     { text: 'keras', value: 'keras', tab: 'keras' },
-    { text: i18nLocal.t('tab.other'), value: 'other', tab: 'mdi:widgets' },
+    { text: i18nLocal.t('tab.other'), value: 'other', tab: 'modelgeneric' },
   ];
 
   let pagination: Pagination<Modelset> = reactive<Pagination<Modelset>>({
@@ -229,6 +231,18 @@
     } else {
       pagination = Object.assign(pagination, convertResponse2Pagination(data));
     }
+
+    const metrics = await new Set().getSetBucketMetrics(
+      pagination.items.map((p) => {
+        return p.status.bucket;
+      }),
+      { noprocessing: true },
+    );
+    pagination.items.forEach((p) => {
+      p.status.size = beautifyStorageUnit(parseFloat(metrics.size[p.status.bucket] || '0'));
+      p.status.count = beautifyFloatNum(parseInt(metrics.count[p.status.bucket] || '0'), 0);
+    });
+    pagination.items = pagination.items.slice();
   };
 
   onMounted(() => {
@@ -329,6 +343,10 @@
 
     &__desc {
       line-height: 24px;
+
+      &__wd {
+        min-width: 140px;
+      }
     }
 
     &__content {

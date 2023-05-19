@@ -36,7 +36,7 @@
             label="pod"
             :metrics="cpu"
             :title="i18nLocal.t('tip.pod_cpu')"
-            type=""
+            type="cpu"
           />
         </v-col>
         <v-col cols="6">
@@ -45,7 +45,7 @@
             label="pod"
             :metrics="memory"
             :title="i18nLocal.t('tip.pod_memory')"
-            type=""
+            unit="B"
           />
         </v-col>
         <v-col cols="6">
@@ -54,7 +54,7 @@
             label="pod"
             :metrics="gpu"
             :title="i18nLocal.t('tip.pod_gpu')"
-            type=""
+            type="%"
           />
         </v-col>
         <v-col cols="6">
@@ -63,7 +63,7 @@
             label="pod"
             :metrics="gpuMemory"
             :title="i18nLocal.t('tip.pod_gpu_memory')"
-            type=""
+            type="memory"
           />
         </v-col>
         <v-col cols="6">
@@ -72,7 +72,7 @@
             label="pod"
             :metrics="networkin"
             :title="i18nLocal.t('tip.traffic_in')"
-            type=""
+            type="network"
           />
         </v-col>
         <v-col cols="6">
@@ -81,7 +81,7 @@
             label="pod"
             :metrics="networkout"
             :title="i18nLocal.t('tip.traffic_out')"
-            type=""
+            type="network"
           />
         </v-col>
       </v-row>
@@ -92,7 +92,6 @@
 <script lang="ts" setup>
   import { Pod } from '@kubegems/api/typed/pod';
   import { Matrix } from '@kubegems/api/typed/prometheus';
-  import { useCluster } from '@kubegems/extension/resource';
   import { useStore } from '@kubegems/extension/store';
   import {
     N_GPU_MEMORY_USAGE_PROMQL,
@@ -185,7 +184,10 @@
         })
         .join('|'),
     );
-    const data = await new Matrix().getMatrix(useCluster(), Object.assign(params, { query: query }));
+    const data = await new Matrix().getMatrix(
+      store.getters.Region().ClusterName,
+      Object.assign(params, { query: query }),
+    );
     if (data) cpu.value = data;
   };
 
@@ -206,7 +208,10 @@
         })
         .join('|'),
     );
-    const data = await new Matrix().getMatrix(useCluster(), Object.assign(params, { query: query }));
+    const data = await new Matrix().getMatrix(
+      store.getters.Region().ClusterName,
+      Object.assign(params, { query: query }),
+    );
     if (data) memory.value = data;
   };
 
@@ -227,7 +232,10 @@
         })
         .join('|'),
     );
-    const data = await new Matrix().getMatrix(useCluster(), Object.assign(params, { query: query }));
+    const data = await new Matrix().getMatrix(
+      store.getters.Region().ClusterName,
+      Object.assign(params, { query: query }),
+    );
     if (data) networkin.value = data;
   };
 
@@ -248,7 +256,10 @@
         })
         .join('|'),
     );
-    const data = await new Matrix().getMatrix(useCluster(), Object.assign(params, { query: query }));
+    const data = await new Matrix().getMatrix(
+      store.getters.Region().ClusterName,
+      Object.assign(params, { query: query }),
+    );
     if (data) networkout.value = data;
   };
 
@@ -269,7 +280,10 @@
         })
         .join('|'),
     );
-    const data = await new Matrix().getMatrix(useCluster(), Object.assign(params, { query: query }));
+    const data = await new Matrix().getMatrix(
+      store.getters.Region().ClusterName,
+      Object.assign(params, { query: query }),
+    );
     if (data) gpu.value = data;
   };
 
@@ -290,7 +304,10 @@
         })
         .join('|'),
     );
-    const data = await new Matrix().getMatrix(useCluster(), Object.assign(params, { query: query }));
+    const data = await new Matrix().getMatrix(
+      store.getters.Region().ClusterName,
+      Object.assign(params, { query: query }),
+    );
     if (data) gpuMemory.value = data;
   };
 

@@ -1,3 +1,9 @@
+import { Vector } from '@kubegems/api/typed/prometheus';
+import { useStore } from '@kubegems/extension/store';
+import { JUICEFS_TOTAL_BYTES_PROMQL, JUICEFS_TOTAL_FILES_PROMQL } from '@kubegems/libs/constants/prometheus';
+
+const store = useStore();
+
 export class HuggingfaceSet {
   constructor(huggingface?: { [key: string]: any }) {
     Object.assign(this, huggingface);
@@ -50,11 +56,11 @@ export class SetStatus {
     Object.assign(this, status);
   }
 
-  Status?: string;
   bucket: string;
   host: string;
   password: string;
   username: string;
+  [others: string]: any;
 }
 
 export class Set extends Base {
@@ -71,4 +77,27 @@ export class Set extends Base {
   labels: { [key: string]: string } = {};
 
   [others: string]: any;
+
+  public async getSetBucketMetrics(
+    bucketItems: string[],
+    KubeRequest = {},
+  ): Promise<{ count: { [key: string]: string }; size: { [key: string]: string } }> {
+    const sizeVectorItems = await new Vector().getVector(store.getters.Region().ClusterName, {
+      query: JUICEFS_TOTAL_BYTES_PROMQL.replaceAll('$1', bucketItems.join('|')),
+      ...KubeRequest,
+    });
+    const sizeVectorMap = {};
+    sizeVectorItems.forEach((v) => {
+      sizeVectorMap[v.metric.bucket] = v.value[1];
+    });
+    const countVectorItems: Vector[] = await new Vector().getVector(store.getters.Region().ClusterName, {
+      query: JUICEFS_TOTAL_FILES_PROMQL.replaceAll('$1', bucketItems.join('|')),
+      ...KubeRequest,
+    });
+    const countVectorMap = {};
+    countVectorItems.forEach((v) => {
+      countVectorMap[v.metric.bucket] = v.value[1];
+    });
+    return { count: countVectorMap, size: sizeVectorMap };
+  }
 }

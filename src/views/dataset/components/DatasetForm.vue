@@ -139,7 +139,7 @@
     { text: i18nLocal.t('tab.img'), value: 'image', icon: 'image' },
     { text: i18nLocal.t('tab.audio'), value: 'audio', icon: 'audio' },
     { text: i18nLocal.t('tab.video'), value: 'video', icon: 'video' },
-    { text: i18nLocal.t('tab.common'), value: 'generic', icon: 'mdi:widgets' },
+    { text: i18nLocal.t('tab.common'), value: 'generic', icon: 'mdi:database' },
   ];
 
   const datasetItems = [

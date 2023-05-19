@@ -30,18 +30,19 @@
             </v-list-item-title>
             <v-list-item-subtitle class="mt-1">
               <div>
-                {{ i18nLocal.t('tip.browser') }}: http://{{ set.status.host }}
+                {{ i18nLocal.t('tip.address') }}: http://{{ set.status.host }}
                 <v-btn color="primary" icon small @click="openNewTab">
                   <v-icon small> mdi-open-in-new </v-icon>
                 </v-btn>
               </div>
               <div>
-                {{ i18nLocal.t('tip.client') }}: http://s3-{{ set.status.host }}
-                <v-btn color="primary" small text @click="copyed('s3')"> 复制配置 </v-btn>
+                <v-btn class="px-0 mr-4" color="primary" small text @click="copyed('s3')">
+                  {{ i18nLocal.t('tip.copy_config') }}
+                </v-btn>
                 <input id="s3" type="hidden" :value="mcCommand" />
-              </div>
-              <div>
-                <v-btn class="px-0" color="primary" small text @click="toMinioDownloadPage"> 下载 Minio Client </v-btn>
+                <v-btn class="px-0" color="primary" small text @click="toMinioDownloadPage">
+                  {{ i18nLocal.t('tip.download_minio') }}
+                </v-btn>
               </div>
             </v-list-item-subtitle>
           </v-list-item-content>
@@ -49,7 +50,12 @@
         <v-divider class="my-3 mx-3" />
         <v-list-item two-line>
           <v-list-item-content class="py-2">
-            <v-list-item-title>{{ i18nLocal.t('tip.cret') }}</v-list-item-title>
+            <v-list-item-title>
+              {{ i18nLocal.t('tip.cret') }}
+              <v-btn color="primary" icon small @click="state.showPwd = !state.showPwd">
+                <v-icon small>{{ state.showPwd ? 'mdi-eye-off' : 'mdi-eye' }}</v-icon>
+              </v-btn>
+            </v-list-item-title>
             <v-list-item-subtitle class="mt-1">
               <div>
                 {{ i18nLocal.t('tip.username') }}: {{ set.status.username }}
@@ -59,7 +65,7 @@
                 <input id="username" type="hidden" :value="set.status.username" />
               </div>
               <div>
-                {{ i18nLocal.t('tip.password') }}: {{ '****************' }}
+                {{ i18nLocal.t('tip.password') }}: {{ state.showPwd ? set.status.password : '****************' }}
                 <v-btn color="primary" icon small @click="copyed('password')">
                   <v-icon small> mdi-content-copy </v-icon>
                 </v-btn>
@@ -85,6 +91,7 @@
 
   const state = reactive({
     dialog: false,
+    showPwd: false,
   });
 
   const reset = () => {
@@ -103,7 +110,7 @@
   };
 
   const mcCommand: ComputedRef<string> = computed(() => {
-    return `mc alias set ss http://s3-${set.value.status.host} ${set.value.status.username} ${set.value.status.password} --api "s3v4" --path "auto"`;
+    return `mc alias set ${set.value.name} http://s3-${set.value.status.host} ${set.value.status.username} ${set.value.status.password} --api "s3v4" --path "auto"`;
   });
 
   const openNewTab = () => {

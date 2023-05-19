@@ -29,8 +29,10 @@
     "value": "值",
     "view_select": "仅看已选择数据",
     "client": "客户端",
-    "browser": "浏览器",
-    "cret": "凭证"
+    "address": "地址",
+    "cret": "凭证",
+    "copy_config": "复制配置",
+    "download_minio": "下载 Minio Client"
   },
   "table": {
     "instance_spec": "实例规格",

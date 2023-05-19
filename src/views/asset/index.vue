@@ -60,6 +60,7 @@
             disable-sort
             :headers="headers"
             hide-default-footer
+            item-key="name"
             :items="pagination.items"
             :items-per-page="pagination.size"
             :no-data-text="i18n.t('data.no_data')"

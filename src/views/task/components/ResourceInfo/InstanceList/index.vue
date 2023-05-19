@@ -35,6 +35,10 @@
           <tr v-for="(item, index) in podItems" :key="index">
             <td>
               {{ item.metadata.name }}
+
+              <v-btn color="primary" icon small @click="openContainerLog(item)">
+                <v-icon color="primary" small>mdi-file-document</v-icon>
+              </v-btn>
               <v-btn color="primary" icon small @click="openTerminal(item)">
                 <v-icon color="primary" small>mdi-console</v-icon>
               </v-btn>
@@ -84,13 +88,15 @@
     </v-simple-table>
 
     <RemoteShell ref="shell" @openWebShell="openWebShell" />
-    <Terminal ref="terminal" />
+    <Terminal ref="terminal" :config="config" />
+    <ContainerLog ref="containerLog" :config="config" />
   </div>
 </template>
 
 <script lang="ts" setup>
   import { usePodStatus } from '@kubegems/api/hooks/pod';
   import { Pod } from '@kubegems/api/typed/pod';
+  import ContainerLog from '@kubegems/components/logicComponents/ContainerLog.vue';
   import EventTip from '@kubegems/components/logicComponents/EventTip.vue';
   import Terminal from '@kubegems/components/logicComponents/Terminal/index.vue';
   import { POD_STATUS_COLOR } from '@kubegems/libs/constants/resource';
@@ -157,5 +163,23 @@
     };
     terminal.value.init(container, item, 'shell', false, true);
     terminal.value.open();
+  };
+
+  const containerLog = ref(null);
+  const openContainerLog = (pod: Pod) => {
+    const container = pod.spec.containers?.length > 0 ? pod.spec.containers[0].name : '';
+    const item = {
+      namespace: pod.metadata.namespace,
+      name: pod.metadata.name,
+      containers: pod.status.containerStatuses.concat(
+        pod.spec.initContainers
+          ? pod.spec.initContainers.map((i) => {
+              return { ...i, showName: `${i.name} (init)` } as any;
+            })
+          : [],
+      ),
+    };
+    containerLog.value.init(container, item, false, true);
+    containerLog.value.open();
   };
 </script>

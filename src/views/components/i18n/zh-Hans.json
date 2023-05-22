@@ -32,7 +32,11 @@
     "address": "地址",
     "cret": "凭证",
     "copy_config": "复制配置",
-    "download_minio": "下载 Minio Client"
+    "download_minio": "下载 Minio Client",
+    "example": "示例",
+    "unknown": "未知集",
+    "output": "输出",
+    "from_env_file": "从envfile导入"
   },
   "table": {
     "instance_spec": "实例规格",

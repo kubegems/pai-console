@@ -93,17 +93,8 @@
             single-line
           />
         </template>
-        <template #item.creatAt="{ item, index }">
-          <RealDatetimeTip
-            :datetime="item.createdAt"
-            :top="pagination.size - index <= 5 || (pagination.items.length <= 5 && index >= 1)"
-          >
-            <template #trigger>
-              <span>
-                {{ item.createdAt ? moment(item.createdAt, 'YYYY-MM-DDTHH:mm:ssZ').fromNow() : '' }}
-              </span>
-            </template>
-          </RealDatetimeTip>
+        <template #item.creatAt="{ item }">
+          {{ moment(item.createdAt, 'YYYY-MM-DDTHH:mm:ssZ').format('lll') }}
         </template>
         <template #item.action="{ item, index }">
           <v-flex :id="`r-task${index}`" />
@@ -115,6 +106,11 @@
             </template>
             <v-card>
               <v-card-text class="pa-2">
+                <v-flex v-if="item.status.state.phase === 'Paused'">
+                  <v-btn color="primary" small text @click="updateTask(item)">
+                    {{ i18n.t('operate.edit') }}
+                  </v-btn>
+                </v-flex>
                 <v-flex v-if="item.status.state.phase === 'Paused'">
                   <v-btn color="primary" small text @click="startTask(item)">
                     {{ i18nLocal.t('operate.start') }}
@@ -158,7 +154,6 @@
 
 <script lang="ts" setup>
   import { convertResponse2Pagination } from '@kubegems/api/utils';
-  import RealDatetimeTip from '@kubegems/components/logicComponents/RealDatetimeTip.vue';
   import { useGlobalI18n } from '@kubegems/extension/i18n';
   import { useParams, useQuery, useRouter } from '@kubegems/extension/router';
   import { useStore } from '@kubegems/extension/store';
@@ -308,6 +303,11 @@
 
   const task = ref(null);
   const addTask = (): void => {
+    task.value.open();
+  };
+
+  const updateTask = (item: Job): void => {
+    task.value.init(item);
     task.value.open();
   };
 

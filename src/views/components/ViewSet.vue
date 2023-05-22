@@ -47,7 +47,19 @@
             </v-list-item-subtitle>
           </v-list-item-content>
         </v-list-item>
-        <v-divider class="my-3 mx-3" />
+        <div class="mx-4 text-body-2">
+          <div :style="{ color: 'rgba(0, 0, 0, 0.6)' }">{{ i18nLocal.t('tip.example') }}：</div>
+          <div class="pa-2 grey lighten-3 mt-1" :style="{ borderRadius: '3px' }">
+            <span class="green--text darken-1 mr-2">$</span>
+            <span class="green--text darken-1 mr-1">mc</span>
+            {{ cmdExample }}
+            <v-btn class="float-right mt-n1" color="primary" icon small @click="copyed('ls')">
+              <v-icon small> mdi-content-copy </v-icon>
+            </v-btn>
+            <input id="ls" type="hidden" :value="`mc ${cmdExample}`" />
+          </div>
+        </div>
+        <v-divider class="my-3 mx-4" />
         <v-list-item two-line>
           <v-list-item-content class="py-2">
             <v-list-item-title>
@@ -108,6 +120,10 @@
     set.value = item;
     title.value = _title;
   };
+
+  const cmdExample: ComputedRef<string> = computed(() => {
+    return `ls ${set.value.name}/${set.value.status.bucket}`;
+  });
 
   const mcCommand: ComputedRef<string> = computed(() => {
     return `mc alias set ${set.value.name} http://s3-${set.value.status.host} ${set.value.status.username} ${set.value.status.password} --api "s3v4" --path "auto"`;

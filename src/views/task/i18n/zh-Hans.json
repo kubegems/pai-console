@@ -78,13 +78,11 @@
     "replicas": "副本数量",
 
     "monitor_report": "监控报表",
-    "one_week": "一周",
-    "two_weeks": "两周",
-    "one_month": "一月",
-    "two_months": "两月",
-    "three_months": "三月",
-    "half_year": "半年",
-    "one_year": "一年",
+    "one_week": "1周",
+    "six_hours": "6小时",
+    "half_day": "12小时",
+    "one_day": "1天",
+    "two_days": "2天",
     "custom_time": "自定义运行时长",
     "expired_time": "运行截止时间",
     "instance_conf": "实例配置",
@@ -110,7 +108,8 @@
     "shmSize": "共享内存",
     "storage_rule": "格式错误(示例:1Ki,1Mi,1Gi,1Ti)",
     "advanced": "高级配置",
-    "enabled": "启用"
+    "enabled": "启用",
+    "no_edit": "该任务处于不可编辑状态"
   },
   "tab": {
     "task_info": "任务信息",

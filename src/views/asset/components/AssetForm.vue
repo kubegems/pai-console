@@ -262,7 +262,9 @@
         new SkuResource({ name: 'memory', resourceName: 'memory', resourceQuantity: cpuSpec.menory }),
       ];
       if (state.needGpu) {
-        obj.value.resources.concat([new SkuResource({ ...gpuObj.value, resourceQuantity: gpuCore.value })]);
+        obj.value.resources = obj.value.resources.concat([
+          new SkuResource({ ...gpuObj.value, resourceQuantity: gpuCore.value }),
+        ]);
       }
       if (state.edit) {
         await new Instance(obj.value).updateInstance();

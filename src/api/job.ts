@@ -26,6 +26,9 @@ export class Config {
   }
 
   roles: Role[] = [new Role()];
+  paused?: boolean;
+  priority?: string;
+  queue?: string;
 }
 
 export class MountSet {
@@ -77,8 +80,6 @@ export class Job extends Base implements Operator {
   }
 
   config: Config = new Config();
-  priority: string;
-  queue: string;
   region: string;
   tenant: string;
   type: string;
@@ -87,6 +88,7 @@ export class Job extends Base implements Operator {
       lastTransitionTime?: Date;
       phase: string;
     };
+    message: string;
   };
   [others: string]: any;
 
@@ -116,7 +118,7 @@ export class Job extends Base implements Operator {
   }
 
   public async updateJob(): Promise<Job> {
-    const data: { [key: string]: any } = await axios.post(
+    const data: { [key: string]: any } = await axios.put(
       `pai/tenants/${this.tenant}/regions/${this.region}/jobs/${this.name}`,
       this,
     );

@@ -46,7 +46,7 @@
                   <div class="text-body-2">
                     CPU:
                     {{ getSkuInfo(instanceMap[item.name], 'cpu').name }}
-                    {{ getSkuInfo(instanceMap[item.name], 'cpu').resourceQuantity }} {{ i18nLocal.t('tip.core') }}
+                    {{ getSkuInfo(instanceMap[item.name], 'cpu').resourceQuantity }} vCPU
                   </div>
                 </v-col>
                 <v-col cols="4">
@@ -151,13 +151,11 @@
   });
 
   const tickLabels = [
+    i18nLocal.t('tip.six_hours'),
+    i18nLocal.t('tip.half_day'),
+    i18nLocal.t('tip.one_day'),
+    i18nLocal.t('tip.two_days'),
     i18nLocal.t('tip.one_week'),
-    i18nLocal.t('tip.two_weeks'),
-    i18nLocal.t('tip.one_month'),
-    i18nLocal.t('tip.two_months'),
-    i18nLocal.t('tip.three_months'),
-    i18nLocal.t('tip.half_year'),
-    i18nLocal.t('tip.one_year'),
   ];
   const customTime = ref(false);
 

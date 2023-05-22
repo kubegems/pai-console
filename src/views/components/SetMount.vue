@@ -24,7 +24,7 @@
     left
     min-width="1160px"
     nudge-right="12"
-    nudge-top="300"
+    nudge-top="400"
     offset-y
     origin="top center"
     transition="scale-transition"
@@ -47,7 +47,9 @@
                   </v-list-item-content>
                 </v-list-item>
                 <v-flex class="volume__watermark-bg" />
-                <v-flex class="volume__watermark font-weight-medium"> {{ i18nLocal.t(`tip.${item.kind}`) }} </v-flex>
+                <v-flex class="volume__watermark font-weight-medium">
+                  {{ i18nLocal.t(`tip.${item.kind}`) }}
+                </v-flex>
               </v-card>
             </v-hover>
           </v-col>
@@ -219,7 +221,7 @@
     modelset: 'mdi-package-variant',
     codeset: 'mdi-code-json',
     dataset: 'mdi-database',
-    workspaceset: 'mdi-home',
+    workspace: 'mdi-home',
   };
 
   const emit = defineEmits(['input', 'change', 'overlay']);
@@ -347,6 +349,7 @@
       edit: false,
       id: `${type}-${d.name}`,
     };
+    if (_selected) selected.value.push(item);
     return new Set(item);
   };
 

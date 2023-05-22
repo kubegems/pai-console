@@ -21,7 +21,13 @@
     <v-card-text class="pa-2">
       <v-row>
         <v-col cols="6">
-          <v-text-field v-model="obj.name" :label="i18nLocal.t('tip.name')" required :rules="objRules.name" />
+          <v-text-field
+            v-model="obj.name"
+            :label="i18nLocal.t('tip.name')"
+            :readonly="edit"
+            required
+            :rules="objRules.name"
+          />
         </v-col>
       </v-row>
       <v-row>
@@ -41,7 +47,7 @@
       <v-row>
         <v-col cols="6">
           <v-autocomplete
-            v-model="obj.queue"
+            v-model="obj.config.queue"
             color="primary"
             hide-selected
             :items="queueItems"
@@ -58,7 +64,7 @@
         </v-col>
         <v-col cols="6">
           <v-autocomplete
-            v-model="obj.priority"
+            v-model="obj.config.priority"
             color="primary"
             hide-selected
             :items="priorityItems"
@@ -82,7 +88,7 @@
   import { useGlobalI18n } from '@kubegems/extension/i18n';
   import { required } from '@kubegems/extension/ruler';
   import { useStore } from '@kubegems/extension/store';
-  import { onMounted, reactive, ref } from 'vue';
+  import { onMounted, reactive, ref, watch } from 'vue';
 
   import { Job } from '../../../../api/job';
   import { Priority } from '../../../../api/priority';
@@ -96,10 +102,20 @@
   const props = withDefaults(
     defineProps<{
       job?: Job;
+      edit?: boolean;
     }>(),
     {
       job: void 0,
+      edit: false,
     },
+  );
+
+  watch(
+    () => props.job,
+    (newValue) => {
+      if (props.edit && newValue.name) obj.value = newValue;
+    },
+    { deep: true },
   );
 
   const state = reactive({

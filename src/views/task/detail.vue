@@ -30,6 +30,11 @@
             <v-card>
               <v-card-text class="pa-2">
                 <v-flex v-if="job.status ? job.status.state.phase === 'Paused' : ''">
+                  <v-btn color="primary" small text @click="updateTask">
+                    {{ i18n.t('operate.edit') }}
+                  </v-btn>
+                </v-flex>
+                <v-flex v-if="job.status ? job.status.state.phase === 'Paused' : ''">
                   <v-btn color="primary" small text @click="startTask">
                     {{ i18nLocal.t('operate.start') }}
                   </v-btn>
@@ -68,6 +73,8 @@
         <component :is="tabItems[tab].value" class="mt-3" :job="job" />
       </v-col>
     </v-row>
+
+    <TaskFrom ref="task" @refresh="getJobDetail" />
   </v-container>
 </template>
 
@@ -80,6 +87,7 @@
   import { Job } from '../../api/job';
   import BasicInfo from './components/BasicInfo.vue';
   import ResourceInfo from './components/ResourceInfo/index.vue';
+  import TaskFrom from './components/TaskForm/index.vue';
   import TaskMonitor from './components/TaskMonitor.vue';
   import { useI18n } from './i18n';
 
@@ -107,6 +115,12 @@
   onMounted(() => {
     getJobDetail();
   });
+
+  const task = ref(null);
+  const updateTask = (): void => {
+    task.value.init(job.value);
+    task.value.open();
+  };
 
   const stopTask = (): void => {
     store.commit('SET_CONFIRM', {

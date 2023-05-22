@@ -24,7 +24,7 @@
     @reset="reset"
   >
     <template #content>
-      <component :is="components[state.step]" ref="form" :job="obj" />
+      <component :is="components[state.step]" ref="form" :edit="state.edit" :job="obj" />
     </template>
     <template #action>
       <v-btn
@@ -79,6 +79,7 @@
     step: 0,
     totalStep: 3,
     edit: false,
+    otherVolumeMount: {},
   });
 
   let components = ref([BaseInfo, InstanceConf, Confirm]);
@@ -90,7 +91,27 @@
   };
   const init = async (item: Job): Promise<void> => {
     state.edit = true;
-    obj.value = await new Job(item).getJob();
+    const data = await new Job(item).getJob();
+    if (data.status.state.phase === 'Paused') {
+      data.config.roles.forEach((d, index) => {
+        if (!d.env) d.env = [];
+        if (!d.command) d.command = [];
+        state.otherVolumeMount[index] = d.volumeMountSets.filter(
+          (v) => ['modelset', 'codeset', 'dataset', 'workspace'].indexOf(v.kind) === -1,
+        );
+        d.volumeMountSets = d.volumeMountSets.filter(
+          (v) => ['modelset', 'codeset', 'dataset', 'workspace'].indexOf(v.kind) > -1,
+        );
+      });
+      obj.value = data;
+    } else {
+      store.commit('SET_SNACKBAR', {
+        text: i18nLocal.t('tip.no_edit'),
+        color: 'warning',
+      });
+      state.dialog = false;
+      return;
+    }
   };
   defineExpose({
     open,
@@ -103,6 +124,9 @@
     if (form.value.validate()) {
       obj.value.tenant = store.getters.Tenant().TenantName;
       if (state.edit) {
+        obj.value.config.roles.forEach((r, index) => [
+          (r.volumeMountSets = r.volumeMountSets.concat(state.otherVolumeMount[index])),
+        ]);
         await new Job(obj.value).updateJob();
       } else {
         await new Job(obj.value).addJob();
@@ -126,6 +150,7 @@
     state.dialog = false;
     state.step = 0;
     state.edit = false;
+    state.otherVolumeMount = {};
     form.value.reset();
     obj.value = new Job();
   };

@@ -152,7 +152,7 @@
 
     <BaseSubTitle :title="i18nLocal.t('tip.env')" />
     <v-card-text class="pa-2">
-      <v-row>
+      <v-row class="mt-0">
         <v-col cols="12">
           <Env v-model="obj.config.roles[tab].env" @overlay="changeOverlayState" />
         </v-col>
@@ -208,10 +208,22 @@
   const props = withDefaults(
     defineProps<{
       job?: Job;
+      edit?: boolean;
     }>(),
     {
       job: void 0,
+      edit: false,
     },
+  );
+
+  watch(
+    () => props.job,
+    (newValue) => {
+      if (props.edit && newValue.name) {
+        obj.value = newValue;
+      }
+    },
+    { deep: true },
   );
 
   const state = reactive({

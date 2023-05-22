@@ -91,7 +91,7 @@
       value: string[];
     }>(),
     {
-      value: void 0,
+      value: () => [],
     },
   );
 
@@ -122,6 +122,7 @@
     if (command.value.length > 0) {
       emit('input', command.value);
       emit('change', command.value);
+      close();
     }
   };
 

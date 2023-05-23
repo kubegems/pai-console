@@ -101,6 +101,14 @@
                 :rules="objRules.description"
               />
             </v-col>
+            <v-col cols="12">
+              <v-text-field
+                v-model.trim="targetPath"
+                :label="i18nLocal.t('tip.model_mount')"
+                required
+                :rules="objRules.targetPath"
+              />
+            </v-col>
           </v-row>
         </v-card-text>
       </v-form>
@@ -117,7 +125,7 @@
   import { useGlobalI18n } from '@kubegems/extension/i18n';
   import { required } from '@kubegems/extension/ruler';
   import { useStore } from '@kubegems/extension/store';
-  import { PAI_MODALSET_CATALOG_KEY } from '@kubegems/libs/constants/label';
+  import { PAI_MODALSET_CATALOG_KEY, PAI_SET_MOUNT_PATH_KEY } from '@kubegems/libs/constants/label';
   import { reactive, ref } from 'vue';
 
   import { Modelset } from '../../../api/modelset';
@@ -145,12 +153,15 @@
 
   const modelsetItems = [{ text: i18nLocal.t('tip.self'), value: 'self', icon: 'mdi-archive' }];
 
+  const targetPath = ref('/mnt/model');
+
   // const capacity = ref<number>(void 0);
   const obj = ref<Modelset>(new Modelset());
   const objRules = {
     name: [required, (v) => (v && v.length > 3) || i18nLocal.t('ruler.lt_length', [3])],
     description: [],
     modelType: [],
+    targetPath: [required, (v) => new RegExp('^/').test(v) || i18nLocal.t('ruler.abs_path')],
   };
 
   const reset = (): void => {
@@ -167,6 +178,7 @@
     state.edit = true;
     obj.value = await new Modelset(item).getModelset();
     // capacity.value = parseFloat(obj.value.config.capacity.replace('Gi', ''));
+    targetPath.value = obj.value.annotations?.[PAI_SET_MOUNT_PATH_KEY];
     modelType.value = obj.value.labels?.[PAI_MODALSET_CATALOG_KEY];
   };
   defineExpose({
@@ -182,6 +194,9 @@
       obj.value.region = store.getters.Region().RegionName;
       // obj.value.config.capacity = `${capacity.value}Gi`;
       obj.value.labels = Object.assign(obj.value.labels, { [PAI_MODALSET_CATALOG_KEY]: modelType.value });
+      obj.value.annotations = Object.assign(obj.value.annotations, {
+        [PAI_SET_MOUNT_PATH_KEY]: targetPath.value,
+      });
       if (state.edit) {
         await new Modelset(obj.value).updateModelset();
       } else {

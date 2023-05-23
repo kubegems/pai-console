@@ -126,7 +126,7 @@
   });
 
   const mcCommand: ComputedRef<string> = computed(() => {
-    return `mc alias set ${set.value.name} http://s3-${set.value.status.host} ${set.value.status.username} ${set.value.status.password} --api "s3v4" --path "auto"`;
+    return `mc alias set ${set.value.name} http://${set.value.status.host} ${set.value.status.username} ${set.value.status.password} --api "s3v4" --path "auto"`;
   });
 
   const openNewTab = () => {

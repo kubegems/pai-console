@@ -75,6 +75,7 @@ export class Set extends Base {
   region: string;
   tenant: string;
   labels: { [key: string]: string } = {};
+  annotations: { [key: string]: string } = {};
 
   [others: string]: any;
 

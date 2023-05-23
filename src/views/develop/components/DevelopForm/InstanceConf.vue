@@ -17,29 +17,9 @@
 -->
 <template>
   <v-form ref="form" v-model="state.valid" lazy-validation @submit.prevent>
-    <BaseSubTitle :title="i18nLocal.t('tip.conf')" />
-    <v-card-text class="pa-2">
-      <v-row>
-        <v-col cols="6">
-          <v-autocomplete
-            color="primary"
-            hide-selected
-            :label="i18nLocal.t('tip.region')"
-            :no-data-text="i18n.t('data.no_data')"
-          >
-            <template #selection="{ item }">
-              <v-chip color="primary" small>
-                {{ item.text }}
-              </v-chip>
-            </template>
-          </v-autocomplete>
-        </v-col>
-      </v-row>
-    </v-card-text>
-
     <BaseSubTitle :title="i18nLocal.t('tip.spec')" />
     <v-card-text class="pa-2">
-      <SpecTable />
+      <!-- <SpecTable /> -->
     </v-card-text>
   </v-form>
 </template>

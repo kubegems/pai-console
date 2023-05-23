@@ -21,7 +21,10 @@
     "age": "Age",
     "image": "镜像",
     "creat_at": "创建时间",
-    "restart": "重启次数"
+    "restart": "重启次数",
+    "volume_name": "卷名称",
+    "volume_kind": "卷类型",
+    "target_path": "挂载路径"
   },
   "resource": {
     "task": "训练任务",
@@ -68,6 +71,7 @@
     "dataset": "数据集",
     "codeset": "代码集",
     "model": "模型集",
+    "modelset": "模型集",
     "mount": "挂载路径",
     "image": "镜像",
     "now_select": "当前选择",
@@ -109,7 +113,9 @@
     "storage_rule": "格式错误(示例:1Ki,1Mi,1Gi,1Ti)",
     "advanced": "高级配置",
     "enabled": "启用",
-    "no_edit": "该任务处于不可编辑状态"
+    "no_edit": "该任务处于不可编辑状态",
+    "volume": "卷",
+    "output": "输出"
   },
   "tab": {
     "task_info": "任务信息",

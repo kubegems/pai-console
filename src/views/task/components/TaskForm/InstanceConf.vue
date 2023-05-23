@@ -93,7 +93,7 @@
         </v-col>
       </v-row>
       <v-row>
-        <v-col cols="4">
+        <!-- <v-col cols="4">
           <v-autocomplete
             v-model="framework"
             color="primary"
@@ -122,8 +122,8 @@
               </v-chip>
             </template>
           </v-autocomplete>
-        </v-col>
-        <v-col cols="8">
+        </v-col> -->
+        <v-col cols="12">
           <v-autocomplete
             v-model="obj.config.roles[tab].image"
             color="primary"
@@ -340,37 +340,44 @@
     roleItemsRules.value.splice(index, 1);
   };
 
-  const framework = ref('');
-  const frameworkItems = [
-    { text: 'pytorch', value: 'pytorch', icon: 'pytorch' },
-    { text: 'tensorflow', value: 'tensorflow', icon: 'tensorflow' },
-    { text: 'caffe', value: 'caffe', icon: 'caffe' },
-    { text: 'keras', value: 'keras', icon: 'keras' },
-    { text: i18nLocal.t('tip.common'), value: 'generic', icon: 'mdi:widgets' },
-  ];
-  const frameworkChanged = (): void => {
-    imageItems.value = imageItemsCopy.value.filter((d) => {
-      return d.image.framework === framework.value;
-    });
-  };
+  // const framework = ref('');
+  // const frameworkItems = [
+  //   { text: 'pytorch', value: 'pytorch', icon: 'pytorch' },
+  //   { text: 'tensorflow', value: 'tensorflow', icon: 'tensorflow' },
+  //   { text: 'caffe', value: 'caffe', icon: 'caffe' },
+  //   { text: 'keras', value: 'keras', icon: 'keras' },
+  //   { text: i18nLocal.t('tip.common'), value: 'generic', icon: 'mdi:widgets' },
+  // ];
+  // const frameworkChanged = (): void => {
+  //   imageItems.value = imageItemsCopy.value.filter((d) => {
+  //     return d.image.framework === framework.value;
+  //   });
+  // };
   const imageItems = ref([]);
-  const imageItemsCopy = ref([]);
+  // const imageItemsCopy = ref([]);
   const getImageItems = async (): Promise<void> => {
     const data = await new Image({
       tenant: store.getters.Tenant().TenantName,
     }).getImageList({ page: 1, size: 1000 });
-    imageItemsCopy.value = data.map((d) => {
+    imageItems.value = data.map((d) => {
       return { text: d.image, value: d.image, image: d };
     });
 
     if (obj.value.config.roles[tab.value].image) {
-      const image = imageItemsCopy.value.find((d) => {
+      const image = imageItems.value.find((d) => {
         return d.value === obj.value.config.roles[tab.value].image;
       });
-      if (image) {
-        framework.value = image.image.framework;
-        frameworkChanged();
+      if (!image) {
+        imageItems.value.push({
+          text: obj.value.config.roles[tab.value].image,
+          value: obj.value.config.roles[tab.value].image,
+          image: { framework: 'generic' },
+        });
       }
+      // if (image) {
+      //   framework.value = image.image.framework;
+      //   frameworkChanged();
+      // }
     }
   };
   const imageInputText = ref('');
@@ -378,14 +385,14 @@
     const image = imageInputText.value.trim();
     if (image) {
       obj.value.config.roles[tab.value].image = image;
-      imageItemsCopy.value.push({
+      imageItems.value.push({
         text: image,
         value: image,
-        image: {
-          framework: framework.value,
-        },
+        // image: {
+        //   framework: framework.value,
+        // },
       });
-      frameworkChanged();
+      // frameworkChanged();
     }
   };
 

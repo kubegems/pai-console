@@ -177,7 +177,7 @@
   const headers = [
     { text: i18nLocal.t('table.name'), value: 'name', align: 'start' },
     { text: i18nLocal.t('table.type'), value: 'type', align: 'start' },
-    { text: i18nLocal.t('table.framework'), value: 'framework', align: 'start' },
+    // { text: i18nLocal.t('table.framework'), value: 'framework', align: 'start' },
     { text: i18nLocal.t('table.spec'), value: 'spec', align: 'start' },
     { text: i18nLocal.t('table.gpu'), value: 'gpu', align: 'start' },
     // { text: i18nLocal.t('table.flops'), value: 'flops', align: 'start' },

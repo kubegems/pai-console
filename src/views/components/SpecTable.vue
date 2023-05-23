@@ -31,7 +31,6 @@
     :items-per-page="10"
     :no-data-text="i18n.t('data.no_data')"
     :no-results-text="i18n.t('data.no_data')"
-    selectable-key="onSale"
     show-select
     single-select
     @item-selected="instanceSelected"
@@ -184,7 +183,7 @@
   });
 
   watch(
-    () => props.job.region,
+    () => props.job?.region,
     (newValue) => {
       if (newValue) {
         getInstanceList();

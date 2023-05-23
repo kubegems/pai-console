@@ -171,7 +171,7 @@
     const item = {
       namespace: pod.metadata.namespace,
       name: pod.metadata.name,
-      containers: pod.status.containerStatuses.concat(
+      containers: pod.status.containerStatuses?.concat(
         pod.spec.initContainers
           ? pod.spec.initContainers.map((i) => {
               return { ...i, showName: `${i.name} (init)` } as any;

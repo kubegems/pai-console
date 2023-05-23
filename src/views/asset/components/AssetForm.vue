@@ -196,7 +196,9 @@
     { text: `16${i18nLocal.t('tip.core')} 112Gi`, value: '4xlarge', cpu: 16, menory: '112Gi' },
     { text: `32${i18nLocal.t('tip.core')} 112Gi`, value: '8xslarge', cpu: 32, menory: '112Gi' },
     { text: `32${i18nLocal.t('tip.core')} 224Gi`, value: '8xlarge', cpu: 32, menory: '224Gi' },
-    { text: `48${i18nLocal.t('tip.core')} 224Gi`, value: '12xlarge', cpu: 48, menory: '224Gi' },
+    { text: `48${i18nLocal.t('tip.core')} 224Gi`, value: '12xslarge', cpu: 48, menory: '224Gi' },
+    { text: `48${i18nLocal.t('tip.core')} 448Gi`, value: '12xlarge', cpu: 48, menory: '448Gi' },
+    { text: `56${i18nLocal.t('tip.core')} 448Gi`, value: '14xslarge', cpu: 56, menory: '448Gi' },
   ];
   const cpuSkuItems = computed(() => {
     return cpuSkuMapItems.map((item) => {

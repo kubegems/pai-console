@@ -101,6 +101,14 @@
                 :rules="objRules.description"
               />
             </v-col>
+            <v-col cols="12">
+              <v-text-field
+                v-model.trim="targetPath"
+                :label="i18nLocal.t('tip.dataset_mount')"
+                required
+                :rules="objRules.targetPath"
+              />
+            </v-col>
           </v-row>
         </v-card-text>
       </v-form>
@@ -117,7 +125,7 @@
   import { useGlobalI18n } from '@kubegems/extension/i18n';
   import { required } from '@kubegems/extension/ruler';
   import { useStore } from '@kubegems/extension/store';
-  import { PAI_DATASET_CATALOG_KEY } from '@kubegems/libs/constants/label';
+  import { PAI_DATASET_CATALOG_KEY, PAI_SET_MOUNT_PATH_KEY } from '@kubegems/libs/constants/label';
   import { reactive, ref } from 'vue';
 
   import { Dataset } from '../../../api/dataset';
@@ -153,7 +161,10 @@
     name: [required, (v) => (v && v.length > 3) || i18nLocal.t('ruler.lt_length', [3])],
     description: [],
     dataType: [required],
+    targetPath: [required, (v) => new RegExp('^/').test(v) || i18nLocal.t('ruler.abs_path')],
   };
+
+  const targetPath = ref('/mnt/data');
 
   const open = (): void => {
     state.dialog = true;
@@ -162,6 +173,7 @@
     state.edit = true;
     obj.value = await new Dataset(item).getDataset();
     // capacity.value = parseFloat(obj.value.config.capacity.replace('Gi', ''));
+    targetPath.value = obj.value.annotations?.[PAI_SET_MOUNT_PATH_KEY];
     dataType.value = obj.value.labels?.[PAI_DATASET_CATALOG_KEY];
   };
   defineExpose({
@@ -176,7 +188,12 @@
       obj.value.tenant = store.getters.Tenant().TenantName;
       obj.value.region = store.getters.Region().RegionName;
       // obj.value.config.capacity = `${capacity.value}Gi`;
-      obj.value.labels = Object.assign(obj.value.labels, { [PAI_DATASET_CATALOG_KEY]: dataType.value });
+      obj.value.labels = Object.assign(obj.value.labels, {
+        [PAI_DATASET_CATALOG_KEY]: dataType.value,
+      });
+      obj.value.annotations = Object.assign(obj.value.annotations, {
+        [PAI_SET_MOUNT_PATH_KEY]: targetPath.value,
+      });
       if (state.edit) {
         await new Dataset(obj.value).updateDataset();
       } else {

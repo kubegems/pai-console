@@ -62,8 +62,8 @@
     router.replace({
       query: {
         ...query.value,
-        region: leaf.region,
-        catalog: leaf.name,
+        region: leaf?.region || '',
+        catalog: leaf?.name || '',
       },
     });
   };

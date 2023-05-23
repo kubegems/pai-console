@@ -186,6 +186,7 @@
   import { convertResponse2Pagination } from '@kubegems/api/utils';
   import { useGlobalI18n } from '@kubegems/extension/i18n';
   import { useStore } from '@kubegems/extension/store';
+  import { PAI_SET_MOUNT_PATH_KEY } from '@kubegems/libs/constants/label';
   import { deepCopy } from '@kubegems/libs/utils/helpers';
   import moment from 'moment';
   import { ComputedRef, computed, onMounted, reactive, ref, watch } from 'vue';
@@ -344,7 +345,7 @@
     const item = {
       ...d,
       type: type,
-      targetPath: _selected?.targetPath || '',
+      targetPath: _selected?.targetPath || d.annotations[PAI_SET_MOUNT_PATH_KEY] || '',
       _targetPath: '',
       edit: false,
       id: `${type}-${d.name}`,

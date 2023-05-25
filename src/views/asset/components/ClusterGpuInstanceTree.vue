@@ -62,7 +62,7 @@
   import { useQuery } from '@kubegems/extension/router';
   import { onMounted, reactive, ref, watch } from 'vue';
 
-  import { Instance } from '../../../api/instance';
+  // import { Instance } from '../../../api/instance';
   import { Region } from '../../../api/region';
 
   const props = withDefaults(
@@ -100,16 +100,32 @@
   });
 
   const loadGpuInstanceTree = async (leaf: any): Promise<void> => {
-    const data = await new Instance({ region: leaf.name }).getInstanceResourceList();
-    leaf.children = data.gpu.map((d) => {
-      return {
+    // const data = await new Instance({ region: leaf.name }).getInstanceResourceList();
+    // leaf.children = data.gpu.map((d) => {
+    //   return {
+    //     type: 'catalog',
+    //     treeId: `catalog-${d.name}`,
+    //     id: d.name,
+    //     name: d.name,
+    //     region: leaf.name,
+    //   };
+    // });
+    leaf.children = [
+      {
         type: 'catalog',
-        treeId: `catalog-${d.name}`,
-        id: d.name,
-        name: d.name,
+        treeId: `catalog-GPU`,
+        id: '1',
+        name: 'GPU',
         region: leaf.name,
-      };
-    });
+      },
+      {
+        type: 'catalog',
+        treeId: `catalog-CPU`,
+        id: '2',
+        name: 'CPU',
+        region: leaf.name,
+      },
+    ];
   };
 
   const emit = defineEmits(['input', 'change']);

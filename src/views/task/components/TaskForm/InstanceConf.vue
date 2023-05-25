@@ -358,7 +358,7 @@
   const getImageItems = async (): Promise<void> => {
     const data = await new Image({
       tenant: store.getters.Tenant().TenantName,
-    }).getImageList({ page: 1, size: 1000 });
+    }).getImageList({ page: 1, size: 1000, for: 'training' });
     imageItems.value = data.map((d) => {
       return { text: d.image, value: d.image, image: d };
     });

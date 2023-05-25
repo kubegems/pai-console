@@ -19,7 +19,11 @@
   <BaseDialog
     v-model="state.dialog"
     icon="mdi-home"
-    :title="i18n.t('operate.create_c', [i18nLocal.t('resource.workspace')])"
+    :title="
+      state.edit
+        ? i18n.t('operate.update_c', [i18nLocal.t('resource.workspace')])
+        : i18n.t('operate.create_c', [i18nLocal.t('resource.workspace')])
+    "
     :width="1000"
     @reset="reset"
   >
@@ -44,6 +48,14 @@
                 :label="i18nLocal.t('tip.workspace_desc')"
                 required
                 :rules="objRules.description"
+              />
+            </v-col>
+            <v-col cols="12">
+              <v-text-field
+                v-model.trim="targetPath"
+                :label="i18nLocal.t('tip.workspace_mount')"
+                required
+                :rules="objRules.targetPath"
               />
             </v-col>
           </v-row>
@@ -77,6 +89,7 @@
   import { useGlobalI18n } from '@kubegems/extension/i18n';
   import { required } from '@kubegems/extension/ruler';
   import { useStore } from '@kubegems/extension/store';
+  import { PAI_SET_MOUNT_PATH_KEY } from '@kubegems/libs/constants/label';
   import { reactive, ref } from 'vue';
 
   import { Workspace } from '../../../api/workspace';
@@ -98,7 +111,10 @@
     name: [required, (v) => (v && v.length > 3) || i18nLocal.t('ruler.lt_length', [3])],
     description: [],
     // capacity: [required, (v) => parseFloat(v) > 0 || i18nLocal.t('ruler.gt_zero')],
+    targetPath: [required, (v) => new RegExp('^/').test(v) || i18nLocal.t('ruler.abs_path')],
   };
+
+  const targetPath = ref('/datas/workspaces');
 
   const open = (): void => {
     state.dialog = true;
@@ -107,6 +123,7 @@
     state.edit = true;
     obj.value = await new Workspace(item).getWorkspace();
     // capacity.value = parseFloat(obj.value.config.capacity.replace('Gi', ''));
+    targetPath.value = obj.value.annotations?.[PAI_SET_MOUNT_PATH_KEY];
   };
   defineExpose({
     open,
@@ -120,6 +137,9 @@
       obj.value.tenant = store.getters.Tenant().TenantName;
       obj.value.region = store.getters.Region().RegionName;
       // obj.value.config.capacity = `${capacity.value}Gi`;
+      obj.value.annotations = Object.assign(obj.value.annotations || {}, {
+        [PAI_SET_MOUNT_PATH_KEY]: targetPath.value,
+      });
       if (state.edit) {
         await new Workspace(obj.value).updateWorkspace();
       } else {
@@ -136,5 +156,6 @@
     form.value.resetValidation();
     obj.value = new Workspace();
     // capacity.value = 0;
+    targetPath.value = '/datas/workspaces';
   };
 </script>

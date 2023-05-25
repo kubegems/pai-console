@@ -149,7 +149,7 @@
       </v-btn>
     </div>
 
-    <DatasetForm ref="dataset" @refresh="getDatasetList" />
+    <DatasetForm ref="dataset" @refresh="getDatasetList({ page: 1, size: 28 })" />
     <ViewSet ref="viewer" />
   </v-container>
 </template>

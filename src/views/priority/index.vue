@@ -69,11 +69,6 @@
             </template>
             <v-card>
               <v-card-text class="pa-2">
-                <!-- <v-flex>
-                  <v-btn color="primary" small text @click="updatePriority(item)">
-                    {{ i18n.t('operate.edit') }}
-                  </v-btn>
-                </v-flex> -->
                 <v-flex>
                   <v-btn color="error" small text @click="removePriority(item)">
                     {{ i18n.t('operate.delete') }}
@@ -171,11 +166,6 @@
 
   const priority = ref(null);
   const addPriority = (): void => {
-    priority.value.open();
-  };
-
-  const updatePriority = (item: Priority): void => {
-    priority.value.init(item);
     priority.value.open();
   };
 

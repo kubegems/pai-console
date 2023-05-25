@@ -20,40 +20,125 @@
     <BaseRegionHeader />
     <BaseBreadcrumb />
 
-    <v-row class="mt-3">
-      <v-col class="pt-0 pb-3" cols="12">
-        <v-card class="kubegems__full-height" flat min-height="123">
-          <v-card-text class="pa-0 kubegems__full-height">
-            <v-list-item class="kubegems__full-height" three-line>
-              <v-list-item-content>
-                <v-btn
-                  class="text-h6 kubegems__full-center"
-                  color="primary"
-                  max-width="200"
-                  text
-                  @click="addDevelopInstance"
-                >
-                  <v-icon left>mdi-plus-box</v-icon>
-                  {{ i18n.t('operate.create_c', [i18nLocal.t('resource.instance')]) }}
-                </v-btn>
-              </v-list-item-content>
-            </v-list-item>
-          </v-card-text>
-        </v-card>
-      </v-col>
-    </v-row>
+    <div id="develop__set" class="card" :style="{ height: `${height}px`, overflowY: 'auto' }">
+      <v-row v-scroll:#develop__set="_.debounce(scrolled, 50)" class="mt-0">
+        <v-col v-for="(item, index) in pagination.items" :key="index" class="pt-0" cols="3">
+          <v-hover #default="{ hover }">
+            <v-card class="mx-auto pa-3" :elevation="hover ? 5 : 0" flat height="100%">
+              <v-menu left>
+                <template #activator="{ on }">
+                  <v-btn class="float-right" icon>
+                    <v-icon color="primary" small v-on="on"> mdi-cog </v-icon>
+                  </v-btn>
+                </template>
+                <v-card>
+                  <v-card-text class="pa-2">
+                    <v-flex>
+                      <v-btn color="primary" small text @click="updateDevelop(item)">
+                        {{ i18n.t('operate.edit') }}
+                      </v-btn>
+                    </v-flex>
+                    <v-flex>
+                      <v-btn color="error" small text @click="removeDevelop(item)">
+                        {{ i18n.t('operate.delete') }}
+                      </v-btn>
+                    </v-flex>
+                  </v-card-text>
+                </v-card>
+              </v-menu>
+              <div class="text-h6 primary--text">
+                <div class="float-left">
+                  {{ item.name }}
+                </div>
+                <div class="kubegems__clear-float" />
+              </div>
+              <div class="mb-2 text-caption">
+                {{ moment(item.updatedAt).format('YYYY-MM-DD HH:mm:ss') }} By {{ item.creator }}
+              </div>
+
+              <v-divider />
+              <v-list-item class="px-0" three-line>
+                <v-list-item-avatar class="primary--text" size="80" tile>
+                  <BaseLogo default-logo="pai" icon-name="im" :width="70" />
+                </v-list-item-avatar>
+                <v-list-item-content class="card__content">
+                  {{ item.description }}
+                </v-list-item-content>
+              </v-list-item>
+
+              <v-card-actions class="px-0">
+                <v-spacer />
+                <v-spacer />
+                <v-list-item-subtitle class="text-body-2 text--lighten-4 card__desc text-end">
+                  {{ getAddress(item) }}
+                  <v-btn class="px-1" color="primary" icon small @click="toAddress(item)">
+                    <v-icon small>mdi-open-in-new</v-icon>
+                  </v-btn>
+                </v-list-item-subtitle>
+              </v-card-actions>
+            </v-card>
+          </v-hover>
+        </v-col>
+
+        <v-col class="pt-0 pb-3" cols="3">
+          <v-hover #default="{ hover }">
+            <v-card
+              class="kubegems__full-height kubegems__pointer"
+              :elevation="hover ? 5 : 0"
+              flat
+              min-height="244"
+              @click="addDevelopInstance"
+            >
+              <v-card-text class="pa-0 kubegems__full-height">
+                <v-list-item class="kubegems__full-height" three-line>
+                  <v-list-item-content>
+                    <div block class="text-h6 primary--text text-center">
+                      <v-icon class="mt-n1" color="primary">mdi-plus-box</v-icon>
+                      {{ i18n.t('operate.create_c', [i18nLocal.t('resource.instance')]) }}
+                    </div>
+                  </v-list-item-content>
+                </v-list-item>
+              </v-card-text>
+            </v-card>
+          </v-hover>
+        </v-col>
+      </v-row>
+
+      <div v-if="state.loading" class="my-3 py-2 text-center card__scroll__loading">
+        <BaseDropProgress :progress="config.layout.PLATFORM" />
+      </div>
+
+      <v-btn
+        v-if="offsetTop"
+        bottom
+        class="card__top"
+        color="primary"
+        direction="left"
+        fab
+        fixed
+        right
+        transition="slide-x-reverse-transition"
+        @click="goToTop"
+      >
+        <v-icon>mdi-chevron-double-up</v-icon>
+      </v-btn>
+    </div>
 
     <DevelopForm ref="develop" @refresh="getJobList" />
   </v-container>
 </template>
 
 <script lang="ts" setup>
+  import { convertResponse2Pagination } from '@kubegems/api/utils';
   import { useGlobalI18n } from '@kubegems/extension/i18n';
   import { useQuery } from '@kubegems/extension/router';
   import { useStore } from '@kubegems/extension/store';
-  import { onMounted, reactive, ref, watch } from 'vue';
+  import _ from 'lodash';
+  import moment from 'moment';
+  import { ComputedRef, computed, onMounted, reactive, ref, watch } from 'vue';
 
   import { Job } from '../../api/job';
+  import config from '../../config.json';
   import { usePreCheck } from '../../hooks/precheck';
   import DevelopForm from './components/DevelopForm/index.vue';
   import { useI18n } from './i18n';
@@ -62,33 +147,30 @@
   const i18nLocal = useI18n();
   const store = useStore();
 
-  const headers = [
-    { text: i18nLocal.t('table.name'), value: 'name', align: 'start' },
-    { text: 'GPU', value: 'gpu', align: 'start' },
-    { text: i18nLocal.t('table.address'), value: 'address', align: 'start' },
-    { text: i18nLocal.t('table.creator'), value: 'creator', align: 'start' },
-    { text: i18nLocal.t('table.create_at'), value: 'createAt', align: 'start' },
-    { text: i18nLocal.t('table.status'), value: 'status', align: 'start' },
-    { text: '', value: 'action', align: 'center', width: 20 },
-  ];
+  const height: ComputedRef<number> = computed(() => {
+    return parseInt(((window.innerHeight - 262) / store.state.Scale).toString());
+  });
 
   let pagination: Pagination<Job> = reactive<Pagination<Job>>({
     page: 1,
-    size: 10,
+    size: 5,
     pageCount: 0,
     items: [],
     search: '',
   });
 
-  const getJobList = async (params: KubePaginationRequest = pagination): Promise<void> => {
+  const getJobList = async (params: KubePaginationRequest = pagination, append = false): Promise<void> => {
     const data = await new Job({
       region: store.getters.Region().RegionName,
       tenant: store.getters.Tenant().TenantName,
-    }).getJobList({ page: params.page, size: params.size });
-    pagination = Object.assign(pagination, data);
-  };
+    }).getJobList({ page: params.page, size: params.size, sort: 'createTimeAsc', kind: 'modeling' });
 
-  const filters = [{ text: i18nLocal.t('filter.name'), value: 'search', items: [] }];
+    if (append) {
+      pagination.items = pagination.items.concat(convertResponse2Pagination(data).items);
+    } else {
+      pagination = Object.assign(pagination, convertResponse2Pagination(data));
+    }
+  };
 
   const query = useQuery();
   watch(
@@ -112,17 +194,115 @@
     getJobList();
   });
 
-  const pageChange = (page: number): void => {
-    pagination.page = page;
+  const getAddress = (item: Job): string => {
+    const [role] = item.status.roles;
+    if (role) {
+      const [port] = role.ports;
+      return port?.access ? `${port?.access?.type}://${port?.access?.host}` : '';
+    }
+    return '';
   };
 
-  const sizeChange = (size: number): void => {
-    pagination.page = 1;
-    pagination.size = size;
+  const toAddress = (item: Job): void => {
+    window.open(getAddress(item));
   };
 
   const develop = ref(null);
   const addDevelopInstance = (): void => {
     develop.value.open();
   };
+
+  const updateDevelop = (item: Job): void => {
+    develop.value.init(item);
+    develop.value.open();
+  };
+
+  const removeDevelop = (item: Job): void => {
+    store.commit('SET_CONFIRM', {
+      title: i18n.t('operate.delete_c', [i18nLocal.t('resource.instance')]),
+      content: {
+        text: `${i18n.t('operate.delete_c', [i18nLocal.t('resource.instance')])} ${item.name}`,
+        type: 'delete',
+        name: item.name,
+      },
+      param: { item },
+      doFunc: async (param) => {
+        if (param.item.name.length > 0) {
+          await new Job(param.item).deleteJob();
+          getJobList();
+        }
+      },
+    });
+  };
+
+  const offsetTop = ref<number>(0);
+  const state = reactive({
+    loading: false,
+  });
+  const scrolled = async (e): Promise<void> => {
+    offsetTop.value = e.target.scrollTop;
+    if (e.target.scrollTop + document.getElementById('develop__set').clientHeight >= e.target.scrollHeight - 1) {
+      pagination.page += 1;
+      if (pagination.pageCount < pagination.page) return;
+      state.loading = true;
+      await getJobList(pagination, true);
+      state.loading = false;
+    }
+  };
+
+  const goToTop = () => {
+    const container = document.getElementById('develop__set');
+    container.scrollTo({
+      top: 0,
+      behavior: 'smooth',
+    });
+  };
 </script>
+
+<style lang="scss" scoped>
+  .card {
+    position: relative;
+
+    &__title {
+      word-break: break-word;
+      white-space: break-spaces;
+      font-weight: bold;
+      min-height: 38px;
+      max-height: 57px;
+    }
+
+    &__top {
+      bottom: 75px;
+      right: 20px;
+      z-index: 15;
+      height: 45px;
+      width: 45px;
+      border-radius: 45px;
+    }
+
+    &__scroll {
+      &__loading {
+        position: relative;
+        height: 70px;
+      }
+    }
+
+    &__desc {
+      line-height: 24px;
+
+      &__wd {
+        min-width: 140px;
+      }
+    }
+
+    &__content {
+      max-height: 105px;
+      overflow: auto;
+      white-space: normal;
+      word-break: break-word;
+      font-size: 15px;
+      color: rgba(0, 0, 0, 0.6);
+      line-height: 22px;
+    }
+  }
+</style>

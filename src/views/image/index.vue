@@ -62,6 +62,9 @@
           :no-data-text="i18n.t('data.no_data')"
           :page.sync="pagination.page"
         >
+          <template #item.for="{ item }">
+            {{ i18nLocal.t(`tip.${item.for}`) }}
+          </template>
           <template #item.action="{ item, index }">
             <v-flex :id="`r-image${index}`" />
             <v-menu :attach="`#r-image${index}`" left>
@@ -129,7 +132,8 @@
     return [
       { text: i18nLocal.t('table.name'), value: 'name', align: 'start' },
       { text: i18nLocal.t('table.framework'), value: 'framework', align: 'start' },
-      { text: i18nLocal.t('table.version'), value: 'version', align: 'start' },
+      { text: i18nLocal.t('table.for'), value: 'for', align: 'start' },
+      // { text: i18nLocal.t('table.version'), value: 'version', align: 'start' },
       { text: i18nLocal.t('table.description'), value: 'description', align: 'start', width: 700 },
       { text: i18nLocal.t('table.address'), value: 'image', align: 'start' },
       { text: '', value: 'action', align: 'center', width: 20 },

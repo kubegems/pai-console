@@ -50,7 +50,7 @@
                 {{ item.name }}
               </div>
               <div class="mb-1 text-caption">
-                {{ item.config ? item.config.repo : '' }}
+                {{ item.config ? item.config.addr || '-' : '-' }}
               </div>
               <div class="mb-2 text-caption">
                 {{ moment(item.updatedAt).format('YYYY-MM-DD HH:mm:ss') }} By {{ item.creator }}
@@ -64,21 +64,6 @@
                   {{ item.description }}
                 </v-list-item-content>
               </v-list-item>
-
-              <v-card-actions class="px-0">
-                <v-list-item-subtitle class="text-body-2 text--lighten-4 card__desc">
-                  <v-icon color="orange" small>mdi-source-branch</v-icon>
-                  {{ item.config ? item.config.revision : '' }}
-                  <span class="mx-2" />
-                </v-list-item-subtitle>
-                <v-spacer />
-                <v-spacer />
-                <!-- <v-list-item-subtitle class="text-body-2 text--lighten-4 card__desc text-end">
-                  <v-btn color="primary" small text @click="viewSet(item)">
-                    {{ i18nLocal.t('operate.view_c', [i18nLocal.t('resource.codeset')]) }}
-                  </v-btn>
-                </v-list-item-subtitle> -->
-              </v-card-actions>
             </v-card>
           </v-hover>
         </v-col>
@@ -88,7 +73,7 @@
               class="kubegems__full-height kubegems__pointer"
               :elevation="hover ? 5 : 0"
               flat
-              min-height="248"
+              min-height="204"
               @click="createCodeset"
             >
               <v-card-text class="pa-0 kubegems__full-height">
@@ -126,8 +111,7 @@
       </v-btn>
     </div>
 
-    <CodeForm ref="codeset" @refresh="getCodesetList" />
-    <ViewSet ref="viewer" />
+    <CodeForm ref="codeset" @refresh="getCodesetList({ page: 1, size: 28 })" />
   </v-container>
 </template>
 
@@ -142,7 +126,6 @@
   import { Codeset } from '../../api/codeset';
   import config from '../../config.json';
   import { usePreCheck } from '../../hooks/precheck';
-  import ViewSet from '../components/ViewSet.vue';
   import CodeForm from './components/CodeForm.vue';
   import { useI18n } from './i18n';
 
@@ -210,12 +193,6 @@
         }
       },
     });
-  };
-
-  const viewer = ref(null);
-  const viewSet = (item: Codeset): void => {
-    viewer.value.open();
-    viewer.value.init(item, i18nLocal.t('resource.codeset'));
   };
 
   const offsetTop = ref<number>(0);

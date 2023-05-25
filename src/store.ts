@@ -59,8 +59,9 @@ store.registerModule('pai', {
         };
       }
       const _region = _store.length > 0 ? _store[0] : void 0;
-      if (_region)
+      if (_region) {
         new Tenant({ name: store.getters.Tenant().TenantName }).getRegionStatusInTenant(_region?.name as string);
+      }
       return {
         RegionName: _region?.name,
         ClusterName: _region?.clusterName,

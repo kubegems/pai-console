@@ -9,7 +9,8 @@
     "version": "Python 版本",
     "framework": "框架",
     "address": "镜像地址",
-    "name": "名称"
+    "name": "名称",
+    "for": "适用于"
   },
   "filter": {
     "name": "镜像名称"
@@ -21,7 +22,10 @@
     "framework": "框架",
     "python_version": "Python版本",
     "model_info": "模型信息",
-    "common": "通用"
+    "common": "通用",
+    "for": "适用于",
+    "training": "训练",
+    "modeling": "建模"
   },
   "ruler": {
     "lt_length": "格式错误(小于{0}字符)",

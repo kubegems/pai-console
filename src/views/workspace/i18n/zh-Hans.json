@@ -9,7 +9,8 @@
     "workspace_addr": "工作空间地址",
     "workspace_username": "工作空间用户名",
     "workspace_password": "工作空间密码",
-    "workspace_conf": "工作空间配置"
+    "workspace_conf": "工作空间配置",
+    "workspace_mount": "工作空间挂载路径"
   },
   "ruler": {
     "lt_length": "格式错误(小于{0}字符)",

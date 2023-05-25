@@ -24,7 +24,7 @@ export class SkuResource {
     Object.assign(this, resource);
   }
 
-  name: string;
+  name = '';
   resourceName: string;
   resourceQuantity: string;
   labels: { [key: string]: string };
@@ -37,7 +37,7 @@ export class SkuConfig {
     Object.assign(this, config);
   }
 
-  flops: string;
+  flops = '0';
   accelerator: string;
   price = 0;
 }

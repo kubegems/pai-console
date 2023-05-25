@@ -42,9 +42,8 @@ export class SetConfig {
 
   capacity = '10Gi';
   username?: string;
-  revision?: string;
   password?: string;
-  repo?: string;
+  addr?: string;
   extra?: {
     fromHuggingface?: HuggingfaceSet;
     fromURL?: UrlSet;

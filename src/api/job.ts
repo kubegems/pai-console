@@ -29,6 +29,16 @@ export class Config {
   paused?: boolean;
   priority?: string;
   queue?: string;
+  ttl?: string = '0';
+  kind = 'training';
+}
+
+export class RoleStatus {
+  constructor(status?: { [key: string]: any }) {
+    Object.assign(this, status);
+  }
+  ports: Port[] = [];
+  [others: string]: any;
 }
 
 export class MountSet {
@@ -39,6 +49,21 @@ export class MountSet {
   kind: string;
   name: string;
   targetPath: string;
+}
+
+export class Port {
+  constructor(port?: { [key: string]: any }) {
+    Object.assign(this, port);
+  }
+
+  access?: {
+    host?: string;
+    password?: string;
+    type?: string;
+    username?: string;
+  };
+  name: string;
+  port: number;
 }
 
 export class Env {
@@ -61,6 +86,7 @@ export class Role {
   image: string;
   name = 'job';
   nodeSelector: { [key: string]: string } = {};
+  ports: Port[] = [];
   replicas = 1;
   sku = '';
   shmSize = '0';
@@ -89,6 +115,7 @@ export class Job extends Base implements Operator {
       phase: string;
     };
     message: string;
+    roles: RoleStatus[];
   };
   [others: string]: any;
 

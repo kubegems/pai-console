@@ -74,7 +74,7 @@
               {{ getSkuInfo(item, 'cpu').name.replaceAll('-', ' ') }}
             </template>
             <template #item.memory="{ item }">
-              {{ getSkuInfo(item, 'memory').resourceQuantity }}
+              {{ getSkuInfo(item, 'memory').resourceQuantity || '-' }}
             </template>
             <template #item.gpuMode="{ item }">
               {{ getSkuInfo(item, 'gpu').name.replaceAll('-', ' ') }} × {{ getSkuInfo(item, 'gpu').resourceQuantity }}
@@ -190,7 +190,7 @@
       page: params.page,
       size: params.size,
       search: params.search,
-      'device-name': query.value.catalog,
+      'no-gpu': query.value.catalog === 'CPU',
     });
     pagination = Object.assign(pagination, convertResponse2Pagination(data));
   };
@@ -227,7 +227,7 @@
     const resource = item.resources.find((r) => {
       return r.resourceName.indexOf(type) > -1;
     });
-    return new SkuResource(resource);
+    return resource ? new SkuResource(resource) : new SkuResource();
   };
 
   const asset = ref(null);

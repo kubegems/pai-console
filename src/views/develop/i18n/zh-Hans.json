@@ -31,9 +31,23 @@
     "custom_time": "自定义运行时长",
     "expired_time": "运行截止时间",
     "useGpu": "启用GPU",
-    "spec": "实例规格"
+    "spec": "实例规格",
+    "data_conf": "数据管理",
+    "env": "环境变量",
+    "sku_required": "请添加规格",
+    "config_list": "配置清单",
+    "core": "核心",
+    "base_conf": "基本配置",
+    "image": "镜像",
+    "password": "访问密码",
+    "generate_passwd": "生成随机密码",
+    "port": "端口",
+    "port_conf": "端口配置"
   },
   "filter": {
     "name": "实例名称"
+  },
+  "ruler": {
+    "lt_length": "格式错误(小于{0}字符)"
   }
 }

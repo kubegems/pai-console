@@ -149,6 +149,7 @@
     </v-card>
 
     <TaskFrom ref="task" @refresh="getTaskList" />
+    <ChangePriority ref="priority" @refresh="getTaskList" />
   </v-container>
 </template>
 
@@ -164,6 +165,7 @@
   import { Instance } from '../../api/instance';
   import { Job, Role } from '../../api/job';
   import { usePreCheck } from '../../hooks/precheck';
+  import ChangePriority from './components/ChangePriority.vue';
   import TaskFrom from './components/TaskForm/index.vue';
   import TaskStatusTip from './components/TaskStatusTip.vue';
   import { useI18n } from './i18n';
@@ -205,6 +207,7 @@
       size: params.size,
       search: params.search,
       sort: 'createTimeAsc',
+      kind: 'training',
     });
     pagination = Object.assign(pagination, convertResponse2Pagination(data));
   };
@@ -363,7 +366,9 @@
     });
   };
 
+  const priority = ref(null);
   const changePriority = (item: Job): void => {
-    return;
+    priority.value.init(item);
+    priority.value.open();
   };
 </script>

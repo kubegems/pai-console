@@ -18,6 +18,7 @@
 import axios from 'axios';
 
 import { Base } from './base';
+import { Port } from './job';
 
 export class Image extends Base {
   constructor(image?: { [key: string]: any }) {
@@ -25,10 +26,15 @@ export class Image extends Base {
     Object.assign(this, image);
   }
 
+  config: {
+    ports: Port[];
+    tags: string[];
+  };
   framework: string;
-  image: string;
+  image = '';
   public = false;
   tenant: string;
+  for: string;
   [others: string]: any;
 
   public async getImageList(params: KubePaginationRequest): Promise<Image[]> {

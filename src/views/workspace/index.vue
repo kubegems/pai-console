@@ -118,8 +118,7 @@
       </v-btn>
     </div>
 
-    <WorkspaceForm ref="workspaceset" @refresh="getWorkspacesetList" />
-    <ViewSet ref="viewer" />
+    <WorkspaceForm ref="workspaceset" @refresh="getWorkspacesetList({ page: 1, size: 28 })" />
   </v-container>
 </template>
 
@@ -134,7 +133,6 @@
   import { Workspace } from '../../api/workspace';
   import config from '../../config.json';
   import { usePreCheck } from '../../hooks/precheck';
-  import ViewSet from '../components/ViewSet.vue';
   import WorkspaceForm from './components/WorkspaceForm.vue';
   import { useI18n } from './i18n';
 
@@ -202,12 +200,6 @@
         }
       },
     });
-  };
-
-  const viewer = ref(null);
-  const viewSet = (item: Workspace): void => {
-    viewer.value.open();
-    viewer.value.init(item, i18nLocal.t('resource.workspace'));
   };
 
   const offsetTop = ref<number>(0);

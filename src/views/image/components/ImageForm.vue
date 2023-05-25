@@ -19,7 +19,11 @@
   <BaseDialog
     v-model="state.dialog"
     icon="mdi-box-shadow"
-    :title="i18n.t('operate.add_c', [i18nLocal.t('resource.self')])"
+    :title="
+      state.edit
+        ? i18n.t('operate.update_c', [i18nLocal.t('resource.self')])
+        : i18n.t('operate.add_c', [i18nLocal.t('resource.self')])
+    "
     :width="1000"
     @reset="reset"
   >
@@ -36,6 +40,26 @@
                 required
                 :rules="objRules.name"
               />
+            </v-col>
+            <v-col cols="6">
+              <v-autocomplete
+                v-model="obj.for"
+                color="primary"
+                hide-selected
+                :items="forItems"
+                :label="i18nLocal.t('tip.for')"
+                :no-data-text="i18n.t('data.no_data')"
+                :rules="objRules.for"
+              >
+                <template #item="{ item }">
+                  {{ item.text }}
+                </template>
+                <template #selection="{ item }">
+                  <v-chip color="primary" small>
+                    {{ item.text }}
+                  </v-chip>
+                </template>
+              </v-autocomplete>
             </v-col>
           </v-row>
           <v-row>
@@ -143,15 +167,23 @@
     { text: i18nLocal.t('tip.common'), value: 'generic', icon: 'mdi:widgets' },
   ];
 
+  const forItems = [
+    { text: i18nLocal.t('tip.common'), value: '' },
+    { text: i18nLocal.t('tip.training'), value: 'training' },
+    { text: i18nLocal.t('tip.modeling'), value: 'modeling' },
+  ];
+
   const obj = ref<Image>(new Image());
   const objRules = {
     name: [required, (v) => (v && v.length > 3) || i18nLocal.t('ruler.lt_length', [3])],
     description: [],
     image: [
       required,
-      (v) => !v || !!new RegExp('^[-_a-zA-Z0-9/]+:?[-_a-zA-Z0-9\\.]+$').test(v) || i18nLocal.t('ruler.image_address'),
+      (v) =>
+        !v || !!new RegExp('^[-\\._a-zA-Z0-9/]+:?[-_a-zA-Z0-9\\.]+$').test(v) || i18nLocal.t('ruler.image_address'),
     ],
     framework: [required],
+    for: [],
   };
 
   const open = (): void => {

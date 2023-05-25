@@ -19,7 +19,11 @@
   <BaseDialog
     v-model="state.dialog"
     icon="mdi-code-json"
-    :title="i18n.t('operate.create_c', [i18nLocal.t('resource.codeset')])"
+    :title="
+      state.edit
+        ? i18n.t('operate.update_c', [i18nLocal.t('resource.codeset')])
+        : i18n.t('operate.create_c', [i18nLocal.t('resource.codeset')])
+    "
     :width="1000"
     @reset="reset"
   >
@@ -46,6 +50,14 @@
                 :rules="objRules.description"
               />
             </v-col>
+            <v-col cols="12">
+              <v-text-field
+                v-model.trim="targetPath"
+                :label="i18nLocal.t('tip.code_mount')"
+                required
+                :rules="objRules.targetPath"
+              />
+            </v-col>
           </v-row>
         </v-card-text>
         <BaseSubTitle :title="i18nLocal.t('tip.git_conf')" />
@@ -53,7 +65,7 @@
           <v-row>
             <v-col cols="12">
               <v-text-field
-                v-model.trim="obj.config.repo"
+                v-model.trim="obj.config.addr"
                 :label="i18nLocal.t('tip.git_address')"
                 required
                 :rules="objRules.repo"
@@ -61,6 +73,11 @@
             </v-col>
           </v-row>
           <v-row>
+            <v-col cols="3">
+              <v-switch v-model="state.needAuth" hide-details :label="i18nLocal.t('tip.auth')" />
+            </v-col>
+          </v-row>
+          <v-row v-if="state.needAuth">
             <v-col cols="6">
               <v-text-field
                 v-model="obj.config.username"
@@ -79,16 +96,6 @@
               />
             </v-col>
           </v-row>
-          <v-row>
-            <v-col cols="6">
-              <v-text-field
-                v-model="obj.config.revision"
-                :label="i18nLocal.t('tip.commit')"
-                required
-                :rules="objRules.revision"
-              />
-            </v-col>
-          </v-row>
         </v-card-text>
       </v-form>
     </template>
@@ -104,6 +111,7 @@
   import { useGlobalI18n } from '@kubegems/extension/i18n';
   import { required } from '@kubegems/extension/ruler';
   import { useStore } from '@kubegems/extension/store';
+  import { PAI_SET_MOUNT_PATH_KEY } from '@kubegems/libs/constants/label';
   import { reactive, ref } from 'vue';
 
   import { Codeset } from '../../../api/codeset';
@@ -117,6 +125,7 @@
     dialog: false,
     valid: false,
     edit: false,
+    needAuth: false,
   });
 
   // const capacity = ref<number>(void 0);
@@ -127,14 +136,18 @@
     repo: [required],
     username: [required],
     password: [required],
-    revision: [],
+    targetPath: [required, (v) => new RegExp('^/').test(v) || i18nLocal.t('ruler.abs_path')],
   };
+
+  const targetPath = ref('/datas/code');
 
   const reset = (): void => {
     state.dialog = false;
     obj.value = new Codeset();
     state.edit = false;
     form.value.resetValidation();
+    state.needAuth = false;
+    targetPath.value = '/datas/code';
     // capacity.value = 0;
   };
 
@@ -145,7 +158,9 @@
     state.edit = true;
     const data = await new Codeset(item).getCodeset();
     obj.value = data;
+    targetPath.value = obj.value.annotations?.[PAI_SET_MOUNT_PATH_KEY];
     // capacity.value = parseFloat(obj.value.config.capacity.replace('Gi', ''));
+    state.needAuth = Boolean(obj.value.config.username) && Boolean(obj.value.config.password);
   };
   defineExpose({
     open,
@@ -158,6 +173,9 @@
     if (form.value.validate(true)) {
       obj.value.region = store.getters.Region().RegionName;
       obj.value.tenant = store.getters.Tenant().TenantName;
+      obj.value.annotations = Object.assign(obj.value.annotations || {}, {
+        [PAI_SET_MOUNT_PATH_KEY]: targetPath.value,
+      });
       // obj.value.config.capacity = `${capacity.value}Gi`;
       if (state.edit) {
         await new Codeset(obj.value).updateCodeset();

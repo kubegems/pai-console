@@ -19,7 +19,11 @@
   <BaseDialog
     v-model="state.dialog"
     icon="mdi-database"
-    :title="i18nLocal.t('operate.create_c', [i18nLocal.t('resource.dataset')])"
+    :title="
+      state.edit
+        ? i18n.t('operate.update_c', [i18nLocal.t('resource.dataset')])
+        : i18nLocal.t('operate.create_c', [i18nLocal.t('resource.dataset')])
+    "
     :width="1000"
     @reset="reset"
   >
@@ -164,7 +168,7 @@
     targetPath: [required, (v) => new RegExp('^/').test(v) || i18nLocal.t('ruler.abs_path')],
   };
 
-  const targetPath = ref('/mnt/data');
+  const targetPath = ref('/datas/datasets');
 
   const open = (): void => {
     state.dialog = true;
@@ -191,7 +195,7 @@
       obj.value.labels = Object.assign(obj.value.labels, {
         [PAI_DATASET_CATALOG_KEY]: dataType.value,
       });
-      obj.value.annotations = Object.assign(obj.value.annotations, {
+      obj.value.annotations = Object.assign(obj.value.annotations || {}, {
         [PAI_SET_MOUNT_PATH_KEY]: targetPath.value,
       });
       if (state.edit) {
@@ -210,6 +214,7 @@
     form.value.resetValidation();
     obj.value = new Dataset();
     // capacity.value = 0;
+    targetPath.value = '/datas/datasets';
   };
 </script>
 

@@ -12,14 +12,15 @@
     "code_desc": "代码描述",
     "git_address": "Git地址",
     "git_user": "Git用户名",
-    "secret": "Secret",
+    "secret": "密码/Token",
     "code_mount": "代码挂载路径",
     "git_conf": "Git仓库配置",
     "mount_conf": "挂载配置",
     "branch": "Git分支",
     "use_commit": "使用commit号",
     "commit": "Git Commit号",
-    "code_capacity": "代码容量"
+    "code_capacity": "代码容量",
+    "auth": "认证"
   },
   "ruler": {
     "lt_length": "格式错误(小于{0}字符)",

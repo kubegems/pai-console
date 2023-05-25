@@ -125,7 +125,7 @@
                   <v-list-item-content>
                     <div block class="text-h6 primary--text text-center">
                       <v-icon class="mt-n1" color="primary">mdi-plus-box</v-icon>
-                      {{ i18nLocal.t('operate.register_c', [i18nLocal.t('resource.model')]) }}
+                      {{ i18n.t('operate.create_c', [i18nLocal.t('resource.model')]) }}
                     </div>
                   </v-list-item-content>
                 </v-list-item>
@@ -155,7 +155,7 @@
       </v-btn>
     </div>
 
-    <ModelForm ref="modelset" @refresh="getModelsetList" />
+    <ModelForm ref="modelset" @refresh="getModelsetList({ page: 1, size: 28 })" />
     <Publish ref="publish" />
     <ViewSet ref="viewer" />
   </v-container>

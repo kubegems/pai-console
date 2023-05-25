@@ -17,46 +17,40 @@
 -->
 <template>
   <v-form ref="form" v-model="state.valid" lazy-validation @submit.prevent>
-    <BaseSubTitle :title="i18nLocal.t('tip.power_list')" />
+    <BaseSubTitle :title="i18nLocal.t('tip.conf_list')" />
     <v-card-text class="pa-2">
       <v-flex v-for="(item, index) in job.config.roles" :key="index" class="grey lighten-4 rounded mb-3">
         <v-list-item two-line>
           <v-list-item-content class="py-2">
             <v-list-item-subtitle class="text-body-1 py-0 text-start">
               <v-row class="py-2">
-                <v-col cols="4">
+                <v-col v-if="job.config.kind === 'training'" cols="6">
                   <div class="text-body-2">
                     {{ i18nLocal.t('tip.role_name') }}:
                     {{ item.name }}
                   </div>
                 </v-col>
-                <v-col cols="4">
+                <v-col v-if="job.config.kind === 'training'" cols="6">
                   <div class="text-body-2">
                     {{ i18nLocal.t('tip.replicas') }}:
                     {{ item.replicas }}
                   </div>
                 </v-col>
-                <v-col cols="4">
-                  <div class="text-body-2">
-                    {{ i18nLocal.t('tip.flops') }}:
-                    {{ instanceMap[item.name] ? instanceMap[item.name].config.flops : '' }}
-                  </div>
-                </v-col>
-                <v-col cols="4">
+                <v-col cols="6">
                   <div class="text-body-2">
                     CPU:
                     {{ getSkuInfo(instanceMap[item.name], 'cpu').name }}
                     {{ getSkuInfo(instanceMap[item.name], 'cpu').resourceQuantity }} vCPU
                   </div>
                 </v-col>
-                <v-col cols="4">
+                <v-col cols="6">
                   <div class="text-body-2">
                     GPU:
                     {{ getSkuInfo(instanceMap[item.name], 'gpu').name }}
                     {{ getSkuInfo(instanceMap[item.name], 'gpu').resourceQuantity }} {{ i18nLocal.t('tip.core') }}
                   </div>
                 </v-col>
-                <v-col cols="12">
+                <v-col v-if="job.config.kind === 'training'" cols="12">
                   <div class="text-body-2">
                     {{ i18nLocal.t('tip.command') }}:
                     {{ item.command.join(' ') }}
@@ -76,15 +70,15 @@
         </v-col>
         <v-col v-if="!customTime" cols="9">
           <div class="text-body-1 mb-2">{{ i18nLocal.t('tip.run_time') }}</div>
-          <v-btn-toggle color="primary" dense>
+          <v-btn-toggle v-model="tick" color="primary" dense @change="tickChanged">
             <v-btn v-for="(item, index) in tickLabels" :key="index" class="px-6" depressed>
-              {{ item }}
+              {{ item.text }}
             </v-btn>
           </v-btn-toggle>
         </v-col>
         <v-col v-else cols="9">
           <div class="text-body-1 mb-2">{{ i18nLocal.t('tip.expired_time') }}</div>
-          <BaseDatePicker :pl="0" revert />
+          <BaseDatePicker v-model="datePicker" :pl="2" revert timer @change="datePickerChange" />
         </v-col>
       </v-row>
     </v-card-text>
@@ -100,20 +94,23 @@
 </template>
 
 <script lang="ts" setup>
-  import { ComputedRef, computed, onMounted, reactive, ref } from 'vue';
+  import moment from 'moment';
+  import { ComputedRef, computed, onMounted, reactive, ref, watch } from 'vue';
 
-  import { Instance, SkuResource } from '../../../../api/instance';
-  import { Job } from '../../../../api/job';
-  import { useI18n } from '../../i18n';
+  import { Instance, SkuResource } from '../../api/instance';
+  import { Job } from '../../api/job';
+  import { useI18n } from './i18n';
 
   const i18nLocal = useI18n();
 
   const props = withDefaults(
     defineProps<{
       job?: Job;
+      edit?: boolean;
     }>(),
     {
       job: void 0,
+      edit: false,
     },
   );
 
@@ -150,14 +147,64 @@
     getInstanceList();
   });
 
+  const obj = ref(props.job);
+
+  const tick = ref(0);
   const tickLabels = [
-    i18nLocal.t('tip.six_hours'),
-    i18nLocal.t('tip.half_day'),
-    i18nLocal.t('tip.one_day'),
-    i18nLocal.t('tip.two_days'),
-    i18nLocal.t('tip.one_week'),
+    { text: i18nLocal.t('tip.no_limit'), value: null },
+    { text: i18nLocal.t('tip.six_hours'), value: '6h0m0s' },
+    { text: i18nLocal.t('tip.half_day'), value: '12h0m0s' },
+    { text: i18nLocal.t('tip.one_day'), value: '24h0m0s' },
+    { text: i18nLocal.t('tip.two_days'), value: '48h0m0s' },
+    { text: i18nLocal.t('tip.one_week'), value: '168h0m0s' },
   ];
+  const tickChanged = (): void => {
+    if (tick.value) {
+      obj.value.config.ttl = tickLabels[tick.value].value;
+    } else {
+      obj.value.config.ttl = null;
+    }
+  };
   const customTime = ref(false);
+  const datePicker = ref('');
+  const datePickerChange = () => {
+    if (datePicker.value) {
+      const interMillSeconds = moment(datePicker.value).valueOf() - moment().valueOf();
+      let ttl = '';
+      const hours = interMillSeconds / 1000 / 60 / 60;
+      if (hours >= 1) {
+        ttl += `${parseInt(hours.toString())}h`;
+      }
+      const minutes = (interMillSeconds - parseInt(hours.toString()) * 60 * 60 * 1000) / 1000 / 60;
+      if (minutes >= 1) {
+        ttl += `${parseInt(minutes.toString())}m`;
+      }
+      obj.value.config.ttl = ttl;
+    } else {
+      obj.value.config.ttl = null;
+    }
+  };
+
+  watch(
+    () => props.job,
+    (newValue) => {
+      if (props.edit && newValue.name) {
+        obj.value = newValue;
+      }
+      const index = tickLabels.findIndex((item) => item.value === newValue.config.ttl);
+      if (index === -1 && newValue.config.ttl) {
+        customTime.value = true;
+        const [hour, minute] = newValue.config.ttl.split(new RegExp('[hms]'));
+        const minutes = parseInt(hour || '0') * 60 + parseInt(minute || '0');
+        datePicker.value = moment(props.job.updatedAt || props.job.createdAt || new Date())
+          .add(minutes, 'minutes')
+          .format('YYYY-MM-DD HH:mm:ss');
+      } else {
+        tick.value = index;
+      }
+    },
+    { deep: true, immediate: true },
+  );
 
   const form = ref(null);
   const validate = (): boolean => {
@@ -166,6 +213,7 @@
 
   const reset = (): void => {
     form.value.resetValidation();
+    customTime.value = false;
   };
 
   defineExpose({

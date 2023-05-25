@@ -121,7 +121,7 @@
 
   const podItems = ref<Pod[]>([]);
   const getPodList = async (): Promise<void> => {
-    podItems.value = await new Job(props.job).getPodListInJob();
+    podItems.value = await new Job(props.job).getPodListInJob({ noprocessing: true });
   };
 
   const getRestart = (containerStatuses: any[]): number => {

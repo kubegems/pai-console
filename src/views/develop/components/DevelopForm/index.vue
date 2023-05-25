@@ -19,12 +19,16 @@
   <BaseDialog
     v-model="state.dialog"
     icon="mdi-developer-board"
-    :title="i18n.t('operate.add_c', [i18nLocal.t('resource.instance')])"
-    :width="1000"
+    :title="
+      state.edit
+        ? i18n.t('operate.update_c', [i18nLocal.t('resource.instance')])
+        : i18n.t('operate.create_c', [i18nLocal.t('resource.instance')])
+    "
+    :width="1200"
     @reset="reset"
   >
     <template #content>
-      <component :is="components[state.step]" ref="form" />
+      <component :is="components[state.step]" ref="form" :edit="state.edit" :job="obj" />
     </template>
     <template #action>
       <v-btn
@@ -65,9 +69,9 @@
   import { reactive, ref } from 'vue';
 
   import { Job } from '../../../../api/job';
+  import Confirm from '../../../components/Confirm.vue';
   import { useI18n } from '../../i18n';
   import BaseInfo from './BaseInfo.vue';
-  import Confirm from './Confirm.vue';
   import InstanceConf from './InstanceConf.vue';
 
   const i18n = useGlobalI18n();
@@ -79,6 +83,7 @@
     step: 0,
     totalStep: 3,
     edit: false,
+    otherVolumeMount: {},
   });
 
   let components = ref([BaseInfo, InstanceConf, Confirm]);
@@ -90,7 +95,18 @@
   };
   const init = async (item: Job): Promise<void> => {
     state.edit = true;
-    obj.value = await new Job(item).getJob();
+    const data = await new Job(item).getJob();
+    data.config.roles.forEach((d, index) => {
+      if (!d.env) d.env = [];
+      if (!d.command) d.command = [];
+      state.otherVolumeMount[index] = d.volumeMountSets.filter(
+        (v) => ['modelset', 'codeset', 'dataset', 'workspace'].indexOf(v.kind) === -1,
+      );
+      d.volumeMountSets = d.volumeMountSets.filter(
+        (v) => ['modelset', 'codeset', 'dataset', 'workspace'].indexOf(v.kind) > -1,
+      );
+    });
+    obj.value = data;
   };
   defineExpose({
     open,
@@ -103,6 +119,7 @@
     if (form.value.validate()) {
       obj.value.tenant = store.getters.Tenant().TenantName;
       obj.value.region = store.getters.Region().RegionName;
+      obj.value.config.kind = 'modeling';
       if (state.edit) {
         await new Job(obj.value).updateJob();
       } else {

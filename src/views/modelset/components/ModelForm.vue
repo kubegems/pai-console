@@ -19,7 +19,11 @@
   <BaseDialog
     v-model="state.dialog"
     icon="mdi-database-lock"
-    :title="i18nLocal.t('operate.register_c', [i18nLocal.t('resource.model')])"
+    :title="
+      state.edit
+        ? i18n.t('operate.update_c', [i18nLocal.t('resource.model')])
+        : i18n.t('operate.create_c', [i18nLocal.t('resource.model')])
+    "
     :width="1000"
     @reset="reset"
   >
@@ -153,7 +157,7 @@
 
   const modelsetItems = [{ text: i18nLocal.t('tip.self'), value: 'self', icon: 'mdi-archive' }];
 
-  const targetPath = ref('/mnt/model');
+  const targetPath = ref('/datas/models');
 
   // const capacity = ref<number>(void 0);
   const obj = ref<Modelset>(new Modelset());
@@ -169,6 +173,7 @@
     state.edit = false;
     obj.value = new Modelset();
     // capacity.value = 0;
+    targetPath.value = '/datas/models';
   };
 
   const open = (): void => {
@@ -194,7 +199,7 @@
       obj.value.region = store.getters.Region().RegionName;
       // obj.value.config.capacity = `${capacity.value}Gi`;
       obj.value.labels = Object.assign(obj.value.labels, { [PAI_MODALSET_CATALOG_KEY]: modelType.value });
-      obj.value.annotations = Object.assign(obj.value.annotations, {
+      obj.value.annotations = Object.assign(obj.value.annotations || {}, {
         [PAI_SET_MOUNT_PATH_KEY]: targetPath.value,
       });
       if (state.edit) {

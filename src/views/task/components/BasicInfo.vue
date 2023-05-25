@@ -36,12 +36,6 @@
     </v-list-item>
     <v-list-item two-line>
       <v-list-item-content class="kubegems__text">
-        <v-list-item-title class="text-subtitle-2"> {{ i18nLocal.t('tip.framework') }} </v-list-item-title>
-        <v-list-item-subtitle class="text-body-2" />
-      </v-list-item-content>
-    </v-list-item>
-    <v-list-item two-line>
-      <v-list-item-content class="kubegems__text">
         <v-list-item-title class="text-subtitle-2"> {{ i18nLocal.t('tip.creator') }} </v-list-item-title>
         <v-list-item-subtitle class="text-body-2">
           {{ job.creator }}

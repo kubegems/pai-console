@@ -19,7 +19,11 @@
   <BaseDialog
     v-model="state.dialog"
     icon="mdi-function-variant"
-    :title="i18n.t('operate.add_c', [i18nLocal.t('resource.task')])"
+    :title="
+      state.edit
+        ? i18n.t('operate.update_c', [i18nLocal.t('resource.task')])
+        : i18n.t('operate.add_c', [i18nLocal.t('resource.task')])
+    "
     :width="1200"
     @reset="reset"
   >
@@ -65,9 +69,9 @@
   import { reactive, ref } from 'vue';
 
   import { Job } from '../../../../api/job';
+  import Confirm from '../../../components/Confirm.vue';
   import { useI18n } from '../../i18n';
   import BaseInfo from './BaseInfo.vue';
-  import Confirm from './Confirm.vue';
   import InstanceConf from './InstanceConf.vue';
 
   const i18n = useGlobalI18n();

@@ -18,9 +18,9 @@
 <template>
   <BaseDialog
     v-model="state.dialog"
-    icon="mdi-publish"
-    :title="i18n.t('operate.update_c', [i18nLocal.t('tip.priority')])"
-    :width="600"
+    icon="mdi-priority-high"
+    :title="i18nLocal.t('operate.change_priority')"
+    :width="500"
     @reset="reset"
   >
     <template #content>
@@ -30,7 +30,7 @@
           <v-row>
             <v-col cols="12">
               <v-autocomplete
-                v-model="obj.priority"
+                v-model="obj.config.priority"
                 color="primary"
                 hide-selected
                 :items="priorityItems"
@@ -64,6 +64,7 @@
   import { reactive, ref } from 'vue';
 
   import { Job } from '../../../api/job';
+  import { Priority } from '../../../api/priority';
   import { useI18n } from '../i18n';
 
   const i18nLocal = useI18n();
@@ -80,11 +81,19 @@
     priority: [required],
   };
   const priorityItems = ref([]);
+  const getPriorityList = async (): Promise<void> => {
+    const data = await new Priority({ region: store.getters.Region().RegionName }).getPriorityList();
+    priorityItems.value = data.map((item) => ({
+      text: item.name,
+      value: item.name,
+    }));
+  };
 
   const open = (): void => {
     state.dialog = true;
   };
   const init = async (item: Job): Promise<void> => {
+    getPriorityList();
     obj.value = await new Job(item).getJob();
   };
   defineExpose({

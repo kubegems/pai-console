@@ -142,7 +142,6 @@
 
   const next = async (): Promise<void> => {
     if (form.value.validate()) {
-      console.log(obj.value);
       state.step += 1;
     }
   };

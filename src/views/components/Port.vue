@@ -22,7 +22,7 @@
     :close-on-click="false"
     :close-on-content-click="false"
     left
-    min-width="1160px"
+    :min-width="width"
     nudge-right="12"
     nudge-top="20"
     offset-y
@@ -112,9 +112,11 @@
   const props = withDefaults(
     defineProps<{
       value: Port[];
+      width?: string;
     }>(),
     {
       value: () => [],
+      width: '1160px',
     },
   );
 

@@ -64,6 +64,16 @@
                   {{ item.description }}
                 </v-list-item-content>
               </v-list-item>
+
+              <v-card-actions class="px-0">
+                <v-list-item-subtitle class="text-body-2 text--lighten-4 card__desc card__desc__wd">
+                  <v-icon color="orange" small>mdi-source-branch</v-icon>
+                  Branch: {{ item.config.branch || '-' }}
+                  <span class="mx-2" />
+                </v-list-item-subtitle>
+                <v-spacer />
+                <v-spacer />
+              </v-card-actions>
             </v-card>
           </v-hover>
         </v-col>
@@ -73,7 +83,7 @@
               class="kubegems__full-height kubegems__pointer"
               :elevation="hover ? 5 : 0"
               flat
-              min-height="204"
+              min-height="244"
               @click="createCodeset"
             >
               <v-card-text class="pa-0 kubegems__full-height">
@@ -249,6 +259,10 @@
 
     &__desc {
       line-height: 24px;
+
+      &__wd {
+        min-width: 140px;
+      }
     }
 
     &__content {

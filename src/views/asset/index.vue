@@ -190,7 +190,7 @@
       page: params.page,
       size: params.size,
       search: params.search,
-      'no-gpu': query.value.catalog === 'CPU',
+      'resource-name': query.value.catalog?.toLocaleLowerCase(),
     });
     pagination = Object.assign(pagination, convertResponse2Pagination(data));
   };

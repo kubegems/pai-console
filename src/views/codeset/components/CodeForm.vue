@@ -71,6 +71,14 @@
                 :rules="objRules.repo"
               />
             </v-col>
+            <v-col cols="6">
+              <v-text-field
+                v-model.trim="obj.config.branch"
+                :label="i18nLocal.t('tip.branch')"
+                required
+                :rules="objRules.branch"
+              />
+            </v-col>
           </v-row>
           <v-row>
             <v-col cols="3">
@@ -137,6 +145,7 @@
     username: [required],
     password: [required],
     targetPath: [required, (v) => new RegExp('^/').test(v) || i18nLocal.t('ruler.abs_path')],
+    branch: [],
   };
 
   const targetPath = ref('/datas/code');

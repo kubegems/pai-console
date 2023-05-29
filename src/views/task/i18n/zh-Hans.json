@@ -104,7 +104,8 @@
     "enabled": "启用",
     "no_edit": "该任务处于不可编辑状态",
     "volume": "卷",
-    "output": "输出"
+    "output": "输出",
+    "no_expired": "永久有效"
   },
   "tab": {
     "task_info": "任务信息",

@@ -29,6 +29,7 @@
   >
     <template #content>
       <v-form ref="form" v-model="state.valid" lazy-validation @submit.prevent>
+        <v-flex :class="state.overlay ? 'kubegems__overlay' : ''" />
         <BaseSubTitle :title="i18n.t('form.definition', [i18nLocal.t('resource.self')])" />
         <v-card-text class="pa-2">
           <v-row>
@@ -130,6 +131,17 @@
             </v-col> -->
           </v-row>
         </v-card-text>
+
+        <template v-if="obj.for === 'modeling'">
+          <BaseSubTitle :title="i18nLocal.t('tip.port_conf')" />
+          <v-card-text class="pa-2">
+            <v-row class="mt-0">
+              <v-col cols="12">
+                <Port v-model="obj.config.ports" width="960px" @overlay="changeOverlayState" />
+              </v-col>
+            </v-row>
+          </v-card-text>
+        </template>
       </v-form>
     </template>
     <template #action>
@@ -147,6 +159,7 @@
   import { reactive, ref } from 'vue';
 
   import { Image } from '../../../api/image';
+  import Port from '../../components/Port.vue';
   import { useI18n } from '../i18n';
 
   const i18nLocal = useI18n();
@@ -157,6 +170,7 @@
     dialog: false,
     valid: false,
     edit: false,
+    overlay: false,
   });
 
   const frameworkItems = [
@@ -217,5 +231,9 @@
     state.edit = false;
     form.value.resetValidation();
     obj.value = new Image();
+  };
+
+  const changeOverlayState = (_overlay): void => {
+    state.overlay = _overlay;
   };
 </script>

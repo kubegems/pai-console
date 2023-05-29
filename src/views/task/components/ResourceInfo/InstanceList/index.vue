@@ -45,7 +45,7 @@
             </td>
             <!-- <td /> -->
             <td>
-              <EventTip :item="item" kind="Pod">
+              <EventTip for="pai" :item="item" kind="Pod">
                 <template #trigger>
                   <span
                     :class="`v-avatar mr-2 ${

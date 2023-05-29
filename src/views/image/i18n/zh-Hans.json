@@ -25,7 +25,8 @@
     "common": "通用",
     "for": "适用于",
     "training": "训练",
-    "modeling": "建模"
+    "modeling": "建模",
+    "port_conf": "端口配置"
   },
   "ruler": {
     "lt_length": "格式错误(小于{0}字符)",

@@ -44,6 +44,7 @@ export class SetConfig {
   username?: string;
   password?: string;
   addr?: string;
+  branch?: string;
   extra?: {
     fromHuggingface?: HuggingfaceSet;
     fromURL?: UrlSet;

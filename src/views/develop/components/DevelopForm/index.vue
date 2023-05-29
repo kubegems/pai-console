@@ -96,16 +96,26 @@
   const init = async (item: Job): Promise<void> => {
     state.edit = true;
     const data = await new Job(item).getJob();
-    data.config.roles.forEach((d, index) => {
-      if (!d.env) d.env = [];
-      if (!d.command) d.command = [];
-      state.otherVolumeMount[index] = d.volumeMountSets.filter(
-        (v) => ['modelset', 'codeset', 'dataset', 'workspace'].indexOf(v.kind) === -1,
-      );
-      d.volumeMountSets = d.volumeMountSets.filter(
-        (v) => ['modelset', 'codeset', 'dataset', 'workspace'].indexOf(v.kind) > -1,
-      );
-    });
+    if (data.status.state.phase === 'Paused') {
+      data.config.roles.forEach((d, index) => {
+        if (!d.env) d.env = [];
+        if (!d.command) d.command = [];
+        state.otherVolumeMount[index] = d.volumeMountSets.filter(
+          (v) => ['modelset', 'codeset', 'dataset', 'workspace'].indexOf(v.kind) === -1,
+        );
+        d.volumeMountSets = d.volumeMountSets.filter(
+          (v) => ['modelset', 'codeset', 'dataset', 'workspace'].indexOf(v.kind) > -1,
+        );
+      });
+      obj.value = data;
+    } else {
+      store.commit('SET_SNACKBAR', {
+        text: i18nLocal.t('tip.no_edit'),
+        color: 'warning',
+      });
+      state.dialog = false;
+      return;
+    }
     obj.value = data;
   };
   defineExpose({

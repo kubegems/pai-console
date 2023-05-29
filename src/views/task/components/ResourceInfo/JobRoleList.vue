@@ -68,7 +68,9 @@
 
   const instanceMap = ref<{ [key: string]: Instance }>({});
   const getInstanceList = async () => {
-    const data = await new Instance({ region: store.getters.Region().RegionName }).getInstanceInfoList();
+    const data = await new Instance({ region: store.getters.Region().RegionName }).getInstanceInfoList({
+      noprocessing: true,
+    });
     data.forEach((d) => {
       instanceMap.value[d.name] = d;
     });

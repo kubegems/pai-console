@@ -28,8 +28,8 @@ export class Image extends Base {
 
   config: {
     ports: Port[];
-    tags: string[];
-  };
+    tags?: string[];
+  } = { ports: [] };
   framework: string;
   image = '';
   public = false;

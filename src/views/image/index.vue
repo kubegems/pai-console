@@ -63,7 +63,7 @@
           :page.sync="pagination.page"
         >
           <template #item.for="{ item }">
-            {{ i18nLocal.t(`tip.${item.for}`) }}
+            {{ i18nLocal.t(`tip.${item.for || 'common'}`) }}
           </template>
           <template #item.action="{ item, index }">
             <v-flex :id="`r-image${index}`" />

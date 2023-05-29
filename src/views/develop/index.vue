@@ -33,9 +33,19 @@
                 </template>
                 <v-card>
                   <v-card-text class="pa-2">
-                    <v-flex>
+                    <v-flex v-if="item.status.state.phase === 'Paused'">
                       <v-btn color="primary" small text @click="updateDevelop(item)">
                         {{ i18n.t('operate.edit') }}
+                      </v-btn>
+                    </v-flex>
+                    <v-flex v-if="item.status.state.phase === 'Paused'">
+                      <v-btn color="primary" small text @click="startDevelop(item)">
+                        {{ i18nLocal.t('operate.start') }}
+                      </v-btn>
+                    </v-flex>
+                    <v-flex v-else>
+                      <v-btn color="warning" small text @click="stopDevelop(item)">
+                        {{ i18nLocal.t('operate.stop') }}
                       </v-btn>
                     </v-flex>
                     <v-flex>
@@ -48,18 +58,39 @@
               </v-menu>
               <div class="text-h6 primary--text">
                 <div class="float-left">
-                  {{ item.name }}
+                  <a @click="toDevelopDetail(item)">
+                    {{ item.name }}
+                  </a>
                 </div>
                 <div class="kubegems__clear-float" />
               </div>
               <div class="mb-2 text-caption">
-                {{ moment(item.updatedAt).format('YYYY-MM-DD HH:mm:ss') }} By {{ item.creator }}
+                <div class="float-left">
+                  {{ moment(item.updatedAt).format('YYYY-MM-DD HH:mm:ss') }} By {{ item.creator }}
+                </div>
+                <div class="float-right">
+                  <BaseStatus
+                    v-if="item.status.state.phase === 'Running'"
+                    :bg-color="POD_STATUS_COLOR[item.status.state.phase]"
+                    :status="item.status.state.phase"
+                  />
+                  <TaskStatusTip v-else :job="item">
+                    <template #trigger>
+                      <BaseStatus
+                        :bg-color="POD_STATUS_COLOR[item.status.state.phase]"
+                        :flashing="item.status.state.phase === 'Pending'"
+                        :status="item.status.state.phase"
+                      />
+                    </template>
+                  </TaskStatusTip>
+                </div>
+                <div class="kubegems__clear-float" />
               </div>
 
               <v-divider />
               <v-list-item class="px-0" three-line>
                 <v-list-item-avatar class="primary--text" size="80" tile>
-                  <BaseLogo default-logo="pai" icon-name="im" :width="70" />
+                  <BaseLogo default-logo="pai" icon-name="mdi:cube" :width="70" />
                 </v-list-item-avatar>
                 <v-list-item-content class="card__content">
                   {{ item.description }}
@@ -131,8 +162,9 @@
 <script lang="ts" setup>
   import { convertResponse2Pagination } from '@kubegems/api/utils';
   import { useGlobalI18n } from '@kubegems/extension/i18n';
-  import { useQuery } from '@kubegems/extension/router';
+  import { useParams, useQuery, useRouter } from '@kubegems/extension/router';
   import { useStore } from '@kubegems/extension/store';
+  import { POD_STATUS_COLOR } from '@kubegems/libs/constants/resource';
   import _ from 'lodash';
   import moment from 'moment';
   import { ComputedRef, computed, onMounted, reactive, ref, watch } from 'vue';
@@ -140,12 +172,15 @@
   import { Job } from '../../api/job';
   import config from '../../config.json';
   import { usePreCheck } from '../../hooks/precheck';
+  import TaskStatusTip from '../task/components/TaskStatusTip.vue';
   import DevelopForm from './components/DevelopForm/index.vue';
   import { useI18n } from './i18n';
 
   const i18n = useGlobalI18n();
   const i18nLocal = useI18n();
   const store = useStore();
+  const router = useRouter();
+  const routeParams = useParams();
 
   const height: ComputedRef<number> = computed(() => {
     return parseInt(((window.innerHeight - 262) / store.state.Scale).toString());
@@ -153,7 +188,7 @@
 
   let pagination: Pagination<Job> = reactive<Pagination<Job>>({
     page: 1,
-    size: 5,
+    size: 28,
     pageCount: 0,
     items: [],
     search: '',
@@ -194,17 +229,28 @@
     getJobList();
   });
 
+  const toDevelopDetail = (item: Job): void => {
+    router.push({
+      name: 'pai-develop-detail',
+      params: {
+        name: item.name,
+        ...routeParams.value,
+      },
+    });
+  };
+
   const getAddress = (item: Job): string => {
-    const [role] = item.status.roles;
+    const [role] = item.status.roles || [];
     if (role) {
-      const [port] = role.ports;
-      return port?.access ? `${port?.access?.type}://${port?.access?.host}` : '';
+      const [port] = role.ports || [];
+      return port?.access ? `${port?.access?.type}://${port?.access?.host}`.toLocaleLowerCase() : '-';
     }
-    return '';
+    return '-';
   };
 
   const toAddress = (item: Job): void => {
-    window.open(getAddress(item));
+    const address = getAddress(item);
+    if (address && address !== '-') window.open(getAddress(item));
   };
 
   const develop = ref(null);
@@ -229,6 +275,40 @@
       doFunc: async (param) => {
         if (param.item.name.length > 0) {
           await new Job(param.item).deleteJob();
+          getJobList();
+        }
+      },
+    });
+  };
+
+  const stopDevelop = (item: Job): void => {
+    store.commit('SET_CONFIRM', {
+      title: i18nLocal.t('operate.stop_c', [i18nLocal.t('resource.instance')]),
+      content: {
+        text: `${i18nLocal.t('operate.stop_c', [i18nLocal.t('resource.instance')])} ${item.name}`,
+        type: 'confirm',
+      },
+      param: { item },
+      doFunc: async (param) => {
+        if (param.item.name.length > 0) {
+          await new Job(param.item).stopJob();
+          getJobList();
+        }
+      },
+    });
+  };
+
+  const startDevelop = (item: Job): void => {
+    store.commit('SET_CONFIRM', {
+      title: i18nLocal.t('operate.start_c', [i18nLocal.t('resource.instance')]),
+      content: {
+        text: `${i18nLocal.t('operate.start_c', [i18nLocal.t('resource.instance')])} ${item.name}`,
+        type: 'confirm',
+      },
+      param: { item },
+      doFunc: async (param) => {
+        if (param.item.name.length > 0) {
+          await new Job(param.item).startJob();
           getJobList();
         }
       },

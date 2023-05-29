@@ -53,7 +53,7 @@
     <v-list-item two-line>
       <v-list-item-content class="kubegems__text">
         <v-list-item-title class="text-subtitle-2"> {{ i18nLocal.t('tip.desc') }} </v-list-item-title>
-        <v-list-item-subtitle class="text-body-2">
+        <v-list-item-subtitle class="text-body-2" :style="{ whiteSpace: 'normal' }">
           {{ job.description }}
         </v-list-item-subtitle>
       </v-list-item-content>
@@ -61,7 +61,9 @@
     <v-list-item two-line>
       <v-list-item-content class="kubegems__text">
         <v-list-item-title class="text-subtitle-2"> {{ i18nLocal.t('tip.expired') }} </v-list-item-title>
-        <v-list-item-subtitle class="text-body-2" />
+        <v-list-item-subtitle class="text-body-2">
+          {{ job.config.ttl }}
+        </v-list-item-subtitle>
       </v-list-item-content>
     </v-list-item>
   </v-card>
@@ -92,9 +94,11 @@
 
   const instanceMap = ref<{ [key: string]: Instance }>({});
   const getInstanceList = async () => {
-    const data = await new Instance({ region: store.getters.Region().RegionName }).getInstanceInfoList();
+    const data = await new Instance({ region: store.getters.Region().RegionName }).getInstanceInfoList({
+      noprocessing: true,
+    });
     data.forEach((d) => {
-      instanceMap.value[d.name] = d;
+      instanceMap.value[d.name.toLocaleLowerCase()] = d;
     });
   };
 
@@ -107,7 +111,7 @@
       return i18nLocal.t('tip.multi_n_multi_g').toString();
     }
     const single = props.job.config.roles.some((role) => {
-      const instance = instanceMap.value?.[role.sku];
+      const instance = instanceMap.value?.[role.sku.toLocaleLowerCase()];
       return instance?.resources?.some((r) => {
         return r.resourceName.indexOf('gpu') > -1 && r.resourceQuantity === '1';
       });

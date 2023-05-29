@@ -17,6 +17,7 @@
 -->
 <template>
   <v-form ref="form" v-model="state.valid" lazy-validation @submit.prevent>
+    <v-flex :class="state.overlay ? 'kubegems__overlay' : ''" />
     <BaseSubTitle :title="i18nLocal.t('tip.spec')" />
     <v-card-text class="pa-2">
       <SpecTable v-model="obj.config.roles[0].sku" :job="job" />
@@ -34,7 +35,9 @@
             :label="i18nLocal.t('tip.image')"
             :no-data-text="i18n.t('data.no_data')"
             :rules="objRules.image"
+            :search-input.sync="imageInputText"
             @change="imageChange"
+            @keyup.enter="imageInput"
           >
             <template #selection="{ item }">
               <v-chip color="primary" small>
@@ -76,23 +79,16 @@
       <SetMount v-model="obj.config.roles[0].volumeMountSets" @overlay="changeOverlayState" />
     </v-card-text>
 
-    <BaseSubTitle :title="i18nLocal.t('tip.env')" />
-    <v-card-text class="pa-2">
-      <v-row class="mt-0">
-        <v-col cols="12">
-          <Env v-model="obj.config.roles[0].env" @overlay="changeOverlayState" />
-        </v-col>
-      </v-row>
-    </v-card-text>
-
-    <BaseSubTitle :title="i18nLocal.t('tip.port_conf')" />
-    <v-card-text class="pa-2">
-      <v-row class="mt-0">
-        <v-col cols="12">
-          <Port v-model="obj.config.roles[0].ports" @overlay="changeOverlayState" />
-        </v-col>
-      </v-row>
-    </v-card-text>
+    <template v-if="false">
+      <BaseSubTitle :title="i18nLocal.t('tip.env')" />
+      <v-card-text class="pa-2">
+        <v-row class="mt-0">
+          <v-col cols="12">
+            <Env v-model="obj.config.roles[0].env" @overlay="changeOverlayState" />
+          </v-col>
+        </v-row>
+      </v-card-text>
+    </template>
   </v-form>
 </template>
 
@@ -105,7 +101,6 @@
   import { Image } from '../../../../api/image';
   import { Job } from '../../../../api/job';
   import Env from '../../../components/Env.vue';
-  import Port from '../../../components/Port.vue';
   import SetMount from '../../../components/SetMount.vue';
   import SpecTable from '../../../components/SpecTable.vue';
   import { useI18n } from '../../i18n';
@@ -161,7 +156,6 @@
     password.value = s;
   };
   const passwordChange = (): void => {
-    console.log(1111);
     const index = obj.value.config.roles[0].env.findIndex((d) => {
       return d.name === 'PASSWORD';
     });
@@ -205,7 +199,19 @@
       return d.value === obj.value.config.roles[0].image;
     });
     if (image) {
-      obj.value.config.roles[0].ports = image.image.ports || [];
+      obj.value.config.roles[0].ports = image.image.config.ports || [];
+    }
+  };
+  const imageInputText = ref('');
+  const imageInput = (): void => {
+    const image = imageInputText.value.trim();
+    if (image) {
+      obj.value.config.roles[0].image = image;
+      imageItems.value.push({
+        text: image,
+        value: image,
+        image: { framework: 'generic' },
+      });
     }
   };
 

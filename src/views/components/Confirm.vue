@@ -151,7 +151,7 @@
 
   const tick = ref(0);
   const tickLabels = [
-    { text: i18nLocal.t('tip.no_limit'), value: null },
+    { text: i18nLocal.t('tip.no_limit'), value: '0' },
     { text: i18nLocal.t('tip.six_hours'), value: '6h0m0s' },
     { text: i18nLocal.t('tip.half_day'), value: '12h0m0s' },
     { text: i18nLocal.t('tip.one_day'), value: '24h0m0s' },
@@ -192,7 +192,7 @@
         obj.value = newValue;
       }
       const index = tickLabels.findIndex((item) => item.value === newValue.config.ttl);
-      if (index === -1 && newValue.config.ttl) {
+      if (index === -1 && newValue.config.ttl !== '0') {
         customTime.value = true;
         const [hour, minute] = newValue.config.ttl.split(new RegExp('[hms]'));
         const minutes = parseInt(hour || '0') * 60 + parseInt(minute || '0');

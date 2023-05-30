@@ -19,7 +19,8 @@
   <v-container fluid>
     <BaseBreadcrumb />
 
-    <ResourceCard />
+    <Intro />
+
     <TaskView />
   </v-container>
 </template>
@@ -27,7 +28,7 @@
 <script lang="ts" setup>
   import { useStore } from '@kubegems/extension/store';
 
-  import ResourceCard from './components/ResourceCard.vue';
+  import Intro from './components/Intro.vue';
   import TaskView from './components/TaskView.vue';
 
   const store = useStore();

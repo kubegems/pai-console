@@ -206,7 +206,6 @@
       page: params.page,
       size: params.size,
       search: params.search,
-      sort: 'createTimeAsc',
       kind: 'training',
     });
     pagination = Object.assign(pagination, convertResponse2Pagination(data));

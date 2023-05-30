@@ -68,7 +68,7 @@
               <v-card-actions class="px-0">
                 <v-list-item-subtitle class="text-body-2 text--lighten-4 card__desc card__desc__wd">
                   <v-icon color="orange" small>mdi-source-branch</v-icon>
-                  Branch: {{ item.config.branch || '-' }}
+                  Branch: {{ item.config ? item.config.branch : '-' }}
                   <span class="mx-2" />
                 </v-list-item-subtitle>
                 <v-spacer />
@@ -104,6 +104,21 @@
       <div v-if="state.loading" class="my-3 py-2 text-center card__scroll__loading">
         <BaseDropProgress :progress="config.layout.PLATFORM" />
       </div>
+
+      <v-btn
+        v-if="pagination.total >= 16"
+        bottom
+        class="card__top_s"
+        color="primary"
+        direction="left"
+        fab
+        fixed
+        right
+        transition="slide-x-reverse-transition"
+        @click="createCodeset"
+      >
+        <v-icon>mdi-plus</v-icon>
+      </v-btn>
 
       <v-btn
         v-if="offsetTop"
@@ -149,7 +164,7 @@
 
   let pagination: Pagination<Codeset> = reactive<Pagination<Codeset>>({
     page: 1,
-    size: 28,
+    size: 16,
     pageCount: 0,
     items: [],
     search: '',
@@ -243,6 +258,15 @@
 
     &__top {
       bottom: 75px;
+      right: 20px;
+      z-index: 15;
+      height: 45px;
+      width: 45px;
+      border-radius: 45px;
+    }
+
+    &__top_s {
+      bottom: 130px;
       right: 20px;
       z-index: 15;
       height: 45px;

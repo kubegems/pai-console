@@ -22,8 +22,5 @@
     "queue_memory": "内存",
     "no_reclaimabled": "否",
     "reclaimabled": "是"
-  },
-  "ruler": {
-    "lt_length": "格式错误(小于{0}字符)"
   }
 }

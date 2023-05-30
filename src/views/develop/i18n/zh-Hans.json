@@ -40,6 +40,7 @@
     "base_conf": "基本配置",
     "image": "镜像",
     "password": "访问密码",
+    "password_tip": "(请牢记该密码,一旦生成无法修改!!!)",
     "generate_passwd": "生成随机密码",
     "port": "端口",
     "port_conf": "端口配置",
@@ -48,9 +49,6 @@
   },
   "filter": {
     "name": "实例名称"
-  },
-  "ruler": {
-    "lt_length": "格式错误(小于{0}字符)"
   },
   "operate": {
     "stop": "暂停",

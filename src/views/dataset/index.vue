@@ -134,6 +134,21 @@
       </div>
 
       <v-btn
+        v-if="pagination.total >= 16"
+        bottom
+        class="card__top_s"
+        color="primary"
+        direction="left"
+        fab
+        fixed
+        right
+        transition="slide-x-reverse-transition"
+        @click="createDataset"
+      >
+        <v-icon>mdi-plus</v-icon>
+      </v-btn>
+
+      <v-btn
         v-if="offsetTop"
         bottom
         class="card__top"
@@ -193,10 +208,11 @@
 
   let pagination: Pagination<Dataset> = reactive<Pagination<Dataset>>({
     page: 1,
-    size: 28,
+    size: 16,
     pageCount: 0,
     items: [],
     search: '',
+    total: 0,
   });
 
   const getDatasetList = async (params: KubePaginationRequest = pagination, append = false): Promise<void> => {
@@ -317,6 +333,15 @@
 
     &__top {
       bottom: 75px;
+      right: 20px;
+      z-index: 15;
+      height: 45px;
+      width: 45px;
+      border-radius: 45px;
+    }
+
+    &__top_s {
+      bottom: 130px;
       right: 20px;
       z-index: 15;
       height: 45px;

@@ -16,5 +16,16 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
 -->
 <template>
-  <div />
+  <v-container fluid>
+    <BaseRegionHeader />
+    <BaseBreadcrumb />
+
+    <CostReport />
+    <JobCostList class="mt-3" />
+  </v-container>
 </template>
+
+<script lang="ts" setup>
+  import CostReport from './components/CostReport.vue';
+  import JobCostList from './components/JobCostList.vue';
+</script>

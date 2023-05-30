@@ -17,7 +17,7 @@
 -->
 
 <template>
-  <v-row>
+  <v-row class="mt-3">
     <v-col class="mb-2" cols="2">
       <BaseInfoCard
         icon="mdi-server"

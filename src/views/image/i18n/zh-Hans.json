@@ -29,7 +29,6 @@
     "port_conf": "端口配置"
   },
   "ruler": {
-    "lt_length": "格式错误(小于{0}字符)",
     "image_address": "格式错误(不符合镜像地址规则)",
     "abs_path": "格式错误(绝对路径)"
   }

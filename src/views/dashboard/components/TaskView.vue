@@ -16,7 +16,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
 -->
 <template>
-  <v-card class="mt-1">
+  <v-card class="mt-3">
     <BaseSubTitle class="pt-2" :divider="false" :title="i18nLocal.t('tip.my_task')" />
     <v-flex class="px-2">
       <v-expansion-panels accordion focusable>

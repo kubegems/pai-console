@@ -76,7 +76,7 @@
 
 <script lang="ts" setup>
   import { useGlobalI18n } from '@kubegems/extension/i18n';
-  import { positiveInteger, required } from '@kubegems/extension/ruler';
+  import { name, positiveInteger, required } from '@kubegems/extension/ruler';
   import { useStore } from '@kubegems/extension/store';
   import { reactive, ref } from 'vue';
 
@@ -95,7 +95,7 @@
 
   const obj = ref<Priority>(new Priority());
   const objRules = {
-    name: [required, (v) => (v && v.length > 3) || i18nLocal.t('ruler.lt_length', [3])],
+    name: [required, name],
     description: [],
     weight: [required, positiveInteger],
   };

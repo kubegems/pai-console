@@ -57,7 +57,7 @@
     </BaseBreadcrumb>
     <v-row class="mt-0">
       <v-col class="pt-0" cols="2">
-        <BasicInfo :job="job" />
+        <BasicInfo :instance-map="instanceMap" :job="job" />
       </v-col>
       <v-col class="pt-0" cols="10">
         <v-card flat>
@@ -70,7 +70,7 @@
           </v-card-text>
         </v-card>
 
-        <component :is="tabItems[tab].value" class="mt-3" :job="job" />
+        <component :is="tabItems[tab].value" class="mt-3" :instance-map="instanceMap" :job="job" />
       </v-col>
     </v-row>
 
@@ -84,6 +84,7 @@
   import { useStore } from '@kubegems/extension/store';
   import { onMounted, ref } from 'vue';
 
+  import { Instance } from '../../api/instance';
   import { Job } from '../../api/job';
   import BasicInfo from './components/BasicInfo.vue';
   import ResourceInfo from './components/ResourceInfo/index.vue';
@@ -112,7 +113,18 @@
     }).getJob();
   };
 
-  onMounted(() => {
+  const instanceMap = ref<{ [key: string]: Instance }>({});
+  const getInstanceList = async () => {
+    const data = await new Instance({ region: store.getters.Region().RegionName }).getInstanceInfoList({
+      noprocessing: true,
+    });
+    data.forEach((d) => {
+      instanceMap.value[d.name.toLocaleLowerCase()] = d;
+    });
+  };
+
+  onMounted(async () => {
+    await getInstanceList();
     getJobDetail();
   });
 

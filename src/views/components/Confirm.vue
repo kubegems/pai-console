@@ -194,7 +194,7 @@
       const index = tickLabels.findIndex((item) => item.value === newValue.config.ttl);
       if (index === -1 && newValue.config.ttl !== '0') {
         customTime.value = true;
-        const [hour, minute] = newValue.config.ttl.split(new RegExp('[hms]'));
+        const [hour, minute] = newValue.config?.ttl?.split(new RegExp('[hms]'));
         const minutes = parseInt(hour || '0') * 60 + parseInt(minute || '0');
         datePicker.value = moment(props.job.updatedAt || props.job.createdAt || new Date())
           .add(minutes, 'minutes')

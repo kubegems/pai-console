@@ -28,7 +28,6 @@
     "model_capacity": "模型容量"
   },
   "ruler": {
-    "lt_length": "格式错误(小于{0}字符)",
     "gt_zero": "格式错误(正数)",
     "abs_path": "格式错误(绝对路径)"
   },

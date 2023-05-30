@@ -19,7 +19,7 @@
   <div>
     <v-card>
       <BaseSubTitle class="pt-2" :divider="false" :title="i18nLocal.t('tip.job_role')" />
-      <JobRoleList :job="job" />
+      <JobRoleList :instance-map="instanceMap" :job="job" />
     </v-card>
 
     <v-card class="mt-3">
@@ -35,6 +35,7 @@
 </template>
 
 <script lang="ts" setup>
+  import { Instance } from '../../../../api/instance';
   import { Job } from '../../../../api/job';
   import { useI18n } from '../../i18n';
   import InstanceList from './InstanceList/index.vue';
@@ -44,9 +45,11 @@
   withDefaults(
     defineProps<{
       job?: Job;
+      instanceMap?: { [key: string]: Instance };
     }>(),
     {
       job: void 0,
+      instanceMap: void 0,
     },
   );
 

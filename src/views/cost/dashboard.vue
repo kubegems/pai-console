@@ -16,5 +16,16 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
 -->
 <template>
-  <div />
+  <v-container fluid>
+    <BaseRegionHeader />
+    <BaseBreadcrumb />
+
+    <ResourceCard />
+    <CostTrend class="mt-1" />
+  </v-container>
 </template>
+
+<script lang="ts" setup>
+  import CostTrend from './components/CostTrend.vue';
+  import ResourceCard from './components/ResourceCard.vue';
+</script>

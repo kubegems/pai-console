@@ -143,7 +143,7 @@
     });
   });
   const getInstanceList = async () => {
-    const data = await new Instance({ region: props.job.region }).getInstanceInfoList({ sort: 'name' });
+    const data = await new Instance({ region: props.job.region }).getInstanceInfoList();
     instanceItems.value = data;
 
     const instance = instanceItems.value.find((item) => item.name === props.value);

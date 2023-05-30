@@ -19,8 +19,5 @@
     "priority_weight": "权重",
     "basic": "基本信息",
     "priority_conf": "权重配置"
-  },
-  "ruler": {
-    "lt_length": "格式错误(小于{0}字符)"
   }
 }

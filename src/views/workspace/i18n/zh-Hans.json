@@ -13,7 +13,6 @@
     "workspace_mount": "工作空间挂载路径"
   },
   "ruler": {
-    "lt_length": "格式错误(小于{0}字符)",
     "gt_zero": "格式错误(正数)"
   },
   "operate": {

@@ -62,7 +62,7 @@
           role.volumeMountSets.forEach((mount) => {
             if (
               !volumeMountItems.value.some((v) => {
-                return v.name === mount.name;
+                return v.name === mount.name && v.kind === mount.kind;
               })
             ) {
               volumeMountItems.value.push(mount);

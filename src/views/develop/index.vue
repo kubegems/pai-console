@@ -90,7 +90,7 @@
               <v-divider />
               <v-list-item class="px-0" three-line>
                 <v-list-item-avatar class="primary--text" size="80" tile>
-                  <BaseLogo default-logo="pai" icon-name="mdi:cube" :width="70" />
+                  <BaseLogo default-logo="pai" icon-name="mdi:graphql" :width="70" />
                 </v-list-item-avatar>
                 <v-list-item-content class="card__content">
                   {{ item.description }}
@@ -100,7 +100,10 @@
               <v-card-actions class="px-0">
                 <v-spacer />
                 <v-spacer />
-                <v-list-item-subtitle class="text-body-2 text--lighten-4 card__desc text-end">
+                <v-list-item-subtitle
+                  v-if="item.status.state.phase === 'Running'"
+                  class="text-body-2 text--lighten-4 card__desc text-end"
+                >
                   {{ getAddress(item) }}
                   <v-btn class="px-1" color="primary" icon small @click="toAddress(item)">
                     <v-icon small>mdi-open-in-new</v-icon>
@@ -138,6 +141,21 @@
       <div v-if="state.loading" class="my-3 py-2 text-center card__scroll__loading">
         <BaseDropProgress :progress="config.layout.PLATFORM" />
       </div>
+
+      <v-btn
+        v-if="pagination.total >= 16"
+        bottom
+        class="card__top_s"
+        color="primary"
+        direction="left"
+        fab
+        fixed
+        right
+        transition="slide-x-reverse-transition"
+        @click="addDevelopInstance"
+      >
+        <v-icon>mdi-plus</v-icon>
+      </v-btn>
 
       <v-btn
         v-if="offsetTop"
@@ -188,7 +206,7 @@
 
   let pagination: Pagination<Job> = reactive<Pagination<Job>>({
     page: 1,
-    size: 28,
+    size: 16,
     pageCount: 0,
     items: [],
     search: '',
@@ -353,6 +371,15 @@
 
     &__top {
       bottom: 75px;
+      right: 20px;
+      z-index: 15;
+      height: 45px;
+      width: 45px;
+      border-radius: 45px;
+    }
+
+    &__top_s {
+      bottom: 130px;
       right: 20px;
       z-index: 15;
       height: 45px;

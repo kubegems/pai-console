@@ -46,7 +46,7 @@
 </template>
 
 <script lang="ts" setup>
-  import { required } from '@kubegems/extension/ruler';
+  import { name, required } from '@kubegems/extension/ruler';
   import { useStore } from '@kubegems/extension/store';
   import { reactive, ref, watch } from 'vue';
 
@@ -82,7 +82,7 @@
   const obj = ref<Job>(props.job);
   obj.value.region = store.getters.Region().RegionName;
   const objRules = {
-    name: [required, (v) => (v && v.length > 3) || i18nLocal.t('ruler.lt_length', [3])],
+    name: [required, name],
     description: [],
   };
 

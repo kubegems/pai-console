@@ -46,19 +46,23 @@
             </template>
           </v-autocomplete>
         </v-col>
-        <v-col cols="6">
+        <v-col v-if="!edit" cols="6">
           <v-text-field
             v-model="password"
-            :label="i18nLocal.t('tip.password')"
             required
             :rules="objRules.password"
             :type="state.passwordShow ? 'text' : 'password'"
             @change="passwordChange"
           >
+            <template #label>
+              {{ i18nLocal.t('tip.password') }}
+              <span class="orange--text ml-2">{{ i18nLocal.t('tip.password_tip') }}</span>
+            </template>
             <template #append>
               <v-btn
                 color="primary"
                 icon
+                :readonly="edit"
                 small
                 :style="{ marginTop: '-3px' }"
                 @click.stop="state.passwordShow = !state.passwordShow"

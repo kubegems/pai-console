@@ -136,7 +136,7 @@
                 prefix="¥"
                 required
                 :rules="objRules.price"
-                :suffix="`/${i18nLocal.t('tip.month')}`"
+                :suffix="`/${i18nLocal.t('tip.day')}`"
                 type="number"
               />
             </v-col>
@@ -182,8 +182,8 @@
   const obj = ref<Instance>(new Instance());
   const objRules = {
     name: [],
-    flops: [required, (v) => parseFloat(v) > 0 || i18nLocal.t('ruler.gt_zero')],
-    price: [required, (v) => parseFloat(v) > 0 || i18nLocal.t('ruler.gt_zero')],
+    flops: [required, (v) => parseFloat(v) >= 0 || i18nLocal.t('ruler.gt_zero')],
+    price: [required, (v) => parseFloat(v) >= 0 || i18nLocal.t('ruler.gt_zero')],
     cpu: [required],
     cpuSpec: [required],
     gpu: [required],
@@ -347,7 +347,7 @@
     const pr = SKU_PREFIX_LIST.find((pre) => {
       return gpu.value.indexOf(pre.sku) > -1;
     });
-    prefix.value = pr.prefix;
+    prefix.value = pr?.prefix || '';
     getResourceItems(gpu.value);
   };
 

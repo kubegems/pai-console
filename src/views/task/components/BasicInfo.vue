@@ -61,9 +61,7 @@
     <v-list-item two-line>
       <v-list-item-content class="kubegems__text">
         <v-list-item-title class="text-subtitle-2"> {{ i18nLocal.t('tip.expired') }} </v-list-item-title>
-        <v-list-item-subtitle class="text-body-2">
-          {{ job.config.ttl }}
-        </v-list-item-subtitle>
+        <v-list-item-subtitle class="text-body-2"> {{ expired }} </v-list-item-subtitle>
       </v-list-item-content>
     </v-list-item>
   </v-card>
@@ -73,7 +71,7 @@
   import { useParams } from '@kubegems/extension/router';
   import { useStore } from '@kubegems/extension/store';
   import moment from 'moment';
-  import { computed, onMounted, ref } from 'vue';
+  import { ComputedRef, computed } from 'vue';
 
   import { Instance } from '../../../api/instance';
   import { Job } from '../../../api/job';
@@ -82,9 +80,11 @@
   const props = withDefaults(
     defineProps<{
       job?: Job;
+      instanceMap?: { [key: string]: Instance };
     }>(),
     {
       job: void 0,
+      instanceMap: void 0,
     },
   );
 
@@ -92,31 +92,29 @@
   const routeParams = useParams();
   const store = useStore();
 
-  const instanceMap = ref<{ [key: string]: Instance }>({});
-  const getInstanceList = async () => {
-    const data = await new Instance({ region: store.getters.Region().RegionName }).getInstanceInfoList({
-      noprocessing: true,
-    });
-    data.forEach((d) => {
-      instanceMap.value[d.name.toLocaleLowerCase()] = d;
-    });
-  };
-
-  onMounted(() => {
-    getInstanceList();
-  });
-
   const taskType = computed(() => {
     if (props.job.config.roles.length > 1) {
       return i18nLocal.t('tip.multi_n_multi_g').toString();
     }
     const single = props.job.config.roles.some((role) => {
-      const instance = instanceMap.value?.[role.sku.toLocaleLowerCase()];
+      const instance = props.instanceMap?.[role.sku.toLocaleLowerCase()];
       return instance?.resources?.some((r) => {
         return r.resourceName.indexOf('gpu') > -1 && r.resourceQuantity === '1';
       });
     });
     if (single) return i18nLocal.t('tip.single_n_single_g').toString();
     return i18nLocal.t('tip.single_n_multi_g').toString();
+  });
+
+  const expired: ComputedRef<string> = computed(() => {
+    const ttl = props.job?.config?.ttl;
+    if (ttl && ttl !== '0' && ttl !== '0s') {
+      const [hour, minute] = ttl.split(new RegExp('[hms]'));
+      const minutes = parseInt(hour || '0') * 60 + parseInt(minute || '0');
+      return moment(props.job.updatedAt || props.job.createdAt || new Date())
+        .add(minutes, 'minutes')
+        .format('YYYY-MM-DD HH:mm:ss');
+    }
+    return i18nLocal.t('tip.no_expired').toString();
   });
 </script>

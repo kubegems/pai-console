@@ -127,7 +127,7 @@
 
 <script lang="ts" setup>
   import { useGlobalI18n } from '@kubegems/extension/i18n';
-  import { required } from '@kubegems/extension/ruler';
+  import { name, required } from '@kubegems/extension/ruler';
   import { useStore } from '@kubegems/extension/store';
   import { PAI_DATASET_CATALOG_KEY, PAI_SET_MOUNT_PATH_KEY } from '@kubegems/libs/constants/label';
   import { reactive, ref } from 'vue';
@@ -162,7 +162,7 @@
   // const capacity = ref<number>(void 0);
   const obj = ref<Dataset>(new Dataset());
   const objRules = {
-    name: [required, (v) => (v && v.length > 3) || i18nLocal.t('ruler.lt_length', [3])],
+    name: [required, name],
     description: [],
     dataType: [required],
     targetPath: [required, (v) => new RegExp('^/').test(v) || i18nLocal.t('ruler.abs_path')],

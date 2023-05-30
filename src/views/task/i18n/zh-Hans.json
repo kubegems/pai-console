@@ -105,7 +105,9 @@
     "no_edit": "该任务处于不可编辑状态",
     "volume": "卷",
     "output": "输出",
-    "no_expired": "永久有效"
+    "no_expired": "永久有效",
+    "gpu_temp": "GPU温度",
+    "gpu_power": "GPU功耗"
   },
   "tab": {
     "task_info": "任务信息",
@@ -119,8 +121,5 @@
     "start_c": "启动{0}",
     "multi": "分布式训练",
     "single": "单机训练"
-  },
-  "ruler": {
-    "lt_length": "格式错误(小于{0}字符)"
   }
 }

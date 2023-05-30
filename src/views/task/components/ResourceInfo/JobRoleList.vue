@@ -34,11 +34,23 @@
           <td>{{ item.image }}</td>
           <td>{{ item.replicas }}</td>
           <td>
-            <BaseCollapseChips :chips="getResources(item, 'cpu') || {}" icon="mdi-memory" single-line />
+            <BaseCollapseChips
+              :chips="roleSkuMap[item.name] ? roleSkuMap[item.name].cpu || {} : {}"
+              icon="mdi-memory"
+              single-line
+            />
           </td>
-          <td> {{ getResources(item, 'memory') ? getResources(item, 'memory').memory : '-' }}</td>
           <td>
-            <BaseCollapseChips :chips="getResources(item, 'gpu') || {}" icon="mdi-expansion-card" single-line />
+            {{
+              roleSkuMap[item.name] && roleSkuMap[item.name].memory ? roleSkuMap[item.name].memory.memory || '-' : '-'
+            }}</td
+          >
+          <td>
+            <BaseCollapseChips
+              :chips="roleSkuMap[item.name] ? roleSkuMap[item.name].gpu || {} : {}"
+              icon="mdi-expansion-card"
+              single-line
+            />
           </td>
         </tr>
       </tbody>
@@ -47,43 +59,41 @@
 </template>
 
 <script lang="ts" setup>
-  import { useStore } from '@kubegems/extension/store';
-  import { onMounted, ref } from 'vue';
+  import { computed } from 'vue';
 
   import { Instance } from '../../../../api/instance';
   import { Job, Role } from '../../../../api/job';
   import { useI18n } from '../../i18n';
 
-  withDefaults(
+  const props = withDefaults(
     defineProps<{
       job?: Job;
+      instanceMap?: { [key: string]: Instance };
     }>(),
     {
       job: void 0,
+      instanceMap: void 0,
     },
   );
 
   const i18nLocal = useI18n();
-  const store = useStore();
-
-  const instanceMap = ref<{ [key: string]: Instance }>({});
-  const getInstanceList = async () => {
-    const data = await new Instance({ region: store.getters.Region().RegionName }).getInstanceInfoList({
-      noprocessing: true,
-    });
-    data.forEach((d) => {
-      instanceMap.value[d.name] = d;
-    });
-  };
 
   const getResources = (role: Role, type: string): { [key: string]: string } => {
-    const sku = instanceMap.value?.[role.sku]?.resources?.find((res) => {
+    const sku = props.instanceMap?.[role.sku.toLocaleLowerCase()]?.resources?.find((res) => {
       return res.resourceName.indexOf(type) > -1;
     });
     return sku ? { [sku.name]: sku.resourceQuantity } : undefined;
   };
 
-  onMounted(() => {
-    getInstanceList();
+  const roleSkuMap = computed(() => {
+    const map = {};
+    props.job?.config.roles.forEach((role) => {
+      map[role.name] = {
+        cpu: getResources(role, 'cpu'),
+        memory: getResources(role, 'memory'),
+        gpu: getResources(role, 'gpu'),
+      };
+    });
+    return map;
   });
 </script>

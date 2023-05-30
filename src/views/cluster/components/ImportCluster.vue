@@ -74,7 +74,7 @@
   import { useClusterList } from '@kubegems/api/hooks/cluster';
   import { Cluster } from '@kubegems/api/typed/cluster';
   import { useGlobalI18n } from '@kubegems/extension/i18n';
-  import { required } from '@kubegems/extension/ruler';
+  import { name, required } from '@kubegems/extension/ruler';
   import { useStore } from '@kubegems/extension/store';
   import { reactive, ref } from 'vue';
 
@@ -93,7 +93,7 @@
 
   const obj = ref<Region>(new Region());
   const objRules = {
-    name: [required, (v) => (v && v.length > 3) || i18nLocal.t('ruler.lt_length', [3])],
+    name: [required, name],
     description: [],
     clusterName: [required],
   };

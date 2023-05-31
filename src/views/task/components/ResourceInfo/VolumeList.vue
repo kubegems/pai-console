@@ -27,7 +27,10 @@
       </thead>
       <tbody>
         <tr v-for="(item, index) in volumeMountItems" :key="index">
-          <td>{{ item.name }}</td>
+          <td>
+            <span v-if="multi">{{ item.showName }} </span>
+            <span v-else>{{ item.name }} </span>
+          </td>
           <td>{{ i18nLocal.t(`tip.${item.kind}`) }} ({{ item.kind }})</td>
           <td>{{ item.targetPath }}</td>
         </tr>
@@ -37,7 +40,7 @@
 </template>
 
 <script lang="ts" setup>
-  import { ref, watch } from 'vue';
+  import { ComputedRef, computed, ref, watch } from 'vue';
 
   import { Job, MountSet } from '../../../../api/job';
   import { useI18n } from '../../i18n';
@@ -54,6 +57,10 @@
   const i18nLocal = useI18n();
   const volumeMountItems = ref<MountSet[]>([]);
 
+  const multi: ComputedRef<boolean> = computed(() => {
+    return props.job?.config?.roles?.length > 1;
+  });
+
   watch(
     () => props.job,
     (newValue) => {
@@ -62,10 +69,10 @@
           role.volumeMountSets.forEach((mount) => {
             if (
               !volumeMountItems.value.some((v) => {
-                return v.name === mount.name && v.kind === mount.kind;
+                return v.name === mount.name && v.kind === mount.kind && v.targetPath === mount.targetPath;
               })
             ) {
-              volumeMountItems.value.push(mount);
+              volumeMountItems.value.push({ ...mount, showName: `${mount.name} (${role.name})` });
             }
           });
         });

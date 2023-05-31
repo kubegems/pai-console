@@ -58,6 +58,7 @@
   },
   "tab": {
     "basic_info": "基本信息",
-    "task_monitor": "监控"
+    "task_monitor": "监控",
+    "train_process": "训练流程"
   }
 }

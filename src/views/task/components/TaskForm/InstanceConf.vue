@@ -294,7 +294,16 @@
         v = false;
         return;
       }
+      if (!r.image) {
+        store.commit('SET_SNACKBAR', {
+          text: i18nLocal.t('tip.image_required', [r.name]),
+          color: 'warning',
+        });
+        v = false;
+        return;
+      }
     });
+
     return v;
   };
 

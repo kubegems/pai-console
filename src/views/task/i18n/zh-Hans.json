@@ -93,6 +93,7 @@
     "multi_n_multi_g": "多机多卡",
     "gpu_count": "GPU数量",
     "sku_required": "请为任务{0}选择规格",
+    "image_required": "请为任务{0}选择镜像",
     "flops": "算力(TFLOPS/S)",
     "core": "核心",
     "error_info": "错误信息",
@@ -107,11 +108,14 @@
     "output": "输出",
     "no_expired": "永久有效",
     "gpu_temp": "GPU温度",
-    "gpu_power": "GPU功耗"
+    "gpu_power": "GPU功耗",
+    "workspace": "工作空间",
+    "job": "训练任务"
   },
   "tab": {
     "task_info": "任务信息",
-    "task_monitor": "监控"
+    "task_monitor": "监控",
+    "train_process": "训练流程"
   },
   "operate": {
     "stop": "暂停",
@@ -120,6 +124,7 @@
     "start": "启动",
     "start_c": "启动{0}",
     "multi": "分布式训练",
-    "single": "单机训练"
+    "single": "单机训练",
+    "view": "浏览"
   }
 }

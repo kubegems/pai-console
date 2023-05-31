@@ -26,7 +26,8 @@
     "for": "适用于",
     "training": "训练",
     "modeling": "建模",
-    "port_conf": "端口配置"
+    "port_conf": "端口配置",
+    "open": "开源"
   },
   "ruler": {
     "image_address": "格式错误(不符合镜像地址规则)",

@@ -24,16 +24,21 @@
         </v-sheet>
       </template>
     </BaseSubTitle>
-    <BaseAreaChart class="px-3" />
+    <BaseAreaChart
+      :class="`clear-zoom-${store.state.Scale.toString().replaceAll('.', '-')} px-3`"
+      :global-plugins-check="false"
+    />
   </v-card>
 </template>
 
 <script lang="ts" setup>
+  import { useStore } from '@kubegems/extension/store';
   import { ref } from 'vue';
 
   import { useI18n } from '../i18n';
 
   const i18nLocal = useI18n();
+  const store = useStore();
 
   const date = ref([]);
 </script>

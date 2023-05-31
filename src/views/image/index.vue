@@ -148,12 +148,13 @@
     search: '',
   });
 
-  const getImageList = async (params: KubePaginationRequest = pagination): Promise<void> => {
-    const data = await new Image({ tenant: store.getters.Tenant().TenantName }).getImageList({
-      page: params.page,
-      size: params.size,
-      search: params.search,
-    });
+  const getImageList = async (): Promise<void> => {
+    let data = [];
+    if (tab.value == 0) {
+      data = await new Image({ tenant: store.getters.Tenant().TenantName }).getImageList();
+    } else {
+      data = await new Image().getPublicImageList();
+    }
     pagination.items = data;
     itemsCopy.value = data;
     pagination.pageCount = Math.ceil(data.length / pagination.size);
@@ -189,12 +190,7 @@
   const tabChanged = (): void => {
     pagination.page = 1;
     pagination.size = 10;
-    if (tab.value == 0) {
-      getImageList();
-    } else {
-      pagination.items = [];
-      pagination.pageCount = 0;
-    }
+    getImageList();
   };
 
   const image = ref(null);

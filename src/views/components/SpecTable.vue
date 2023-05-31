@@ -81,7 +81,7 @@
 
 <script lang="ts" setup>
   import { useGlobalI18n } from '@kubegems/extension/i18n';
-  import { ComputedRef, computed, onUnmounted, ref, watch } from 'vue';
+  import { ComputedRef, computed, onMounted, onUnmounted, ref, watch } from 'vue';
 
   import { Instance, SkuResource } from '../../api/instance';
   import { Job } from '../../api/job';
@@ -102,9 +102,13 @@
   const i18n = useGlobalI18n();
 
   const typed = ref(void 0);
+  // const typedItems = [
+  //   { text: i18nLocal.t('tab.single'), icon: 'mdi-numeric-1-circle' },
+  //   { text: i18nLocal.t('tab.multi'), icon: 'mdi-cards' },
+  // ];
   const typedItems = [
-    { text: i18nLocal.t('tab.single'), icon: 'mdi-numeric-1-circle' },
-    { text: i18nLocal.t('tab.multi'), icon: 'mdi-cards' },
+    { text: 'CPU', icon: 'mdi-numeric-1-circle' },
+    { text: 'GPU', icon: 'mdi-cards' },
   ];
 
   const named = ref(void 0);
@@ -130,11 +134,8 @@
     return instanceItems.value.filter((ins) => {
       let [typedResult, namedResult] = [true, true];
       if (typed.value >= -1) {
-        if (typed.value === 0) {
-          typedResult = getSkuInfo(ins, 'gpu')?.resourceQuantity === '1';
-        } else if (typed.value === 1) {
-          typedResult = getSkuInfo(ins, 'gpu')?.resourceQuantity > '1';
-        }
+        const hasGpu = Boolean(getSkuInfo(ins, 'gpu')?.resourceQuantity);
+        typedResult = typed.value === 0 ? !hasGpu : hasGpu;
       }
       if (named.value >= 0) {
         namedResult = ins?.name?.indexOf(namedItems[named.value].value) > -1;
@@ -150,6 +151,22 @@
     selected.value = [instance];
     disabledColor();
   };
+
+  watch(
+    () => props.value,
+    (newValue) => {
+      if (newValue) {
+        const instance = instanceItems.value.find((item) => item.name === props.value);
+        selected.value = [instance];
+      } else {
+        selected.value = [];
+      }
+    },
+    {
+      deep: true,
+      immediate: true,
+    },
+  );
 
   const emit = defineEmits(['input', 'change']);
   const instanceSelected = (selected: { item: Instance; value: boolean }): void => {
@@ -182,18 +199,9 @@
     if (timeout.value) clearInterval(timeout.value);
   });
 
-  watch(
-    () => props.job?.region,
-    (newValue) => {
-      if (newValue) {
-        getInstanceList();
-      }
-    },
-    {
-      immediate: true,
-      deep: true,
-    },
-  );
+  onMounted(() => {
+    getInstanceList();
+  });
 </script>
 
 <style lang="scss" scoped>

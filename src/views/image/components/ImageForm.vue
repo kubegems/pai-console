@@ -81,6 +81,9 @@
                 :rules="objRules.image"
               />
             </v-col>
+            <v-col cols="6">
+              <v-switch v-model="obj.public" :label="i18nLocal.t('tip.open')" />
+            </v-col>
           </v-row>
         </v-card-text>
         <BaseSubTitle :title="i18nLocal.t('tip.model_info')" />

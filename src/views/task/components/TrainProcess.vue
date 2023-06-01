@@ -37,9 +37,9 @@
 
 <script lang="tsx" setup>
   import { useStore } from '@kubegems/extension/store';
+  import { PAI_DATASET_CATALOG_KEY, PAI_MODALSET_CATALOG_KEY } from '@kubegems/libs/constants/label';
   import { POD_STATUS_COLOR } from '@kubegems/libs/constants/resource';
   import { beautifyFloatNum, beautifyStorageUnit, deepCopy } from '@kubegems/libs/utils/helpers';
-  import moment from 'moment';
   import { computed, ref, watch } from 'vue';
   import { VueOkrTree } from 'vue-okr-tree';
 
@@ -85,25 +85,33 @@
         p.status.count = beautifyFloatNum(parseInt(metrics.count[p.status.bucket] || '0'), 0);
       });
 
-      role.mounts.forEach((item) => {
-        if (item.kind === 'output') {
-          const [job] = outputTree.value;
-          if (job) {
-            job.children.push({
-              id: `output-${item.name}`,
-              ...item,
-            });
-          }
-        } else {
-          const [job] = setTree.value;
-          if (job) {
-            job.children.push({
-              id: `${item.kind}-${item.name}`,
-              ...item,
-            });
-          }
-        }
+      const output = role.mounts.filter((item) => item.kind === 'output');
+      const outputNode = output.map((item) => {
+        return {
+          id: `output-${item.name}`,
+          ...item,
+        };
       });
+      const [rightJob] = outputTree.value;
+      if (rightJob) {
+        rightJob.children = outputNode;
+      }
+
+      const modelset = role.mounts.filter((item) => item.kind === 'modelset');
+      setTree.value[0].models = modelset;
+      outputTree.value[0].models = modelset;
+
+      const other = role.mounts.filter((item) => ['output', 'modelset'].indexOf(item.kind) === -1);
+      const otherNode = other.map((item) => {
+        return {
+          id: `${item.kind}-${item.name}`,
+          ...item,
+        };
+      });
+      const [job] = setTree.value;
+      if (job) {
+        job.children = otherNode;
+      }
     }
     setTree.value = setTree.value.slice();
     outputTree.value = outputTree.value.slice();
@@ -111,14 +119,17 @@
 
   const renderContent = (h, node) => {
     /* eslint-disable jsx-quotes */
-    const [top, right] = ['10px', '-4px'];
-    let offset: any = {};
-    offset = { class: {}, style: { top: top, right: right } };
-    if (node.data.kind === 'output') {
-      offset = { class: {}, style: { top: '8px', right: '4px' } };
-    } else if (['dataset', 'codeset', 'modelset'].indexOf(node.data.kind) > -1) {
-      offset = { class: {}, style: { top: '9px', right: '-1px' } };
-    }
+    const _Offset = (item) => {
+      const [top, right] = ['10px', '-4px'];
+      let offset: any = {};
+      offset = { class: {}, style: { top: top, right: right } };
+      if (item.kind === 'output') {
+        offset = { class: {}, style: { top: '8px', right: '4px' } };
+      } else if (['dataset', 'codeset', 'modelset'].indexOf(item.kind) > -1) {
+        offset = { class: {}, style: { top: '9px', right: '-1px' } };
+      }
+      return offset;
+    };
 
     const jobStatus = {
       class: {
@@ -135,98 +146,132 @@
       },
     };
 
-    return (
-      <v-card class="mx-auto rounded training_card__pos pa-2" flat height="100%">
-        <div class="text-h6 primary--text">
-          <div class="float-left">{node.data.name}</div>
-          <div class="kubegems__clear-float" />
-          <div class="text-left text-body-2">{node.data?.targetPath || ''}</div>
-          {['codeset'].indexOf(node.data.kind) > -1 ? (
-            <div class="mb-1 text-caption text-left">{node.data.config ? node.data.config.addr || '-' : '-'}</div>
+    const _Icon = (item) => {
+      let icon = 'pai';
+      if (item.kind === 'output') {
+        icon = 'pai-output';
+      } else if (item.kind === 'codeset') {
+        icon = 'logos:git-icon';
+      } else if (item.kind === 'modelset') {
+        icon = item.labels?.[PAI_MODALSET_CATALOG_KEY];
+      } else if (item.kind === 'dataset') {
+        icon = item.labels?.[PAI_DATASET_CATALOG_KEY];
+      } else if (item.kind === 'job') {
+        icon = 'pai-task';
+      } else if (item.kind === 'workspace') {
+        icon = 'mdi:home';
+      }
+      return icon;
+    };
+
+    const _Card = (item) => {
+      return (
+        <v-card class="mx-auto rounded training_card__pos py-2 px-3" flat height="100%">
+          <div class="text-h6 primary--text">
+            <div class="float-left mr-2">
+              <base-logo default-logo="pai" icon-name={_Icon(item)} width={24} ml={0} mt={1} />
+            </div>
+            <div class="float-left">{item.name}</div>
+            <div class="kubegems__clear-float" />
+            <div class="text-left text-body-2">{item.targetPath}</div>
+          </div>
+          <v-divider />
+          <v-list-item class="px-0">
+            <v-list-item-content class="dag_card__content">{item.description}</v-list-item-content>
+          </v-list-item>
+
+          {['dataset', 'modelset'].indexOf(item.kind) > -1 ? (
+            <v-card-actions class="px-0">
+              <v-list-item-subtitle
+                class="text-body-2 text--lighten-4 dag_card__desc dag_card__desc__wd text-left"
+                min-height="48"
+              >
+                <v-icon color="orange" small class="mr-1">
+                  mdi-chart-donut
+                </v-icon>
+                Size: {item?.status?.size || 0}
+                <span class="mx-2" />
+              </v-list-item-subtitle>
+              <v-list-item-subtitle class="text-body-2 text--lighten-4 dag_card__desc dag_card__desc__wd text-left">
+                <v-icon color="orange" small class="mr-1">
+                  mdi-bucket
+                </v-icon>
+                Objects: {item?.status?.count || 0}
+                <span class="mx-2" />
+              </v-list-item-subtitle>
+              <v-spacer />
+              <v-spacer />
+              <v-spacer />
+              <v-list-item-subtitle class="text-body-2 text--lighten-4 dag_card__desc text-end">
+                <button
+                  type="button"
+                  class="v-btn v-btn--text theme--light v-size--small primary--text px-1"
+                  onClick={(e) => {
+                    viewSet(item, e);
+                  }}
+                >
+                  <span class="v-btn__content">{i18nLocal.t('operate.view')}</span>
+                </button>
+              </v-list-item-subtitle>
+            </v-card-actions>
+          ) : ['output'].indexOf(item.kind) > -1 ? (
+            <v-card-actions class="px-0"></v-card-actions>
+          ) : ['codeset'].indexOf(item.kind) > -1 ? (
+            <v-card-actions class="px-0">
+              <v-list-item-subtitle class="text-body-2 text--lighten-4 dag_card__desc dag_card__desc__wd text-left">
+                <v-icon color="orange" small class="mr-1">
+                  mdi-source-branch
+                </v-icon>
+                Branch: {item.config ? item.config.branch : '-'}
+                <span class="mx-2" />
+              </v-list-item-subtitle>
+              <v-spacer />
+              <v-spacer />
+            </v-card-actions>
+          ) : ['workspace'].indexOf(item.kind) > -1 ? (
+            <v-card-actions class="px-0"></v-card-actions>
           ) : (
             ''
           )}
-          <div class="mb-2 text-caption text-left">
-            {moment(node.data.updatedAt).format('YYYY-MM-DD HH:mm:ss')} By {node.data.creator}
+
+          <v-flex class="training_card__watermark-bg"></v-flex>
+          <v-flex class="training_card__watermark font-weight-medium" style={_Offset(item).style}>
+            {i18nLocal.t(`tip.${item.kind}`)}
+          </v-flex>
+        </v-card>
+      );
+    };
+
+    return (
+      <div>
+        {node.data?.kind === 'job' ? (
+          <div class="job">
+            <div class="text-h6 primary--text">
+              <div class="float-left mr-2">
+                <base-logo default-logo="pai" icon-name={_Icon(node.data)} width={24} ml={0} mt={1} />
+              </div>
+              <div class="float-left">{node.data.name}</div>
+              <div class="float-right text-body-2 kubegems--text" style="line-height:32px">
+                <span class={jobStatus.class} style={jobStatus.style} />
+                <span>{props.job?.status?.state?.phase}</span>
+              </div>
+              <div class="kubegems__clear-float" />
+            </div>
+            <div>
+              {node.data?.models?.map((model) => (
+                <div class="my-3">{_Card(model)}</div>
+              ))}
+            </div>
           </div>
-        </div>
-        <v-divider />
-        {/* <v-list-item class="px-0" three-line>
-          <v-list-item-avatar class="primary--text" tile></v-list-item-avatar>
-          <v-list-item-content class="card__content">{node.data.description}</v-list-item-content>
-        </v-list-item> */}
-
-        {['dataset', 'modelset'].indexOf(node.data.kind) > -1 ? (
-          <v-card-actions class="px-0">
-            <v-list-item-subtitle
-              class="text-body-2 text--lighten-4 card__desc card__desc__wd text-left"
-              min-height="48"
-            >
-              <v-icon color="orange" small class="mr-1">
-                mdi-chart-donut
-              </v-icon>
-              Size: {node.data?.status?.size || 0}
-              <span class="mx-2" />
-            </v-list-item-subtitle>
-            <v-list-item-subtitle class="text-body-2 text--lighten-4 card__desc card__desc__wd text-left">
-              <v-icon color="orange" small class="mr-1">
-                mdi-bucket
-              </v-icon>
-              Objects: {node.data?.status?.count || 0}
-              <span class="mx-2" />
-            </v-list-item-subtitle>
-            <v-spacer />
-            <v-spacer />
-            <v-spacer />
-            <v-list-item-subtitle class="text-body-2 text--lighten-4 card__desc text-end">
-              <button
-                type="button"
-                class="v-btn v-btn--text theme--light v-size--small primary--text px-1"
-                onClick={viewSet}
-                data-data={JSON.stringify(node?.data || {})}
-              >
-                <span class="v-btn__content">{i18nLocal.t('operate.view')}</span>
-              </button>
-            </v-list-item-subtitle>
-          </v-card-actions>
-        ) : ['output'].indexOf(node.data.kind) > -1 ? (
-          <v-card-actions class="px-0"></v-card-actions>
-        ) : ['codeset'].indexOf(node.data.kind) > -1 ? (
-          <v-card-actions class="px-0">
-            <v-list-item-subtitle class="text-body-2 text--lighten-4 card__desc card__desc__wd text-left">
-              <v-icon color="orange" small class="mr-1">
-                mdi-source-branch
-              </v-icon>
-              Branch: {node.data.config ? node.data.config.branch : '-'}
-              <span class="mx-2" />
-            </v-list-item-subtitle>
-            <v-spacer />
-            <v-spacer />
-          </v-card-actions>
-        ) : ['job'].indexOf(node.data.kind) > -1 ? (
-          <v-card-actions class="px-0">
-            <v-list-item-subtitle class="text-body-2 text--lighten-4 card__desc card__desc__wd text-left">
-              <span class={jobStatus.class} style={jobStatus.style} />
-              <span>{props.job?.status?.state?.phase}</span>
-            </v-list-item-subtitle>
-          </v-card-actions>
-        ) : ['workspace'].indexOf(node.data.kind) > -1 ? (
-          <v-card-actions class="px-0"></v-card-actions>
         ) : (
-          ''
+          _Card(node.data)
         )}
-
-        <v-flex class="training_card__watermark-bg"></v-flex>
-        <v-flex class="training_card__watermark font-weight-medium" style={offset.style}>
-          {i18nLocal.t(`tip.${node.data.kind}`)}
-        </v-flex>
-      </v-card>
+      </div>
     );
   };
 
   const viewer = ref(null);
-  const viewSet = (e: Event): void => {
-    const item = JSON.parse((e.target as HTMLElement)?.dataset?.data || '{}');
+  const viewSet = (item: Set, e: Event): void => {
     viewer.value.open();
     viewer.value.init(item, i18nLocal.t(`tip.${item.kind}`) + ' ' + item.name);
   };
@@ -243,7 +288,9 @@
             children: [],
           },
         ];
+        setTree.value = [];
         setTree.value = setTree.value.concat(deepCopy(node));
+        outputTree.value = [];
         outputTree.value = outputTree.value.concat(deepCopy(node));
         getMountList();
       }
@@ -255,8 +302,8 @@
   );
 </script>
 
-<style lang="scss" scoped>
-  .card {
+<style lang="scss">
+  .dag_card {
     min-height: 500px;
 
     &__desc {
@@ -266,13 +313,30 @@
         min-width: 140px;
       }
     }
-  }
-</style>
 
-<style lang="scss">
+    &__content {
+      max-height: 45px;
+      overflow: auto;
+      white-space: normal;
+      word-break: break-word;
+      font-size: 15px;
+      color: rgba(0, 0, 0, 0.6);
+      line-height: 22px;
+      max-width: 270px;
+      text-align: left;
+    }
+  }
+
   .training-tree {
     overflow-y: auto;
     overflow-x: auto;
+  }
+
+  .job {
+    padding: 10px 15px;
+    border: 2px solid #efefef;
+    background-color: #efefef;
+    border-radius: 8px;
   }
 
   // .horizontal .org-chart-node:not(.is-left-child-node)::before {
@@ -321,15 +385,15 @@
     border-bottom: 0 solid #cccccc;
     border-radius: 0 0 0 5px;
     content: url('/icon/arrow.svg');
-    top: 48%;
-    transform: translate(-0%, -12%);
+    top: 50%;
+    transform: translate(-0%, -13%);
   }
 
   .horizontal .only-both-tree-node > .org-chart-node-label::before {
     content: url('/icon/arrow.svg');
     border-bottom: 0 solid #cccccc;
     position: absolute;
-    top: 50%;
+    top: 52%;
     transform: translate(-0%, -13%);
     right: 100%;
     height: 51%;
@@ -367,5 +431,14 @@
     width: 20px;
     height: 10px;
     margin-top: -3px;
+  }
+
+  .horizontal .org-chart-node-left-children::before {
+    position: absolute;
+    left: -10px;
+    top: 46%;
+    border-top: 0 solid #cccccc;
+    width: 12px;
+    height: 10px;
   }
 </style>

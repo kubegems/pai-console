@@ -18,7 +18,7 @@
 
 <template>
   <v-row>
-    <v-col cols="5">
+    <v-col cols="4">
       <v-card class="pa-2" flat height="100%">
         <BaseSubTitle class="pt-2" :divider="false" :title="i18nLocal.t('tip.pai')" />
         <v-stepper class="pb-0" vertical>
@@ -41,10 +41,10 @@
         </v-stepper>
       </v-card>
     </v-col>
-    <v-col cols="7">
+    <v-col cols="8">
       <v-card class="pa-4" flat height="100%">
         <div class="kubegems__text">
-          <img src="/img/pai/welcome.svg" width="100%" />
+          <img src="/img/pai/welcome.svg" width="90%" />
         </div>
       </v-card>
     </v-col>
@@ -83,5 +83,9 @@
 <style scoped>
   .v-stepper--vertical .v-stepper__step {
     padding: 10px 24px;
+  }
+
+  .kubegems__text img {
+    margin-left: 5%;
   }
 </style>

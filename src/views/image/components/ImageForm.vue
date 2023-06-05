@@ -73,36 +73,10 @@
         <v-card-text class="pa-2">
           <v-row>
             <v-col cols="6">
-              <v-autocomplete
-                v-model="obj.labels.framework"
-                color="primary"
-                hide-selected
-                :items="frameworkItems"
-                :label="i18nLocal.t('tip.framework')"
-                :no-data-text="i18n.t('data.no_data')"
-              >
-                <template #selection="{ item }">
-                  <v-chip color="primary" small>
-                    {{ item.text }}
-                  </v-chip>
-                </template>
-              </v-autocomplete>
+              <v-text-field v-model="obj.labels.framework" :label="i18nLocal.t('tip.framework')" required />
             </v-col>
             <v-col cols="6">
-              <v-autocomplete
-                v-model="obj.labels.python"
-                color="primary"
-                hide-selected
-                :items="pythonItems"
-                :label="i18nLocal.t('tip.python')"
-                :no-data-text="i18n.t('data.no_data')"
-              >
-                <template #selection="{ item }">
-                  <v-chip color="primary" small>
-                    {{ item.text }}
-                  </v-chip>
-                </template>
-              </v-autocomplete>
+              <v-text-field v-model="obj.labels.python" :label="i18nLocal.t('tip.python')" required />
             </v-col>
             <v-col cols="6">
               <v-autocomplete
@@ -137,34 +111,19 @@
               </v-autocomplete>
             </v-col>
             <v-col cols="6">
-              <v-autocomplete
-                v-model="obj.labels.os"
-                color="primary"
-                hide-selected
-                :items="osItems"
-                :label="i18nLocal.t('tip.os')"
-                :no-data-text="i18n.t('data.no_data')"
-              >
-                <template #selection="{ item }">
-                  <v-chip color="primary" small>
-                    {{ item.text }}
-                  </v-chip>
-                </template>
-              </v-autocomplete>
+              <v-text-field v-model="obj.labels.os" :label="i18nLocal.t('tip.os')" required />
             </v-col>
           </v-row>
         </v-card-text>
 
-        <template v-if="obj.labels.for === 'modeling'">
-          <BaseSubTitle :title="i18nLocal.t('tip.port_conf')" />
-          <v-card-text class="pa-2">
-            <v-row class="mt-0">
-              <v-col cols="12">
-                <Port v-model="obj.config.ports" width="960px" @overlay="changeOverlayState" />
-              </v-col>
-            </v-row>
-          </v-card-text>
-        </template>
+        <BaseSubTitle :title="i18nLocal.t('tip.port_conf')" />
+        <v-card-text class="pa-2">
+          <v-row class="mt-0">
+            <v-col cols="12">
+              <Port v-model="obj.config.ports" width="960px" @overlay="changeOverlayState" />
+            </v-col>
+          </v-row>
+        </v-card-text>
       </v-form>
     </template>
     <template #action>
@@ -196,21 +155,6 @@
     overlay: false,
     public: false,
   });
-
-  const osItems = [
-    { text: 'ubuntu 20', value: 'ubuntu20' },
-    { text: 'ubuntu 22', value: 'ubuntu22' },
-  ];
-
-  const frameworkItems = [
-    { text: 'torch', value: 'torch' },
-    { text: 'tensorflow', value: 'tensorflow' },
-  ];
-
-  const pythonItems = [
-    { text: '3.6', value: '3.6' },
-    { text: '3.7', value: '3.7' },
-  ];
 
   const processorItems = [
     { text: 'CPU', value: 'cpu' },
@@ -245,6 +189,7 @@
     } else {
       obj.value = await new Image(item).getImage();
     }
+    if (!obj.value.labels) obj.value.labels = {};
   };
   defineExpose({
     open,

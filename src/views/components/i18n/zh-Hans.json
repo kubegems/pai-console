@@ -63,7 +63,13 @@
     "framework": "框架",
     "python": "Python版本",
     "select_one_image": "请选择一个镜像",
-    "image": "镜像"
+    "image": "镜像",
+    "no_search_data": "没有想要的镜像?",
+    "create_on_enter": "可按回车键创建镜像!",
+    "error_image_address": "错误的镜像地址",
+    "modeling": "建模",
+    "training": "训练",
+    "image_for": "镜像适用"
   },
   "table": {
     "instance_spec": "实例规格",

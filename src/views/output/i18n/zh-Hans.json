@@ -1,0 +1,17 @@
+{
+  "resource": {
+    "output": "输出"
+  },
+  "operate": {
+    "view_c": "浏览{0}"
+  },
+  "tip": {
+    "output_name": "输出名称",
+    "output_desc": "输出描述",
+    "output_mount": "输出挂载",
+    "output_source": "输出源",
+    "self": "自建输出",
+    "self_desc": "从0开始创建自己的输出",
+    "now_select": "当前选择"
+  }
+}

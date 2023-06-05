@@ -41,7 +41,7 @@
                     {{ image.public ? i18nLocal.t('tip.public') : i18nLocal.t('tip.self') }}
                   </v-list-item-title>
                   <v-list-item-subtitle>
-                    <span class="text-body-2"> {{ image.image }} </span>
+                    <span class="text-body-2"> {{ image.image || props.value }} </span>
                   </v-list-item-subtitle>
                 </v-list-item-content>
               </v-list-item>
@@ -83,14 +83,25 @@
           item-selected="image"
           :items="imageItems"
           :items-per-page="10"
-          :no-data-text="i18n.t('data.no_data')"
-          :no-results-text="i18n.t('data.no_data')"
           show-select
           single-select
         >
+          <template #no-data>
+            <span v-if="search">
+              {{ i18nLocal.t('tip.no_search_data') }}
+              <span class="orange--text">{{ i18nLocal.t('tip.create_on_enter') }}</span>
+            </span>
+            <span v-else>{{ i18n.t('data.no_data') }}</span>
+          </template>
           <template #top>
             <div class="mb-1 mx-1">
-              <v-text-field v-model="search" class="pt-0 my-2" hide-details prepend-inner-icon="mdi-magnify" />
+              <v-text-field
+                v-model="search"
+                class="pt-0 my-2"
+                hide-details
+                prepend-inner-icon="mdi-magnify"
+                @keyup.enter="createImage"
+              />
 
               <div>
                 <div class="float-left mr-2 filter__label text-body-2">{{ i18nLocal.t('tip.image_scope') }}</div>
@@ -202,6 +213,8 @@
 <script lang="ts" setup>
   import { useGlobalI18n } from '@kubegems/extension/i18n';
   import { useStore } from '@kubegems/extension/store';
+  import { randomString } from '@kubegems/libs/utils/helpers';
+  import { stringifySelector } from '@kubegems/libs/utils/k8s_selector';
   import moment from 'moment';
   import { ComputedRef, computed, onMounted, reactive, ref } from 'vue';
 
@@ -215,9 +228,13 @@
   const props = withDefaults(
     defineProps<{
       value: string;
+      edit?: boolean;
+      for?: string;
     }>(),
     {
       value: '',
+      edit: false,
+      for: 'training',
     },
   );
 
@@ -229,7 +246,21 @@
   const emit = defineEmits(['input', 'change', 'overlay']);
   const open = (): void => {
     const image = imageItems.value.find((i) => i.image === props.value);
-    if (image) selected.value = [image];
+    if (!image) {
+      if (props.edit || props.value) {
+        const createImage = new Image({
+          image: props.value,
+          public: false,
+          name: `image-${randomString(4)}`,
+          createdAt: new Date(),
+          description: '',
+        });
+        createdImageItems.value.push(createImage);
+        selected.value = [createImage];
+      }
+    } else {
+      selected.value = [image];
+    }
     state.menu = true;
     emit('overlay', true);
   };
@@ -238,13 +269,36 @@
     if (selected.value.length === 0) {
       store.commit('SET_SNACKBAR', {
         text: i18nLocal.t('tip.select_one_image'),
-        color: 'success',
+        color: 'warning',
       });
       return;
     }
     emit('input', selected.value[0]?.image);
     emit('change', selected.value[0]?.image);
     close();
+  };
+
+  const createdImageItems = ref<Image[]>([]);
+  const createImage = (): void => {
+    if (imageItems.value?.length === 0) {
+      if (!new RegExp('^[-\\._a-zA-Z0-9/]+:[-_a-zA-Z0-9\\.]+$').test(search.value.trim())) {
+        store.commit('SET_SNACKBAR', {
+          text: i18nLocal.t('tip.error_image_address'),
+          color: 'warning',
+        });
+        return;
+      }
+      if (!createdImageItems.value.some((i) => i.image === search.value.trim()))
+        createdImageItems.value.push(
+          new Image({
+            image: search.value.trim(),
+            public: false,
+            name: `image-${randomString(4)}`,
+            createdAt: new Date(),
+            description: '',
+          }),
+        );
+    }
   };
 
   const close = (): void => {
@@ -261,8 +315,8 @@
     { text: i18nLocal.t('table.python'), value: 'python' },
     // { text: i18nLocal.t('table.os'), value: 'os' },
     { text: i18nLocal.t('table.framework'), value: 'framework' },
-    { text: i18nLocal.t('table.address'), value: 'address' },
-    { text: i18nLocal.t('table.created_at'), value: 'createdAt' },
+    { text: i18nLocal.t('table.address'), value: 'address', width: '400px' },
+    // { text: i18nLocal.t('table.created_at'), value: 'createdAt' },
   ];
 
   const search = ref(void 0);
@@ -272,6 +326,7 @@
     python: void 0,
   });
   const filterItemsMap: any = ref({});
+
   const getFilterItems = async (): Promise<void> => {
     const res = await Promise.all([
       new Image({
@@ -285,10 +340,10 @@
     });
   };
   const imageItems: ComputedRef<Image[]> = computed(() => {
-    let items = selfImageItems.value.concat(publicImageItems.value);
+    let items = selfImageItems.value.concat(publicImageItems.value).concat(createdImageItems.value);
 
     if (search.value) {
-      items = items.filter((item) => item.name.indexOf(search.value) > -1);
+      items = items.filter((item) => item.image.indexOf(search.value) > -1);
     }
 
     if (filter.public !== undefined) {
@@ -321,6 +376,16 @@
     };
     return new Image(item);
   };
+
+  const labelSelector: string = stringifySelector({
+    matchExpressions: [
+      {
+        key: 'for',
+        operator: 'in',
+        values: [props.for, 'generic'],
+      },
+    ],
+  });
 
   const selfImageItems = ref<Image[]>([]);
   const getSelfImageItems = async (): Promise<void> => {

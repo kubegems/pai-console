@@ -213,6 +213,20 @@ export const paiAdmin: RouteConfig[] = [
         },
       },
       {
+        path: `${prefix}/output`,
+        name: `${adminPrefix}-pai-output`,
+        component: () => import('./src/views/output/index.vue'),
+        meta: {
+          requireAuth: true,
+          title: 'routerbar.pai.output',
+          admin: true,
+          icon: 'mdi-export',
+          show: true,
+          rootName: 'admin-pai',
+          tip: 'pai_output',
+        },
+      },
+      {
         path: `${prefix}/image`,
         name: `${adminPrefix}-pai-image`,
         component: () => import('./src/views/image/index.vue'),
@@ -489,6 +503,20 @@ export const paiWorkspace: RouteConfig[] = [
           show: true,
           rootName: 'pai',
           tip: 'pai_code',
+        },
+      },
+      {
+        path: `${workspacePrefix}/output`,
+        name: 'pai-output',
+        component: () => import('./src/views/output/index.vue'),
+        meta: {
+          requireAuth: true,
+          title: 'routerbar.pai.output',
+          upToAdmin: true,
+          icon: 'mdi-export',
+          show: true,
+          rootName: 'pai',
+          tip: 'pai_output',
         },
       },
       {

@@ -240,6 +240,7 @@
 
   const open = (): void => {
     state.dialog = true;
+    state.needGpu = query.value.catalog === 'GPU';
     getResourceItems();
   };
   const init = async (item: Instance): Promise<void> => {
@@ -255,12 +256,14 @@
       return r.resourceName.indexOf('memory') > -1;
     });
     cpu.value = _cpu.name;
-    gpu.value = _gpu.name;
     cpuSku.value = cpuSkuMapItems.value.find((c) => {
       return c.cpu === parseInt(_cpu.resourceQuantity) && c.menory === _memory.resourceQuantity;
     })?.value;
-    gpuCore.value = parseInt(_gpu.resourceQuantity);
-    gpuChanged();
+    if (_gpu) {
+      gpu.value = _gpu.name;
+      gpuCore.value = parseInt(_gpu?.resourceQuantity || '0');
+      gpuChanged();
+    }
   };
   defineExpose({
     open,
@@ -328,18 +331,14 @@
     const data = await new Instance({ region: query.value.region }).getInstanceResourceList(
       gpu ? { 'gpu-name': gpu } : {},
     );
-    if (gpu) {
-      cpuSpecItems.value = data.cpu.map((c) => {
-        return { text: c.name, value: c.name, cpu: c };
-      });
-    } else {
+    if (!gpu) {
       gpuSpecItems.value = data.gpu.map((c) => {
         return { text: c.name, value: c.name, gpu: c };
       });
-      cpuSpecItems.value = data.cpu.map((c) => {
-        return { text: c.name, value: c.name, cpu: c };
-      });
     }
+    cpuSpecItems.value = data.cpu.map((c) => {
+      return { text: c.name, value: c.name, cpu: c };
+    });
   };
 
   const prefix = ref('');

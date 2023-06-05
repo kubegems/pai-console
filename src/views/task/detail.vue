@@ -177,6 +177,7 @@
         text: `${i18n.t('operate.delete_c', [i18nLocal.t('resource.task')])} ${job.value.name}`,
         type: 'delete',
         name: job.value.name,
+        warning: i18nLocal.t('tip.warn_text'),
       },
       param: { job },
       doFunc: async (param) => {

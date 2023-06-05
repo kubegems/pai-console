@@ -29,21 +29,19 @@ export class Image extends Base {
   config: {
     ports: Port[];
     tags?: string[];
+    auth?: any;
   } = { ports: [] };
   framework: string;
   image = '';
   public = false;
+  annotations: { [key: string]: string } = {};
+  labels: { [key: string]: string } = {};
   tenant: string;
   for: string;
   [others: string]: any;
 
   public async getImageList(params: KubeRequest = {}): Promise<Image[]> {
     const data: { [key: string]: any } = await axios(`pai/tenants/${this.tenant}/images`, { params: params });
-    return data as Image[];
-  }
-
-  public async getPublicImageList(params: KubeRequest = {}): Promise<Image[]> {
-    const data: { [key: string]: any } = await axios(`pai/images`, { params: params });
     return data as Image[];
   }
 
@@ -66,5 +64,41 @@ export class Image extends Base {
 
   public async deleteImage(): Promise<void> {
     await axios.delete(`pai/tenants/${this.tenant}/images/${this.name}`);
+  }
+
+  public async getImageSelectorList(params: KubeRequest = {}): Promise<{ name: string; values: string[] }[]> {
+    const data: { [key: string]: any } = await axios(`pai/tenants/${this.tenant}/images-selectors`, { params: params });
+    return data as { name: string; values: string[] }[];
+  }
+
+  public async getPublicImageList(params: KubeRequest = {}): Promise<Image[]> {
+    const data: { [key: string]: any } = await axios(`pai/images`, { params: params });
+    return data as Image[];
+  }
+
+  public async getPublicImage(params: KubeRequest = {}): Promise<Image> {
+    const data: { [key: string]: any } = await axios(`pai/images/${this.name}`, {
+      params: params,
+    });
+    return data as Image;
+  }
+
+  public async addPublicImage(): Promise<Image> {
+    const data: { [key: string]: any } = await axios.post(`pai/images`, this);
+    return data as Image;
+  }
+
+  public async updatePublicImage(): Promise<Image> {
+    const data: { [key: string]: any } = await axios.put(`pai/images/${this.name}`, this);
+    return data as Image;
+  }
+
+  public async deletePublicImage(): Promise<void> {
+    await axios.delete(`pai/images/${this.name}`);
+  }
+
+  public async getPublicImageSelectorList(params: KubeRequest = {}): Promise<{ name: string; values: string[] }[]> {
+    const data: { [key: string]: any } = await axios(`pai/images-selectors`, { params: params });
+    return data as { name: string; values: string[] }[];
   }
 }

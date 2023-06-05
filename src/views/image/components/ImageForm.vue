@@ -21,8 +21,8 @@
     icon="mdi-box-shadow"
     :title="
       state.edit
-        ? i18n.t('operate.update_c', [i18nLocal.t('resource.self')])
-        : i18n.t('operate.add_c', [i18nLocal.t('resource.self')])
+        ? i18n.t('operate.update_c', [state.public ? i18nLocal.t('resource.opensource') : i18nLocal.t('resource.self')])
+        : i18n.t('operate.add_c', [state.public ? i18nLocal.t('resource.opensource') : i18nLocal.t('resource.self')])
     "
     :width="1000"
     @reset="reset"
@@ -30,7 +30,13 @@
     <template #content>
       <v-form ref="form" v-model="state.valid" lazy-validation @submit.prevent>
         <v-flex :class="state.overlay ? 'kubegems__overlay' : ''" />
-        <BaseSubTitle :title="i18n.t('form.definition', [i18nLocal.t('resource.self')])" />
+        <BaseSubTitle
+          :title="
+            i18n.t('form.definition', [
+              state.public ? i18nLocal.t('resource.opensource') : i18nLocal.t('resource.self'),
+            ])
+          "
+        />
         <v-card-text class="pa-2">
           <v-row>
             <v-col cols="6">
@@ -41,26 +47,6 @@
                 required
                 :rules="objRules.name"
               />
-            </v-col>
-            <v-col cols="6">
-              <v-autocomplete
-                v-model="obj.for"
-                color="primary"
-                hide-selected
-                :items="forItems"
-                :label="i18nLocal.t('tip.for')"
-                :no-data-text="i18n.t('data.no_data')"
-                :rules="objRules.for"
-              >
-                <template #item="{ item }">
-                  {{ item.text }}
-                </template>
-                <template #selection="{ item }">
-                  <v-chip color="primary" small>
-                    {{ item.text }}
-                  </v-chip>
-                </template>
-              </v-autocomplete>
             </v-col>
           </v-row>
           <v-row>
@@ -81,48 +67,34 @@
                 :rules="objRules.image"
               />
             </v-col>
-            <v-col cols="6">
-              <v-switch v-model="obj.public" :label="i18nLocal.t('tip.open')" />
-            </v-col>
           </v-row>
         </v-card-text>
-        <BaseSubTitle :title="i18nLocal.t('tip.model_info')" />
+        <BaseSubTitle :title="i18nLocal.t('tip.label_info')" />
         <v-card-text class="pa-2">
           <v-row>
             <v-col cols="6">
               <v-autocomplete
-                v-model="obj.framework"
+                v-model="obj.labels.framework"
                 color="primary"
                 hide-selected
                 :items="frameworkItems"
                 :label="i18nLocal.t('tip.framework')"
                 :no-data-text="i18n.t('data.no_data')"
-                :rules="objRules.framework"
               >
-                <template #item="{ item }">
-                  <BaseLogo
-                    class="mr-2"
-                    :color="store.state.ThemeColor"
-                    :icon-name="item.icon"
-                    :ml="0"
-                    :mt="1"
-                    :width="20"
-                  />
-                  {{ item.text }}
-                </template>
                 <template #selection="{ item }">
                   <v-chip color="primary" small>
-                    <BaseLogo class="mr-2" :icon-name="item.icon" :ml="0" :mt="1" :width="20" />
                     {{ item.text }}
                   </v-chip>
                 </template>
               </v-autocomplete>
             </v-col>
-            <!-- <v-col cols="6">
+            <v-col cols="6">
               <v-autocomplete
+                v-model="obj.labels.python"
                 color="primary"
                 hide-selected
-                :label="i18nLocal.t('tip.python_version')"
+                :items="pythonItems"
+                :label="i18nLocal.t('tip.python')"
                 :no-data-text="i18n.t('data.no_data')"
               >
                 <template #selection="{ item }">
@@ -131,11 +103,59 @@
                   </v-chip>
                 </template>
               </v-autocomplete>
-            </v-col> -->
+            </v-col>
+            <v-col cols="6">
+              <v-autocomplete
+                v-model="obj.labels.for"
+                color="primary"
+                hide-selected
+                :items="forItems"
+                :label="i18nLocal.t('tip.for')"
+                :no-data-text="i18n.t('data.no_data')"
+              >
+                <template #selection="{ item }">
+                  <v-chip color="primary" small>
+                    {{ item.text }}
+                  </v-chip>
+                </template>
+              </v-autocomplete>
+            </v-col>
+            <v-col cols="6">
+              <v-autocomplete
+                v-model="obj.labels.processor"
+                color="primary"
+                hide-selected
+                :items="processorItems"
+                :label="i18nLocal.t('tip.processor')"
+                :no-data-text="i18n.t('data.no_data')"
+              >
+                <template #selection="{ item }">
+                  <v-chip color="primary" small>
+                    {{ item.text }}
+                  </v-chip>
+                </template>
+              </v-autocomplete>
+            </v-col>
+            <v-col cols="6">
+              <v-autocomplete
+                v-model="obj.labels.os"
+                color="primary"
+                hide-selected
+                :items="osItems"
+                :label="i18nLocal.t('tip.os')"
+                :no-data-text="i18n.t('data.no_data')"
+              >
+                <template #selection="{ item }">
+                  <v-chip color="primary" small>
+                    {{ item.text }}
+                  </v-chip>
+                </template>
+              </v-autocomplete>
+            </v-col>
           </v-row>
         </v-card-text>
 
-        <template v-if="obj.for === 'modeling'">
+        <template v-if="obj.labels.for === 'modeling'">
           <BaseSubTitle :title="i18nLocal.t('tip.port_conf')" />
           <v-card-text class="pa-2">
             <v-row class="mt-0">
@@ -174,20 +194,33 @@
     valid: false,
     edit: false,
     overlay: false,
+    public: false,
   });
 
+  const osItems = [
+    { text: 'ubuntu 20', value: 'ubuntu20' },
+    { text: 'ubuntu 22', value: 'ubuntu22' },
+  ];
+
   const frameworkItems = [
-    { text: 'pytorch', value: 'pytorch', icon: 'pytorch' },
-    { text: 'tensorflow', value: 'tensorflow', icon: 'tensorflow' },
-    { text: 'caffe', value: 'caffe', icon: 'caffe' },
-    { text: 'keras', value: 'keras', icon: 'keras' },
-    { text: i18nLocal.t('tip.common'), value: 'generic', icon: 'mdi:widgets' },
+    { text: 'torch', value: 'torch' },
+    { text: 'tensorflow', value: 'tensorflow' },
+  ];
+
+  const pythonItems = [
+    { text: '3.6', value: '3.6' },
+    { text: '3.7', value: '3.7' },
+  ];
+
+  const processorItems = [
+    { text: 'CPU', value: 'cpu' },
+    { text: 'GPU', value: 'gpu' },
   ];
 
   const forItems = [
-    { text: i18nLocal.t('tip.common'), value: '' },
-    { text: i18nLocal.t('tip.training'), value: 'training' },
     { text: i18nLocal.t('tip.modeling'), value: 'modeling' },
+    { text: i18nLocal.t('tip.training'), value: 'training' },
+    { text: i18nLocal.t('tip.generic'), value: 'generic' },
   ];
 
   const obj = ref<Image>(new Image());
@@ -199,15 +232,19 @@
       (v) =>
         !v || !!new RegExp('^[-\\._a-zA-Z0-9/]+:?[-_a-zA-Z0-9\\.]+$').test(v) || i18nLocal.t('ruler.image_address'),
     ],
-    framework: [required],
-    for: [],
   };
 
-  const open = (): void => {
+  const open = (pub = false): void => {
+    state.public = pub;
     state.dialog = true;
   };
-  const init = async (item: Image): Promise<void> => {
-    obj.value = await new Image(item).getImage();
+  const init = async (item: Image, pub = false): Promise<void> => {
+    state.public = pub;
+    if (pub) {
+      obj.value = await new Image(item).getPublicImage();
+    } else {
+      obj.value = await new Image(item).getImage();
+    }
   };
   defineExpose({
     open,
@@ -220,9 +257,9 @@
     if (form.value.validate(true)) {
       obj.value.tenant = store.getters.Tenant().TenantName;
       if (state.edit) {
-        await new Image(obj.value).updateImage();
+        state.public ? await new Image(obj.value).updatePublicImage() : await new Image(obj.value).updateImage();
       } else {
-        await new Image(obj.value).addImage();
+        state.public ? await new Image(obj.value).addPublicImage() : await new Image(obj.value).addImage();
       }
       reset();
       emit('refresh');
@@ -232,6 +269,7 @@
   const reset = (): void => {
     state.dialog = false;
     state.edit = false;
+    state.public = false;
     form.value.resetValidation();
     obj.value = new Image();
   };

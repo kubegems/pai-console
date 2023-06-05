@@ -29,7 +29,7 @@
           @filter="customFilter"
         />
         <v-spacer />
-        <v-menu v-if="tab === 0" left>
+        <v-menu left>
           <template #activator="{ on }">
             <v-btn icon>
               <v-icon color="primary" v-on="on"> mdi-dots-vertical </v-icon>
@@ -38,9 +38,13 @@
           <v-card>
             <v-card-text class="pa-2">
               <v-flex>
-                <v-btn color="primary" text @click="addSelfImage">
+                <v-btn color="primary" text @click="addImage">
                   <v-icon left>mdi-plus-box</v-icon>
-                  {{ i18n.t('operate.create_c', [i18nLocal.t('resource.self')]) }}
+                  {{
+                    i18n.t('operate.create_c', [
+                      tab === 0 ? i18nLocal.t('resource.self') : i18nLocal.t('resource.opensource'),
+                    ])
+                  }}
                 </v-btn>
               </v-flex>
             </v-card-text>
@@ -63,7 +67,19 @@
           :page.sync="pagination.page"
         >
           <template #item.for="{ item }">
-            {{ i18nLocal.t(`tip.${item.for || 'common'}`) }}
+            {{ i18nLocal.t(`tip.${item.labels ? item.labels.for : 'generic'}`) }}
+          </template>
+          <template #item.framework="{ item }">
+            {{ item.labels ? item.labels.framework : '-' }}
+          </template>
+          <template #item.version="{ item }">
+            {{ item.labels ? item.labels.python : '-' }}
+          </template>
+          <template #item.os="{ item }">
+            {{ item.labels ? item.labels.os : '-' }}
+          </template>
+          <template #item.processor="{ item }">
+            {{ item.labels ? item.labels.processor : '-' }}
           </template>
           <template #item.action="{ item, index }">
             <v-flex :id="`r-image${index}`" />
@@ -129,15 +145,20 @@
   ];
 
   const headers = computed(() => {
-    return [
+    const items = [
       { text: i18nLocal.t('table.name'), value: 'name', align: 'start' },
       { text: i18nLocal.t('table.framework'), value: 'framework', align: 'start' },
       { text: i18nLocal.t('table.for'), value: 'for', align: 'start' },
-      // { text: i18nLocal.t('table.version'), value: 'version', align: 'start' },
+      { text: i18nLocal.t('table.version'), value: 'version', align: 'start' },
       { text: i18nLocal.t('table.description'), value: 'description', align: 'start', width: 700 },
+      { text: i18nLocal.t('table.os'), value: 'os', align: 'start' },
+      { text: i18nLocal.t('table.processor'), value: 'processor', align: 'start' },
       { text: i18nLocal.t('table.address'), value: 'image', align: 'start' },
-      { text: '', value: 'action', align: 'center', width: 20 },
     ];
+    if (store.state.AdminViewport || tab.value === 0) {
+      items.push({ text: '', value: 'action', align: 'center', width: 20 });
+    }
+    return items;
   });
 
   let pagination: Pagination<Image> = reactive<Pagination<Image>>({
@@ -194,20 +215,24 @@
   };
 
   const image = ref(null);
-  const addSelfImage = (): void => {
-    image.value.open();
+  const addImage = (): void => {
+    image.value.open(tab.value !== 0);
   };
 
   const updateImage = (item: Image): void => {
-    image.value.init(item);
+    image.value.init(item, tab.value !== 0);
     image.value.open();
   };
 
   const removeImage = (item: Image): void => {
     store.commit('SET_CONFIRM', {
-      title: i18n.t('operate.delete_c', [i18nLocal.t('resource.self')]),
+      title: i18n.t('operate.delete_c', [
+        tab.value === 0 ? i18nLocal.t('resource.self') : i18nLocal.t('resource.opensource'),
+      ]),
       content: {
-        text: `${i18n.t('operate.delete_c', [i18nLocal.t('resource.self')])} ${item.name}`,
+        text: `${i18n.t('operate.delete_c', [
+          tab.value === 0 ? i18nLocal.t('resource.self') : i18nLocal.t('resource.opensource'),
+        ])} ${item.name}`,
         type: 'delete',
         name: item.name,
       },

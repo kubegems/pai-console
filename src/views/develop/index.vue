@@ -216,7 +216,7 @@
     const data = await new Job({
       region: store.getters.Region().RegionName,
       tenant: store.getters.Tenant().TenantName,
-    }).getJobList({ page: params.page, size: params.size, sort: 'createTimeAsc', kind: 'modeling' });
+    }).getJobList({ page: params.page, size: params.size, kind: 'modeling' });
 
     if (append) {
       pagination.items = pagination.items.concat(convertResponse2Pagination(data).items);

@@ -45,7 +45,9 @@
     "port": "端口",
     "port_conf": "端口配置",
     "no_edit": "该任务处于不可编辑状态",
-    "port_required": "请添加端口"
+    "port_required": "请添加端口",
+    "image_required": "请选择镜像",
+    "image_conf": "镜像配置"
   },
   "filter": {
     "name": "实例名称"

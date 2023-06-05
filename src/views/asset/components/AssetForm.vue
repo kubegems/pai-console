@@ -136,7 +136,7 @@
                 prefix="¥"
                 required
                 :rules="objRules.price"
-                :suffix="`/${i18nLocal.t('tip.day')}`"
+                :suffix="`/${i18nLocal.t('tip.hour')}`"
                 type="number"
               />
             </v-col>

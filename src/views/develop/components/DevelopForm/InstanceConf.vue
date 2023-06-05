@@ -26,26 +26,6 @@
     <BaseSubTitle :title="i18nLocal.t('tip.base_conf')" />
     <v-card-text class="pa-2">
       <v-row>
-        <v-col cols="6">
-          <v-autocomplete
-            v-model="obj.config.roles[0].image"
-            color="primary"
-            hide-selected
-            :items="imageItems"
-            :label="i18nLocal.t('tip.image')"
-            :no-data-text="i18n.t('data.no_data')"
-            :rules="objRules.image"
-            :search-input.sync="imageInputText"
-            @change="imageChange"
-            @keyup.enter="imageInput"
-          >
-            <template #selection="{ item }">
-              <v-chip color="primary" small>
-                {{ item.text }}
-              </v-chip>
-            </template>
-          </v-autocomplete>
-        </v-col>
         <v-col v-if="!edit" cols="6">
           <v-text-field
             v-model="password"
@@ -78,6 +58,11 @@
       </v-row>
     </v-card-text>
 
+    <BaseSubTitle :title="i18nLocal.t('tip.image_conf')" />
+    <v-card-text class="pa-2">
+      <ImageConf v-model="obj.config.roles[0].image" @overlay="changeOverlayState" />
+    </v-card-text>
+
     <BaseSubTitle :title="i18nLocal.t('tip.data_conf')" />
     <v-card-text class="pa-2">
       <SetMount v-model="obj.config.roles[0].volumeMountSets" @overlay="changeOverlayState" />
@@ -97,19 +82,17 @@
 </template>
 
 <script lang="ts" setup>
-  import { useGlobalI18n } from '@kubegems/extension/i18n';
   import { required } from '@kubegems/extension/ruler';
   import { useStore } from '@kubegems/extension/store';
-  import { onMounted, reactive, ref, watch } from 'vue';
+  import { reactive, ref, watch } from 'vue';
 
-  import { Image } from '../../../../api/image';
   import { Job } from '../../../../api/job';
   import Env from '../../../components/Env.vue';
+  import ImageConf from '../../../components/ImageConf.vue';
   import SetMount from '../../../components/SetMount.vue';
   import SpecTable from '../../../components/SpecTable.vue';
   import { useI18n } from '../../i18n';
 
-  const i18n = useGlobalI18n();
   const i18nLocal = useI18n();
   const store = useStore();
 
@@ -176,53 +159,6 @@
     }
   };
 
-  const imageItems = ref([]);
-  const getImageItems = async (): Promise<void> => {
-    const data = await new Image({
-      tenant: store.getters.Tenant().TenantName,
-    }).getImageList({ page: 1, size: 1000, for: 'modeling' });
-    imageItems.value = data.map((d) => {
-      return { text: d.image, value: d.image, image: d };
-    });
-
-    if (obj.value.config.roles[0].image) {
-      const image = imageItems.value.find((d) => {
-        return d.value === obj.value.config.roles[0].image;
-      });
-      if (!image) {
-        imageItems.value.push({
-          text: obj.value.config.roles[0].image,
-          value: obj.value.config.roles[0].image,
-          image: { framework: 'generic' },
-        });
-      }
-    }
-  };
-  const imageChange = () => {
-    const image = imageItems.value.find((d) => {
-      return d.value === obj.value.config.roles[0].image;
-    });
-    if (image) {
-      obj.value.config.roles[0].ports = image.image.config.ports || [];
-    }
-  };
-  const imageInputText = ref('');
-  const imageInput = (): void => {
-    const image = imageInputText.value.trim();
-    if (image) {
-      obj.value.config.roles[0].image = image;
-      imageItems.value.push({
-        text: image,
-        value: image,
-        image: { framework: 'generic' },
-      });
-    }
-  };
-
-  onMounted(() => {
-    getImageItems();
-  });
-
   const changeOverlayState = (_overlay): void => {
     state.overlay = _overlay;
   };
@@ -237,6 +173,14 @@
       if (!r.sku) {
         store.commit('SET_SNACKBAR', {
           text: i18nLocal.t('tip.sku_required', [r.name]),
+          color: 'warning',
+        });
+        v = false;
+        return;
+      }
+      if (!r.image) {
+        store.commit('SET_SNACKBAR', {
+          text: i18nLocal.t('tip.image_required', [r.name]),
           color: 'warning',
         });
         v = false;

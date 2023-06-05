@@ -10,7 +10,9 @@
     "framework": "框架",
     "address": "镜像地址",
     "name": "名称",
-    "for": "适用于"
+    "for": "适用于",
+    "processor": "处理器",
+    "os": "操作系统"
   },
   "filter": {
     "name": "镜像名称"
@@ -20,14 +22,17 @@
     "image_desc": "镜像描述",
     "image_address": "镜像地址",
     "framework": "框架",
-    "python_version": "Python版本",
-    "model_info": "模型信息",
-    "common": "通用",
+    "python": "Python版本",
+    "label_info": "标签信息",
+    "generic": "通用",
     "for": "适用于",
     "training": "训练",
     "modeling": "建模",
     "port_conf": "端口配置",
-    "open": "开源"
+    "open": "开源",
+    "processor": "处理器",
+    "pai.kubegems.io/auth": "认证",
+    "os": "操作系统"
   },
   "ruler": {
     "image_address": "格式错误(不符合镜像地址规则)",

@@ -21,7 +21,7 @@
     "multi_desc": "使用位于多个主机的多张GPU卡",
     "instance_task_type": "任务类型",
     "core": "核心",
-    "day": "天",
+    "hour": "小时",
     "memory": "内存",
     "spec": "vCPU/内存规格"
   },
@@ -38,7 +38,7 @@
     "cpu_mode": "处理器型号",
     "gpu": "GPU数",
     "gpu_mode": "GPU型号",
-    "price": "价格(元/天)",
+    "price": "价格(元/小时)",
     "status": "状态",
     "flops": "算力(TFLOPS/S)",
     "memory": "内存"

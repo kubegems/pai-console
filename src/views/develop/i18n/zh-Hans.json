@@ -47,7 +47,10 @@
     "no_edit": "该任务处于不可编辑状态",
     "port_required": "请添加端口",
     "image_required": "请选择镜像",
-    "image_conf": "镜像配置"
+    "image_conf": "镜像配置",
+    "cpu": "CPU",
+    "memory": "内存",
+    "nvidia.com-gpu": "GPU"
   },
   "filter": {
     "name": "实例名称"

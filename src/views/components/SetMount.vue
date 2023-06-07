@@ -323,18 +323,6 @@
       items = items.filter((item) => item.name.indexOf(search.value) > -1);
     }
 
-    items.forEach((item) => {
-      const _selected = props.value.find((s) => `${s.kind}-${s.name}` === `${item.type}-${item.name}`);
-      if (_selected) {
-        if (
-          !selected.value.some((s) => {
-            return s.id === item.id;
-          })
-        )
-          selected.value.push(item);
-      }
-    });
-
     return items.sort((a, b) => {
       return Date.parse(b.createdAt.toString()) - Date.parse(a.createdAt.toString());
     });

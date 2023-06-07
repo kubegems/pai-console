@@ -206,6 +206,7 @@
       } else {
         pagination.search = '';
       }
+      pagination.page = 1;
       getInstanceList();
     },
     {

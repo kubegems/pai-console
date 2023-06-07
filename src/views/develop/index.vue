@@ -98,16 +98,31 @@
               </v-list-item>
 
               <v-card-actions class="px-0">
-                <v-spacer />
-                <v-spacer />
+                <v-list-item-subtitle class="text-body-2 text--lighten-4 card__desc card__desc__wd">
+                  <v-icon color="primary" small>mdi-expansion-card</v-icon>
+                  <SkuInfo :instance="instanceMap[item.config.roles[0].sku.toLocaleLowerCase()]">
+                    <template #trigger>
+                      {{
+                        instanceMap[item.config.roles[0].sku.toLocaleLowerCase()]
+                          ? instanceMap[item.config.roles[0].sku.toLocaleLowerCase()].name
+                          : '-'
+                      }}
+                    </template>
+                  </SkuInfo>
+                  <span class="mx-2" />
+                </v-list-item-subtitle>
+
                 <v-list-item-subtitle
                   v-if="item.status.state.phase === 'Running'"
                   class="text-body-2 text--lighten-4 card__desc text-end"
                 >
-                  {{ getAddress(item) }}
-                  <v-btn class="px-1" color="primary" icon small @click="toAddress(item)">
+                  <v-btn class="float-right" color="primary" icon small @click="toAddress(item)">
                     <v-icon small>mdi-open-in-new</v-icon>
                   </v-btn>
+                  <div class="float-right card__desc__addr">
+                    {{ getAddress(item) }}
+                  </div>
+                  <div class="kubegems__clear-float" />
                 </v-list-item-subtitle>
               </v-card-actions>
             </v-card>
@@ -187,11 +202,13 @@
   import moment from 'moment';
   import { ComputedRef, computed, onMounted, reactive, ref, watch } from 'vue';
 
+  import { Instance } from '../../api/instance';
   import { Job } from '../../api/job';
   import config from '../../config.json';
   import { usePreCheck } from '../../hooks/precheck';
   import TaskStatusTip from '../task/components/TaskStatusTip.vue';
   import DevelopForm from './components/DevelopForm/index.vue';
+  import SkuInfo from './components/SkuInfo.vue';
   import { useI18n } from './i18n';
 
   const i18n = useGlobalI18n();
@@ -242,8 +259,17 @@
     },
   );
 
-  onMounted(() => {
+  const instanceMap = ref<{ [key: string]: Instance }>({});
+  const getInstanceList = async () => {
+    const data = await new Instance({ region: store.getters.Region().RegionName }).getInstanceInfoList();
+    data.forEach((d) => {
+      instanceMap.value[d.name.toLocaleLowerCase()] = d;
+    });
+  };
+
+  onMounted(async () => {
     if (!usePreCheck()) return;
+    await getInstanceList();
     getJobList();
   });
 
@@ -398,7 +424,14 @@
       line-height: 24px;
 
       &__wd {
-        min-width: 140px;
+        max-width: 160px;
+      }
+
+      &__addr {
+        width: 175px;
+        overflow: auto;
+        text-overflow: ellipsis;
+        margin-top: 2px;
       }
     }
 

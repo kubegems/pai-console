@@ -69,7 +69,8 @@
     "error_image_address": "错误的镜像地址",
     "modeling": "建模",
     "training": "训练",
-    "image_for": "镜像适用"
+    "image_for": "镜像适用",
+    "mount_path_repeat": "挂载路径重复"
   },
   "table": {
     "instance_spec": "实例规格",

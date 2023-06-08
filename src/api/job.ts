@@ -18,7 +18,7 @@
 import { Pod } from '@kubegems/api/typed/pod';
 import axios from 'axios';
 
-import { Base, Set } from './base';
+import { Base, SetBase } from './base';
 
 export class Config {
   constructor(conf?: { [key: string]: any }) {
@@ -182,13 +182,13 @@ export class Job extends Base implements Operator {
     return data as Pod[];
   }
 
-  public async getMountListInJob(params: KubeRequest = {}): Promise<{ roles: { name: string; mounts: Set[] }[] }> {
+  public async getMountListInJob(params: KubeRequest = {}): Promise<{ roles: { name: string; mounts: SetBase[] }[] }> {
     const data: { [key: string]: any } = await axios(
       `pai/tenants/${this.tenant}/regions/${this.region}/jobs/${this.name}/mounts`,
       {
         params: params,
       },
     );
-    return data as { roles: { name: string; mounts: Set[] }[] };
+    return data as { roles: { name: string; mounts: SetBase[] }[] };
   }
 }

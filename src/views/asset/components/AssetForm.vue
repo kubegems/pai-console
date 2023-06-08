@@ -201,33 +201,33 @@
   const cpuSkuMapItems = computed(() => {
     if (state.needGpu)
       return [
-        { text: `4${i18nLocal.t('tip.core')} 30Gi`, value: 'large', cpu: 4, menory: '30Gi' },
-        { text: `8${i18nLocal.t('tip.core')} 60Gi`, value: '2xlarge', cpu: 8, menory: '60Gi' },
-        { text: `12${i18nLocal.t('tip.core')} 60Gi`, value: '3xslarge', cpu: 12, menory: '60Gi' },
-        { text: `12${i18nLocal.t('tip.core')} 90Gi`, value: '3xlarge', cpu: 12, menory: '90Gi' },
-        { text: `16${i18nLocal.t('tip.core')} 90Gi`, value: '4xslarge', cpu: 16, menory: '90Gi' },
-        { text: `16${i18nLocal.t('tip.core')} 112Gi`, value: '4xlarge', cpu: 16, menory: '112Gi' },
-        { text: `32${i18nLocal.t('tip.core')} 112Gi`, value: '8xslarge', cpu: 32, menory: '112Gi' },
-        { text: `32${i18nLocal.t('tip.core')} 224Gi`, value: '8xlarge', cpu: 32, menory: '224Gi' },
-        { text: `48${i18nLocal.t('tip.core')} 224Gi`, value: '12xslarge', cpu: 48, menory: '224Gi' },
-        { text: `48${i18nLocal.t('tip.core')} 420Gi`, value: '12xlarge', cpu: 48, menory: '420Gi' },
-        { text: `56${i18nLocal.t('tip.core')} 420Gi`, value: '14xslarge', cpu: 56, menory: '420Gi' },
-        { text: `56${i18nLocal.t('tip.core')} 600Gi`, value: '14xlarge', cpu: 56, menory: '600Gi' },
-        { text: `80${i18nLocal.t('tip.core')} 600Gi`, value: '20xslarge', cpu: 80, menory: '600Gi' },
+        { text: `4${i18nLocal.t('tip.core')} 30Gi`, value: 'large', cpu: 4, memory: '30Gi' },
+        { text: `8${i18nLocal.t('tip.core')} 60Gi`, value: '2xlarge', cpu: 8, memory: '60Gi' },
+        { text: `12${i18nLocal.t('tip.core')} 60Gi`, value: '3xslarge', cpu: 12, memory: '60Gi' },
+        { text: `12${i18nLocal.t('tip.core')} 90Gi`, value: '3xlarge', cpu: 12, memory: '90Gi' },
+        { text: `16${i18nLocal.t('tip.core')} 90Gi`, value: '4xslarge', cpu: 16, memory: '90Gi' },
+        { text: `16${i18nLocal.t('tip.core')} 112Gi`, value: '4xlarge', cpu: 16, memory: '112Gi' },
+        { text: `32${i18nLocal.t('tip.core')} 112Gi`, value: '8xslarge', cpu: 32, memory: '112Gi' },
+        { text: `32${i18nLocal.t('tip.core')} 224Gi`, value: '8xlarge', cpu: 32, memory: '224Gi' },
+        { text: `48${i18nLocal.t('tip.core')} 224Gi`, value: '12xslarge', cpu: 48, memory: '224Gi' },
+        { text: `48${i18nLocal.t('tip.core')} 420Gi`, value: '12xlarge', cpu: 48, memory: '420Gi' },
+        { text: `56${i18nLocal.t('tip.core')} 420Gi`, value: '14xslarge', cpu: 56, memory: '420Gi' },
+        { text: `56${i18nLocal.t('tip.core')} 600Gi`, value: '14xlarge', cpu: 56, memory: '600Gi' },
+        { text: `80${i18nLocal.t('tip.core')} 600Gi`, value: '20xslarge', cpu: 80, memory: '600Gi' },
       ];
     else
       return [
-        { text: `1${i18nLocal.t('tip.core')} 2Gi`, value: 'standard', cpu: 1, menory: '2Gi' },
-        { text: `2${i18nLocal.t('tip.core')} 4Gi`, value: 'medium', cpu: 2, menory: '4Gi' },
-        { text: `4${i18nLocal.t('tip.core')} 8Gi`, value: 'large', cpu: 4, menory: '8Gi' },
-        { text: `8${i18nLocal.t('tip.core')} 60Gi`, value: '2xlarge', cpu: 8, menory: '60Gi' },
-        { text: `12${i18nLocal.t('tip.core')} 60Gi`, value: '3xslarge', cpu: 12, menory: '60Gi' },
-        { text: `12${i18nLocal.t('tip.core')} 90Gi`, value: '3xlarge', cpu: 12, menory: '90Gi' },
-        { text: `16${i18nLocal.t('tip.core')} 90Gi`, value: '4xslarge', cpu: 16, menory: '90Gi' },
-        { text: `16${i18nLocal.t('tip.core')} 112Gi`, value: '4xlarge', cpu: 16, menory: '112Gi' },
-        { text: `32${i18nLocal.t('tip.core')} 112Gi`, value: '8xslarge', cpu: 32, menory: '112Gi' },
-        { text: `32${i18nLocal.t('tip.core')} 224Gi`, value: '8xlarge', cpu: 32, menory: '224Gi' },
-        { text: `48${i18nLocal.t('tip.core')} 224Gi`, value: '12xslarge', cpu: 48, menory: '224Gi' },
+        { text: `1${i18nLocal.t('tip.core')} 2Gi`, value: 'standard', cpu: 1, memory: '2Gi' },
+        { text: `2${i18nLocal.t('tip.core')} 4Gi`, value: 'medium', cpu: 2, memory: '4Gi' },
+        { text: `4${i18nLocal.t('tip.core')} 8Gi`, value: 'large', cpu: 4, memory: '8Gi' },
+        { text: `8${i18nLocal.t('tip.core')} 60Gi`, value: '2xlarge', cpu: 8, memory: '60Gi' },
+        { text: `12${i18nLocal.t('tip.core')} 60Gi`, value: '3xslarge', cpu: 12, memory: '60Gi' },
+        { text: `12${i18nLocal.t('tip.core')} 90Gi`, value: '3xlarge', cpu: 12, memory: '90Gi' },
+        { text: `16${i18nLocal.t('tip.core')} 90Gi`, value: '4xslarge', cpu: 16, memory: '90Gi' },
+        { text: `16${i18nLocal.t('tip.core')} 112Gi`, value: '4xlarge', cpu: 16, memory: '112Gi' },
+        { text: `32${i18nLocal.t('tip.core')} 112Gi`, value: '8xslarge', cpu: 32, memory: '112Gi' },
+        { text: `32${i18nLocal.t('tip.core')} 224Gi`, value: '8xlarge', cpu: 32, memory: '224Gi' },
+        { text: `48${i18nLocal.t('tip.core')} 224Gi`, value: '12xslarge', cpu: 48, memory: '224Gi' },
       ];
   });
   const cpuSkuItems = computed(() => {
@@ -257,7 +257,7 @@
     });
     cpu.value = _cpu.name;
     cpuSku.value = cpuSkuMapItems.value.find((c) => {
-      return c.cpu === parseInt(_cpu.resourceQuantity) && c.menory === _memory.resourceQuantity;
+      return c.cpu === parseInt(_cpu.resourceQuantity) && c.memory === _memory.resourceQuantity;
     })?.value;
     if (_gpu) {
       gpu.value = _gpu.name;
@@ -294,7 +294,7 @@
       obj.value.region = query.value.region;
       obj.value.resources = [
         new SkuResource({ ...cpuObj.value, resourceQuantity: cpuSpec.cpu }),
-        new SkuResource({ name: 'memory', resourceName: 'memory', resourceQuantity: cpuSpec.menory }),
+        new SkuResource({ name: 'memory', resourceName: 'memory', resourceQuantity: cpuSpec.memory }),
       ];
       if (state.needGpu) {
         obj.value.resources = obj.value.resources.concat([

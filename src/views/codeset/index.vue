@@ -106,9 +106,9 @@
       </div>
 
       <v-btn
-        v-if="pagination.total >= 16"
+        v-if="pagination.total > 12"
         bottom
-        class="card__top_s"
+        class="card__top"
         color="primary"
         direction="left"
         fab
@@ -123,7 +123,7 @@
       <v-btn
         v-if="offsetTop"
         bottom
-        class="card__top"
+        class="card__top_s"
         color="primary"
         direction="left"
         fab
@@ -136,7 +136,7 @@
       </v-btn>
     </div>
 
-    <CodeForm ref="codeset" @refresh="getCodesetList({ page: 1, size: 28 })" />
+    <CodeForm ref="codeset" @refresh="getCodesetList({ page: 1, size: 16 })" />
   </v-container>
 </template>
 
@@ -285,7 +285,7 @@
       line-height: 24px;
 
       &__wd {
-        min-width: 140px;
+        min-width: 145px;
       }
     }
 

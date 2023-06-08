@@ -80,7 +80,7 @@ export class SetStatus {
   [others: string]: any;
 }
 
-export class Set extends Base {
+export class SetBase extends Base {
   constructor(set?: { [key: string]: any }) {
     super();
     Object.assign(this, set);

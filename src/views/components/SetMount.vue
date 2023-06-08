@@ -191,7 +191,7 @@
   import moment from 'moment';
   import { ComputedRef, computed, onMounted, reactive, ref, watch } from 'vue';
 
-  import { Set } from '../../api/base';
+  import { SetBase } from '../../api/base';
   import { Codeset } from '../../api/codeset';
   import { Dataset } from '../../api/dataset';
   import { MountSet } from '../../api/job';
@@ -228,6 +228,17 @@
   const emit = defineEmits(['input', 'change', 'overlay']);
   const open = (): void => {
     state.menu = true;
+    setItems.value.forEach((item) => {
+      const _selected = props.value.find((s) => `${s.kind}-${s.name}` === `${item.type}-${item.name}`);
+      if (_selected) {
+        if (
+          !selected.value.some((s) => {
+            return s.id === item.id;
+          })
+        )
+          selected.value.push(item);
+      }
+    });
     emit('overlay', true);
   };
 
@@ -238,6 +249,16 @@
     if (noPassedItems?.length > 0) {
       store.commit('SET_SNACKBAR', {
         text: i18nLocal.t('tip.mount_path_nil'),
+        color: 'warning',
+      });
+      return;
+    }
+    const _pathArray = selected.value.map((item) => {
+      return item.targetPath;
+    });
+    if (new Set(_pathArray).size !== selected.value.length) {
+      store.commit('SET_SNACKBAR', {
+        text: i18nLocal.t('tip.mount_path_repeat'),
         color: 'warning',
       });
       return;
@@ -286,7 +307,7 @@
   ];
   const obj = ref<MountSet[]>([]);
 
-  const addTargetMount = (item: Set): void => {
+  const addTargetMount = (item: SetBase): void => {
     if (!new RegExp('^/').test(item._targetPath)) {
       store.commit('SET_SNACKBAR', {
         text: i18nLocal.t('tip.mount_path'),
@@ -295,19 +316,23 @@
       return;
     }
     item.targetPath = item._targetPath;
+    const _item = selected.value.find((s) => `${item.kind}-${item.name}` === `${s.kind}-${s.name}`);
+    if (_item) {
+      _item.targetPath = item._targetPath;
+    }
     item.edit = false;
   };
-  const closeTargetMount = (item: Set): void => {
+  const closeTargetMount = (item: SetBase): void => {
     item._targetPath = '';
     item.edit = false;
   };
-  const updateTargetMount = (item: Set): void => {
+  const updateTargetMount = (item: SetBase): void => {
     item._targetPath = item.targetPath;
     item.edit = true;
   };
 
   const search = ref(void 0);
-  const setItems: ComputedRef<Set[]> = computed(() => {
+  const setItems: ComputedRef<SetBase[]> = computed(() => {
     let items = datasetItems.value
       .concat(modelsetItems.value)
       .concat(codesetItems.value)
@@ -328,7 +353,7 @@
     });
   });
 
-  const _itemHandler = (d: Set, type: string): Set => {
+  const _itemHandler = (d: SetBase, type: string): SetBase => {
     const _selected = props.value.find((s) => `${s.kind}-${s.name}` === `${type}-${d.name}`);
     const item = {
       ...d,
@@ -339,10 +364,10 @@
       id: `${type}-${d.name}`,
     };
     if (_selected) selected.value.push(item);
-    return new Set(item);
+    return new SetBase(item);
   };
 
-  const datasetItems = ref<Set[]>([]);
+  const datasetItems = ref<SetBase[]>([]);
   const getDataSetItems = async (): Promise<void> => {
     const data = await new Dataset({
       tenant: store.getters.Tenant().TenantName,
@@ -353,7 +378,7 @@
     });
   };
 
-  const modelsetItems = ref<Set[]>([]);
+  const modelsetItems = ref<SetBase[]>([]);
   const getModelSetItems = async (): Promise<void> => {
     const data = await new Modelset({
       tenant: store.getters.Tenant().TenantName,
@@ -364,7 +389,7 @@
     });
   };
 
-  const codesetItems = ref<Set[]>([]);
+  const codesetItems = ref<SetBase[]>([]);
   const getCodeSetItems = async (): Promise<void> => {
     const data = await new Codeset({
       tenant: store.getters.Tenant().TenantName,
@@ -375,7 +400,7 @@
     });
   };
 
-  const workspaceSetItems = ref<Set[]>([]);
+  const workspaceSetItems = ref<SetBase[]>([]);
   const getWorkspaceSetItemsItems = async (): Promise<void> => {
     const data = await new Workspace({
       tenant: store.getters.Tenant().TenantName,

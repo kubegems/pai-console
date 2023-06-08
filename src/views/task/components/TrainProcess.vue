@@ -45,7 +45,7 @@
 
   import 'vue-okr-tree/dist/vue-okr-tree.css';
 
-  import { Set } from '../../../api/base';
+  import { SetBase } from '../../../api/base';
   import { Job } from '../../../api/job';
   import ViewSet from '../../components/ViewSet.vue';
   import { useI18n } from '../i18n';
@@ -73,7 +73,7 @@
     const data = await new Job(props.job).getMountListInJob();
     const [role] = data.roles;
     if (role) {
-      const metrics = await new Set().getSetBucketMetrics(
+      const metrics = await new SetBase().getSetBucketMetrics(
         role.mounts.map((p) => {
           return p.status.bucket;
         }),
@@ -271,7 +271,7 @@
   };
 
   const viewer = ref(null);
-  const viewSet = (item: Set, e: Event): void => {
+  const viewSet = (item: SetBase, e: Event): void => {
     viewer.value.open();
     viewer.value.init(item, i18nLocal.t(`tip.${item.kind}`) + ' ' + item.name);
   };
@@ -310,7 +310,7 @@
       line-height: 24px;
 
       &__wd {
-        min-width: 140px;
+        min-width: 145px;
       }
     }
 

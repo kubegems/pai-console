@@ -120,9 +120,9 @@
       </div>
 
       <v-btn
-        v-if="pagination.total >= 16"
+        v-if="pagination.total > 12"
         bottom
-        class="card__top_s"
+        class="card__top"
         color="primary"
         direction="left"
         fab
@@ -137,7 +137,7 @@
       <v-btn
         v-if="offsetTop"
         bottom
-        class="card__top"
+        class="card__top_s"
         color="primary"
         direction="left"
         fab
@@ -150,7 +150,7 @@
       </v-btn>
     </div>
 
-    <OutputForm ref="output" @refresh="getOutputList({ page: 1, size: 28 })" />
+    <OutputForm ref="output" @refresh="getOutputList({ page: 1, size: 16 })" />
     <ViewSet ref="viewer" />
   </v-container>
 </template>
@@ -164,7 +164,7 @@
   import moment from 'moment';
   import { ComputedRef, computed, onMounted, reactive, ref } from 'vue';
 
-  import { Set } from '../../api/base';
+  import { SetBase } from '../../api/base';
   import { Output } from '../../api/output';
   import config from '../../config.json';
   import { usePreCheck } from '../../hooks/precheck';
@@ -200,7 +200,7 @@
       pagination = Object.assign(pagination, convertResponse2Pagination(data));
     }
 
-    const metrics = await new Set().getSetBucketMetrics(
+    const metrics = await new SetBase().getSetBucketMetrics(
       pagination.items.map((p) => {
         return p.status.bucket;
       }),
@@ -317,7 +317,7 @@
       line-height: 24px;
 
       &__wd {
-        min-width: 140px;
+        min-width: 145px;
       }
     }
 

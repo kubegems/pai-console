@@ -17,9 +17,9 @@
  */
 import axios from 'axios';
 
-import { Set } from './base';
+import { SetBase } from './base';
 
-export class Workspace extends Set {
+export class Workspace extends SetBase {
   constructor(workspace?: { [key: string]: any }) {
     super();
     Object.assign(this, workspace);

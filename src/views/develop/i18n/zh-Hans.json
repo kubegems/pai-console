@@ -50,7 +50,7 @@
     "image_conf": "镜像配置",
     "cpu": "CPU",
     "memory": "内存",
-    "nvidia.com-gpu": "GPU"
+    "nvidia_com_gpu": "GPU"
   },
   "filter": {
     "name": "实例名称"

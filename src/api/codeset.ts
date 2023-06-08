@@ -17,9 +17,9 @@
  */
 import axios from 'axios';
 
-import { Set } from './base';
+import { SetBase } from './base';
 
-export class Codeset extends Set {
+export class Codeset extends SetBase {
   constructor(codeset?: { [key: string]: any }) {
     super();
     Object.assign(this, codeset);

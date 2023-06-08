@@ -188,7 +188,7 @@
       </v-btn>
     </div>
 
-    <DevelopForm ref="develop" @refresh="getJobList" />
+    <DevelopForm ref="develop" @refresh="getJobList({ page: 1, size: 16 })" />
   </v-container>
 </template>
 
@@ -218,7 +218,7 @@
   const routeParams = useParams();
 
   const height: ComputedRef<number> = computed(() => {
-    return parseInt(((window.innerHeight - 262) / store.state.Scale).toString());
+    return parseInt(((window.innerHeight - 208) / store.state.Scale).toString());
   });
 
   let pagination: Pagination<Job> = reactive<Pagination<Job>>({

@@ -133,7 +133,7 @@
       </v-btn>
     </div>
 
-    <WorkspaceForm ref="workspaceset" @refresh="getWorkspacesetList({ page: 1, size: 28 })" />
+    <WorkspaceForm ref="workspaceset" @refresh="getWorkspacesetList({ page: 1, size: 20 })" />
   </v-container>
 </template>
 

@@ -46,10 +46,10 @@
             <v-list-item v-for="(item, index) in instance.resources" :key="index" class="float-left pa-0" two-line>
               <v-list-item-content class="py-0">
                 <v-list-item-title>
-                  {{ i18nLocal.t(`tip.${item.resourceName.replaceAll('/', '-')}`) }}
+                  {{ i18nLocal.t(`tip.${item.resourceName.replaceAll('/', '_').replaceAll('.', '_')}`) }}
                 </v-list-item-title>
                 <v-list-item-content class="text-caption kubegems__text kubegems__break-all">
-                  {{ item.name }} * {{ item.resourceQuantity }}
+                  {{ item.name }} × {{ item.resourceQuantity }}
                 </v-list-item-content>
               </v-list-item-content>
             </v-list-item>

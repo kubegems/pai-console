@@ -17,8 +17,8 @@
  */
 import axios from 'axios';
 
-import { Set } from './base';
-export class Dataset extends Set {
+import { SetBase } from './base';
+export class Dataset extends SetBase {
   constructor(dataset?: { [key: string]: any }) {
     super();
     Object.assign(this, dataset);

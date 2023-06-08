@@ -224,7 +224,7 @@ export const pai: RouteConfig[] = [
       {
         path: ``,
         meta: {
-          title: 'routerbar.pai.g_asset',
+          title: 'routerbar.pai.g_setting',
           icon: 'mdi-application',
           show: false,
         },

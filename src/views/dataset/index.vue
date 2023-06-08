@@ -22,7 +22,7 @@
 
     <v-card>
       <v-card-text class="pa-3">
-        <v-tabs v-model="tab" class="rounded-t" height="30" @change="getDatasetList({ page: 1, size: 28 })">
+        <v-tabs v-model="tab" class="rounded-t" height="30" @change="getDatasetList({ page: 1, size: 16 })">
           <v-tab v-for="item in tabItems" :key="item.tab">
             <BaseLogo class="mr-2" :icon-name="item.tab" :ml="0" :mt="1" :width="20" />
             {{ item.text }}
@@ -134,9 +134,9 @@
       </div>
 
       <v-btn
-        v-if="pagination.total >= 16"
+        v-if="pagination.total > 12"
         bottom
-        class="card__top_s"
+        class="card__top"
         color="primary"
         direction="left"
         fab
@@ -151,7 +151,7 @@
       <v-btn
         v-if="offsetTop"
         bottom
-        class="card__top"
+        class="card__top_s"
         color="primary"
         direction="left"
         fab
@@ -164,7 +164,7 @@
       </v-btn>
     </div>
 
-    <DatasetForm ref="dataset" @refresh="getDatasetList({ page: 1, size: 28 })" />
+    <DatasetForm ref="dataset" @refresh="getDatasetList({ page: 1, size: 16 })" />
     <ViewSet ref="viewer" />
   </v-container>
 </template>
@@ -180,7 +180,7 @@
   import moment from 'moment';
   import { ComputedRef, computed, onMounted, reactive, ref } from 'vue';
 
-  import { Set } from '../../api/base';
+  import { SetBase } from '../../api/base';
   import { Dataset } from '../../api/dataset';
   import config from '../../config.json';
   import { usePreCheck } from '../../hooks/precheck';
@@ -243,7 +243,7 @@
     } else {
       pagination = Object.assign(pagination, convertResponse2Pagination(data));
     }
-    const metrics = await new Set().getSetBucketMetrics(
+    const metrics = await new SetBase().getSetBucketMetrics(
       pagination.items.map((p) => {
         return p.status.bucket;
       }),
@@ -360,7 +360,7 @@
       line-height: 24px;
 
       &__wd {
-        min-width: 140px;
+        min-width: 145px;
       }
     }
 

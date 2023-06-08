@@ -97,7 +97,7 @@
   import { useStore } from '@kubegems/extension/store';
   import { ComputedRef, computed, reactive, ref } from 'vue';
 
-  import { Set } from '../../api/base';
+  import { SetBase } from '../../api/base';
   import { useI18n } from './i18n';
 
   const i18nLocal = useI18n();
@@ -117,8 +117,8 @@
   };
 
   const title = ref('');
-  const set = ref<Set>(new Set());
-  const init = (item: Set, _title: string): void => {
+  const set = ref<SetBase>(new SetBase());
+  const init = (item: SetBase, _title: string): void => {
     set.value = item;
     title.value = _title;
   };

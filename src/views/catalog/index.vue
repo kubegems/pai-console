@@ -16,5 +16,18 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
 -->
 <template>
-  <div />
+  <v-container fluid>
+    <BaseBreadcrumb />
+    <Catalog v-model="catalog" />
+    <RecommendList :registry="catalog" />
+  </v-container>
 </template>
+
+<script lang="ts" setup>
+  import { ref } from 'vue';
+
+  import Catalog from './components/Catalog.vue';
+  import RecommendList from './components/RecommendList.vue';
+
+  const catalog = ref('');
+</script>

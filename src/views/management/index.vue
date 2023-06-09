@@ -99,11 +99,10 @@
   ]);
 
   const enterManagePage = (item: any) => {
-    if (item.value === 'index')
-      router.push({
-        name: 'admin-pai-management-index',
-        params: { ...routeParams.value },
-      });
+    router.push({
+      name: `admin-pai-management-${item.value}`,
+      params: { ...routeParams.value },
+    });
   };
 </script>
 

@@ -20,8 +20,14 @@
     <BaseRegionHeader />
     <BaseBreadcrumb />
 
+    <v-card>
+      <v-card-title class="py-4">
+        <BaseFilter1 :default="{ items: [], text: i18nLocal.t('filter.name'), value: 'search' }" :filters="filters" />
+      </v-card-title>
+    </v-card>
+
     <div id="code__set" class="card" :style="{ height: `${height}px`, overflowY: 'auto' }">
-      <v-row v-scroll:#code__set="_.debounce(scrolled, 50)" class="mt-0">
+      <v-row v-scroll:#code__set="_.debounce(scrolled, 50)" class="mt-3">
         <v-col v-for="(item, index) in pagination.items" :key="index" class="pt-0" cols="3">
           <v-hover #default="{ hover }">
             <v-card class="mx-auto pa-3" :elevation="hover ? 5 : 0" flat height="100%">
@@ -143,10 +149,11 @@
 <script lang="ts" setup>
   import { convertResponse2Pagination } from '@kubegems/api/utils';
   import { useGlobalI18n } from '@kubegems/extension/i18n';
+  import { useQuery } from '@kubegems/extension/router';
   import { useStore } from '@kubegems/extension/store';
   import _ from 'lodash';
   import moment from 'moment';
-  import { ComputedRef, computed, onMounted, reactive, ref } from 'vue';
+  import { ComputedRef, computed, onMounted, reactive, ref, watch } from 'vue';
 
   import { Codeset } from '../../api/codeset';
   import config from '../../config.json';
@@ -159,7 +166,7 @@
   const store = useStore();
 
   const height: ComputedRef<number> = computed(() => {
-    return parseInt(((window.innerHeight - 208) / store.state.Scale).toString());
+    return parseInt(((window.innerHeight - 268) / store.state.Scale).toString());
   });
 
   let pagination: Pagination<Codeset> = reactive<Pagination<Codeset>>({
@@ -178,6 +185,7 @@
       page: params.page,
       size: params.size,
       noprocessing: append,
+      search: params.search || '',
     });
 
     if (append) {
@@ -186,6 +194,25 @@
       pagination = Object.assign(pagination, convertResponse2Pagination(data));
     }
   };
+
+  const filters = [{ text: i18nLocal.t('filter.name'), value: 'search', items: [] }];
+  const query = useQuery();
+  watch(
+    () => query,
+    async (newValue) => {
+      if (!newValue) return;
+      if (newValue.value.search) {
+        pagination.search = newValue.value.search;
+      } else {
+        pagination.search = '';
+      }
+      pagination.page = 1;
+      getCodesetList();
+    },
+    {
+      deep: true,
+    },
+  );
 
   onMounted(() => {
     if (!usePreCheck()) return;

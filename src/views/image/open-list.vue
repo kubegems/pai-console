@@ -1,0 +1,318 @@
+<!--
+ * kubegems-pai
+ * Copyright (C) 2023  kubegems.io
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
+-->
+<template>
+  <v-container fluid>
+    <BaseBreadcrumb>
+      <template #extend>
+        <v-flex class="kubegems__full-right">
+          <v-btn class="primary--text" small text @click="returnManagePage">
+            <v-icon left small>mdi-reply</v-icon>
+            {{ i18n.t('operate.return') }}
+          </v-btn>
+        </v-flex>
+      </template>
+    </BaseBreadcrumb>
+
+    <div id="open__image" class="card" :style="{ height: `${height}px`, overflowY: 'auto' }">
+      <v-row v-scroll:#open__image="_.debounce(scrolled, 50)" class="mt-0">
+        <v-col v-for="(item, index) in pagination.items" :key="index" class="pt-0" cols="3">
+          <v-hover #default="{ hover }">
+            <v-card class="mx-auto pa-3" :elevation="hover ? 5 : 0" flat height="100%">
+              <v-menu left>
+                <template #activator="{ on }">
+                  <v-btn class="float-right" icon>
+                    <v-icon color="primary" small v-on="on"> mdi-cog </v-icon>
+                  </v-btn>
+                </template>
+                <v-card>
+                  <v-card-text class="pa-2">
+                    <v-flex>
+                      <v-btn color="primary" small text @click="editImage(item)">
+                        {{ i18n.t('operate.edit') }}
+                      </v-btn>
+                    </v-flex>
+                    <v-flex>
+                      <v-btn color="error" small text @click="removeImage(item)">
+                        {{ i18n.t('operate.delete') }}
+                      </v-btn>
+                    </v-flex>
+                  </v-card-text>
+                </v-card>
+              </v-menu>
+              <div class="text-h6 primary--text">
+                {{ item.name }}
+              </div>
+              <div class="mb-1 text-caption image__addr">
+                {{ item.image || '-' }}
+              </div>
+              <div class="mb-2 text-caption">
+                {{ moment(item.updatedAt).format('YYYY-MM-DD HH:mm:ss') }} By {{ item.creator }}
+              </div>
+              <v-divider />
+              <v-list-item class="px-0" three-line>
+                <v-list-item-avatar class="primary--text mb-0" size="80" tile>
+                  <BaseLogo default-logo="image" :icon-name="item.name" :width="70" />
+                </v-list-item-avatar>
+                <v-list-item-content class="card__content">
+                  {{ item.description }}
+                </v-list-item-content>
+              </v-list-item>
+
+              <v-card-actions class="px-0">
+                <v-spacer />
+                <v-spacer />
+              </v-card-actions>
+            </v-card>
+          </v-hover>
+        </v-col>
+        <v-col class="pt-0" cols="3">
+          <v-hover #default="{ hover }">
+            <v-card
+              class="kubegems__full-height kubegems__pointer"
+              :elevation="hover ? 5 : 0"
+              flat
+              min-height="240"
+              @click="createImage"
+            >
+              <v-card-text class="pa-0 kubegems__full-height">
+                <v-list-item class="kubegems__full-height" three-line>
+                  <v-list-item-content>
+                    <div block class="text-h6 primary--text text-center">
+                      <v-icon class="mt-n1" color="primary">mdi-plus-box</v-icon>
+                      {{ i18n.t('operate.add_c', [i18nLocal.t('resource.opensource')]) }}
+                    </div>
+                  </v-list-item-content>
+                </v-list-item>
+              </v-card-text>
+            </v-card>
+          </v-hover>
+        </v-col>
+      </v-row>
+
+      <div v-if="state.loading" class="my-3 py-2 text-center card__scroll__loading">
+        <BaseDropProgress :progress="config.layout.PLATFORM" />
+      </div>
+
+      <v-btn
+        v-if="pagination.total > 12"
+        bottom
+        class="card__top"
+        color="primary"
+        direction="left"
+        fab
+        fixed
+        right
+        transition="slide-x-reverse-transition"
+        @click="createImage"
+      >
+        <v-icon>mdi-plus</v-icon>
+      </v-btn>
+
+      <v-btn
+        v-if="offsetTop"
+        bottom
+        class="card__top_s"
+        color="primary"
+        direction="left"
+        fab
+        fixed
+        right
+        transition="slide-x-reverse-transition"
+        @click="goToTop"
+      >
+        <v-icon>mdi-chevron-double-up</v-icon>
+      </v-btn>
+    </div>
+
+    <ImageForm ref="image" @refresh="getPublicImageList({ page: 1, size: 64 })" />
+  </v-container>
+</template>
+
+<script lang="ts" setup>
+  import { useGlobalI18n } from '@kubegems/extension/i18n';
+  import { useParams, useRouter } from '@kubegems/extension/router';
+  import { useStore } from '@kubegems/extension/store';
+  import _ from 'lodash';
+  import moment from 'moment';
+  import { ComputedRef, computed, onMounted, reactive, ref } from 'vue';
+
+  import { Image } from '../../api/image';
+  import config from '../../config.json';
+  import { usePreCheck } from '../../hooks/precheck';
+  import ImageForm from './components/ImageForm.vue';
+  import { useI18n } from './i18n';
+
+  const i18nLocal = useI18n();
+  const i18n = useGlobalI18n();
+  const store = useStore();
+  const router = useRouter();
+  const routeParams = useParams();
+
+  const height: ComputedRef<number> = computed(() => {
+    return parseInt(((window.innerHeight - 144) / store.state.Scale).toString());
+  });
+
+  let pagination: Pagination<Image> = reactive<Pagination<Image>>({
+    page: 1,
+    size: 64,
+    pageCount: 0,
+    items: [],
+    search: '',
+  });
+
+  const getPublicImageList = async (params: KubePaginationRequest = pagination, append = false): Promise<void> => {
+    const data = await new Image().getPublicImageList({
+      noprocessing: append,
+    });
+
+    if (append) {
+      pagination.items = pagination.items.concat(data);
+    } else {
+      pagination.items = data;
+    }
+    pagination.total = pagination.items?.length;
+  };
+
+  onMounted(() => {
+    if (!usePreCheck()) return;
+    getPublicImageList();
+  });
+
+  const image = ref<any>(null);
+  const createImage = (): void => {
+    image.value.open(true);
+  };
+
+  const editImage = (item: Image): void => {
+    image.value.init(item, true);
+    image.value.open(true);
+  };
+
+  const removeImage = (item: Image): void => {
+    store.commit('SET_CONFIRM', {
+      title: i18n.t('operate.delete_c', [i18nLocal.t('resource.codeset')]),
+      content: {
+        text: `${i18n.t('operate.delete_c', [i18nLocal.t('resource.codeset')])} ${item.name}`,
+        type: 'delete',
+        name: item.name,
+      },
+      param: { item },
+      doFunc: async (param) => {
+        if (param.item.name.length > 0) {
+          await new Image(param.item).deletePublicImage();
+          getPublicImageList();
+        }
+      },
+    });
+  };
+
+  const offsetTop = ref<number>(0);
+  const state = reactive({
+    loading: false,
+  });
+  const scrolled = async (e): Promise<void> => {
+    offsetTop.value = e.target.scrollTop;
+    if (e.target.scrollTop + document.getElementById('open__image').clientHeight >= e.target.scrollHeight - 1) {
+      pagination.page += 1;
+      if (pagination.pageCount < pagination.page) return;
+      state.loading = true;
+      await getPublicImageList(pagination, true);
+      state.loading = false;
+    }
+  };
+
+  const goToTop = () => {
+    const container = document.getElementById('open__image');
+    container.scrollTo({
+      top: 0,
+      behavior: 'smooth',
+    });
+  };
+
+  const returnManagePage = (): void => {
+    router.push({
+      name: 'admin-pai-management',
+      params: {
+        ...routeParams.value,
+      },
+    });
+  };
+</script>
+
+<style lang="scss" scoped>
+  .card {
+    position: relative;
+
+    &__title {
+      word-break: break-word;
+      white-space: break-spaces;
+      font-weight: bold;
+      min-height: 38px;
+      max-height: 57px;
+    }
+
+    &__top {
+      bottom: 75px;
+      right: 20px;
+      z-index: 15;
+      height: 45px;
+      width: 45px;
+      border-radius: 45px;
+    }
+
+    &__top_s {
+      bottom: 130px;
+      right: 20px;
+      z-index: 15;
+      height: 45px;
+      width: 45px;
+      border-radius: 45px;
+    }
+
+    &__scroll {
+      &__loading {
+        position: relative;
+        height: 70px;
+      }
+    }
+
+    &__desc {
+      line-height: 24px;
+
+      &__wd {
+        min-width: 145px;
+      }
+    }
+
+    &__content {
+      max-height: 82px;
+      overflow: auto;
+      white-space: normal;
+      word-break: break-word;
+      font-size: 15px;
+      color: rgba(0, 0, 0, 0.6);
+      line-height: 22px;
+    }
+  }
+
+  .image {
+    &__addr {
+      height: 40px;
+    }
+  }
+</style>

@@ -23,11 +23,11 @@
 </template>
 
 <script lang="ts" setup>
-  import { AIModel } from '@kubegems/api/typed/ai_model';
   import { useGlobalI18n } from '@kubegems/extension/i18n';
   import { useStore } from '@kubegems/extension/store';
   import { ComputedRef, computed, ref, watch } from 'vue';
 
+  import { AIModel } from '../../../../../api/model';
   import Markdown from './Markdown.vue';
 
   const props = withDefaults(

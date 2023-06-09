@@ -102,8 +102,6 @@
 </template>
 
 <script lang="ts" setup>
-  import { useAiModelPagination } from '@kubegems/api/hooks/ai_model';
-  import { AIModel } from '@kubegems/api/typed/ai_model';
   import { useGlobalI18n } from '@kubegems/extension/i18n';
   import { useParams, useQuery, useRouter } from '@kubegems/extension/router';
   import { useStore } from '@kubegems/extension/store';
@@ -111,7 +109,9 @@
   import moment from 'moment';
   import { ComputedRef, computed, reactive, ref, watch } from 'vue';
 
+  import { AIModel } from '../../../../api/model';
   import config from '../../../../config.json';
+  import { useAiModelPagination } from '../../../../hooks/model';
   import { useI18n } from '../../i18n';
 
   const props = withDefaults(
@@ -135,7 +135,7 @@
   const routeParams = useParams();
 
   const height: ComputedRef<number> = computed(() => {
-    return parseInt(((window.innerHeight - 148) / store.state.Scale).toString());
+    return parseInt(((window.innerHeight - 210) / store.state.Scale).toString());
   });
 
   let pagination: Pagination<AIModel> = reactive<Pagination<AIModel>>({

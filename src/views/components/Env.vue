@@ -32,7 +32,10 @@
     <template #activator="on">
       <v-row v-on="on">
         <v-col v-for="(item, index) in env" :key="index" class="pa-0" cols="4">
-          <v-flex v-if="item.name !== 'PASSWORD'" class="grey lighten-4 rounded mb-3 mx-3">
+          <v-flex
+            v-if="item.name !== 'PASSWORD' && item.name !== 'JUPYTER_TOKEN'"
+            class="grey lighten-4 rounded mb-3 mx-3"
+          >
             <v-list-item>
               <v-list-item-content class="kubegems__label-class-padding kubegems__break-all">
                 <strong class="mr-2 primary--text py-1"> {{ item.name }} </strong>

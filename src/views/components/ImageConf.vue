@@ -243,7 +243,7 @@
     valid: false,
   });
 
-  const emit = defineEmits(['input', 'change', 'overlay']);
+  const emit = defineEmits(['input', 'change', 'overlay', 'outputImage']);
   const open = (): void => {
     const image = imageItems.value.find((i) => i.image === props.value);
     if (!image) {
@@ -275,6 +275,7 @@
     }
     emit('input', selected.value[0]?.image);
     emit('change', selected.value[0]?.image);
+    emit('outputImage', selected.value[0]);
     close();
   };
 

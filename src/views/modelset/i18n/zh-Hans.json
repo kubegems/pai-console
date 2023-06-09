@@ -25,7 +25,8 @@
     "self": "自建模型集",
     "self_desc": "从0开始创建自己的模型集",
     "model_source": "模型来源",
-    "model_capacity": "模型容量"
+    "model_capacity": "模型容量",
+    "share_modelset": "共享模型集"
   },
   "ruler": {
     "gt_zero": "格式错误(正数)",
@@ -34,5 +35,8 @@
   "tab": {
     "other": "其他",
     "all": "全部"
+  },
+  "filter": {
+    "name": "名称"
   }
 }

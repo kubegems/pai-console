@@ -183,8 +183,6 @@
 </template>
 
 <script lang="ts" setup>
-  import { useAiModelCommentPagination } from '@kubegems/api/hooks/ai_model';
-  import { AIModelComment } from '@kubegems/api/typed/ai_model';
   import { convertResponse2List } from '@kubegems/api/utils';
   import { useGlobalI18n } from '@kubegems/extension/i18n';
   import { useParams, useQuery } from '@kubegems/extension/router';
@@ -193,7 +191,9 @@
   import moment from 'moment';
   import { ComputedRef, computed, onMounted, reactive, ref } from 'vue';
 
+  import { AIModelComment } from '../../../../../api/model';
   import config from '../../../../../config.json';
+  import { useAiModelCommentPagination } from '../../../../../hooks/model';
   import { useI18n } from '../../../i18n';
   import Reply from './Reply.vue';
 

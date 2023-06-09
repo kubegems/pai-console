@@ -18,7 +18,11 @@
     <BaseBreadcrumb>
       <template #extend>
         <v-flex class="kubegems__full-right">
-          <v-menu v-if="useEnvironmentAllow()" left>
+          <v-btn class="primary--text" small text @click="returnManagePage">
+            <v-icon left small>mdi-reply</v-icon>
+            {{ i18n.t('operate.return') }}
+          </v-btn>
+          <v-menu left>
             <template #activator="{ on }">
               <v-btn icon>
                 <v-icon color="primary" small v-on="on"> mdi-dots-vertical </v-icon>
@@ -66,14 +70,13 @@
 </template>
 
 <script lang="ts" setup>
-  import { AIModelRegistry } from '@kubegems/api/typed/ai_model';
   import { useGlobalI18n } from '@kubegems/extension/i18n';
-  import { useEnvironmentAllow } from '@kubegems/extension/permission';
   import { useRouter } from '@kubegems/extension/proxy';
   import { useParams } from '@kubegems/extension/router';
   import { useStore } from '@kubegems/extension/store';
   import { onMounted, ref } from 'vue';
 
+  import { AIModelRegistry } from '../../api/model';
   import BaseResourceInfo from './components/BaseResourceInfo.vue';
   import ModelList from './components/ModelList/index.vue';
   import ModelRegistryForm from './components/ModelRegistryForm/index.vue';
@@ -118,6 +121,15 @@
       doFunc: async () => {
         await new AIModelRegistry({ name: registry.value.name }).deleteRegistry();
         router.push({ name: 'model-repository-list' });
+      },
+    });
+  };
+
+  const returnManagePage = (): void => {
+    router.push({
+      name: 'admin-pai-management-index',
+      params: {
+        ...routeParams.value,
       },
     });
   };

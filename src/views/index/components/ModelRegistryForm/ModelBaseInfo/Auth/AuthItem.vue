@@ -44,8 +44,7 @@
 </template>
 
 <script lang="ts" setup>
-  import { AIModelRegistry } from '@kubegems/api/typed/ai_model';
-
+  import { AIModelRegistry } from '../../../../../../api/model';
   import { useI18n } from '../../../../i18n';
 
   const props = withDefaults(

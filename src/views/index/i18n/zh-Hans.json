@@ -46,7 +46,7 @@
   },
   "tip": {
     "model_count": "模型数量",
-    "inner": "内置商店",
+    "inner": "内置Index",
     "huggingface": "全球大型开源社区,专注于NLP技术。",
     "openmmlab": "深度学习时代最完整的计算机视觉开源算法体系。",
     "tensorflow": "一个核心开源库，可以帮助您开发和训练机器学习模型。",

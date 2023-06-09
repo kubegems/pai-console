@@ -29,7 +29,7 @@
           @filter="customFilter"
         />
         <v-spacer />
-        <v-menu left>
+        <v-menu v-if="tab === 0" left>
           <template #activator="{ on }">
             <v-btn icon>
               <v-icon color="primary" v-on="on"> mdi-dots-vertical </v-icon>
@@ -150,12 +150,12 @@
       { text: i18nLocal.t('table.framework'), value: 'framework', align: 'start' },
       { text: i18nLocal.t('table.for'), value: 'for', align: 'start' },
       { text: i18nLocal.t('table.version'), value: 'version', align: 'start' },
-      { text: i18nLocal.t('table.description'), value: 'description', align: 'start', width: 700 },
+      { text: i18nLocal.t('table.description'), value: 'description', align: 'start', width: 400 },
       { text: i18nLocal.t('table.os'), value: 'os', align: 'start' },
       { text: i18nLocal.t('table.processor'), value: 'processor', align: 'start' },
       { text: i18nLocal.t('table.address'), value: 'image', align: 'start' },
     ];
-    if (store.state.AdminViewport || tab.value === 0) {
+    if (tab.value === 0) {
       items.push({ text: '', value: 'action', align: 'center', width: 20 });
     }
     return items;
@@ -221,7 +221,7 @@
 
   const updateImage = (item: Image): void => {
     image.value.init(item, tab.value !== 0);
-    image.value.open();
+    image.value.open(tab.value !== 0);
   };
 
   const removeImage = (item: Image): void => {

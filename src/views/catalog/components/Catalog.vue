@@ -21,28 +21,26 @@
       <v-col v-for="(item, index) in catalogItems" :key="index" cols="3">
         <v-hover #default="{ hover }">
           <v-card
-            :class="{ kubegems__pointer: true, catalog: item.value === catalog, catalog__pos: true }"
+            class="white--text kubegems__pointer catalog__pos"
+            :color="item.color"
             :elevation="hover ? 2 : 0"
             flat
+            theme="dark"
             @click="setCatalog(item)"
           >
-            <v-list-item three-line>
-              <v-list-item-content>
-                <v-list-item-title class="text-body-2 kubegems__pointer">
-                  <div class="float-left">
-                    <BaseLogo :icon-name="item.icon" :ml="0" :width="50" />
-                  </div>
-                  <div class="float-left catalog__name ml-2">
-                    {{ item.text }}
-                  </div>
-                  <div class="kubegems__clear-float" />
-                </v-list-item-title>
-                <v-list-item-subtitle>
-                  <span class="text-body-2"> {{ item.desc }} </span>
-                  <v-btn class="float-right" color="primary" small text @click.stop="openStore(item)">查看</v-btn>
-                </v-list-item-subtitle>
-              </v-list-item-content>
-            </v-list-item>
+            <v-icon v-if="item.value === catalog" class="catalog__check" color="white">mdi-check-decagram</v-icon>
+            <v-card-title class="text-h6"> {{ item.text }} </v-card-title>
+
+            <v-card-subtitle class="white--text pt-3">
+              {{ item.desc }}
+            </v-card-subtitle>
+
+            <v-card-actions>
+              <v-btn class="px-0" color="white" text @click.stop="openStore(item)">
+                <v-icon left small> mdi-login </v-icon>
+                {{ i18nLocal.t('operate.view') }}
+              </v-btn>
+            </v-card-actions>
           </v-card>
         </v-hover>
       </v-col>
@@ -52,15 +50,32 @@
 
 <script lang="ts" setup>
   import { useParams, useRouter } from '@kubegems/extension/router';
+  import { useStore } from '@kubegems/extension/store';
   import { onMounted, ref } from 'vue';
+
+  import { useI18n } from '../i18n';
 
   const router = useRouter();
   const routeParams = useParams();
+  const i18nLocal = useI18n();
+  const store = useStore();
 
   const catalog = ref('CloudMinds');
   const catalogItems = ref([
-    { text: 'ModelX 模型 Hub', value: 'CloudMinds', desc: 'KubeGems PAI提供', icon: 'kubegems' },
-    { text: 'Hugging Face Hub', value: 'huggingface', desc: '开源社区', icon: 'huggingface' },
+    {
+      text: 'ModelX 模型 Hub',
+      value: 'CloudMinds',
+      desc: 'KubeGems PAI提供',
+      icon: 'kubegems',
+      color: store.state.ThemeColor,
+    },
+    {
+      text: 'Hugging Face Hub',
+      value: 'huggingface',
+      desc: '全球最大最活跃的AI社区',
+      icon: 'huggingface',
+      color: '#FFB02F',
+    },
   ]);
 
   const emit = defineEmits(['change', 'input']);
@@ -98,6 +113,12 @@
 
     &__name {
       line-height: 50px;
+    }
+
+    &__check {
+      position: absolute;
+      right: 10px;
+      top: 10px;
     }
   }
 </style>

@@ -113,13 +113,13 @@
 </template>
 
 <script lang="ts" setup>
-  import { AIModel } from '@kubegems/api/typed/ai_model';
   import { useGlobalI18n } from '@kubegems/extension/i18n';
   import { useParams, useQuery } from '@kubegems/extension/router';
   import { useStore } from '@kubegems/extension/store';
   import { MODEL_FRAMEWORK } from '@kubegems/libs/constants/resource';
   import { ComputedRef, computed, ref, watch } from 'vue';
 
+  import { AIModel } from '../../../../api/model';
   import { useI18n } from '../../i18n';
   import VersionSelect from './VersionSelect.vue';
 

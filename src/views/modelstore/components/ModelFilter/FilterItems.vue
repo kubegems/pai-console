@@ -59,7 +59,7 @@
         </v-chip>
       </v-chip-group>
       <v-chip
-        v-if="orderedTags && orderedTags.length > 12"
+        v-if="orderedTags && orderedTags.length > 10"
         color="primary mx-3"
         small
         @click="state.searchShow = !state.searchShow"
@@ -67,7 +67,7 @@
         <span v-if="state.searchShow">
           <v-icon small>mdi-chevron-double-up</v-icon>
         </span>
-        <span v-else> + {{ orderedTags.length - 12 }}</span>
+        <span v-else> + {{ orderedTags.length - 10 }}</span>
       </v-chip>
     </div>
     <div v-if="!tags || (orderedTags && orderedTags.length === 0)" class="filter__null">
@@ -111,7 +111,7 @@
   const orderIndex = ['pytorch', 'tensorflow', 'transformers', 'onnx'];
 
   const shortTags: ComputedRef<string[]> = computed(() => {
-    return orderedTags.value.slice(0, 12);
+    return orderedTags.value.slice(0, 10);
   });
 
   const searched = (): void => {
@@ -128,7 +128,7 @@
   const tagChanged = (): void => {
     const t = tagsCopy.value[tagIndex.value];
     const index = orderedTags.value.indexOf(t);
-    if (index && index >= 12) {
+    if (index && index >= 10) {
       tagHide.value = orderedTags.value[index];
       tagIndex.value = -1;
     } else {

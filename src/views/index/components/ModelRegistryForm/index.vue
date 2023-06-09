@@ -70,13 +70,13 @@
 </template>
 
 <script lang="ts" setup>
-  import { AIModelRegistry } from '@kubegems/api/typed/ai_model';
   import { User } from '@kubegems/api/typed/user';
   import { useGlobalI18n } from '@kubegems/extension/i18n';
   import { useStore } from '@kubegems/extension/store';
   import { deepCopy } from '@kubegems/libs/utils/helpers';
   import { reactive, ref } from 'vue';
 
+  import { AIModelRegistry } from '../../../../api/model';
   import { useI18n } from '../../i18n';
   import ManageUser from './ManageUser.vue';
   import ModelBaseInfo from './ModelBaseInfo/index.vue';

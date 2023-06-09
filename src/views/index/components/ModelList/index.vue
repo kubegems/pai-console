@@ -170,8 +170,6 @@
 </template>
 
 <script lang="ts" setup>
-  import { useAdminAiModelPagination } from '@kubegems/api/hooks/ai_model';
-  import { AIModel, AIModelRegistry } from '@kubegems/api/typed/ai_model';
   import { useGlobalI18n } from '@kubegems/extension/i18n';
   import { useRouter } from '@kubegems/extension/proxy';
   import { useParams, useQuery } from '@kubegems/extension/router';
@@ -180,6 +178,8 @@
   import moment from 'moment';
   import { ComputedRef, computed, onMounted, reactive, ref, watch } from 'vue';
 
+  import { AIModel, AIModelRegistry } from '../../../../api/model';
+  import { useAdminAiModelPagination } from '../../../../hooks/model';
   import { useI18n } from '../../i18n';
   import Recommend from './Recommend.vue';
   import RecommendContent from './RecommendContent.vue';

@@ -18,15 +18,26 @@
 <template>
   <v-container fluid>
     <BaseRegionHeader />
-    <BaseBreadcrumb />
+    <BaseBreadcrumb>
+      <template #extend>
+        <v-flex class="kubegems__full-right">
+          <v-btn class="primary--text" small text @click="viewShareSet">
+            <v-icon left small>mdi-share-variant</v-icon>
+            {{ i18nLocal.t('tip.share_dataset') }}
+          </v-btn>
+        </v-flex>
+      </template>
+    </BaseBreadcrumb>
 
     <v-card>
       <v-card-text class="pa-3">
-        <v-tabs v-model="tab" class="rounded-t" height="30" @change="getDatasetList({ page: 1, size: 16 })">
+        <v-tabs v-model="tab" class="rounded-t" height="40" @change="getDatasetList({ page: 1, size: 16 })">
           <v-tab v-for="item in tabItems" :key="item.tab">
             <BaseLogo class="mr-2" :icon-name="item.tab" :ml="0" :mt="1" :width="20" />
             {{ item.text }}
           </v-tab>
+          <v-spacer />
+          <BaseFilter1 :default="{ items: [], text: i18nLocal.t('filter.name'), value: 'search' }" :filters="filters" />
         </v-tabs>
       </v-card-text>
     </v-card>
@@ -166,24 +177,27 @@
 
     <DatasetForm ref="dataset" @refresh="getDatasetList({ page: 1, size: 16 })" />
     <ViewSet ref="viewer" />
+    <ShareSet ref="share" />
   </v-container>
 </template>
 
 <script lang="ts" setup>
   import { convertResponse2Pagination } from '@kubegems/api/utils';
   import { useGlobalI18n } from '@kubegems/extension/i18n';
+  import { useQuery } from '@kubegems/extension/router';
   import { useStore } from '@kubegems/extension/store';
   import { PAI_DATASET_CATALOG_KEY } from '@kubegems/libs/constants/label';
   import { beautifyFloatNum, beautifyStorageUnit } from '@kubegems/libs/utils/helpers';
   import { stringifySelector } from '@kubegems/libs/utils/k8s_selector';
   import _ from 'lodash';
   import moment from 'moment';
-  import { ComputedRef, computed, onMounted, reactive, ref } from 'vue';
+  import { ComputedRef, computed, onMounted, reactive, ref, watch } from 'vue';
 
   import { SetBase } from '../../api/base';
   import { Dataset } from '../../api/dataset';
   import config from '../../config.json';
   import { usePreCheck } from '../../hooks/precheck';
+  import ShareSet from '../components/ShareSet.vue';
   import ViewSet from '../components/ViewSet.vue';
   import DatasetForm from './components/DatasetForm.vue';
   import { useI18n } from './i18n';
@@ -193,7 +207,7 @@
   const i18n = useGlobalI18n();
 
   const height: ComputedRef<number> = computed(() => {
-    return parseInt(((window.innerHeight - 262) / store.state.Scale).toString());
+    return parseInt(((window.innerHeight - 260) / store.state.Scale).toString());
   });
 
   const tab = ref(0);
@@ -235,6 +249,7 @@
       page: params.page,
       size: params.size,
       noprocessing: append,
+      search: params.search || '',
       'label-selector': labelSelector,
     });
 
@@ -255,6 +270,25 @@
     });
     pagination.items = pagination.items.slice();
   };
+
+  const filters = [{ text: i18nLocal.t('filter.name'), value: 'search', items: [] }];
+  const query = useQuery();
+  watch(
+    () => query,
+    async (newValue) => {
+      if (!newValue) return;
+      if (newValue.value.search) {
+        pagination.search = newValue.value.search;
+      } else {
+        pagination.search = '';
+      }
+      pagination.page = 1;
+      getDatasetList();
+    },
+    {
+      deep: true,
+    },
+  );
 
   onMounted(() => {
     if (!usePreCheck()) return;
@@ -293,6 +327,11 @@
   const viewSet = (item: Dataset): void => {
     viewer.value.open();
     viewer.value.init(item, `${i18nLocal.t('resource.dataset')} ${item.name}`);
+  };
+
+  const share = ref(null);
+  const viewShareSet = (): void => {
+    share.value.open(i18nLocal.t('tip.share_dataset').toString() + '(演示Demo)');
   };
 
   const offsetTop = ref<number>(0);

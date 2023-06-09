@@ -70,7 +70,8 @@
     "modeling": "建模",
     "training": "训练",
     "image_for": "镜像适用",
-    "mount_path_repeat": "挂载路径重复"
+    "mount_path_repeat": "挂载路径重复",
+    "last_update_at": "最近更新时间"
   },
   "table": {
     "instance_spec": "实例规格",
@@ -98,7 +99,8 @@
     "mount_c": "数据挂载配置",
     "view_c": "{0}",
     "another_mount_c": "继续{0}挂载",
-    "image_conf": "镜像配置"
+    "image_conf": "镜像配置",
+    "view": "浏览"
   },
   "tab": {
     "single": "单卡",

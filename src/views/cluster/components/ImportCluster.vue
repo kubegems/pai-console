@@ -29,7 +29,13 @@
         <v-card-text class="pa-2">
           <v-row>
             <v-col cols="12">
-              <v-text-field v-model.trim="obj.name" :label="i18nLocal.t('tip.name')" required :rules="objRules.name" />
+              <v-text-field
+                v-model.trim="obj.name"
+                :label="i18nLocal.t('tip.name')"
+                :readonly="state.edit"
+                required
+                :rules="objRules.name"
+              />
             </v-col>
             <v-col cols="12">
               <v-autocomplete

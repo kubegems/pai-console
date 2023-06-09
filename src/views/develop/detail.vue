@@ -85,10 +85,10 @@
   import { onMounted, ref } from 'vue';
 
   import { Job } from '../../api/job';
+  import TrainProcessDAG from '../components/TrainProcessDAG.vue';
   import BasicInfo from '../task/components/BasicInfo.vue';
   import ResourceInfo from '../task/components/ResourceInfo/index.vue';
   import TaskMonitor from '../task/components/TaskMonitor.vue';
-  import TrainProcess from '../task/components/TrainProcess.vue';
   import DevelopForm from './components/DevelopForm/index.vue';
   import { useI18n } from './i18n';
 
@@ -101,7 +101,7 @@
   const tab = ref(0);
   const tabItems = [
     { text: i18nLocal.t('tab.basic_info'), value: ResourceInfo, tab: 'info' },
-    { text: i18nLocal.t('tab.train_process'), value: TrainProcess, tab: 'process' },
+    { text: i18nLocal.t('tab.train_process'), value: TrainProcessDAG, tab: 'process' },
     { text: i18nLocal.t('tab.task_monitor'), value: TaskMonitor, tab: 'monitor' },
   ];
 

@@ -45,10 +45,10 @@
 
   import 'vue-okr-tree/dist/vue-okr-tree.css';
 
-  import { SetBase } from '../../../api/base';
-  import { Job } from '../../../api/job';
-  import ViewSet from '../../components/ViewSet.vue';
-  import { useI18n } from '../i18n';
+  import { SetBase } from '../../api/base';
+  import { Job } from '../../api/job';
+  import { useI18n } from './i18n';
+  import ViewSet from './ViewSet.vue';
 
   const props = withDefaults(
     defineProps<{
@@ -72,7 +72,7 @@
   const getMountList = async (): Promise<void> => {
     const data = await new Job(props.job).getMountListInJob();
     const [role] = data.roles;
-    if (role) {
+    if (role && role.mounts) {
       const metrics = await new SetBase().getSetBucketMetrics(
         role.mounts.map((p) => {
           return p.status.bucket;
@@ -315,14 +315,14 @@
     }
 
     &__content {
-      max-height: 45px;
+      max-height: 50px;
       overflow: auto;
       white-space: normal;
       word-break: break-word;
       font-size: 15px;
       color: rgba(0, 0, 0, 0.6);
       line-height: 22px;
-      max-width: 270px;
+      max-width: 340px;
       text-align: left;
     }
   }

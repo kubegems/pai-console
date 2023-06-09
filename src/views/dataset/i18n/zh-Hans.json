@@ -25,10 +25,14 @@
     "opensource_dataset": "公开数据集",
     "self_desc": "从0开始创建自己的数据集",
     "opensource_desc": "引用来自第三方的公开数据集",
-    "dataset_capacity": "数据集容量"
+    "dataset_capacity": "数据集容量",
+    "share_dataset": "共享数据集"
   },
   "ruler": {
     "gt_zero": "格式错误(正数)",
     "abs_path": "格式错误(绝对路径)"
+  },
+  "filter": {
+    "name": "名称"
   }
 }

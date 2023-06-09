@@ -29,12 +29,12 @@
 </template>
 
 <script lang="ts" setup>
-  import { AIModelComment } from '@kubegems/api/typed/ai_model';
   import { useGlobalI18n } from '@kubegems/extension/i18n';
   import { useParams, useQuery } from '@kubegems/extension/router';
   import { useStore } from '@kubegems/extension/store';
   import { reactive, ref } from 'vue';
 
+  import { AIModelComment } from '../../../../../api/model';
   import CommentBaseForm from './CommentBaseForm.vue';
 
   const i18n = useGlobalI18n();

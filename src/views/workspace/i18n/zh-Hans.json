@@ -17,5 +17,8 @@
   },
   "operate": {
     "view_c": "浏览{0}"
+  },
+  "filter": {
+    "name": "名称"
   }
 }

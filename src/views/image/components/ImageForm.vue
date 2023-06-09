@@ -73,12 +73,6 @@
         <v-card-text class="pa-2">
           <v-row>
             <v-col cols="6">
-              <v-text-field v-model="obj.labels.framework" :label="i18nLocal.t('tip.framework')" required />
-            </v-col>
-            <v-col cols="6">
-              <v-text-field v-model="obj.labels.python" :label="i18nLocal.t('tip.python')" required />
-            </v-col>
-            <v-col cols="6">
               <v-autocomplete
                 v-model="obj.labels.for"
                 color="primary"
@@ -86,6 +80,7 @@
                 :items="forItems"
                 :label="i18nLocal.t('tip.for')"
                 :no-data-text="i18n.t('data.no_data')"
+                :rules="objRules.for"
               >
                 <template #selection="{ item }">
                   <v-chip color="primary" small>
@@ -109,6 +104,12 @@
                   </v-chip>
                 </template>
               </v-autocomplete>
+            </v-col>
+            <v-col cols="6">
+              <v-text-field v-model="obj.labels.framework" :label="i18nLocal.t('tip.framework')" required />
+            </v-col>
+            <v-col cols="6">
+              <v-text-field v-model="obj.labels.python" :label="i18nLocal.t('tip.python')" required />
             </v-col>
             <v-col cols="6">
               <v-text-field v-model="obj.labels.os" :label="i18nLocal.t('tip.os')" required />
@@ -176,6 +177,7 @@
       (v) =>
         !v || !!new RegExp('^[-\\._a-zA-Z0-9/]+:?[-_a-zA-Z0-9\\.]+$').test(v) || i18nLocal.t('ruler.image_address'),
     ],
+    for: [required],
   };
 
   const open = (pub = false): void => {
@@ -183,6 +185,7 @@
     state.dialog = true;
   };
   const init = async (item: Image, pub = false): Promise<void> => {
+    state.edit = true;
     state.public = pub;
     if (pub) {
       obj.value = await new Image(item).getPublicImage();

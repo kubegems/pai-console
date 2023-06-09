@@ -97,14 +97,14 @@
 </template>
 
 <script lang="ts" setup>
-  import { useRegistryUserList } from '@kubegems/api/hooks/ai_model';
   import { useUserList } from '@kubegems/api/hooks/user';
-  import { AIModelRegistry } from '@kubegems/api/typed/ai_model';
   import { User } from '@kubegems/api/typed/user';
   import { useGlobalI18n } from '@kubegems/extension/i18n';
   import { deepCopy } from '@kubegems/libs/utils/helpers';
   import { reactive, ref, watch } from 'vue';
 
+  import { AIModelRegistry } from '../../../../api/model';
+  import { useRegistryUserList } from '../../../../hooks/model';
   import { useI18n } from '../../i18n';
 
   const i18n = useGlobalI18n();

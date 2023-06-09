@@ -19,7 +19,7 @@
   <div class="mt-6">
     <v-card class="mb-3">
       <v-card-text class="pa-3">
-        <div class="text-subtitle-1 mb-2"> 推荐内容 </div>
+        <div class="text-subtitle-1 mb-2"> {{ i18nLocal.t('tip.recommend_content') }} </div>
         <v-tabs v-model="tab" class="rounded-t" height="30">
           <v-tab v-for="item in tabItems" :key="item.value">
             <BaseLogo class="mr-2" :icon-name="item.icon" :ml="0" :mt="1" :width="20" />
@@ -37,6 +37,7 @@
   import { ref } from 'vue';
 
   import ModelCard from '../../modelstore/components/ModelCard/index.vue';
+  import { useI18n } from '../i18n';
 
   withDefaults(
     defineProps<{
@@ -49,9 +50,11 @@
     },
   );
 
+  const i18nLocal = useI18n();
+
   const tab = ref(0);
   const tabItems = [
-    { text: '模型集', value: 'modelset', icon: 'mdi:cube' },
-    { text: '数据集', value: 'dataset', icon: 'mdi:database' },
+    { text: i18nLocal.t('tip.modelset'), value: 'modelset', icon: 'mdi:cube' },
+    { text: i18nLocal.t('tip.dataset'), value: 'dataset', icon: 'mdi:database' },
   ];
 </script>

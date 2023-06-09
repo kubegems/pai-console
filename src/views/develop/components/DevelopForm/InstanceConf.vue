@@ -60,7 +60,13 @@
 
     <BaseSubTitle :title="i18nLocal.t('tip.image_conf')" />
     <v-card-text class="pa-2">
-      <ImageConf v-model="obj.config.roles[0].image" :edit="edit" for="modeling" @overlay="changeOverlayState" />
+      <ImageConf
+        v-model="obj.config.roles[0].image"
+        :edit="edit"
+        for="modeling"
+        @outputImage="outputImage"
+        @overlay="changeOverlayState"
+      />
     </v-card-text>
 
     <BaseSubTitle :title="i18nLocal.t('tip.data_conf')" />
@@ -86,6 +92,7 @@
   import { useStore } from '@kubegems/extension/store';
   import { reactive, ref, watch } from 'vue';
 
+  import { Image } from '../../../../api/image';
   import { Job } from '../../../../api/job';
   import Env from '../../../components/Env.vue';
   import ImageConf from '../../../components/ImageConf.vue';
@@ -142,18 +149,24 @@
     for (let i = 0; i < 2; i++) s += f.charAt(Math.floor(Math.random() * f.length));
     password.value = s;
   };
+  const image = ref<Image>(new Image());
+  const outputImage = (item: Image): void => {
+    image.value = item;
+    passwordChange();
+  };
   const passwordChange = (): void => {
+    const envName = image.value.labels?.framework === 'jupyterlab' ? 'JUPYTER_TOKEN' : 'PASSWORD';
     const index = obj.value.config.roles[0].env.findIndex((d) => {
-      return d.name === 'PASSWORD';
+      return d.name === envName;
     });
     if (index > -1) {
       obj.value.config.roles[0].env[index] = {
-        name: 'PASSWORD',
+        name: envName,
         value: password.value,
       };
     } else {
       obj.value.config.roles[0].env.push({
-        name: 'PASSWORD',
+        name: envName,
         value: password.value,
       });
     }

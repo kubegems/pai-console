@@ -15,7 +15,16 @@
 -->
 <template>
   <v-container fluid>
-    <BaseBreadcrumb />
+    <BaseBreadcrumb>
+      <template #extend>
+        <v-flex class="kubegems__full-right">
+          <v-btn class="primary--text" small text @click="returnManagePage">
+            <v-icon left small>mdi-reply</v-icon>
+            {{ i18n.t('operate.return') }}
+          </v-btn>
+        </v-flex>
+      </template>
+    </BaseBreadcrumb>
 
     <v-row class="mt-0">
       <v-col v-for="(item, index) in registryItems" :key="index" class="pt-0 pb-3" cols="12">
@@ -110,7 +119,7 @@
                   @click="addModelRegitry"
                 >
                   <v-icon left>mdi-plus-box</v-icon>
-                  {{ i18n.t('operate.add_c', [i18n.t('header.model_store')]) }}
+                  {{ i18n.t('operate.add_c', [i18nLocal.t('tip.index')]) }}
                 </v-btn>
               </v-list-item-content>
             </v-list-item>
@@ -124,7 +133,6 @@
 </template>
 
 <script lang="ts" setup>
-  import { AIModelRegistry } from '@kubegems/api/typed/ai_model';
   import { useGlobalI18n } from '@kubegems/extension/i18n';
   import { useParams, useRouter } from '@kubegems/extension/router';
   import { useStore } from '@kubegems/extension/store';
@@ -133,6 +141,7 @@
   import { onMounted, onUnmounted, ref } from 'vue';
   import VueI18n from 'vue-i18n';
 
+  import { AIModelRegistry } from '../../api/model';
   import config from '../../config.json';
   import ModelRegistryForm from './components/ModelRegistryForm/index.vue';
   import { useI18n } from './i18n';
@@ -315,6 +324,15 @@
     }, 1000 * 10);
   };
 
+  const returnManagePage = (): void => {
+    router.push({
+      name: 'admin-pai-management',
+      params: {
+        ...routeParams.value,
+      },
+    });
+  };
+
   onMounted(() => {
     getModelRegistryList();
   });
@@ -364,8 +382,8 @@
 
     &__watermark {
       position: absolute;
-      top: 14px;
-      right: -1px;
+      top: 18px;
+      right: -4px;
       transform: rotate(47deg);
       text-transform: uppercase;
       color: white;

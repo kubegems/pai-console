@@ -20,8 +20,14 @@
     <BaseRegionHeader />
     <BaseBreadcrumb />
 
+    <v-card>
+      <v-card-title class="py-4">
+        <BaseFilter1 :default="{ items: [], text: i18nLocal.t('filter.name'), value: 'search' }" :filters="filters" />
+      </v-card-title>
+    </v-card>
+
     <div id="develop__set" class="card" :style="{ height: `${height}px`, overflowY: 'auto' }">
-      <v-row v-scroll:#develop__set="_.debounce(scrolled, 50)" class="mt-0">
+      <v-row v-scroll:#develop__set="_.debounce(scrolled, 50)" class="mt-3">
         <v-col v-for="(item, index) in pagination.items" :key="index" class="pt-0" cols="3">
           <v-hover #default="{ hover }">
             <v-card class="mx-auto pa-3" :elevation="hover ? 5 : 0" flat height="100%">
@@ -218,7 +224,7 @@
   const routeParams = useParams();
 
   const height: ComputedRef<number> = computed(() => {
-    return parseInt(((window.innerHeight - 208) / store.state.Scale).toString());
+    return parseInt(((window.innerHeight - 268) / store.state.Scale).toString());
   });
 
   let pagination: Pagination<Job> = reactive<Pagination<Job>>({
@@ -233,7 +239,7 @@
     const data = await new Job({
       region: store.getters.Region().RegionName,
       tenant: store.getters.Tenant().TenantName,
-    }).getJobList({ page: params.page, size: params.size, kind: 'modeling' });
+    }).getJobList({ page: params.page, size: params.size, kind: 'modeling', search: params.search || '' });
 
     if (append) {
       pagination.items = pagination.items.concat(convertResponse2Pagination(data).items);
@@ -241,6 +247,8 @@
       pagination = Object.assign(pagination, convertResponse2Pagination(data));
     }
   };
+
+  const filters = [{ text: i18nLocal.t('filter.name'), value: 'search', items: [] }];
 
   const query = useQuery();
   watch(
@@ -252,6 +260,7 @@
       } else {
         pagination.search = '';
       }
+      pagination.page = 1;
       getJobList();
     },
     {
@@ -287,7 +296,7 @@
     const [role] = item.status.roles || [];
     if (role) {
       const [port] = role.ports || [];
-      return port?.access ? `${port?.access?.type}://${port?.access?.host}`.toLocaleLowerCase() : '-';
+      return port?.access ? port?.access?.host : '-';
     }
     return '-';
   };

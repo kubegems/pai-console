@@ -17,7 +17,16 @@
 -->
 <template>
   <v-container fluid>
-    <Breadcrumb sync-status @setOnline="setOnline" @updateModelCount="updateModelCount" />
+    <Breadcrumb sync-status @setOnline="setOnline" @updateModelCount="updateModelCount">
+      <template #extend>
+        <v-flex class="kubegems__full-right">
+          <v-btn class="primary--text" small text @click="returnModelPage">
+            <v-icon left small>mdi-reply</v-icon>
+            {{ i18n.t('operate.return') }}
+          </v-btn>
+        </v-flex>
+      </template>
+    </Breadcrumb>
 
     <v-row class="mt-0">
       <v-col class="pt-0" cols="3">
@@ -29,26 +38,47 @@
         />
       </v-col>
       <v-col class="pt-0" cols="9">
-        <ModelCard ref="card" :online="state.online" :registry="routeParams.registry" />
+        <v-card class="mb-3">
+          <v-card-text class="pa-3">
+            <v-tabs v-model="tab" class="rounded-t" height="30">
+              <v-tab v-for="item in tabItems" :key="item.value">
+                <BaseLogo class="mr-2" :icon-name="item.icon" :ml="0" :mt="1" :width="20" />
+                {{ item.text }}
+              </v-tab>
+            </v-tabs>
+          </v-card-text>
+        </v-card>
+        <ModelCard v-if="tab === 0" ref="card" :online="state.online" :registry="routeParams.registry" />
       </v-col>
     </v-row>
   </v-container>
 </template>
 
 <script lang="ts" setup>
-  import { useParams } from '@kubegems/extension/router';
+  import { useGlobalI18n } from '@kubegems/extension/i18n';
+  import { useParams, useRouter } from '@kubegems/extension/router';
   import { reactive, ref } from 'vue';
 
   import Breadcrumb from './components/Breadcrumb.vue';
   import ModelCard from './components/ModelCard/index.vue';
   import ModelFilter from './components/ModelFilter/index.vue';
+  import { useI18n } from './i18n';
 
   const routeParams = useParams();
+  const i18nLocal = useI18n();
+  const i18n = useGlobalI18n();
+  const router = useRouter();
 
   const state = reactive({
     modelCount: 0,
     online: true,
   });
+
+  const tab = ref(0);
+  const tabItems = [
+    { text: i18nLocal.t('tip.modelset'), value: 'modelset', icon: 'mdi:cube' },
+    { text: i18nLocal.t('tip.dataset'), value: 'dataset', icon: 'mdi:database' },
+  ];
 
   const card = ref(null);
   const search = (search: string): void => {
@@ -65,5 +95,9 @@
 
   const setOnline = (online: boolean): void => {
     state.online = online;
+  };
+
+  const returnModelPage = (): void => {
+    router.push({ name: 'pai-catalog', params: { ...routeParams.value } });
   };
 </script>

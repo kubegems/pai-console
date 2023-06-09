@@ -52,13 +52,13 @@
 </template>
 
 <script lang="ts" setup>
-  import { AIModel } from '@kubegems/api/typed/ai_model';
   import { useGlobalI18n } from '@kubegems/extension/i18n';
   import { useRouter } from '@kubegems/extension/proxy';
   import { useParams, useQuery } from '@kubegems/extension/router';
   import { useStore } from '@kubegems/extension/store';
   import { nextTick, onMounted, reactive, ref, watch } from 'vue';
 
+  import { AIModel } from '../../api/model';
   import Breadcrumb from './components/Breadcrumb.vue';
   import Comment from './components/detail_tabs/Comment/index.vue';
   import Description from './components/detail_tabs/Description/index.vue';
@@ -122,9 +122,17 @@
 
   const returnModel = (): void => {
     if (query.value.from === 'list') {
-      router.push({ name: 'pai-model-list', params: { ...routeParams.value, registry: query.value.registry } });
+      router.push({
+        name: 'pai-model-list',
+        params: { ...routeParams.value, registry: query.value.registry },
+        query: { registry: query.value.registry },
+      });
     } else {
-      router.push({ name: 'pai-catalog', params: { ...routeParams.value, registry: query.value.registry } });
+      router.push({
+        name: 'pai-catalog',
+        params: { ...routeParams.value, registry: query.value.registry },
+        query: { registry: query.value.registry },
+      });
     }
   };
 

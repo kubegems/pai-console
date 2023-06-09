@@ -32,7 +32,7 @@
             </v-list-item-title>
             <v-list-item-subtitle class="mt-1">
               <div>
-                {{ i18nLocal.t('tip.address') }}: http://{{ set.status.host }}
+                {{ i18nLocal.t('tip.address') }}: {{ set.status.host }}
                 <v-btn color="primary" icon small @click="openNewTab">
                   <v-icon small> mdi-open-in-new </v-icon>
                 </v-btn>
@@ -128,11 +128,11 @@
   });
 
   const mcCommand: ComputedRef<string> = computed(() => {
-    return `mc alias set ${set.value.name} http://${set.value.status.host} ${set.value.status.username} ${set.value.status.password} --api "s3v4" --path "auto"`;
+    return `mc alias set ${set.value.name} ${set.value.status.host} ${set.value.status.username} ${set.value.status.password} --api "s3v4" --path "auto"`;
   });
 
   const openNewTab = () => {
-    window.open(`http://${set.value.status.host}`);
+    window.open(`${set.value.status.host}`);
   };
 
   const copyed = async (id: string): Promise<void> => {

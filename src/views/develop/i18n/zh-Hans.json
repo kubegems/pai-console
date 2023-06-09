@@ -53,7 +53,7 @@
     "nvidia_com_gpu": "GPU"
   },
   "filter": {
-    "name": "实例名称"
+    "name": "名称"
   },
   "operate": {
     "stop": "暂停",

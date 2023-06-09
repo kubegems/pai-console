@@ -44,7 +44,7 @@
               v-on="on"
               @click="fillData"
             >
-              <BaseLogo class="mr-2 logo" default-logo="kubernetes" icon-name="region" :ml="0" :width="20" />
+              <BaseLogo class="mr-2 logo" default-logo="kubernetes" icon-name="mdi:map" :ml="0" :width="20" />
               {{ store.getters.Region().RegionName }}
               <v-icon v-if="state.menu" right>mdi-chevron-up</v-icon>
               <v-icon v-else right>mdi-chevron-down</v-icon>
@@ -65,7 +65,7 @@
                 <v-list-item-group v-model="state.region" color="primary" @change="selectRegion">
                   <v-list-item v-for="item in store.state.pai.RegionStore" :key="item.value" dense>
                     <v-list-item-avatar class="mr-0" size="28">
-                      <BaseLogo default-logo="kubernetes" icon-name="region" :ml="0" :mt="1" :width="20" />
+                      <BaseLogo default-logo="kubernetes" icon-name="mdi:map" :ml="0" :mt="1" :width="20" />
                     </v-list-item-avatar>
                     <v-list-item-content>
                       <v-list-item-title class="select__list__title pl-2">

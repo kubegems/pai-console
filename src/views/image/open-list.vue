@@ -28,186 +28,217 @@
       </template>
     </BaseBreadcrumb>
 
-    <div id="open__image" class="card" :style="{ height: `${height}px`, overflowY: 'auto' }">
-      <v-row v-scroll:#open__image="_.debounce(scrolled, 50)" class="mt-0">
-        <v-col v-for="(item, index) in pagination.items" :key="index" class="pt-0" cols="3">
-          <v-hover #default="{ hover }">
-            <v-card class="mx-auto pa-3" :elevation="hover ? 5 : 0" flat height="100%">
-              <v-menu left>
-                <template #activator="{ on }">
-                  <v-btn class="float-right" icon>
-                    <v-icon color="primary" small v-on="on"> mdi-cog </v-icon>
-                  </v-btn>
-                </template>
-                <v-card>
-                  <v-card-text class="pa-2">
-                    <v-flex>
-                      <v-btn color="primary" small text @click="editImage(item)">
-                        {{ i18n.t('operate.edit') }}
-                      </v-btn>
-                    </v-flex>
-                    <v-flex>
-                      <v-btn color="error" small text @click="removeImage(item)">
-                        {{ i18n.t('operate.delete') }}
-                      </v-btn>
-                    </v-flex>
-                  </v-card-text>
-                </v-card>
-              </v-menu>
-              <div class="text-h6 primary--text">
-                {{ item.name }}
-              </div>
-              <div class="mb-1 text-caption image__addr">
-                {{ item.image || '-' }}
-              </div>
-              <div class="mb-2 text-caption">
-                {{ moment(item.updatedAt).format('YYYY-MM-DD HH:mm:ss') }} By {{ item.creator }}
-              </div>
-              <v-divider />
-              <v-list-item class="px-0" three-line>
-                <v-list-item-avatar class="primary--text mb-0" size="80" tile>
-                  <BaseLogo default-logo="image" :icon-name="item.name" :width="70" />
-                </v-list-item-avatar>
-                <v-list-item-content class="card__content">
-                  {{ item.description }}
-                </v-list-item-content>
-              </v-list-item>
+    <v-card>
+      <v-card-title class="py-4">
+        <BaseFilter1
+          :default="{ items: [], text: i18nLocal.t('filter.name'), value: 'search' }"
+          :filters="filters"
+          :reload="false"
+          @filter="customFilter"
+        />
+        <v-spacer />
+        <v-menu left>
+          <template #activator="{ on }">
+            <v-btn icon>
+              <v-icon color="primary" v-on="on"> mdi-dots-vertical </v-icon>
+            </v-btn>
+          </template>
+          <v-card>
+            <v-card-text class="pa-2">
+              <v-flex>
+                <v-btn color="primary" text @click="addImage">
+                  <v-icon left>mdi-plus-box</v-icon>
+                  {{ i18n.t('operate.create_c', [i18nLocal.t('resource.opensource')]) }}
+                </v-btn>
+              </v-flex>
+            </v-card-text>
+          </v-card>
+        </v-menu>
+      </v-card-title>
+      <v-card-text>
+        <v-data-table
+          disable-sort
+          :headers="headers"
+          hide-default-footer
+          :items="pagination.items"
+          :items-per-page="pagination.size"
+          :no-data-text="i18n.t('data.no_data')"
+          :page.sync="pagination.page"
+        >
+          <template #item.for="{ item }">
+            {{ i18nLocal.t(`tip.${item.labels ? item.labels.for : 'generic'}`) }}
+          </template>
+          <template #item.framework="{ item }">
+            <div class="float-left">
+              <BaseLogo
+                class="mr-2"
+                :color="store.state.ThemeColor"
+                default-logo="none"
+                :icon-name="item.labels ? item.labels.framework : '-'"
+                :ml="0"
+                :mt="1"
+                :width="20"
+              />
+            </div>
+            <div class="float-left table__icon">
+              {{ item.labels ? item.labels.framework : '-' }}
+            </div>
+            <div class="kubegems__clear-float" />
+          </template>
+          <template #item.version="{ item }">
+            {{ item.labels ? item.labels.python : '-' }}
+          </template>
+          <template #item.os="{ item }">
+            <div class="float-left">
+              <BaseLogo
+                class="mr-2"
+                :color="store.state.ThemeColor"
+                default-logo="none"
+                :icon-name="item.labels ? item.labels.os : '-'"
+                :ml="0"
+                :mt="1"
+                :width="20"
+              />
+            </div>
+            <div class="float-left table__icon">
+              {{ item.labels ? item.labels.os : '-' }}
+            </div>
+            <div class="kubegems__clear-float" />
+          </template>
+          <template #item.processor="{ item }">
+            {{ item.labels ? item.labels.processor : '-' }}
+          </template>
+          <template #item.action="{ item, index }">
+            <v-flex :id="`r-image${index}`" />
+            <v-menu :attach="`#r-image${index}`" left>
+              <template #activator="{ on }">
+                <v-btn icon>
+                  <v-icon color="primary" small v-on="on"> mdi-dots-vertical </v-icon>
+                </v-btn>
+              </template>
+              <v-card>
+                <v-card-text class="pa-2">
+                  <v-flex>
+                    <v-btn color="primary" small text @click="updateImage(item)">
+                      {{ i18n.t('operate.edit') }}
+                    </v-btn>
+                  </v-flex>
+                  <v-flex>
+                    <v-btn color="error" small text @click="removeImage(item)">
+                      {{ i18n.t('operate.delete') }}
+                    </v-btn>
+                  </v-flex>
+                </v-card-text>
+              </v-card>
+            </v-menu>
+          </template>
+        </v-data-table>
+        <BasePagination
+          v-if="pagination.pageCount >= 1"
+          v-model="pagination.page"
+          :front-page="true"
+          :page-count="pagination.pageCount"
+          :size="pagination.size"
+          @changepage="pageChange"
+          @changesize="sizeChange"
+          @loaddata="getImageList"
+        />
+      </v-card-text>
+    </v-card>
 
-              <v-card-actions class="px-0">
-                <v-spacer />
-                <v-spacer />
-              </v-card-actions>
-            </v-card>
-          </v-hover>
-        </v-col>
-        <v-col class="pt-0" cols="3">
-          <v-hover #default="{ hover }">
-            <v-card
-              class="kubegems__full-height kubegems__pointer"
-              :elevation="hover ? 5 : 0"
-              flat
-              min-height="240"
-              @click="createImage"
-            >
-              <v-card-text class="pa-0 kubegems__full-height">
-                <v-list-item class="kubegems__full-height" three-line>
-                  <v-list-item-content>
-                    <div block class="text-h6 primary--text text-center">
-                      <v-icon class="mt-n1" color="primary">mdi-plus-box</v-icon>
-                      {{ i18n.t('operate.add_c', [i18nLocal.t('resource.opensource')]) }}
-                    </div>
-                  </v-list-item-content>
-                </v-list-item>
-              </v-card-text>
-            </v-card>
-          </v-hover>
-        </v-col>
-      </v-row>
-
-      <div v-if="state.loading" class="my-3 py-2 text-center card__scroll__loading">
-        <BaseDropProgress :progress="config.layout.PLATFORM" />
-      </div>
-
-      <v-btn
-        v-if="pagination.total > 12"
-        bottom
-        class="card__top"
-        color="primary"
-        direction="left"
-        fab
-        fixed
-        right
-        transition="slide-x-reverse-transition"
-        @click="createImage"
-      >
-        <v-icon>mdi-plus</v-icon>
-      </v-btn>
-
-      <v-btn
-        v-if="offsetTop"
-        bottom
-        class="card__top_s"
-        color="primary"
-        direction="left"
-        fab
-        fixed
-        right
-        transition="slide-x-reverse-transition"
-        @click="goToTop"
-      >
-        <v-icon>mdi-chevron-double-up</v-icon>
-      </v-btn>
-    </div>
-
-    <ImageForm ref="image" @refresh="getPublicImageList({ page: 1, size: 64 })" />
+    <ImageForm ref="image" @refresh="getImageList" />
   </v-container>
 </template>
 
 <script lang="ts" setup>
   import { useGlobalI18n } from '@kubegems/extension/i18n';
-  import { useParams, useRouter } from '@kubegems/extension/router';
+  import { useParams, useQuery, useRouter } from '@kubegems/extension/router';
   import { useStore } from '@kubegems/extension/store';
-  import _ from 'lodash';
-  import moment from 'moment';
-  import { ComputedRef, computed, onMounted, reactive, ref } from 'vue';
+  import { computed, onMounted, reactive, ref } from 'vue';
 
   import { Image } from '../../api/image';
-  import config from '../../config.json';
   import { usePreCheck } from '../../hooks/precheck';
   import ImageForm from './components/ImageForm.vue';
   import { useI18n } from './i18n';
 
-  const i18nLocal = useI18n();
   const i18n = useGlobalI18n();
+  const i18nLocal = useI18n();
   const store = useStore();
   const router = useRouter();
   const routeParams = useParams();
 
-  const height: ComputedRef<number> = computed(() => {
-    return parseInt(((window.innerHeight - 144) / store.state.Scale).toString());
+  const headers = computed(() => {
+    const items = [
+      { text: i18nLocal.t('table.name'), value: 'name', align: 'start' },
+      { text: i18nLocal.t('table.framework'), value: 'framework', align: 'start' },
+      { text: i18nLocal.t('table.for'), value: 'for', align: 'start' },
+      { text: i18nLocal.t('table.version'), value: 'version', align: 'start' },
+      { text: i18nLocal.t('table.description'), value: 'description', align: 'start', width: 350 },
+      { text: i18nLocal.t('table.os'), value: 'os', align: 'start' },
+      { text: i18nLocal.t('table.processor'), value: 'processor', align: 'start' },
+      { text: i18nLocal.t('table.address'), value: 'image', align: 'start' },
+      { text: '', value: 'action', align: 'center', width: 20 },
+    ];
+    return items;
   });
 
   let pagination: Pagination<Image> = reactive<Pagination<Image>>({
     page: 1,
-    size: 64,
+    size: 10,
     pageCount: 0,
     items: [],
     search: '',
   });
 
-  const getPublicImageList = async (params: KubePaginationRequest = pagination, append = false): Promise<void> => {
-    const data = await new Image().getPublicImageList({
-      noprocessing: append,
-    });
+  const getImageList = async (): Promise<void> => {
+    const data = await new Image().getPublicImageList();
+    pagination.items = data;
+    itemsCopy.value = data;
+    pagination.pageCount = Math.ceil(data.length / pagination.size);
+  };
 
-    if (append) {
-      pagination.items = pagination.items.concat(data);
+  const filters = [{ text: i18nLocal.t('filter.name'), value: 'search', items: [] }];
+  const query = useQuery();
+  const itemsCopy = ref([]);
+  const customFilter = () => {
+    if (query.value.search) {
+      pagination.items = itemsCopy.value.filter((item) => {
+        return item.name && item.name.toLocaleLowerCase().indexOf(query.value.search.toLocaleLowerCase()) > -1;
+      });
     } else {
-      pagination.items = data;
+      pagination.items = itemsCopy.value;
     }
-    pagination.total = pagination.items?.length;
   };
 
   onMounted(() => {
     if (!usePreCheck()) return;
-    getPublicImageList();
+    getImageList();
   });
 
-  const image = ref<any>(null);
-  const createImage = (): void => {
+  const pageChange = (page: number): void => {
+    pagination.page = page;
+  };
+
+  const sizeChange = (size: number): void => {
+    pagination.page = 1;
+    pagination.size = size;
+  };
+
+  const image = ref(null);
+  const addImage = (): void => {
     image.value.open(true);
   };
 
-  const editImage = (item: Image): void => {
+  const updateImage = (item: Image): void => {
     image.value.init(item, true);
     image.value.open(true);
   };
 
   const removeImage = (item: Image): void => {
     store.commit('SET_CONFIRM', {
-      title: i18n.t('operate.delete_c', [i18nLocal.t('resource.codeset')]),
+      title: i18n.t('operate.delete_c', [i18nLocal.t('resource.opensource')]),
       content: {
-        text: `${i18n.t('operate.delete_c', [i18nLocal.t('resource.codeset')])} ${item.name}`,
+        text: `${i18n.t('operate.delete_c', [i18nLocal.t('resource.opensource')])} ${item.name}`,
         type: 'delete',
         name: item.name,
       },
@@ -215,32 +246,9 @@
       doFunc: async (param) => {
         if (param.item.name.length > 0) {
           await new Image(param.item).deletePublicImage();
-          getPublicImageList();
+          getImageList();
         }
       },
-    });
-  };
-
-  const offsetTop = ref<number>(0);
-  const state = reactive({
-    loading: false,
-  });
-  const scrolled = async (e): Promise<void> => {
-    offsetTop.value = e.target.scrollTop;
-    if (e.target.scrollTop + document.getElementById('open__image').clientHeight >= e.target.scrollHeight - 1) {
-      pagination.page += 1;
-      if (pagination.pageCount < pagination.page) return;
-      state.loading = true;
-      await getPublicImageList(pagination, true);
-      state.loading = false;
-    }
-  };
-
-  const goToTop = () => {
-    const container = document.getElementById('open__image');
-    container.scrollTo({
-      top: 0,
-      behavior: 'smooth',
     });
   };
 
@@ -255,64 +263,9 @@
 </script>
 
 <style lang="scss" scoped>
-  .card {
-    position: relative;
-
-    &__title {
-      word-break: break-word;
-      white-space: break-spaces;
-      font-weight: bold;
-      min-height: 38px;
-      max-height: 57px;
-    }
-
-    &__top {
-      bottom: 75px;
-      right: 20px;
-      z-index: 15;
-      height: 45px;
-      width: 45px;
-      border-radius: 45px;
-    }
-
-    &__top_s {
-      bottom: 130px;
-      right: 20px;
-      z-index: 15;
-      height: 45px;
-      width: 45px;
-      border-radius: 45px;
-    }
-
-    &__scroll {
-      &__loading {
-        position: relative;
-        height: 70px;
-      }
-    }
-
-    &__desc {
-      line-height: 24px;
-
-      &__wd {
-        min-width: 145px;
-      }
-    }
-
-    &__content {
-      max-height: 82px;
-      overflow: auto;
-      white-space: normal;
-      word-break: break-word;
-      font-size: 15px;
-      color: rgba(0, 0, 0, 0.6);
-      line-height: 22px;
-    }
-  }
-
-  .image {
-    &__addr {
-      height: 40px;
+  .table {
+    &__icon {
+      line-height: 30px;
     }
   }
 </style>

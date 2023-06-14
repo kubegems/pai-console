@@ -54,76 +54,76 @@ export class AIModelRegistry implements RegistryUser, Operator {
   public async getRegistryStatusByAdmin(
     params: KubeRequest,
   ): Promise<{ finishedAt: Date; progress: string; startedAt: Date; status: string }> {
-    const data: { [key: string]: any } = await axios(`admin/sources/${this.name}/sync`, { params: params });
+    const data: { [key: string]: any } = await axios(`pai/admin/sources/${this.name}/sync`, { params: params });
     return data as { finishedAt: Date; progress: string; startedAt: Date; status: string };
   }
 
   public async getRegistryListByAdmin(params: KubeRequest = {}): Promise<AIModelRegistry[]> {
-    const data: { [key: string]: any } = await axios(`admin/sources`, { params: params });
+    const data: { [key: string]: any } = await axios(`pai/admin/sources`, { params: params });
     return data as AIModelRegistry[];
   }
 
   public async getRegistryList(params: KubeRequest = {}): Promise<AIModelRegistry[]> {
-    const data: { [key: string]: any } = await axios(`sources`, { params: params });
+    const data: { [key: string]: any } = await axios(`pai/sources`, { params: params });
     return data as AIModelRegistry[];
   }
 
   public async getRegistryByAdmin(params: KubeRequest = {}): Promise<AIModelRegistry> {
-    const data: { [key: string]: any } = await axios(`admin/sources/${this.name}`, { params: params });
+    const data: { [key: string]: any } = await axios(`pai/admin/sources/${this.name}`, { params: params });
     return data as AIModelRegistry;
   }
 
   public async getRegistry(params: KubeRequest = {}): Promise<AIModelRegistry> {
-    const data: { [key: string]: any } = await axios(`sources/${this.name}`, { params: params });
+    const data: { [key: string]: any } = await axios(`pai/sources/${this.name}`, { params: params });
     return data as AIModelRegistry;
   }
 
   public async addRegistryByAdmin(): Promise<AIModelRegistry> {
-    const data: { [key: string]: any } = await axios.post(`admin/sources`, this);
+    const data: { [key: string]: any } = await axios.post(`pai/admin/sources`, this);
     return data as AIModelRegistry;
   }
 
   public async updateRegistryByAdmin(): Promise<AIModelRegistry> {
-    const data: { [key: string]: any } = await axios.put(`admin/sources/${this.name}`, this);
+    const data: { [key: string]: any } = await axios.put(`pai/admin/sources/${this.name}`, this);
     return data as AIModelRegistry;
   }
 
   public async deleteRegistry(): Promise<void> {
-    await axios.delete(`admin/sources/${this.name}`);
+    await axios.delete(`pai/admin/sources/${this.name}`);
   }
 
   // RegistryUser
   public async getUserList(params: KubeRequest = {}): Promise<string[]> {
-    const data: { [key: string]: any } = await axios(`sources/${this.name}/admins`, { params: params });
+    const data: { [key: string]: any } = await axios(`pai/sources/${this.name}/admins`, { params: params });
     return data as string[];
   }
 
   public async addUser(user: User): Promise<void> {
-    await axios.post(`sources/${this.name}/admins/${user.Username}`);
+    await axios.post(`pai/sources/${this.name}/admins/${user.Username}`);
   }
 
   public async deleteUser(user: User): Promise<void> {
-    await axios.delete(`sources/${this.name}/admins/${user.Username}`);
+    await axios.delete(`pai/sources/${this.name}/admins/${user.Username}`);
   }
 
   // Operator
   public async addSyncTask(): Promise<void> {
-    await axios.post(`admin/sources/${this.name}/sync`);
+    await axios.post(`pai/admin/sources/${this.name}/sync`);
   }
 
   public async deleteSyncTask(): Promise<void> {
-    await axios.delete(`admin/sources/${this.name}/sync`);
+    await axios.delete(`pai/admin/sources/${this.name}/sync`);
   }
 
   public async check(): Promise<void> {
-    await axios.post(`admin/sourcescheck`, this);
+    await axios.post(`pai/admin/sourcescheck`, this);
   }
 
   // extend info
   public async getSelector(
     params: KubeRequest = {},
   ): Promise<{ frameworks: string[]; licenses: string[]; tags: string[]; tasks: string[] }> {
-    const data: { [key: string]: any } = await axios(`admin/sources/${this.name}/selector`, { params: params });
+    const data: { [key: string]: any } = await axios(`pai/admin/sources/${this.name}/selector`, { params: params });
     return data as { frameworks: string[]; licenses: string[]; tags: string[]; tasks: string[] };
   }
 }
@@ -144,12 +144,12 @@ export class AIModel implements ModelOperator, ModelExtendInfo {
   annotations: { [key: string]: string };
   author: string;
   createAt: Date;
-  downloads: number;
+  downloads = 0;
   enabled: boolean;
   framework: string;
   lastModified: Date;
   license: string;
-  likes: number;
+  likes = 0;
   name: string;
   paper: string;
   rating: { [key: string]: any };
@@ -166,17 +166,17 @@ export class AIModel implements ModelOperator, ModelExtendInfo {
     source: string,
     params: KubePaginationRequest,
   ): Promise<KubePaginationResponse<AIModel[]>> {
-    const data: { [key: string]: any } = await axios(`admin/sources/${source}/models`, { params: params });
+    const data: { [key: string]: any } = await axios(`pai/admin/sources/${source}/models`, { params: params });
     return data as KubePaginationResponse<AIModel[]>;
   }
 
   public async getModelList(source: string, params: KubePaginationRequest): Promise<KubePaginationResponse<AIModel[]>> {
-    const data: { [key: string]: any } = await axios(`sources/${source}/models`, { params: params });
+    const data: { [key: string]: any } = await axios(`pai/sources/${source}/models`, { params: params });
     return data as KubePaginationResponse<AIModel[]>;
   }
 
   public async getModel(source: string, params: KubeRequest = {}): Promise<AIModel> {
-    const data: { [key: string]: any } = await axios(`sources/${source}/models/${Base64.encode(this.name)}`, {
+    const data: { [key: string]: any } = await axios(`pai/sources/${source}/models/${Base64.encode(this.name)}`, {
       params: params,
     });
     return data as AIModel;
@@ -184,7 +184,7 @@ export class AIModel implements ModelOperator, ModelExtendInfo {
 
   public async getModelRateInfo(params: KubeRequest = {}): Promise<{ count: number; rating: number; total: number }> {
     const data: { [key: string]: any } = await axios(
-      `sources/${this.source}/models/${Base64.encode(this.name)}/rating`,
+      `pai/sources/${this.source}/models/${Base64.encode(this.name)}/rating`,
       {
         params: params,
       },
@@ -203,7 +203,7 @@ export class AIModel implements ModelOperator, ModelExtendInfo {
     updationTime: Date;
   }> {
     const data: { [key: string]: any } = await axios(
-      `sources/${this.source}/models/${Base64.encode(this.name)}/versions/${version}`,
+      `pai/sources/${this.source}/models/${Base64.encode(this.name)}/versions/${version}`,
       {
         params: params,
       },
@@ -218,19 +218,19 @@ export class AIModel implements ModelOperator, ModelExtendInfo {
   }
 
   public async syncModel(): Promise<void> {
-    await axios.post(`sources/${this.source}/models/${Base64.encode(this.name)}/sync`);
+    await axios.post(`pai/sources/${this.source}/models/${Base64.encode(this.name)}/sync`);
   }
 
   public async updateModelByAdmin(): Promise<AIModel> {
     const data: { [key: string]: any } = await axios.put(
-      `admin/sources/${this.source}/models/${Base64.encode(this.name)}`,
+      `pai/admin/sources/${this.source}/models/${Base64.encode(this.name)}`,
       this,
     );
     return data as AIModel;
   }
 
   public async deleteModelByAdmin(): Promise<void> {
-    await axios.delete(`admin/sources/${this.source}/models/${Base64.encode(this.name)}`);
+    await axios.delete(`pai/admin/sources/${this.source}/models/${Base64.encode(this.name)}`);
   }
 }
 
@@ -254,7 +254,7 @@ export class AIModelComment {
     name: string,
     params: KubePaginationRequest,
   ): Promise<KubePaginationResponse<AIModelComment[]>> {
-    const data: { [key: string]: any } = await axios(`sources/${source}/models/${Base64.encode(name)}/comments`, {
+    const data: { [key: string]: any } = await axios(`pai/sources/${source}/models/${Base64.encode(name)}/comments`, {
       params: params,
     });
     return data as KubePaginationResponse<AIModelComment[]>;
@@ -262,7 +262,7 @@ export class AIModelComment {
 
   public async addComment(source: string, name: string): Promise<AIModelComment> {
     const data: { [key: string]: any } = await axios.post(
-      `sources/${source}/models/${Base64.encode(name)}/comments`,
+      `pai/sources/${source}/models/${Base64.encode(name)}/comments`,
       this,
     );
     return data as AIModelComment;
@@ -270,13 +270,13 @@ export class AIModelComment {
 
   public async updateComment(source: string, name: string): Promise<AIModelComment> {
     const data: { [key: string]: any } = await axios.put(
-      `sources/${source}/models/${Base64.encode(name)}/comments/${this.id}}`,
+      `pai/sources/${source}/models/${Base64.encode(name)}/comments/${this.id}}`,
       this,
     );
     return data as AIModelComment;
   }
 
   public async deleteComment(source: string, name: string): Promise<void> {
-    await axios.delete(`sources/${source}/models/${Base64.encode(name)}/comments/${this.id}`);
+    await axios.delete(`pai/sources/${source}/models/${Base64.encode(name)}/comments/${this.id}`);
   }
 }

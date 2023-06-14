@@ -22,27 +22,6 @@
             <v-icon left small>mdi-reply</v-icon>
             {{ i18n.t('operate.return') }}
           </v-btn>
-          <v-menu left>
-            <template #activator="{ on }">
-              <v-btn icon>
-                <v-icon color="primary" small v-on="on"> mdi-dots-vertical </v-icon>
-              </v-btn>
-            </template>
-            <v-card>
-              <v-card-text class="pa-2">
-                <v-flex>
-                  <v-btn color="primary" small text @click="updateModelRegistry">
-                    {{ i18n.t('operate.edit') }}
-                  </v-btn>
-                </v-flex>
-                <v-flex>
-                  <v-btn color="error" small text @click="removeModelRegistry">
-                    {{ i18n.t('operate.delete') }}
-                  </v-btn>
-                </v-flex>
-              </v-card-text>
-            </v-card>
-          </v-menu>
         </v-flex>
       </template>
     </BaseBreadcrumb>
@@ -64,8 +43,6 @@
         <component :is="tabItems[tab].value" :ref="tabItems[tab].value" class="mt-3" :item="registry" />
       </v-col>
     </v-row>
-
-    <ModelRegistryForm ref="modelRegistry" @refresh="getModelRegistryDetail" />
   </v-container>
 </template>
 
@@ -73,17 +50,14 @@
   import { useGlobalI18n } from '@kubegems/extension/i18n';
   import { useRouter } from '@kubegems/extension/proxy';
   import { useParams } from '@kubegems/extension/router';
-  import { useStore } from '@kubegems/extension/store';
   import { onMounted, ref } from 'vue';
 
   import { AIModelRegistry } from '../../api/model';
   import BaseResourceInfo from './components/BaseResourceInfo.vue';
   import ModelList from './components/ModelList/index.vue';
-  import ModelRegistryForm from './components/ModelRegistryForm/index.vue';
   import { useI18n } from './i18n';
 
   const i18nLocal = useI18n();
-  const store = useStore();
   const router = useRouter();
   const routeParams = useParams();
   const i18n = useGlobalI18n();
@@ -102,28 +76,6 @@
   onMounted(() => {
     getModelRegistryDetail();
   });
-
-  const modelRegistry = ref<any>(null);
-  const updateModelRegistry = (): void => {
-    modelRegistry.value.init(registry.value);
-    modelRegistry.value.open();
-  };
-
-  const removeModelRegistry = (): void => {
-    store.commit('SET_CONFIRM', {
-      title: i18n.t('operate.delete_c', [i18nLocal.t('tip.index')]),
-      content: {
-        text: `${i18n.t('operate.delete_c', [i18nLocal.t('tip.index')])} ${registry.value.name}`,
-        type: 'delete',
-        name: registry.value.name,
-      },
-      param: {},
-      doFunc: async () => {
-        await new AIModelRegistry({ name: registry.value.name }).deleteRegistry();
-        router.push({ name: 'model-repository-list' });
-      },
-    });
-  };
 
   const returnManagePage = (): void => {
     router.push({

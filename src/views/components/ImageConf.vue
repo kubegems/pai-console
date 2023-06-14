@@ -383,7 +383,7 @@
       {
         key: 'for',
         operator: 'in',
-        values: [props.for, 'generic'],
+        values: [props.for, 'generic', ''],
       },
     ],
   });
@@ -392,7 +392,9 @@
   const getSelfImageItems = async (): Promise<void> => {
     const data = await new Image({
       tenant: store.getters.Tenant().TenantName,
-    }).getImageList();
+    }).getImageList({
+      'label-selector': labelSelector,
+    });
     selfImageItems.value = data.map((d) => {
       return _itemHandler(d, false);
     });

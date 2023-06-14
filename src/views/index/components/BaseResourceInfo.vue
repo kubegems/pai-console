@@ -52,43 +52,19 @@
         </v-list-item-subtitle>
       </v-list-item-content>
     </v-list-item>
-    <v-list-item two-line>
-      <v-list-item-content class="kubegems__text">
-        <v-list-item-title class="text-subtitle-2"> {{ i18nLocal.t('tip.status') }} </v-list-item-title>
-        <v-list-item-subtitle class="text-body-2">
-          <template v-if="syncStatus && syncStatus.status === 'SUCCESS'">
-            <v-icon color="success" small>mdi-check-circle</v-icon>
-            {{ i18nLocal.t('status.success') }}
-          </template>
-          <template v-else-if="syncStatus && syncStatus.status === 'FAILURE'">
-            <v-icon color="error" small>mdi-close-circle</v-icon>
-            {{ i18nLocal.t('status.failure') }}
-          </template>
-          <template v-else-if="syncStatus && syncStatus.status === 'STOP'">
-            <v-icon color="grey" small>mdi-alert-circle</v-icon>
-            {{ i18nLocal.t('status.no_sync') }}
-          </template>
-          <template v-else-if="['INITIALIZE', 'PROGRESS', 'STARTED'].indexOf(syncStatus ? syncStatus.status : '') > -1">
-            <v-icon class="kubegems__waiting-circle-flashing" color="warning"> mdi-autorenew </v-icon>
-            {{ i18nLocal.t('status.running') }} : {{ syncStatus ? syncStatus.progress : '' }}
-          </template>
-        </v-list-item-subtitle>
-      </v-list-item-content>
-    </v-list-item>
   </v-card>
 </template>
 
 <script lang="ts" setup>
   import { useQuery } from '@kubegems/extension/router';
   import moment from 'moment';
-  import { onUnmounted, ref, watch } from 'vue';
   import VueI18n from 'vue-i18n';
 
   import { AIModelRegistry } from '../../../api/model';
   import config from '../../../config.json';
   import { useI18n } from '../i18n';
 
-  const props = withDefaults(
+  withDefaults(
     defineProps<{
       item?: AIModelRegistry;
     }>(),
@@ -114,24 +90,6 @@
           tip: i18nLocal.t('tip.openmmlab'),
           address: 'https://openmmlab.com/',
         };
-      case 'tensorflow':
-        return {
-          imgSrc: '/icon/tensorflow.svg',
-          tip: i18nLocal.t('tip.tensorflow'),
-          address: 'https://www.tensorflow.org/',
-        };
-      case 'pytorch':
-        return {
-          imgSrc: '/icon/pytorch.svg',
-          tip: i18nLocal.t('tip.pytorch'),
-          address: 'https://pytorch.org/',
-        };
-      case 'paddlepaddle':
-        return {
-          imgSrc: '/icon/paddlepaddle.svg',
-          tip: i18nLocal.t('tip.paddlepaddle'),
-          address: 'https://www.paddlepaddle.org.cn/',
-        };
       case 'CloudMinds':
       case 'cloudminds':
       case 'cloudminds-modelx':
@@ -148,35 +106,4 @@
         };
     }
   };
-
-  let interval: any = undefined;
-  onUnmounted(() => {
-    clearInterval(interval);
-  });
-  const syncStatus = ref<{ finishedAt: Date; progress: string; startedAt: Date; status: string }>(void 0);
-  const loadSyncStatus = async (): Promise<void> => {
-    clearInterval(interval);
-    const statusData = await new AIModelRegistry({ name: props.item.name }).getRegistryStatusByAdmin({
-      noprocessing: true,
-    });
-    syncStatus.value = statusData;
-    interval = setInterval(async () => {
-      const statusData = await new AIModelRegistry({ name: props.item.name }).getRegistryStatusByAdmin({
-        noprocessing: true,
-      });
-      syncStatus.value = statusData;
-    }, 1000 * 10);
-  };
-
-  watch(
-    () => props.item,
-    async (newValue) => {
-      if (!newValue) return;
-      loadSyncStatus();
-    },
-    {
-      deep: true,
-      immediate: true,
-    },
-  );
 </script>

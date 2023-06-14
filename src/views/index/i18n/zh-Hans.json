@@ -31,7 +31,8 @@
     "cancel_auth_flag": "取消认证标识",
     "set_auth_flag": "添加认证标识",
     "cancel_auth_flag_c": "将 {0} 认证标识取消",
-    "set_auth_flag_c": "为 {0} 添加认证标识"
+    "set_auth_flag_c": "为 {0} 添加认证标识",
+    "cache": "缓存模型"
   },
   "filter": {
     "search": "模型名称",

@@ -40,11 +40,7 @@
               <v-flex>
                 <v-btn color="primary" text @click="addImage">
                   <v-icon left>mdi-plus-box</v-icon>
-                  {{
-                    i18n.t('operate.create_c', [
-                      tab === 0 ? i18nLocal.t('resource.self') : i18nLocal.t('resource.opensource'),
-                    ])
-                  }}
+                  {{ i18n.t('operate.create_c', [i18nLocal.t('resource.self')]) }}
                 </v-btn>
               </v-flex>
             </v-card-text>
@@ -70,13 +66,41 @@
             {{ i18nLocal.t(`tip.${item.labels ? item.labels.for : 'generic'}`) }}
           </template>
           <template #item.framework="{ item }">
-            {{ item.labels ? item.labels.framework : '-' }}
+            <div class="float-left">
+              <BaseLogo
+                class="mr-2"
+                :color="store.state.ThemeColor"
+                default-logo="none"
+                :icon-name="item.labels ? item.labels.framework : '-'"
+                :ml="0"
+                :mt="1"
+                :width="20"
+              />
+            </div>
+            <div class="float-left table__icon">
+              {{ item.labels ? item.labels.framework : '-' }}
+            </div>
+            <div class="kubegems__clear-float" />
           </template>
           <template #item.version="{ item }">
             {{ item.labels ? item.labels.python : '-' }}
           </template>
           <template #item.os="{ item }">
-            {{ item.labels ? item.labels.os : '-' }}
+            <div class="float-left">
+              <BaseLogo
+                class="mr-2"
+                :color="store.state.ThemeColor"
+                default-logo="none"
+                :icon-name="item.labels ? item.labels.os : '-'"
+                :ml="0"
+                :mt="1"
+                :width="20"
+              />
+            </div>
+            <div class="float-left table__icon">
+              {{ item.labels ? item.labels.os : '-' }}
+            </div>
+            <div class="kubegems__clear-float" />
           </template>
           <template #item.processor="{ item }">
             {{ item.labels ? item.labels.processor : '-' }}
@@ -150,7 +174,7 @@
       { text: i18nLocal.t('table.framework'), value: 'framework', align: 'start' },
       { text: i18nLocal.t('table.for'), value: 'for', align: 'start' },
       { text: i18nLocal.t('table.version'), value: 'version', align: 'start' },
-      { text: i18nLocal.t('table.description'), value: 'description', align: 'start', width: 400 },
+      { text: i18nLocal.t('table.description'), value: 'description', align: 'start', width: 350 },
       { text: i18nLocal.t('table.os'), value: 'os', align: 'start' },
       { text: i18nLocal.t('table.processor'), value: 'processor', align: 'start' },
       { text: i18nLocal.t('table.address'), value: 'image', align: 'start' },
@@ -226,13 +250,9 @@
 
   const removeImage = (item: Image): void => {
     store.commit('SET_CONFIRM', {
-      title: i18n.t('operate.delete_c', [
-        tab.value === 0 ? i18nLocal.t('resource.self') : i18nLocal.t('resource.opensource'),
-      ]),
+      title: i18n.t('operate.delete_c', [i18nLocal.t('resource.self')]),
       content: {
-        text: `${i18n.t('operate.delete_c', [
-          tab.value === 0 ? i18nLocal.t('resource.self') : i18nLocal.t('resource.opensource'),
-        ])} ${item.name}`,
+        text: `${i18n.t('operate.delete_c', [i18nLocal.t('resource.self')])} ${item.name}`,
         type: 'delete',
         name: item.name,
       },
@@ -246,3 +266,11 @@
     });
   };
 </script>
+
+<style lang="scss" scoped>
+  .table {
+    &__icon {
+      line-height: 30px;
+    }
+  }
+</style>

@@ -38,11 +38,18 @@
           </v-tab>
           <v-spacer />
           <BaseFilter1 :default="{ items: [], text: i18nLocal.t('filter.name'), value: 'search' }" :filters="filters" />
+          <v-switch
+            v-model="filterCreator"
+            class="ml-3 mt-2"
+            hide-details
+            :label="i18nLocal.t('tip.view_my')"
+            @change="filterCreatorChanged"
+          />
         </v-tabs>
       </v-card-text>
     </v-card>
 
-    <div id="model__set" class="card" :style="{ height: `${height}px`, overflowY: 'auto' }">
+    <div id="model__set" class="card" :style="{ height: `${height}px`, overflowY: 'auto', overflowX: 'hidden' }">
       <v-row v-scroll:#model__set="_.debounce(scrolled, 50)" class="mt-3">
         <v-col v-for="(item, index) in pagination.items" :key="index" class="pt-0" cols="3">
           <v-hover #default="{ hover }">
@@ -58,6 +65,11 @@
                     <v-flex>
                       <v-btn color="primary" small text @click="publishModel(item)">
                         {{ i18nLocal.t('operate.publish') }}
+                      </v-btn>
+                    </v-flex>
+                    <v-flex>
+                      <v-btn color="primary" small text @click="openModelset(item)">
+                        {{ i18nLocal.t('operate.open') }}
                       </v-btn>
                     </v-flex>
                     <v-flex>
@@ -151,7 +163,6 @@
       </div>
 
       <v-btn
-        v-if="pagination.total > 12"
         bottom
         class="card__top"
         color="primary"
@@ -184,7 +195,7 @@
     <ModelForm ref="modelset" @refresh="getModelsetList({ page: 1, size: 16 })" />
     <Publish ref="publish" />
     <ViewSet ref="viewer" />
-    <ShareSet ref="share" />
+    <ShareSet ref="share" @viewSet="viewSet" />
   </v-container>
 </template>
 
@@ -206,8 +217,8 @@
   import { usePreCheck } from '../../hooks/precheck';
   import ShareSet from '../components/ShareSet.vue';
   import ViewSet from '../components/ViewSet.vue';
-  import ModelForm from './components/ModelForm.vue';
-  import Publish from './components/Publish.vue';
+  import ModelForm from './components/ModelForm/index.vue';
+  import Publish from './components/Publish/index.vue';
   import { useI18n } from './i18n';
 
   const i18nLocal = useI18n();
@@ -224,7 +235,7 @@
     { text: 'pytorch', value: 'pytorch', tab: 'pytorch' },
     { text: 'transformers', value: 'transformers', tab: 'transformers' },
     { text: 'tensorflow', value: 'tensorflow', tab: 'tensorflow' },
-    { text: 'onnx', value: 'onnx', tab: 'onnx' },
+    // { text: 'onnx', value: 'onnx', tab: 'onnx' },
     { text: 'keras', value: 'keras', tab: 'keras' },
     { text: i18nLocal.t('tab.other'), value: 'other', tab: 'modelgeneric' },
   ];
@@ -258,6 +269,7 @@
       size: params.size,
       noprocessing: append,
       'label-selector': labelSelector,
+      creator: filterCreator.value ? store.state.User.Username : '',
       search: params.search || '',
     });
 
@@ -299,6 +311,11 @@
     },
   );
 
+  const filterCreator = ref(false);
+  const filterCreatorChanged = (): void => {
+    getModelsetList({ page: 1, size: 16 });
+  };
+
   onMounted(() => {
     if (!usePreCheck()) return;
     getModelsetList();
@@ -332,6 +349,24 @@
     });
   };
 
+  const openModelset = (item: Modelset): void => {
+    store.commit('SET_CONFIRM', {
+      title: i18nLocal.t('operate.open_c', [i18nLocal.t('resource.model')]),
+      content: {
+        text: `${i18nLocal.t('operate.open_c', [i18nLocal.t('resource.model')])} ${item.name}`,
+        type: 'confirm',
+      },
+      param: { item },
+      doFunc: async (param) => {
+        if (param.item.name.length > 0) {
+          param.item.public = true;
+          await new Modelset(param.item).updateModelset();
+          getModelsetList();
+        }
+      },
+    });
+  };
+
   const viewer = ref(null);
   const viewSet = (item: Modelset): void => {
     viewer.value.open();
@@ -340,7 +375,7 @@
 
   const share = ref(null);
   const viewShareSet = (): void => {
-    share.value.open(i18nLocal.t('tip.share_modelset').toString() + '(演示Demo)');
+    share.value.open(i18nLocal.t('tip.share_modelset'), 'modelset');
   };
 
   const offsetTop = ref<number>(0);

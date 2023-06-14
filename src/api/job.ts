@@ -49,6 +49,7 @@ export class MountSet {
   kind: string;
   name: string;
   targetPath: string;
+  source = '';
   [others: string]: any;
 }
 

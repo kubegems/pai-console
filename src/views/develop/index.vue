@@ -26,7 +26,7 @@
       </v-card-title>
     </v-card>
 
-    <div id="develop__set" class="card" :style="{ height: `${height}px`, overflowY: 'auto' }">
+    <div id="develop__set" class="card" :style="{ height: `${height}px`, overflowY: 'auto', overflowX: 'hidden' }">
       <v-row v-scroll:#develop__set="_.debounce(scrolled, 50)" class="mt-3">
         <v-col v-for="(item, index) in pagination.items" :key="index" class="pt-0" cols="3">
           <v-hover #default="{ hover }">
@@ -70,7 +70,7 @@
                 </div>
                 <div class="kubegems__clear-float" />
               </div>
-              <div class="mb-2 text-caption">
+              <div class="text-caption">
                 <div class="float-left">
                   {{ moment(item.updatedAt).format('YYYY-MM-DD HH:mm:ss') }} By {{ item.creator }}
                 </div>
@@ -91,6 +91,11 @@
                   </TaskStatusTip>
                 </div>
                 <div class="kubegems__clear-float" />
+                <SkuInfo :instance="instanceMap[item.config.roles[0].sku.toLocaleLowerCase()]">
+                  <template #trigger>
+                    <BaseCollapseChips :chips="getShowSpec(item)" force-show icon="mdi-expansion-card" single-line />
+                  </template>
+                </SkuInfo>
               </div>
 
               <v-divider />
@@ -104,31 +109,18 @@
               </v-list-item>
 
               <v-card-actions class="px-0">
-                <v-list-item-subtitle class="text-body-2 text--lighten-4 card__desc card__desc__wd">
-                  <v-icon color="primary" small>mdi-expansion-card</v-icon>
-                  <SkuInfo :instance="instanceMap[item.config.roles[0].sku.toLocaleLowerCase()]">
-                    <template #trigger>
-                      {{
-                        instanceMap[item.config.roles[0].sku.toLocaleLowerCase()]
-                          ? instanceMap[item.config.roles[0].sku.toLocaleLowerCase()].name
-                          : '-'
-                      }}
-                    </template>
-                  </SkuInfo>
-                  <span class="mx-2" />
-                </v-list-item-subtitle>
-
-                <v-list-item-subtitle
-                  v-if="item.status.state.phase === 'Running'"
-                  class="text-body-2 text--lighten-4 card__desc text-end"
-                >
-                  <v-btn class="float-right" color="primary" icon small @click="toAddress(item)">
-                    <v-icon small>mdi-open-in-new</v-icon>
+                <v-list-item-subtitle class="text-body-2 text--lighten-4">
+                  <v-spacer />
+                  <v-btn
+                    v-if="item.status.state.phase === 'Running'"
+                    class="float-right"
+                    color="primary"
+                    small
+                    text
+                    @click="toAddress(item)"
+                  >
+                    {{ i18nLocal.t('operate.open') }}
                   </v-btn>
-                  <div class="float-right card__desc__addr">
-                    {{ getAddress(item) }}
-                  </div>
-                  <div class="kubegems__clear-float" />
                 </v-list-item-subtitle>
               </v-card-actions>
             </v-card>
@@ -141,7 +133,7 @@
               class="kubegems__full-height kubegems__pointer"
               :elevation="hover ? 5 : 0"
               flat
-              min-height="244"
+              min-height="272"
               @click="addDevelopInstance"
             >
               <v-card-text class="pa-0 kubegems__full-height">
@@ -164,9 +156,8 @@
       </div>
 
       <v-btn
-        v-if="pagination.total >= 16"
         bottom
-        class="card__top_s"
+        class="card__top"
         color="primary"
         direction="left"
         fab
@@ -181,7 +172,7 @@
       <v-btn
         v-if="offsetTop"
         bottom
-        class="card__top"
+        class="card__top_s"
         color="primary"
         direction="left"
         fab
@@ -304,6 +295,21 @@
   const toAddress = (item: Job): void => {
     const address = getAddress(item);
     if (address && address !== '-') window.open(getAddress(item));
+  };
+
+  const getShowSpec = (item: Job): { [key: string]: string } => {
+    const sku = instanceMap.value[item.config.roles[0].sku.toLocaleLowerCase()];
+    if (sku) {
+      const gpu = sku.resources.find((r) => r.resourceName.indexOf('gpu') > -1);
+      const cpu = sku.resources.find((r) => r.resourceName.indexOf('cpu') > -1);
+      const memory = sku.resources.find((r) => r.resourceName.indexOf('memory') > -1);
+      return {
+        '': `GPU: ${gpu?.name || '-'} core, CPU: ${cpu?.resourceQuantity || '-'} core, ${i18n.t('resource.memory')}: ${
+          memory?.resourceQuantity || '-'
+        }`,
+      };
+    }
+    return {};
   };
 
   const develop = ref(null);
@@ -429,19 +435,8 @@
       }
     }
 
-    &__desc {
-      line-height: 24px;
-
-      &__wd {
-        max-width: 160px;
-      }
-
-      &__addr {
-        width: 175px;
-        overflow: auto;
-        text-overflow: ellipsis;
-        margin-top: 2px;
-      }
+    &__sku {
+      line-height: 1rem;
     }
 
     &__content {

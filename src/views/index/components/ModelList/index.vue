@@ -127,6 +127,11 @@
                   </v-btn>
                 </v-flex>
                 <v-flex>
+                  <v-btn color="primary" small text @click="cacheModel(item)">
+                    {{ i18nLocal.t('operate.cache') }}
+                  </v-btn>
+                </v-flex>
+                <v-flex>
                   <v-btn color="primary" small text @click="recommendContentModel(item)">
                     {{ i18nLocal.t('operate.recommend_content') }}
                   </v-btn>
@@ -500,5 +505,9 @@
         getModelList();
       },
     });
+  };
+
+  const cacheModel = (item: AIModel): void => {
+    return;
   };
 </script>

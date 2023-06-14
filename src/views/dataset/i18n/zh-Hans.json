@@ -4,7 +4,9 @@
   },
   "operate": {
     "create_c": "创建{0}",
-    "view_c": "浏览{0}"
+    "view_c": "浏览{0}",
+    "open": "公开",
+    "open_c": "公开{0}"
   },
   "tab": {
     "text": "文本",
@@ -26,7 +28,8 @@
     "self_desc": "从0开始创建自己的数据集",
     "opensource_desc": "引用来自第三方的公开数据集",
     "dataset_capacity": "数据集容量",
-    "share_dataset": "共享数据集"
+    "share_dataset": "共享数据集",
+    "view_my": "我的数据集"
   },
   "ruler": {
     "gt_zero": "格式错误(正数)",

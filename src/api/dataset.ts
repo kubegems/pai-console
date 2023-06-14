@@ -22,12 +22,27 @@ export class Dataset extends SetBase {
   constructor(dataset?: { [key: string]: any }) {
     super();
     Object.assign(this, dataset);
+    this.kind = 'dataset';
   }
 
   [others: string]: any;
 
-  public toClassName(): string {
+  public static toClassName(): string {
     return 'dataset';
+  }
+
+  public async getPublicDatasetList(params: KubePaginationRequest): Promise<KubePaginationResponse<Dataset[]>> {
+    const data: { [key: string]: any } = await axios(`pai/regions/${this.region}/datasets`, {
+      params: params,
+    });
+    return data as KubePaginationResponse<Dataset[]>;
+  }
+
+  public async getPublicDataset(params: KubeRequest = {}): Promise<Dataset> {
+    const data: { [key: string]: any } = await axios(`pai/regions/${this.region}/datasets/${this.name}`, {
+      params: params,
+    });
+    return data as Dataset;
   }
 
   public async getDatasetListByAdmin(params: KubePaginationRequest): Promise<KubePaginationResponse<Dataset[]>> {

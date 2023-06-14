@@ -30,7 +30,7 @@
         <v-spacer />
       </v-card-title>
       <v-data-table
-        class="mx-4"
+        class="mx-4 pb-4"
         disable-sort
         :headers="headers"
         hide-default-footer
@@ -57,44 +57,71 @@
         </template>
         <template #item.cpu="{ item }">
           <BaseCollapseChips
-            :chips="item.resources.cpu ? [item.resources.cpu.productName] : []"
+            :chips="item.resources.cpu ? [`${item.resources.cpu.productName} × ${item.resources.cpu.total}`] : []"
             icon="mdi-label-variant"
             single-line
           />
         </template>
-        <template #item.memory="{ item }">
-          {{
-            item.resources.memory
-              ? beautifyStorageUnit(parseFloat(item.resources.memory.total.replaceAll('Ki', '')) * 1024, 1)
-              : '-'
-          }}
-        </template>
         <template #item.gpu="{ item }">
           <BaseCollapseChips
-            :chips="item.resources['nvidia.com/gpu'] ? [item.resources['nvidia.com/gpu'].productName] : []"
+            :chips="
+              item.resources['nvidia.com/gpu']
+                ? [`${item.resources['nvidia.com/gpu'].productName} × ${item.resources['nvidia.com/gpu'].total}`]
+                : []
+            "
             icon="mdi-expansion-card"
             single-line
           />
-        </template>
-        <template #item.cpuAllocate="{ item }">
-          <div v-if="item.resources.cpu">
-            {{ item.resources.cpu.used }}
-            /
-            {{ item.resources.cpu.total }}
-            <v-progress-linear
-              class="rounded font-weight-medium"
-              :color="getColor((item.resources.cpu.used / item.resources.cpu.total) * 100)"
-              height="15"
-              :value="(item.resources.cpu.used / item.resources.cpu.total) * 100"
-            >
-              <span class="white--text"> {{ (item.resources.cpu.used / item.resources.cpu.total) * 100 }}% </span>
-            </v-progress-linear>
-          </div>
         </template>
         <template #item.action="{ item }">
           <v-btn color="primary" icon small @click="showNodeMonitor(item)">
             <v-icon small>mdi-chart-areaspline-variant</v-icon>
           </v-btn>
+        </template>
+        <template #item.gpuUsed="{ item }">
+          <template v-if="item.resources['nvidia.com/gpu']">
+            {{ item.resources['nvidia.com/gpu'].used }}
+            / {{ item.resources['nvidia.com/gpu'].total }}
+            <v-progress-linear
+              class="rounded font-weight-medium"
+              :color="getColor(getGpuUsedPercentage(item))"
+              height="15"
+              :value="getGpuUsedPercentage(item)"
+            >
+              <span class="white--text"> {{ getGpuUsedPercentage(item) }}% </span>
+            </v-progress-linear>
+          </template>
+          <template v-else> - </template>
+        </template>
+        <template #item.cpuUsed="{ item }">
+          {{ item.cpu }}
+          / {{ item.resources.cpu ? item.resources.cpu.total : '-' }}
+          <v-progress-linear
+            class="rounded font-weight-medium"
+            :color="getColor(item.cpuPercentage)"
+            height="15"
+            :value="item.cpuPercentage"
+          >
+            <span class="white--text"> {{ item.cpuPercentage }}% </span>
+          </v-progress-linear>
+        </template>
+        <template #item.memoryUsed="{ item }">
+          {{ item.memory }}
+          Gi / {{ sizeOfStorage(item.resources.memory ? item.resources.memory.total : '-').toFixed(1) }}
+          Gi
+          <v-progress-linear
+            class="rounded font-weight-medium"
+            :color="getColor(item.memoryPercentage)"
+            height="15"
+            :value="item.memoryPercentage"
+          >
+            <span class="white--text"> {{ item.memoryPercentage }}% </span>
+          </v-progress-linear>
+        </template>
+        <template #item.load="{ item }">
+          <v-sheet :class="`text-subtitle-2 ${getLoadColor(item)} rounded text-center py-2 kubegems__text px-2`">
+            {{ item.load ? item.load : 0 }}
+          </v-sheet>
         </template>
       </v-data-table>
     </v-card>
@@ -104,9 +131,15 @@
 </template>
 
 <script lang="ts" setup>
+  import { Vector } from '@kubegems/api/typed/prometheus';
   import { useGlobalI18n } from '@kubegems/extension/i18n';
   import { useParams, useQuery } from '@kubegems/extension/router';
-  import { beautifyStorageUnit } from '@kubegems/libs/utils/helpers';
+  import {
+    NODE_ALL_CPU_USAGE_PROMQL,
+    NODE_ALL_MEMORY_USAGE_PROMQL,
+    NODE_LOAD_PROMQL,
+  } from '@kubegems/libs/constants/prometheus';
+  import { sizeOfStorage } from '@kubegems/libs/utils/helpers';
   import { onMounted, reactive, ref } from 'vue';
 
   import { NodeSummary, Region } from '../../api/region';
@@ -121,16 +154,11 @@
     { text: i18nLocal.t('table.name'), value: 'name', align: 'start' },
     { text: i18nLocal.t('table.status'), value: 'status', align: 'start' },
     { text: i18nLocal.t('table.cpu'), value: 'cpu', align: 'start' },
-    { text: i18nLocal.t('table.memory'), value: 'memory', align: 'start' },
     { text: i18nLocal.t('table.gpu'), value: 'gpu', align: 'start' },
-    // { text: i18nLocal.t('table.driver'), value: 'driver', align: 'start' },
-    // { text: 'Cuda', value: 'cuda', align: 'start' },
-    // { text: i18nLocal.t('table.cpu_allocate'), value: 'cpuAllocate', align: 'start', width: 150 },
-    // { text: i18nLocal.t('table.gpuUsed'), value: 'gpuUsed', align: 'start' },
-    // { text: i18nLocal.t('table.gpuMemoryUsed'), value: 'gpuMemoryUsed', align: 'start' },
-    // { text: i18nLocal.t('table.load'), value: 'load', align: 'start' },
-    // { text: i18nLocal.t('table.cpuUsed'), value: 'cpuUsed', align: 'start' },
-    // { text: i18nLocal.t('table.memoryUsed'), value: 'memoryUsed', align: 'start' },
+    { text: i18nLocal.t('table.load'), value: 'load', align: 'start' },
+    { text: i18nLocal.t('table.gpuUsed'), value: 'gpuUsed', align: 'start', width: 145 },
+    { text: i18nLocal.t('table.cpuUsed'), value: 'cpuUsed', align: 'start', width: 145 },
+    { text: i18nLocal.t('table.memoryUsed'), value: 'memoryUsed', align: 'start', width: 160 },
     { text: '', value: 'action', align: 'center', width: 20 },
   ];
 
@@ -149,6 +177,9 @@
     region.value = await new Region({ name: routeParams.value.name }).getRegion();
     pagination.items = region.value.nodes;
     itemsCopy.value = region.value.nodes;
+    nodeCPUUsage();
+    nodeMemoryUsage();
+    nodeLoad5();
   };
 
   const filters = [{ text: i18nLocal.t('filter.name'), value: 'search', items: [] }];
@@ -158,7 +189,7 @@
   };
 
   const query = useQuery();
-  const customFilter = () => {
+  const customFilter = (): void => {
     if (query.value.search) {
       pagination.items = itemsCopy.value.filter((item) => {
         return item.name && item.name.toLocaleLowerCase().indexOf(query.value.search.toLocaleLowerCase()) > -1;
@@ -166,6 +197,81 @@
     } else {
       pagination.items = itemsCopy.value;
     }
+  };
+
+  const nodeCPUUsage = async (): Promise<void> => {
+    const data = await new Vector().getVector(region.value.clusterName, {
+      query: NODE_ALL_CPU_USAGE_PROMQL,
+      noprocessing: true,
+    });
+    data.forEach((d) => {
+      const index = pagination.items.findIndex((node) => {
+        return d.metric.node === node.name;
+      });
+      if (index > -1) {
+        const item = pagination.items[index];
+        item.cpu = item.resources.cpu?.total
+          ? ((parseFloat(d?.value[1].toString()) * parseInt(item.resources.cpu?.total)) / 100).toFixed(1)
+          : '-';
+        item.cpuPercentage = item.resources.cpu?.total ? parseFloat(d?.value[1].toString()).toFixed(1) : 0;
+        pagination.items[index] = item;
+      }
+    });
+    pagination.items = pagination.items.slice();
+  };
+
+  const nodeMemoryUsage = async (): Promise<void> => {
+    const data = await new Vector().getVector(region.value.clusterName, {
+      query: NODE_ALL_MEMORY_USAGE_PROMQL,
+      noprocessing: true,
+    });
+    data.forEach((d) => {
+      const index = pagination.items.findIndex((node) => {
+        return d.metric.node === node.name;
+      });
+      if (index > -1) {
+        const item = pagination.items[index];
+        item.memory = item.resources.memory?.total
+          ? (
+              (parseFloat(d?.value[1].toString()) * sizeOfStorage(item.resources.memory?.total, 'Ki')) /
+              1024 /
+              1024 /
+              100
+            ).toFixed(1)
+          : '-';
+        item.memoryPercentage = item.resources.memory?.total ? parseFloat(d?.value[1].toString()).toFixed(1) : 0;
+        pagination.items[index] = item;
+      }
+    });
+    pagination.items = pagination.items.slice();
+  };
+
+  const getLoadColor = (item: NodeSummary): string => {
+    const cpu = parseFloat(item.resources.cpu?.total || '0');
+    if (item.load > cpu) {
+      return 'red lighten-3';
+    }
+    return 'green lighten-4';
+  };
+  const getGpuUsedPercentage = (item: NodeSummary): number => {
+    return (parseInt(item.resources['nvidia.com/gpu'].used) / parseInt(item.resources['nvidia.com/gpu'].total)) * 100;
+  };
+  const nodeLoad5 = async (): Promise<void> => {
+    const data = await new Vector().getVector(region.value.clusterName, {
+      query: NODE_LOAD_PROMQL,
+      noprocessing: true,
+    });
+    data.forEach((d) => {
+      const index = pagination.items.findIndex((node) => {
+        return d.metric.node === node.name;
+      });
+      if (index > -1) {
+        const item = pagination.items[index];
+        item.load = parseFloat(d?.value[1].toString()).toFixed(1);
+        pagination.items[index] = item;
+      }
+    });
+    pagination.items = pagination.items.slice();
   };
 
   onMounted(() => {

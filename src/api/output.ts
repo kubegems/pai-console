@@ -26,7 +26,7 @@ export class Output extends SetBase {
 
   [others: string]: any;
 
-  public toClassName(): string {
+  public static toClassName(): string {
     return 'Output';
   }
 

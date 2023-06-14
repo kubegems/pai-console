@@ -23,11 +23,12 @@ export class Codeset extends SetBase {
   constructor(codeset?: { [key: string]: any }) {
     super();
     Object.assign(this, codeset);
+    this.kind = 'codeset';
   }
 
   [others: string]: any;
 
-  public toClassName(): string {
+  public static toClassName(): string {
     return 'codeset';
   }
 

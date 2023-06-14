@@ -23,12 +23,27 @@ export class Modelset extends SetBase {
   constructor(modelset?: { [key: string]: any }) {
     super();
     Object.assign(this, modelset);
+    this.kind = 'modelset';
   }
 
   [others: string]: any;
 
-  public toClassName(): string {
+  public static toClassName(): string {
     return 'modelset';
+  }
+
+  public async getPublicModelsetList(params: KubePaginationRequest): Promise<KubePaginationResponse<Modelset[]>> {
+    const data: { [key: string]: any } = await axios(`pai/regions/${this.region}/modelsets`, {
+      params: params,
+    });
+    return data as KubePaginationResponse<Modelset[]>;
+  }
+
+  public async getPublicModelset(params: KubeRequest = {}): Promise<Modelset> {
+    const data: { [key: string]: any } = await axios(`pai/regions/${this.region}/modelsets/${this.name}`, {
+      params: params,
+    });
+    return data as Modelset;
   }
 
   public async getModelsetListByAdmin(params: KubePaginationRequest): Promise<KubePaginationResponse<Modelset[]>> {

@@ -23,10 +23,17 @@
     <v-card>
       <v-card-title class="py-4">
         <BaseFilter1 :default="{ items: [], text: i18nLocal.t('filter.name'), value: 'search' }" :filters="filters" />
+        <v-switch
+          v-model="filterCreator"
+          class="ml-3"
+          hide-details
+          :label="i18nLocal.t('tip.view_my')"
+          @change="filterCreatorChanged"
+        />
       </v-card-title>
     </v-card>
 
-    <div id="code__set" class="card" :style="{ height: `${height}px`, overflowY: 'auto' }">
+    <div id="code__set" class="card" :style="{ height: `${height}px`, overflowY: 'auto', overflowX: 'hidden' }">
       <v-row v-scroll:#code__set="_.debounce(scrolled, 50)" class="mt-3">
         <v-col v-for="(item, index) in pagination.items" :key="index" class="pt-0" cols="3">
           <v-hover #default="{ hover }">
@@ -112,7 +119,6 @@
       </div>
 
       <v-btn
-        v-if="pagination.total > 12"
         bottom
         class="card__top"
         color="primary"
@@ -185,6 +191,7 @@
       page: params.page,
       size: params.size,
       noprocessing: append,
+      creator: filterCreator.value ? store.state.User.Username : '',
       search: params.search || '',
     });
 
@@ -213,6 +220,11 @@
       deep: true,
     },
   );
+
+  const filterCreator = ref(false);
+  const filterCreatorChanged = (): void => {
+    getCodesetList({ page: 1, size: 16 });
+  };
 
   onMounted(() => {
     if (!usePreCheck()) return;

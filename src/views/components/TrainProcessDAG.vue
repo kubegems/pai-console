@@ -272,7 +272,7 @@
 
   const viewer = ref(null);
   const viewSet = (item: SetBase, e: Event): void => {
-    viewer.value.open();
+    viewer.value.open(e);
     viewer.value.init(item, i18nLocal.t(`tip.${item.kind}`) + ' ' + item.name);
   };
 

@@ -108,13 +108,21 @@
                   {{ item.text }}
                 </v-chip>
               </v-chip-group>
+
+              <div class="float-left mr-2 filter__label text-body-2">{{ i18nLocal.t('tip.set_source') }}</div>
+              <v-chip-group v-model="source" borderless color="primary">
+                <v-chip v-for="(item, index) in sourceItems" :key="index" label small>
+                  <!-- <v-icon color="primary" small>{{ item.icon }}</v-icon> -->
+                  {{ item.text }}
+                </v-chip>
+              </v-chip-group>
             </div>
           </template>
           <template #item.createdAt="{ item }">
             {{ moment(item.createdAt).format('YYYY-MM-DD HH:mm:ss') }}
           </template>
-          <template #item.type="{ item }">
-            {{ i18nLocal.t(`tip.${item.type}`) }}
+          <template #item.source="{ item }">
+            {{ item.tenant }}
           </template>
           <template #item.description="{ item }">
             <v-menu
@@ -139,6 +147,10 @@
             <div v-else class="table__descritpion">
               {{ item.description }}
             </div>
+          </template>
+          <template #item.public="{ item }">
+            <v-icon v-if="item.public" color="primary" small>mdi-check-circle</v-icon>
+            <v-icon v-else color="error" small>mdi-minus-circle</v-icon>
           </template>
           <template #item.targetPath="{ item }">
             <template v-if="!item.edit">
@@ -188,6 +200,7 @@
   import { useStore } from '@kubegems/extension/store';
   import { PAI_SET_MOUNT_PATH_KEY } from '@kubegems/libs/constants/label';
   import { deepCopy } from '@kubegems/libs/utils/helpers';
+  import _ from 'lodash';
   import moment from 'moment';
   import { ComputedRef, computed, onMounted, reactive, ref, watch } from 'vue';
 
@@ -229,7 +242,9 @@
   const open = (): void => {
     state.menu = true;
     setItems.value.forEach((item) => {
-      const _selected = props.value.find((s) => `${s.kind}-${s.name}` === `${item.type}-${item.name}`);
+      const _selected = props.value.find(
+        (s) => `${s.kind}-${s.source}-${s.name}` === `${item.type}-${item.tenant}-${item.name}`,
+      );
       if (_selected) {
         if (
           !selected.value.some((s) => {
@@ -276,6 +291,7 @@
       return {
         name: item.name,
         kind: item.type,
+        source: item.tenant || '',
         targetPath: item.targetPath,
       };
     });
@@ -296,11 +312,21 @@
     { text: i18nLocal.t('tip.workspaceset'), value: 'workspace' },
   ];
 
+  const source = ref(void 0);
+  const sourceItems = computed(() => {
+    return [
+      { text: i18nLocal.t('tip.platform'), value: store.getters.Tenant().TenantName },
+      { text: 'Model X', value: 'modelx' },
+      { text: 'Hugging Face', value: 'huggingface' },
+    ];
+  });
+
   const selected = ref([]);
   const headers = [
     { text: i18nLocal.t('table.name'), value: 'name', cellClass: 'set_mount' },
     { text: i18nLocal.t('table.description'), value: 'description' },
-    { text: i18nLocal.t('table.type'), value: 'type' },
+    { text: i18nLocal.t('table.source'), value: 'source' },
+    { text: i18nLocal.t('table.public_set'), value: 'public' },
     { text: i18nLocal.t('table.created_at'), value: 'createdAt' },
     { text: i18nLocal.t('table.creator'), value: 'creator' },
     { text: i18nLocal.t('table.target_mount'), value: 'targetPath', width: 300 },
@@ -316,7 +342,9 @@
       return;
     }
     item.targetPath = item._targetPath;
-    const _item = selected.value.find((s) => `${item.kind}-${item.name}` === `${s.kind}-${s.name}`);
+    const _item = selected.value.find(
+      (s) => `${item.kind}-${item.tenant}-${item.name}` === `${s.kind}-${s.source}-${s.name}`,
+    );
     if (_item) {
       _item.targetPath = item._targetPath;
     }
@@ -333,13 +361,23 @@
 
   const search = ref(void 0);
   const setItems: ComputedRef<SetBase[]> = computed(() => {
-    let items = datasetItems.value
-      .concat(modelsetItems.value)
-      .concat(codesetItems.value)
-      .concat(workspaceSetItems.value);
+    let items = _.uniqWith(
+      datasetItems.value
+        .concat(modelsetItems.value)
+        .concat(codesetItems.value)
+        .concat(workspaceSetItems.value)
+        .concat(publicDatasetItems.value)
+        .concat(publicModelsetItems.value),
+      (a, b) => {
+        return a.name === b.name && a.tenant === b.tenant && a.type === b.type;
+      },
+    );
 
     if (kind.value > -1) {
       items = items.filter((item) => item.type === kindItems[kind.value].value);
+    }
+    if (source.value > -1) {
+      items = items.filter((item) => item.tenant === sourceItems.value[source.value].value);
     }
     if (state.viewSelectData) {
       items = items.filter((item) => selected.value.some((s) => s.id === item.id));
@@ -354,14 +392,14 @@
   });
 
   const _itemHandler = (d: SetBase, type: string): SetBase => {
-    const _selected = props.value.find((s) => `${s.kind}-${s.name}` === `${type}-${d.name}`);
+    const _selected = props.value.find((s) => `${s.kind}-${s.source}-${s.name}` === `${type}-${d.tenant}-${d.name}`);
     const item = {
       ...d,
       type: type,
       targetPath: _selected?.targetPath || d.annotations[PAI_SET_MOUNT_PATH_KEY] || '',
       _targetPath: '',
       edit: false,
-      id: `${type}-${d.name}`,
+      id: `${type}-${d.tenant}-${d.name}`,
     };
     if (_selected) selected.value.push(item);
     return new SetBase(item);
@@ -411,11 +449,33 @@
     });
   };
 
+  const publicDatasetItems = ref<SetBase[]>([]);
+  const getPublicDataSetItems = async (): Promise<void> => {
+    const data = await new Dataset({
+      region: store.getters.Region().RegionName,
+    }).getPublicDatasetList({ page: 1, size: 1000 });
+    publicDatasetItems.value = convertResponse2Pagination(data).items.map((d) => {
+      return _itemHandler(d, 'dataset');
+    });
+  };
+
+  const publicModelsetItems = ref<SetBase[]>([]);
+  const getPublicModelSetItems = async (): Promise<void> => {
+    const data = await new Modelset({
+      region: store.getters.Region().RegionName,
+    }).getPublicModelsetList({ page: 1, size: 1000 });
+    publicModelsetItems.value = convertResponse2Pagination(data).items.map((d) => {
+      return _itemHandler(d, 'modelset');
+    });
+  };
+
   onMounted(() => {
     getDataSetItems();
     getModelSetItems();
     getCodeSetItems();
     getWorkspaceSetItemsItems();
+    getPublicDataSetItems();
+    getPublicModelSetItems();
   });
 
   watch(

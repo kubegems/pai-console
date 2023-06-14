@@ -71,7 +71,30 @@
     "training": "训练",
     "image_for": "镜像适用",
     "mount_path_repeat": "挂载路径重复",
-    "last_update_at": "最近更新时间"
+    "last_update_at": "更新时间",
+
+    "from_url": "来自URI",
+    "from_etl": "来自大数据ETL",
+    "from_output": "来自训练任务输出",
+    "output_desc": "从已有的训练任务中获取模型集",
+    "uri_desc": "从外部的链接下载第三方{0}",
+    "etl_desc": "从大数据获取数据集",
+    "self_set": "自建{0}",
+    "self_desc": "从0开始创建自己的{0}",
+    "now_select": "当前选择",
+    "source": "{0}来源",
+    "set_source": "来源",
+    "uri_conf": "URI配置",
+    "from_huggingface": "来自Hugging Face",
+    "huggingface_desc": "全球最大最活跃的AI社区",
+
+    "recommend": "推荐",
+    "published_at": "发布于",
+    "huggingface_conf": "Hugging Face配置",
+    "uri": "URI(多个地址以分号分割)",
+    "public_dataset": "共享数据集",
+    "public_modelset": "共享模型集",
+    "platform": "平台"
   },
   "table": {
     "instance_spec": "实例规格",
@@ -93,7 +116,14 @@
     "python": "Python版本",
     "os": "操作系统",
     "framework": "框架",
-    "public": "公开镜像"
+    "public": "公开镜像",
+    "task": "任务类型",
+    "last_update_at": "更新时间",
+    "downloads": "下载数",
+    "likes": "热度",
+    "author": "作者",
+    "public_set": "是否公开",
+    "source": "来源"
   },
   "operate": {
     "mount_c": "数据挂载配置",
@@ -105,5 +135,8 @@
   "tab": {
     "single": "单卡",
     "multi": "多卡"
+  },
+  "ruler": {
+    "uri": "格式错误(URI以分号分割)"
   }
 }

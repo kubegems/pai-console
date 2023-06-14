@@ -38,11 +38,18 @@
           </v-tab>
           <v-spacer />
           <BaseFilter1 :default="{ items: [], text: i18nLocal.t('filter.name'), value: 'search' }" :filters="filters" />
+          <v-switch
+            v-model="filterCreator"
+            class="ml-3 mt-2"
+            hide-details
+            :label="i18nLocal.t('tip.view_my')"
+            @change="filterCreatorChanged"
+          />
         </v-tabs>
       </v-card-text>
     </v-card>
 
-    <div id="data__set" class="card" :style="{ height: `${height}px`, overflowY: 'auto' }">
+    <div id="data__set" class="card" :style="{ height: `${height}px`, overflowY: 'auto', overflowX: 'hidden' }">
       <v-row v-scroll:#data__set="_.debounce(scrolled, 50)" class="mt-3">
         <v-col v-for="(item, index) in pagination.items" :key="index" class="pt-0" cols="3">
           <v-hover #default="{ hover }">
@@ -55,6 +62,11 @@
                 </template>
                 <v-card>
                   <v-card-text class="pa-2">
+                    <v-flex>
+                      <v-btn color="primary" small text @click="openDataset(item)">
+                        {{ i18nLocal.t('operate.open') }}
+                      </v-btn>
+                    </v-flex>
                     <v-flex>
                       <v-btn color="primary" small text @click="editDataset(item)">
                         {{ i18n.t('operate.edit') }}
@@ -145,7 +157,6 @@
       </div>
 
       <v-btn
-        v-if="pagination.total > 12"
         bottom
         class="card__top"
         color="primary"
@@ -177,7 +188,7 @@
 
     <DatasetForm ref="dataset" @refresh="getDatasetList({ page: 1, size: 16 })" />
     <ViewSet ref="viewer" />
-    <ShareSet ref="share" />
+    <ShareSet ref="share" @viewSet="viewSet" />
   </v-container>
 </template>
 
@@ -199,7 +210,7 @@
   import { usePreCheck } from '../../hooks/precheck';
   import ShareSet from '../components/ShareSet.vue';
   import ViewSet from '../components/ViewSet.vue';
-  import DatasetForm from './components/DatasetForm.vue';
+  import DatasetForm from './components/DatasetForm/index.vue';
   import { useI18n } from './i18n';
 
   const i18nLocal = useI18n();
@@ -250,6 +261,7 @@
       size: params.size,
       noprocessing: append,
       search: params.search || '',
+      creator: filterCreator.value ? store.state.User.Username : '',
       'label-selector': labelSelector,
     });
 
@@ -290,6 +302,11 @@
     },
   );
 
+  const filterCreator = ref(false);
+  const filterCreatorChanged = (): void => {
+    getDatasetList({ page: 1, size: 16 });
+  };
+
   onMounted(() => {
     if (!usePreCheck()) return;
     getDatasetList();
@@ -323,6 +340,24 @@
     });
   };
 
+  const openDataset = (item: Dataset): void => {
+    store.commit('SET_CONFIRM', {
+      title: i18nLocal.t('operate.open_c', [i18nLocal.t('resource.dataset')]),
+      content: {
+        text: `${i18nLocal.t('operate.open_c', [i18nLocal.t('resource.dataset')])} ${item.name}`,
+        type: 'confirm',
+      },
+      param: { item },
+      doFunc: async (param) => {
+        if (param.item.name.length > 0) {
+          param.item.public = true;
+          await new Dataset(param.item).updateDataset();
+          getDatasetList();
+        }
+      },
+    });
+  };
+
   const viewer = ref(null);
   const viewSet = (item: Dataset): void => {
     viewer.value.open();
@@ -331,7 +366,7 @@
 
   const share = ref(null);
   const viewShareSet = (): void => {
-    share.value.open(i18nLocal.t('tip.share_dataset').toString() + '(演示Demo)');
+    share.value.open(i18nLocal.t('tip.share_dataset'), 'dataset');
   };
 
   const offsetTop = ref<number>(0);

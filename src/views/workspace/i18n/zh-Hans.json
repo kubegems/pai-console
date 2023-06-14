@@ -10,7 +10,8 @@
     "workspace_username": "工作空间用户名",
     "workspace_password": "工作空间密码",
     "workspace_conf": "工作空间配置",
-    "workspace_mount": "工作空间挂载路径"
+    "workspace_mount": "工作空间挂载路径",
+    "view_my": "我的工作空间"
   },
   "ruler": {
     "gt_zero": "格式错误(正数)"

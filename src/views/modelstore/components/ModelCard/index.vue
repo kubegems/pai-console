@@ -16,7 +16,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
 -->
 <template>
-  <div id="model__store" class="card" :style="{ height: `${height}px`, overflowY: 'auto' }">
+  <div id="model__store" class="card" :style="{ height: `${height}px`, overflowY: 'auto', overflowX: 'hidden' }">
     <v-row v-scroll:#model__store="_.debounce(scrolled, 50)" class="mt-0">
       <v-col v-for="(item, index) in pagination.items" :key="index" class="pt-0" cols="3">
         <v-hover #default="{ hover }">

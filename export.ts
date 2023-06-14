@@ -412,7 +412,7 @@ export const paiAdmin: RouteConfig[] = [
         component: () => import('./src/views/modelset/open-list.vue'),
         meta: {
           requireAuth: true,
-          title: 'routerbar.pai.management_dataset',
+          title: 'routerbar.pai.management_modelset',
           admin: true,
           icon: 'mdi-database-lock',
           show: false,

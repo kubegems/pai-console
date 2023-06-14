@@ -27,16 +27,160 @@
         </v-flex>
       </template>
     </BaseBreadcrumb>
+
+    <v-card class="mb-3 rounded">
+      <v-card-text class="pa-3">
+        <v-tabs v-model="tab" class="rounded-t" height="40">
+          <v-tab v-for="item in tabItems" :key="item.value">
+            <BaseLogo class="mr-2" :icon-name="item.icon" :ml="0" :mt="1" :width="20" />
+            {{ item.text }}
+          </v-tab>
+          <v-spacer />
+          <BaseFilter1 :default="{ items: [], text: i18nLocal.t('filter.name'), value: 'search' }" :filters="filters" />
+        </v-tabs>
+      </v-card-text>
+    </v-card>
+
+    <div id="open__modelset" class="mx-3" :style="{ height: `${height}px`, overflowY: 'auto', overflowX: 'hidden' }">
+      <v-row v-scroll:#open__modelset="_.debounce(scrolled, 50)" class="mt-0">
+        <v-col v-for="(item, index) in pagination.items" :key="index" class="pt-0" cols="6">
+          <SetCard :item="item" kind="modelset" @viewSet="viewSet" />
+        </v-col>
+      </v-row>
+
+      <div v-if="state.loading" class="my-3 py-2 text-center card__scroll__loading">
+        <BaseDropProgress :progress="config.layout.PLATFORM" />
+      </div>
+    </div>
+
+    <v-btn
+      v-if="offsetTop"
+      bottom
+      class="card__top_s"
+      color="primary"
+      direction="left"
+      fab
+      fixed
+      right
+      transition="slide-x-reverse-transition"
+      @click="goToTop"
+    >
+      <v-icon>mdi-chevron-double-up</v-icon>
+    </v-btn>
+
+    <ViewSet ref="viewer" />
   </v-container>
 </template>
 
 <script lang="ts" setup>
+  import { convertResponse2Pagination } from '@kubegems/api/utils';
   import { useGlobalI18n } from '@kubegems/extension/i18n';
-  import { useParams, useRouter } from '@kubegems/extension/router';
+  import { useParams, useQuery, useRouter } from '@kubegems/extension/router';
+  import { useStore } from '@kubegems/extension/store';
+  import _ from 'lodash';
+  import { ComputedRef, computed, onMounted, reactive, ref, watch } from 'vue';
+
+  import { Modelset } from '../../api/modelset';
+  import config from '../../config.json';
+  import ViewSet from '../components/ViewSet.vue';
+  import { useI18n } from './i18n';
 
   const i18n = useGlobalI18n();
   const router = useRouter();
   const routeParams = useParams();
+  const store = useStore();
+  const i18nLocal = useI18n();
+
+  const state = reactive({
+    loading: false,
+  });
+
+  const height: ComputedRef<number> = computed(() => {
+    return parseInt(((window.innerHeight - 260) / store.state.Scale).toString());
+  });
+
+  const tab = ref(0);
+  const tabItems = [
+    { text: 'Hugging Face', value: 'huggingface', icon: 'huggingface' },
+    { text: 'Model X', value: 'modelx', icon: 'kubegems' },
+  ];
+
+  let pagination: Pagination<Modelset> = reactive<Pagination<Modelset>>({
+    page: 1,
+    size: 16,
+    pageCount: 0,
+    items: [],
+    search: '',
+  });
+
+  const getPublicModelsetList = async (params: KubePaginationRequest = pagination, append = false): Promise<void> => {
+    const data = await new Modelset({
+      region: store.getters.Region().RegionName,
+    }).getPublicModelsetList({
+      page: params.page,
+      size: params.size,
+      noprocessing: append,
+      search: params.search || '',
+      source: tabItems[tab.value].value || '',
+    });
+
+    if (append) {
+      pagination.items = pagination.items.concat(convertResponse2Pagination(data).items);
+    } else {
+      pagination = Object.assign(pagination, convertResponse2Pagination(data));
+    }
+
+    pagination.items = pagination.items.slice();
+  };
+
+  const filters = [{ text: i18nLocal.t('filter.name'), value: 'search', items: [] }];
+  const query = useQuery();
+  watch(
+    () => query,
+    async (newValue) => {
+      if (!newValue) return;
+      if (newValue.value.search) {
+        pagination.search = newValue.value.search;
+      } else {
+        pagination.search = '';
+      }
+      pagination.page = 1;
+      getPublicModelsetList();
+    },
+    {
+      deep: true,
+    },
+  );
+
+  onMounted(() => {
+    getPublicModelsetList();
+  });
+
+  const offsetTop = ref<number>(0);
+  const scrolled = async (e): Promise<void> => {
+    offsetTop.value = e.target.scrollTop;
+    if (e.target.scrollTop + document.getElementById('open__modelset').clientHeight >= e.target.scrollHeight - 1) {
+      pagination.page += 1;
+      if (pagination.pageCount < pagination.page) return;
+      state.loading = true;
+      await getPublicModelsetList(pagination, true);
+      state.loading = false;
+    }
+  };
+
+  const goToTop = () => {
+    const container = document.getElementById('open__modelset');
+    container.scrollTo({
+      top: 0,
+      behavior: 'smooth',
+    });
+  };
+
+  const viewer = ref(null);
+  const viewSet = (item: Modelset): void => {
+    viewer.value.open();
+    viewer.value.init(item, `${i18nLocal.t('resource.model')} ${item.name}`);
+  };
 
   const returnManagePage = (): void => {
     router.push({
@@ -47,3 +191,23 @@
     });
   };
 </script>
+
+<style lang="scss" scoped>
+  .card {
+    &__top_s {
+      bottom: 130px;
+      right: 20px;
+      z-index: 15;
+      height: 45px;
+      width: 45px;
+      border-radius: 45px;
+    }
+
+    &__scroll {
+      &__loading {
+        position: relative;
+        height: 70px;
+      }
+    }
+  }
+</style>

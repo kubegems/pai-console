@@ -59,7 +59,8 @@
     "stop": "暂停",
     "stop_c": "暂停{0}",
     "start": "启动",
-    "start_c": "启动{0}"
+    "start_c": "启动{0}",
+    "open": "访问"
   },
   "tab": {
     "basic_info": "基本信息",

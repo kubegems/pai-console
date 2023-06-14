@@ -80,6 +80,37 @@ export class SetStatus {
   [others: string]: any;
 }
 
+export class HuggingfaceConfig {
+  constructor(config?: { [key: string]: any }) {
+    Object.assign(this, config);
+  }
+
+  name: string;
+  token: string;
+  [others: string]: any;
+}
+
+export class UriConfig {
+  constructor(config?: { [key: string]: any }) {
+    Object.assign(this, config);
+  }
+
+  urls: string;
+  [others: string]: any;
+}
+
+export class Downloader {
+  constructor(download?: { [key: string]: any }) {
+    Object.assign(this, download);
+  }
+
+  name: string;
+  kind: string;
+  config: UriConfig | HuggingfaceConfig;
+
+  [others: string]: any;
+}
+
 export class SetBase extends Base {
   constructor(set?: { [key: string]: any }) {
     super();
@@ -87,6 +118,7 @@ export class SetBase extends Base {
   }
 
   config: SetConfig = new SetConfig();
+  downloaders: Downloader[] = [];
   kind?: string;
   status: SetStatus = new SetStatus();
   region: string;

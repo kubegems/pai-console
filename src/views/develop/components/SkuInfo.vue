@@ -38,7 +38,7 @@
     <v-card flat width="100%">
       <v-flex class="text-body-2 text-center primary white--text py-2">
         <v-icon color="white" left small> mdi-cog </v-icon>
-        <span>{{ i18nLocal.t('tip.spec') }}</span>
+        <span>{{ instance.name }}</span>
       </v-flex>
       <v-list class="pa-0 kubegems__tip" dense>
         <v-list-item>

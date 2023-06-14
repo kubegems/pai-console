@@ -23,11 +23,12 @@ export class Workspace extends SetBase {
   constructor(workspace?: { [key: string]: any }) {
     super();
     Object.assign(this, workspace);
+    this.kind = 'workspace';
   }
 
   [others: string]: any;
 
-  public toClassName(): string {
+  public static toClassName(): string {
     return 'workspace';
   }
 

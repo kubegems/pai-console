@@ -3,7 +3,9 @@
     "register_c": "注册{0}",
     "publish_c": "发布{0}",
     "view_c": "浏览{0}",
-    "publish": "发布"
+    "publish": "发布",
+    "open": "公开",
+    "open_c": "公开{0}"
   },
   "resource": {
     "model": "模型集"
@@ -26,7 +28,8 @@
     "self_desc": "从0开始创建自己的模型集",
     "model_source": "模型来源",
     "model_capacity": "模型容量",
-    "share_modelset": "共享模型集"
+    "share_modelset": "共享模型集",
+    "view_my": "我的模型集"
   },
   "ruler": {
     "gt_zero": "格式错误(正数)",

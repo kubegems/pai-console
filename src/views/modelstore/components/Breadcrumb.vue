@@ -32,26 +32,6 @@
             >
               {{ state.tip }}
             </div>
-            <div v-if="state.status" class="breadcrumb__status">
-              <template v-if="state.status.status === 'SUCCESS'">
-                <v-icon class="mr-1" color="success" small>mdi-check-circle</v-icon>
-                {{ i18nLocal.t('status.synced') }}
-              </template>
-              <template v-else-if="['INITIALIZE', 'PROGRESS', 'STARTED'].indexOf(state.status.status) > -1">
-                <v-icon class="mr-1 kubegems__waiting-circle-flashing" color="warning"> mdi-autorenew </v-icon>
-                {{ i18nLocal.t('status.running') }}
-                {{ state.status.progress }}
-              </template>
-              <template v-else-if="state.status.status === 'FAILURE'">
-                <v-icon class="mr-1" color="error" small> mdi-close-circle </v-icon>
-                {{ i18nLocal.t('status.failure') }}
-              </template>
-              <template v-else-if="state.status.status === 'STOP'">
-                <v-icon class="mr-1" color="grey" small> mdi-alert-circle </v-icon>
-                {{ i18nLocal.t('status.no_sync') }}
-              </template>
-              {{ state.status.finishedAt ? moment(state.status.finishedAt).format('lll') : '' }}
-            </div>
             <slot name="extend" />
           </v-card-text>
         </v-card>
@@ -61,22 +41,12 @@
 </template>
 
 <script lang="ts" setup>
-  import { AIModelRegistry } from '@kubegems/api/typed/ai_model';
   import { useQuery } from '@kubegems/extension/router';
-  import moment from 'moment';
-  import { onUnmounted, reactive, watch } from 'vue';
+  import { reactive, watch } from 'vue';
 
+  import { AIRegistry } from '../../../api/model';
   import config from '../../../config.json';
   import { useI18n } from '../i18n';
-
-  const props = withDefaults(
-    defineProps<{
-      syncStatus?: boolean;
-    }>(),
-    {
-      syncStatus: false,
-    },
-  );
 
   const i18nLocal = useI18n();
   const query = useQuery();
@@ -84,31 +54,16 @@
   const state = reactive({
     imgSrc: '',
     tip: '',
-    status: null,
-    timeinterval: null,
   });
 
-  const loadRegistryStatus = (): void => {
-    clearVal();
-    getRegistryStatus();
-    state.timeinterval = setInterval(() => {
-      getRegistryStatus();
-    }, 1000 * 10);
-  };
-
   const emit = defineEmits(['updateModelCount', 'setOnline']);
-  const getRegistryStatus = async (): Promise<void> => {
-    const data = await new AIModelRegistry({ name: query.value.registry }).getRegistry({
+  const getRegistry = async (): Promise<void> => {
+    const data = await new AIRegistry({ name: query.value.registry }).getRegistry({
       noprocessing: true,
       count: true,
     });
-    state.status = data.syncStatus;
     emit('updateModelCount', data.modelsCount || 0);
     emit('setOnline', data.online);
-  };
-
-  const clearVal = (): void => {
-    if (state.timeinterval) clearInterval(state.timeinterval);
   };
 
   watch(
@@ -130,16 +85,10 @@
           state.tip = i18nLocal.t('tip.kubegems').toString();
           break;
       }
-      if (props.syncStatus && newValue) {
-        loadRegistryStatus();
-      }
+      getRegistry();
     },
     { immediate: true, deep: true },
   );
-
-  onUnmounted(() => {
-    clearVal();
-  });
 </script>
 
 <style lang="scss" scoped>

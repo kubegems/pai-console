@@ -209,7 +209,7 @@
   import { stringifySelector } from '@kubegems/libs/utils/k8s_selector';
   import _ from 'lodash';
   import moment from 'moment';
-  import { ComputedRef, computed, onMounted, reactive, ref, watch } from 'vue';
+  import { ComputedRef, computed, reactive, ref, watch } from 'vue';
 
   import { SetBase } from '../../api/base';
   import { Modelset } from '../../api/modelset';
@@ -247,6 +247,11 @@
     items: [],
     search: '',
   });
+
+  const filterCreator = ref(false);
+  const filterCreatorChanged = (): void => {
+    getModelsetList({ page: 1, size: 16 });
+  };
 
   const getModelsetList = async (params: KubePaginationRequest = pagination, append = false): Promise<void> => {
     const labelSelector: string =
@@ -304,22 +309,14 @@
         pagination.search = '';
       }
       pagination.page = 1;
+      if (!usePreCheck()) return;
       getModelsetList();
     },
     {
       deep: true,
+      immediate: true,
     },
   );
-
-  const filterCreator = ref(false);
-  const filterCreatorChanged = (): void => {
-    getModelsetList({ page: 1, size: 16 });
-  };
-
-  onMounted(() => {
-    if (!usePreCheck()) return;
-    getModelsetList();
-  });
 
   const modelset = ref(null);
   const registModel = (): void => {

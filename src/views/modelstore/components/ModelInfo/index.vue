@@ -119,13 +119,13 @@
   import { MODEL_FRAMEWORK } from '@kubegems/libs/constants/resource';
   import { ComputedRef, computed, ref, watch } from 'vue';
 
-  import { AIModel } from '../../../../api/model';
+  import { AIBase } from '../../../../api/model';
   import { useI18n } from '../../i18n';
   import VersionSelect from './VersionSelect.vue';
 
   withDefaults(
     defineProps<{
-      item?: AIModel;
+      item?: AIBase;
       noVersion?: boolean;
     }>(),
     {
@@ -159,7 +159,7 @@
     refresh,
   });
 
-  const getMarginLeft = (item: AIModel): string => {
+  const getMarginLeft = (item: AIBase): string => {
     if (item && item.recomment >= 80) {
       return '';
     }

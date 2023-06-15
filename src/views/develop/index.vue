@@ -39,12 +39,12 @@
                 </template>
                 <v-card>
                   <v-card-text class="pa-2">
-                    <v-flex v-if="item.status.state.phase === 'Paused'">
+                    <v-flex v-if="item.config.paused">
                       <v-btn color="primary" small text @click="updateDevelop(item)">
                         {{ i18n.t('operate.edit') }}
                       </v-btn>
                     </v-flex>
-                    <v-flex v-if="item.status.state.phase === 'Paused'">
+                    <v-flex v-if="item.config.paused">
                       <v-btn color="primary" small text @click="startDevelop(item)">
                         {{ i18nLocal.t('operate.start') }}
                       </v-btn>
@@ -224,22 +224,44 @@
     pageCount: 0,
     items: [],
     search: '',
+    phase: '',
   });
 
   const getJobList = async (params: KubePaginationRequest = pagination, append = false): Promise<void> => {
     const data = await new Job({
       region: store.getters.Region().RegionName,
       tenant: store.getters.Tenant().TenantName,
-    }).getJobList({ page: params.page, size: params.size, kind: 'modeling', search: params.search || '' });
+    }).getJobList({
+      page: params.page,
+      size: params.size,
+      kind: 'modeling',
+      search: params.search || '',
+      phase: params.phase || '',
+    });
 
     if (append) {
       pagination.items = pagination.items.concat(convertResponse2Pagination(data).items);
     } else {
       pagination = Object.assign(pagination, convertResponse2Pagination(data));
     }
+
+    await getInstanceList();
+    pagination.items = pagination.items.slice();
   };
 
-  const filters = [{ text: i18nLocal.t('filter.name'), value: 'search', items: [] }];
+  const filters = [
+    { text: i18nLocal.t('filter.name'), value: 'search', items: [] },
+    {
+      text: i18nLocal.t('filter.status'),
+      value: 'phase',
+      items: [
+        { text: 'Running', value: 'Running', parent: 'phase' },
+        { text: 'Failed', value: 'Failed', parent: 'phase' },
+        { text: 'Pending', value: 'Pending', parent: 'phase' },
+        { text: 'Completed', value: 'Completed', parent: 'phase' },
+      ],
+    },
+  ];
 
   const query = useQuery();
   watch(
@@ -251,27 +273,30 @@
       } else {
         pagination.search = '';
       }
+      if (newValue.value.phase) {
+        pagination.phase = newValue.value.phase;
+      } else {
+        pagination.phase = '';
+      }
       pagination.page = 1;
+      if (!usePreCheck()) return;
       getJobList();
     },
     {
       deep: true,
+      immediate: true,
     },
   );
 
   const instanceMap = ref<{ [key: string]: Instance }>({});
   const getInstanceList = async () => {
-    const data = await new Instance({ region: store.getters.Region().RegionName }).getInstanceInfoList();
+    const data = await new Instance({ region: store.getters.Region().RegionName }).getInstanceInfoList({
+      noprocessing: true,
+    });
     data.forEach((d) => {
       instanceMap.value[d.name.toLocaleLowerCase()] = d;
     });
   };
-
-  onMounted(async () => {
-    if (!usePreCheck()) return;
-    await getInstanceList();
-    getJobList();
-  });
 
   const toDevelopDetail = (item: Job): void => {
     router.push({
@@ -303,11 +328,17 @@
       const gpu = sku.resources.find((r) => r.resourceName.indexOf('gpu') > -1);
       const cpu = sku.resources.find((r) => r.resourceName.indexOf('cpu') > -1);
       const memory = sku.resources.find((r) => r.resourceName.indexOf('memory') > -1);
-      return {
-        '': `GPU: ${gpu?.name || '-'} core, CPU: ${cpu?.resourceQuantity || '-'} core, ${i18n.t('resource.memory')}: ${
-          memory?.resourceQuantity || '-'
-        }`,
-      };
+      return gpu
+        ? {
+            '': `GPU: ${gpu?.name || '-'} core, CPU: ${cpu?.resourceQuantity || '-'} core, ${i18n.t(
+              'resource.memory',
+            )}: ${memory?.resourceQuantity || '-'}`,
+          }
+        : {
+            '': `CPU: ${cpu?.resourceQuantity || '-'} core, ${i18n.t('resource.memory')}: ${
+              memory?.resourceQuantity || '-'
+            }`,
+          };
     }
     return {};
   };

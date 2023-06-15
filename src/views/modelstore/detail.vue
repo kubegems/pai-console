@@ -20,10 +20,6 @@
     <Breadcrumb sync-status @setOnline="setOnline">
       <template #extend>
         <v-flex class="kubegems__full-right">
-          <v-btn v-if="!state.online" class="primary--text" small text @click="refreshModel">
-            <v-icon left small>mdi-refresh</v-icon>
-            {{ i18n.t('operate.refresh') }}
-          </v-btn>
           <v-btn class="primary--text" small text @click="returnModel">
             <v-icon left small>mdi-reply</v-icon>
             {{ i18n.t('operate.return') }}
@@ -55,10 +51,9 @@
   import { useGlobalI18n } from '@kubegems/extension/i18n';
   import { useRouter } from '@kubegems/extension/proxy';
   import { useParams, useQuery } from '@kubegems/extension/router';
-  import { useStore } from '@kubegems/extension/store';
   import { nextTick, onMounted, reactive, ref, watch } from 'vue';
 
-  import { AIModel } from '../../api/model';
+  import { AIBase } from '../../api/model';
   import Breadcrumb from './components/Breadcrumb.vue';
   import Comment from './components/detail_tabs/Comment/index.vue';
   import Description from './components/detail_tabs/Description/index.vue';
@@ -69,7 +64,6 @@
   const i18nLocal = useI18n();
   const i18n = useGlobalI18n();
   const router = useRouter();
-  const store = useStore();
   const query = useQuery();
   const routeParams = useParams();
 
@@ -100,14 +94,14 @@
     },
   );
 
-  const aiModel = ref<AIModel>(undefined);
+  const aiModel = ref<AIBase>(undefined);
   const getModelDetail = async (): Promise<void> => {
-    const data = await new AIModel({ name: routeParams.value.name }).getModel(query.value.registry);
-    const ratingData = await new AIModel({
+    const data = await new AIBase({ name: routeParams.value.name }).getSet(query.value.registry, query.value.kind);
+    const ratingData = await new AIBase({
       source: query.value.registry,
       name: routeParams.value.name,
-    }).getModelRateInfo();
-    aiModel.value = new AIModel({ ...data, rating: { ...ratingData } });
+    }).getSetRateInfo(query.value.kind);
+    aiModel.value = new AIBase({ ...data, rating: { ...ratingData } });
   };
 
   onMounted(() => {
@@ -148,21 +142,6 @@
     },
     { immediate: true, deep: true },
   );
-
-  const refreshModel = (): void => {
-    store.commit('SET_CONFIRM', {
-      title: i18n.t('operate.refresh'),
-      content: {
-        text: `${i18n.t('operate.refresh')} ${routeParams.value.name}`,
-        type: 'confirm',
-      },
-      param: {},
-      doFunc: async () => {
-        await new AIModel({ source: query.value.registry, name: routeParams.value.name }).syncModel();
-        getModelDetail();
-      },
-    });
-  };
 
   const setOnline = (online: boolean): void => {
     state.online = online;

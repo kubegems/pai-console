@@ -156,7 +156,7 @@
   import { useStore } from '@kubegems/extension/store';
   import _ from 'lodash';
   import moment from 'moment';
-  import { ComputedRef, computed, onMounted, reactive, ref, watch } from 'vue';
+  import { ComputedRef, computed, reactive, ref, watch } from 'vue';
 
   import { Workspace } from '../../api/workspace';
   import config from '../../config.json';
@@ -179,6 +179,11 @@
     items: [],
     search: '',
   });
+
+  const filterCreator = ref(false);
+  const filterCreatorChanged = (): void => {
+    getWorkspacesetList({ page: 1, size: 20 });
+  };
 
   const getWorkspacesetList = async (params: KubePaginationRequest = pagination, append = false): Promise<void> => {
     const data = await new Workspace({
@@ -211,22 +216,14 @@
         pagination.search = '';
       }
       pagination.page = 1;
+      if (!usePreCheck()) return;
       getWorkspacesetList();
     },
     {
       deep: true,
+      immediate: true,
     },
   );
-
-  const filterCreator = ref(false);
-  const filterCreatorChanged = (): void => {
-    getWorkspacesetList({ page: 1, size: 20 });
-  };
-
-  onMounted(() => {
-    if (!usePreCheck()) return;
-    getWorkspacesetList();
-  });
 
   const workspaceset = ref<any>(null);
   const createWorkspaceset = (): void => {

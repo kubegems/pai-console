@@ -24,15 +24,16 @@
 
 <script lang="ts" setup>
   import { useGlobalI18n } from '@kubegems/extension/i18n';
+  import { useQuery } from '@kubegems/extension/router';
   import { useStore } from '@kubegems/extension/store';
   import { ComputedRef, computed, ref, watch } from 'vue';
 
-  import { AIModel } from '../../../../../api/model';
+  import { AIBase } from '../../../../../api/model';
   import Markdown from './Markdown.vue';
 
   const props = withDefaults(
     defineProps<{
-      item?: AIModel;
+      item?: AIBase;
     }>(),
     {
       item: undefined,
@@ -41,14 +42,18 @@
 
   const i18n = useGlobalI18n();
   const store = useStore();
+  const query = useQuery();
 
   const height: ComputedRef<number> = computed(() => {
     return parseInt(((window.innerHeight - 214) / store.state.Scale).toString());
   });
 
   const content = ref<string>('');
-  const getModelContent = async (): Promise<void> => {
-    const data = await new AIModel({ source: props.item.source, name: props.item.name }).getModelContent(props.item.v);
+  const getSetContent = async (): Promise<void> => {
+    const data = await new AIBase({ source: props.item.source, name: props.item.name }).getSetContent(
+      query.value.kind,
+      props.item.v,
+    );
     content.value = data.intro || '';
   };
 
@@ -56,7 +61,7 @@
     () => props.item,
     async (newValue) => {
       if (newValue && newValue.source && newValue.name && newValue.v) {
-        getModelContent();
+        getSetContent();
       }
     },
     { immediate: true, deep: true },

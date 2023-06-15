@@ -22,11 +22,6 @@
       <JobRoleList :instance-map="instanceMap" :job="job" />
     </v-card>
 
-    <v-card class="mt-3">
-      <BaseSubTitle class="pt-2" :divider="false" :title="i18nLocal.t('tip.volume')" />
-      <VolumeList :job="job" />
-    </v-card>
-
     <v-card class="mt-3" flat>
       <BaseSubTitle class="pt-2" :divider="false" :title="i18nLocal.t('resource.instance')" />
       <InstanceList :job="job" />
@@ -40,7 +35,6 @@
   import { useI18n } from '../../i18n';
   import InstanceList from './InstanceList/index.vue';
   import JobRoleList from './JobRoleList.vue';
-  import VolumeList from './VolumeList.vue';
 
   withDefaults(
     defineProps<{

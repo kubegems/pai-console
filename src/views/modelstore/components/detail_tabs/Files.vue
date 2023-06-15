@@ -32,13 +32,14 @@
 
 <script lang="ts" setup>
   import { useGlobalI18n } from '@kubegems/extension/i18n';
+  import { useQuery } from '@kubegems/extension/router';
   import { ref, watch } from 'vue';
 
-  import { AIModel } from '../../../../api/model';
+  import { AIBase } from '../../../../api/model';
 
   const props = withDefaults(
     defineProps<{
-      item?: AIModel;
+      item?: AIBase;
     }>(),
     {
       item: undefined,
@@ -46,10 +47,14 @@
   );
 
   const i18n = useGlobalI18n();
+  const query = useQuery();
 
   const fileItems = ref<{ filename: string; content: string }[]>([]);
-  const getModelContent = async (): Promise<void> => {
-    const data = await new AIModel({ source: props.item.source, name: props.item.name }).getModelContent(props.item.v);
+  const getSetContent = async (): Promise<void> => {
+    const data = await new AIBase({ source: props.item.source, name: props.item.name }).getSetContent(
+      query.value.kind,
+      props.item.v,
+    );
     fileItems.value = data.files || [];
   };
 
@@ -57,7 +62,7 @@
     () => props.item,
     async (newValue) => {
       if (!newValue) return;
-      getModelContent();
+      getSetContent();
     },
     { immediate: true, deep: true },
   );

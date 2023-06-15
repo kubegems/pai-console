@@ -38,12 +38,17 @@
     <v-card flat width="100%">
       <v-flex class="text-body-2 text-center primary white--text py-2">
         <v-icon color="white" left small> mdi-cog </v-icon>
-        <span>{{ instance.name }}</span>
+        <span>{{ instance ? instance.name : '' }}</span>
       </v-flex>
       <v-list class="pa-0 kubegems__tip" dense>
         <v-list-item>
           <v-list-item-content>
-            <v-list-item v-for="(item, index) in instance.resources" :key="index" class="float-left pa-0" two-line>
+            <v-list-item
+              v-for="(item, index) in instance ? instance.resources : []"
+              :key="index"
+              class="float-left pa-0"
+              two-line
+            >
               <v-list-item-content class="py-0">
                 <v-list-item-title>
                   {{ i18nLocal.t(`tip.${item.resourceName.replaceAll('/', '_').replaceAll('.', '_')}`) }}

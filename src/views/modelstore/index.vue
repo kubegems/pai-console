@@ -31,6 +31,7 @@
     <v-row class="mt-0">
       <v-col class="pt-0" cols="3">
         <ModelFilter
+          :kind="tabItems[tab].value"
           :model-count="state.modelCount"
           :registry="routeParams.registry"
           @filter="filter"
@@ -48,7 +49,7 @@
             </v-tabs>
           </v-card-text>
         </v-card>
-        <ModelCard v-if="tab === 0" ref="card" :online="state.online" :registry="routeParams.registry" />
+        <ModelCard ref="card" :kind="tabItems[tab].value" :online="state.online" :registry="routeParams.registry" />
       </v-col>
     </v-row>
   </v-container>
@@ -76,8 +77,8 @@
 
   const tab = ref(0);
   const tabItems = [
-    { text: i18nLocal.t('tip.modelset'), value: 'modelset', icon: 'mdi:cube' },
-    { text: i18nLocal.t('tip.dataset'), value: 'dataset', icon: 'mdi:database' },
+    { text: i18nLocal.t('tip.modelset'), value: 'models', icon: 'mdi:cube' },
+    { text: i18nLocal.t('tip.dataset'), value: 'datasets', icon: 'mdi:database' },
   ];
 
   const card = ref(null);

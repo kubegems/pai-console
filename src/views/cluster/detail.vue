@@ -44,16 +44,16 @@
             class="mr-2"
             size="10"
             :style="`background-color: ${
-              item.usage.phase.values.join(',') === 'Ready'
+              item.usage.phase === 'Ready'
                 ? config.theme.THEME_COLOR.success
-                : item.usage.phase.values.join(',') === 'Unknown'
+                : item.usage.phase === 'Unknown'
                 ? config.theme.THEME_COLOR_EXTEND.grey
                 : config.theme.THEME_COLOR_EXTEND.error
             };`"
           >
             <span class="white--text text-h5" />
           </v-avatar>
-          {{ item.usage.phase.values.join(',') }}
+          {{ item.usage.phase }}
         </template>
         <template #item.cpu="{ item }">
           <BaseCollapseChips

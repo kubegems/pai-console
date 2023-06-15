@@ -51,12 +51,12 @@
   import { deepCopy } from '@kubegems/libs/utils/helpers';
   import { reactive, ref, watch } from 'vue';
 
-  import { AIModelComment } from '../../../../../api/model';
+  import { AIBaseComment } from '../../../../../api/model';
   import { useI18n } from '../../../i18n';
 
   const props = withDefaults(
     defineProps<{
-      item?: AIModelComment;
+      item?: AIBaseComment;
       reply?: boolean;
     }>(),
     {
@@ -72,8 +72,8 @@
     valid: false,
   });
 
-  const obj = ref<AIModelComment>(
-    new AIModelComment({
+  const obj = ref<AIBaseComment>(
+    new AIBaseComment({
       rating: 0,
       content: '',
       postID: '',
@@ -86,14 +86,14 @@
   };
 
   const form = ref(null);
-  const setData = (data: AIModelComment): void => {
+  const setData = (data: AIBaseComment): void => {
     obj.value = deepCopy(data);
     if (form.value) {
       form.value.resetValidation();
     }
   };
 
-  const getData = (): AIModelComment => {
+  const getData = (): AIBaseComment => {
     return obj.value;
   };
 
@@ -103,7 +103,7 @@
 
   const reset = (): void => {
     form.value.resetValidation();
-    obj.value = new AIModelComment({
+    obj.value = new AIBaseComment({
       rating: 0,
       content: '',
       postID: '',

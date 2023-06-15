@@ -29,12 +29,12 @@
             </template>
             <v-card>
               <v-card-text class="pa-2">
-                <v-flex v-if="job.status ? job.status.state.phase === 'Paused' : ''">
+                <v-flex v-if="job.status ? job.config.paused : ''">
                   <v-btn color="primary" small text @click="updateDevelop">
                     {{ i18n.t('operate.edit') }}
                   </v-btn>
                 </v-flex>
-                <v-flex v-if="job.status ? job.status.state.phase === 'Paused' : ''">
+                <v-flex v-if="job.status ? job.config.paused : ''">
                   <v-btn color="primary" small text @click="startDevelop">
                     {{ i18nLocal.t('operate.start') }}
                   </v-btn>
@@ -70,7 +70,7 @@
           </v-card-text>
         </v-card>
 
-        <component :is="tabItems[tab].value" class="mt-3" :job="job" />
+        <component :is="tabItems[tab].value" class="mt-3" :instance-map="instanceMap" :job="job" />
       </v-col>
     </v-row>
 
@@ -84,11 +84,14 @@
   import { useStore } from '@kubegems/extension/store';
   import { onMounted, ref } from 'vue';
 
+  import { Instance } from '../../api/instance';
   import { Job } from '../../api/job';
   import TrainProcessDAG from '../components/TrainProcessDAG.vue';
   import BasicInfo from '../task/components/BasicInfo.vue';
+  import EnvList from '../task/components/EnvList.vue';
   import ResourceInfo from '../task/components/ResourceInfo/index.vue';
   import TaskMonitor from '../task/components/TaskMonitor.vue';
+  import VolumeList from '../task/components/VolumeList.vue';
   import DevelopForm from './components/DevelopForm/index.vue';
   import { useI18n } from './i18n';
 
@@ -102,6 +105,8 @@
   const tabItems = [
     { text: i18nLocal.t('tab.basic_info'), value: ResourceInfo, tab: 'info' },
     { text: i18nLocal.t('tab.train_process'), value: TrainProcessDAG, tab: 'process' },
+    { text: i18nLocal.t('tab.env'), value: EnvList, tab: 'env' },
+    { text: i18nLocal.t('tab.volume'), value: VolumeList, tab: 'volume' },
     { text: i18nLocal.t('tab.task_monitor'), value: TaskMonitor, tab: 'monitor' },
   ];
 
@@ -116,12 +121,23 @@
 
   onMounted(() => {
     getJobDetail();
+    getInstanceList();
   });
 
   const develop = ref(null);
   const updateDevelop = (): void => {
     develop.value.init(job.value);
     develop.value.open();
+  };
+
+  const instanceMap = ref<{ [key: string]: Instance }>({});
+  const getInstanceList = async () => {
+    const data = await new Instance({ region: store.getters.Region().RegionName }).getInstanceInfoList({
+      noprocessing: true,
+    });
+    data.forEach((d) => {
+      instanceMap.value[d.name.toLocaleLowerCase()] = d;
+    });
   };
 
   const stopDevelop = (): void => {

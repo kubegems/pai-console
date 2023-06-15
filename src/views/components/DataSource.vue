@@ -160,12 +160,12 @@
         desc: i18nLocal.t('tip.etl_desc'),
       });
     } else {
-      items.push({
-        text: i18nLocal.t('tip.from_output'),
-        value: 'output',
-        icon: 'mdi:location-enter',
-        desc: i18nLocal.t('tip.output_desc'),
-      });
+      // items.push({
+      //   text: i18nLocal.t('tip.from_output'),
+      //   value: 'output',
+      //   icon: 'mdi:location-enter',
+      //   desc: i18nLocal.t('tip.output_desc'),
+      // });
     }
     return items;
   });

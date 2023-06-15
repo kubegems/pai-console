@@ -16,34 +16,37 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
 -->
 <template>
-  <v-simple-table class="mx-2 pa-2 pb-3">
-    <template #default>
-      <thead>
-        <tr>
-          <th class="text-left">{{ i18nLocal.t('table.volume_name') }}</th>
-          <th class="text-left">{{ i18nLocal.t('table.volume_kind') }}</th>
-          <th class="text-left"> {{ i18nLocal.t('table.target_path') }} </th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr v-for="(item, index) in volumeMountItems" :key="index">
-          <td>
-            <span v-if="multi">{{ item.showName }} </span>
-            <span v-else>{{ item.name }} </span>
-          </td>
-          <td>{{ i18nLocal.t(`tip.${item.kind}`) }} ({{ item.kind }})</td>
-          <td>{{ item.targetPath }}</td>
-        </tr>
-      </tbody>
-    </template>
-  </v-simple-table>
+  <v-card :max-height="height" :style="{ overflowY: 'auto' }">
+    <v-simple-table class="mx-2 pa-2 pb-3">
+      <template #default>
+        <thead>
+          <tr>
+            <th class="text-left">{{ i18nLocal.t('table.volume_name') }}</th>
+            <th class="text-left">{{ i18nLocal.t('table.volume_kind') }}</th>
+            <th class="text-left"> {{ i18nLocal.t('table.target_path') }} </th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="(item, index) in volumeMountItems" :key="index">
+            <td>
+              <span v-if="multi">{{ item.showName }} </span>
+              <span v-else>{{ item.name }} </span>
+            </td>
+            <td>{{ i18nLocal.t(`tip.${item.kind}`) }} ({{ item.kind }})</td>
+            <td>{{ item.targetPath }}</td>
+          </tr>
+        </tbody>
+      </template>
+    </v-simple-table>
+  </v-card>
 </template>
 
 <script lang="ts" setup>
+  import { useStore } from '@kubegems/extension/store';
   import { ComputedRef, computed, ref, watch } from 'vue';
 
-  import { Job, MountSet } from '../../../../api/job';
-  import { useI18n } from '../../i18n';
+  import { Job, MountSet } from '../../../api/job';
+  import { useI18n } from '../i18n';
 
   const props = withDefaults(
     defineProps<{
@@ -55,7 +58,12 @@
   );
 
   const i18nLocal = useI18n();
+  const store = useStore();
   const volumeMountItems = ref<MountSet[]>([]);
+
+  const height = computed(() => {
+    return (window.innerHeight - 264) / store.state.Scale;
+  });
 
   const multi: ComputedRef<boolean> = computed(() => {
     return props.job?.config?.roles?.length > 1;

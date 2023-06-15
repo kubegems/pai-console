@@ -79,9 +79,6 @@
         <template #item.type="{ item }">
           {{ getTaskType(item.config.roles) }}
         </template>
-        <template #item.flops="{ item }">
-          {{ getFlops(item.config.roles) }}
-        </template>
         <template #item.spec="{ item }">
           <BaseCollapseChips :chips="getSpecs(item.config.roles) || {}" icon="mdi-label-variant" single-line />
         </template>
@@ -106,12 +103,12 @@
             </template>
             <v-card>
               <v-card-text class="pa-2">
-                <v-flex v-if="item.status.state.phase === 'Paused'">
+                <v-flex v-if="item.config.paused">
                   <v-btn color="primary" small text @click="updateTask(item)">
                     {{ i18n.t('operate.edit') }}
                   </v-btn>
                 </v-flex>
-                <v-flex v-if="item.status.state.phase === 'Paused'">
+                <v-flex v-if="item.config.paused">
                   <v-btn color="primary" small text @click="startTask(item)">
                     {{ i18nLocal.t('operate.start') }}
                   </v-btn>
@@ -160,7 +157,7 @@
   import { useStore } from '@kubegems/extension/store';
   import { POD_STATUS_COLOR } from '@kubegems/libs/constants/resource';
   import moment from 'moment';
-  import { onMounted, reactive, ref, watch } from 'vue';
+  import { onMounted, reactive, ref, watch, computed } from 'vue';
 
   import { Instance } from '../../api/instance';
   import { Job, Role } from '../../api/job';
@@ -179,11 +176,8 @@
   const headers = [
     { text: i18nLocal.t('table.name'), value: 'name', align: 'start' },
     { text: i18nLocal.t('table.type'), value: 'type', align: 'start' },
-    // { text: i18nLocal.t('table.framework'), value: 'framework', align: 'start' },
     { text: i18nLocal.t('table.spec'), value: 'spec', align: 'start' },
     { text: i18nLocal.t('table.gpu'), value: 'gpu', align: 'start' },
-    // { text: i18nLocal.t('table.flops'), value: 'flops', align: 'start' },
-    // { text: i18nLocal.t('table.deadline'), value: 'deadline', align: 'start' },
     { text: i18nLocal.t('table.status'), value: 'status', align: 'start' },
     { text: i18nLocal.t('table.creator'), value: 'creator', align: 'start' },
     { text: i18nLocal.t('table.creat_at'), value: 'creatAt', align: 'start' },
@@ -196,6 +190,7 @@
     pageCount: 0,
     items: [],
     search: '',
+    phase: '',
   });
 
   const getTaskList = async (params: KubePaginationRequest = pagination): Promise<void> => {
@@ -207,11 +202,37 @@
       size: params.size,
       search: params.search,
       kind: 'training',
+      phase: params.phase,
     });
     pagination = Object.assign(pagination, convertResponse2Pagination(data));
+
+    await getInstanceList();
+    pagination.items = pagination.items.slice();
   };
 
-  const filters = [{ text: i18nLocal.t('filter.name'), value: 'search', items: [] }];
+  const instanceMap = ref<{ [key: string]: Instance }>({});
+  const getInstanceList = async () => {
+    const data = await new Instance({ region: store.getters.Region().RegionName }).getInstanceInfoList({
+      noporcessing: true,
+    });
+    data.forEach((d) => {
+      instanceMap.value[d.name.toLocaleLowerCase()] = d;
+    });
+  };
+
+  const filters = [
+    { text: i18nLocal.t('filter.name'), value: 'search', items: [] },
+    {
+      text: i18nLocal.t('filter.status'),
+      value: 'phase',
+      items: [
+        { text: 'Running', value: 'Running', parent: 'phase' },
+        { text: 'Failed', value: 'Failed', parent: 'phase' },
+        { text: 'Pending', value: 'Pending', parent: 'phase' },
+        { text: 'Completed', value: 'Completed', parent: 'phase' },
+      ],
+    },
+  ];
 
   const query = useQuery();
   watch(
@@ -223,18 +244,19 @@
       } else {
         pagination.search = '';
       }
+      if (newValue.value.phase) {
+        pagination.phase = newValue.value.phase;
+      } else {
+        pagination.phase = '';
+      }
+      if (!usePreCheck()) return;
       getTaskList();
     },
     {
       deep: true,
+      immediate: true,
     },
   );
-
-  onMounted(async () => {
-    if (!usePreCheck()) return;
-    await getInstanceList();
-    getTaskList();
-  });
 
   const pageChange = (page: number): void => {
     pagination.page = page;
@@ -255,14 +277,6 @@
     });
   };
 
-  const instanceMap = ref<{ [key: string]: Instance }>({});
-  const getInstanceList = async () => {
-    const data = await new Instance({ region: store.getters.Region().RegionName }).getInstanceInfoList();
-    data.forEach((d) => {
-      instanceMap.value[d.name.toLocaleLowerCase()] = d;
-    });
-  };
-
   const getTaskType = (roles: Role[]): string => {
     if (roles.length > 1) {
       return i18nLocal.t('tip.multi_n_multi_g').toString();
@@ -275,14 +289,6 @@
     });
     if (single) return i18nLocal.t('tip.single_n_single_g').toString();
     return i18nLocal.t('tip.single_n_multi_g').toString();
-  };
-
-  const getFlops = (roles: Role[]): number => {
-    let flops = 0;
-    roles.forEach((r) => {
-      flops = parseFloat(instanceMap.value?.[r.sku.toLocaleLowerCase()]?.config?.flops || '0');
-    });
-    return flops;
   };
 
   const getGpus = (roles: Role[]): { text: string; value: string }[] => {

@@ -58,6 +58,7 @@
                       height: '10px',
                       minWidth: '10px',
                       width: '10px',
+                      marginTop: '-2px',
                       backgroundColor: `${
                         POD_STATUS_COLOR[usePodStatus(item)] || config.theme.THEME_COLOR_EXTEND.error
                       }`,

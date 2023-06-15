@@ -29,12 +29,12 @@
             </template>
             <v-card>
               <v-card-text class="pa-2">
-                <v-flex v-if="job.status ? job.status.state.phase === 'Paused' : ''">
+                <v-flex v-if="job.status ? job.config.paused : ''">
                   <v-btn color="primary" small text @click="updateTask">
                     {{ i18n.t('operate.edit') }}
                   </v-btn>
                 </v-flex>
-                <v-flex v-if="job.status ? job.status.state.phase === 'Paused' : ''">
+                <v-flex v-if="job.status ? job.config.paused : ''">
                   <v-btn color="primary" small text @click="startTask">
                     {{ i18nLocal.t('operate.start') }}
                   </v-btn>
@@ -88,9 +88,11 @@
   import { Job } from '../../api/job';
   import TrainProcessDAG from '../components/TrainProcessDAG.vue';
   import BasicInfo from './components/BasicInfo.vue';
+  import EnvList from './components/EnvList.vue';
   import ResourceInfo from './components/ResourceInfo/index.vue';
   import TaskFrom from './components/TaskForm/index.vue';
   import TaskMonitor from './components/TaskMonitor.vue';
+  import VolumeList from './components/VolumeList.vue';
   import { useI18n } from './i18n';
 
   const i18nLocal = useI18n();
@@ -103,6 +105,8 @@
   const tabItems = [
     { text: i18nLocal.t('tab.task_info'), value: ResourceInfo, tab: 'info' },
     { text: i18nLocal.t('tab.train_process'), value: TrainProcessDAG, tab: 'process' },
+    { text: i18nLocal.t('tab.env'), value: EnvList, tab: 'env' },
+    { text: i18nLocal.t('tab.volume'), value: VolumeList, tab: 'volume' },
     { text: i18nLocal.t('tab.task_monitor'), value: TaskMonitor, tab: 'monitor' },
   ];
 

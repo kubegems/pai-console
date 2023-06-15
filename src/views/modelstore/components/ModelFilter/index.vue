@@ -50,7 +50,7 @@
   import { useQuery } from '@kubegems/extension/router';
   import { onMounted, ref, watch } from 'vue';
 
-  import { AIModelRegistry } from '../../../../api/model';
+  import { AIRegistry } from '../../../../api/model';
   import { useI18n } from '../../i18n';
   import FilterItems from './FilterItems.vue';
 
@@ -58,10 +58,12 @@
     defineProps<{
       modelCount?: number;
       registry?: string;
+      kind?: string;
     }>(),
     {
       modelCount: 0,
       registry: undefined,
+      kind: 'models',
     },
   );
 
@@ -85,7 +87,7 @@
     tasks: [],
   });
   const getModelStoreFilterCondition = async () => {
-    condition.value = await new AIModelRegistry({ name: props.registry }).getSelector();
+    condition.value = await new AIRegistry({ name: props.registry }).getSelector(props.kind);
   };
 
   watch(
@@ -95,6 +97,15 @@
       getModelStoreFilterCondition();
     },
     { immediate: true, deep: true },
+  );
+
+  watch(
+    () => props.kind,
+    async (newValue) => {
+      if (!newValue) return;
+      getModelStoreFilterCondition();
+    },
+    { deep: true },
   );
 
   onMounted(() => {

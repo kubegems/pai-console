@@ -159,7 +159,7 @@
   import { useStore } from '@kubegems/extension/store';
   import _ from 'lodash';
   import moment from 'moment';
-  import { ComputedRef, computed, onMounted, reactive, ref, watch } from 'vue';
+  import { ComputedRef, computed, reactive, ref, watch } from 'vue';
 
   import { Codeset } from '../../api/codeset';
   import config from '../../config.json';
@@ -182,6 +182,11 @@
     items: [],
     search: '',
   });
+
+  const filterCreator = ref(false);
+  const filterCreatorChanged = (): void => {
+    getCodesetList({ page: 1, size: 16 });
+  };
 
   const getCodesetList = async (params: KubePaginationRequest = pagination, append = false): Promise<void> => {
     const data = await new Codeset({
@@ -214,22 +219,14 @@
         pagination.search = '';
       }
       pagination.page = 1;
+      if (!usePreCheck()) return;
       getCodesetList();
     },
     {
       deep: true,
+      immediate: true,
     },
   );
-
-  const filterCreator = ref(false);
-  const filterCreatorChanged = (): void => {
-    getCodesetList({ page: 1, size: 16 });
-  };
-
-  onMounted(() => {
-    if (!usePreCheck()) return;
-    getCodesetList();
-  });
 
   const codeset = ref<any>(null);
   const createCodeset = (): void => {

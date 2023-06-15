@@ -183,7 +183,7 @@
 </template>
 
 <script lang="ts" setup>
-  import { convertResponse2List } from '@kubegems/api/utils';
+  import { convertResponse2List, convertResponse2Pagination } from '@kubegems/api/utils';
   import { useGlobalI18n } from '@kubegems/extension/i18n';
   import { useParams, useQuery } from '@kubegems/extension/router';
   import { useStore } from '@kubegems/extension/store';
@@ -191,9 +191,8 @@
   import moment from 'moment';
   import { ComputedRef, computed, onMounted, reactive, ref } from 'vue';
 
-  import { AIModelComment } from '../../../../../api/model';
+  import { AIBaseComment } from '../../../../../api/model';
   import config from '../../../../../config.json';
-  import { useAiModelCommentPagination } from '../../../../../hooks/model';
   import { useI18n } from '../../../i18n';
   import Reply from './Reply.vue';
 
@@ -207,7 +206,7 @@
     return parseInt(((window.innerHeight - 202) / store.state.Scale).toString());
   });
 
-  let pagination: Pagination<AIModelComment> = reactive<Pagination<AIModelComment>>({
+  let pagination: Pagination<AIBaseComment> = reactive<Pagination<AIBaseComment>>({
     page: 1,
     size: 10,
     pageCount: 0,
@@ -216,16 +215,14 @@
 
   const expandIndex = ref<number>(undefined);
   const getModelCommentList = async (): Promise<void> => {
-    const data = await useAiModelCommentPagination(
-      new AIModelComment(),
-      query.value.registry,
-      params.value.name,
-      pagination.page,
-      pagination.size,
-      { withRepliesCount: true },
-    );
+    const _data = await new AIBaseComment().getCommentList(query.value.registry, query.value.kind, params.value.name, {
+      withRepliesCount: true,
+      page: pagination.page,
+      size: pagination.size,
+    });
+    const data = convertResponse2Pagination(_data);
     data.items = data.items.map((d, index) => {
-      return new AIModelComment({
+      return new AIBaseComment({
         ...d,
         expand: expandIndex.value === index,
       });
@@ -238,18 +235,18 @@
     }
   };
 
-  const replyItems = ref<AIModelComment[]>([]);
+  const replyItems = ref<AIBaseComment[]>([]);
   const getModelReplyList = async (commentid): Promise<void> => {
-    const data = await new AIModelComment().getCommentList(query.value.registry, params.value.name, {
+    const data = await new AIBaseComment().getCommentList(query.value.registry, query.value.kind, params.value.name, {
       reply: commentid,
       size: 1000,
       noprocessing: true,
       page: 1,
     });
-    replyItems.value = convertResponse2List<AIModelComment>(data);
+    replyItems.value = convertResponse2List<AIBaseComment>(data);
   };
 
-  const showReply = async (item: AIModelComment, index: number): Promise<void> => {
+  const showReply = async (item: AIBaseComment, index: number): Promise<void> => {
     const comment = pagination.items[index];
     if (comment.expand) {
       comment.expand = false;
@@ -260,7 +257,7 @@
       expandIndex.value = index;
     }
     pagination.items = pagination.items.map((c, i) => {
-      return new AIModelComment({
+      return new AIBaseComment({
         ...c,
         expand: i === index && comment.expand,
       });
@@ -272,7 +269,7 @@
     reply.value.open(i18n.t('operate.add_c', [i18nLocal.t('tip.comment')]));
   };
 
-  const replyCommnet = (item: AIModelComment, rootId: string): void => {
+  const replyCommnet = (item: AIBaseComment, rootId: string): void => {
     const data = {
       replyTo: {
         id: item.id,
@@ -296,12 +293,12 @@
     emit('refresh');
   };
 
-  const editCommnet = (item: AIModelComment, rep = false): void => {
+  const editCommnet = (item: AIBaseComment, rep = false): void => {
     reply.value.init(item, rep);
     reply.value.open(i18n.t('operate.edit_c', [i18nLocal.t('tip.comment')]));
   };
 
-  const removeComment = (item: AIModelComment, reply = false, commentid: string = undefined): void => {
+  const removeComment = (item: AIBaseComment, reply = false, commentid: string = undefined): void => {
     store.commit('SET_CONFIRM', {
       title: i18n.t('operate.delete_c', [i18nLocal.t('tip.comment')]),
       content: {
@@ -310,7 +307,7 @@
       },
       param: { item, reply, commentid },
       doFunc: async (param) => {
-        await new AIModelComment(param.item).deleteComment(query.value.registry, params.value.name);
+        await new AIBaseComment(param.item).deleteComment(query.value.registry, query.value.kind, params.value.name);
         refresh(param.reply, param.commentid);
       },
     });

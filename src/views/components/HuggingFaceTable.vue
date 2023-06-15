@@ -128,7 +128,7 @@
   import moment from 'moment';
   import { onMounted, reactive, ref } from 'vue';
 
-  import { AIModel } from '../../api/model';
+  import { AIBase } from '../../api/model';
   import { useI18n } from './i18n';
 
   const i18n = useGlobalI18n();
@@ -157,7 +157,7 @@
     if (props.value) {
       const index = pagination.items.findIndex((item) => item.name === props.value);
       if (index === -1) {
-        const _item = new AIModel({ name: props.value });
+        const _item = new AIBase({ name: props.value });
         selected.value = [_item];
         pagination.items.splice(0, 0, _item);
       } else {
@@ -196,7 +196,7 @@
     { text: i18nLocal.t('table.last_update_at'), value: 'lastModified' },
   ];
 
-  let pagination: Pagination<AIModel> = reactive<Pagination<AIModel>>({
+  let pagination: Pagination<AIBase> = reactive<Pagination<AIBase>>({
     page: 1,
     size: 1000,
     pageCount: 0,
@@ -205,8 +205,12 @@
   });
   const getHuggingItems = async (params: KubePaginationRequest = pagination): Promise<void> => {
     const p = { page: params.page, size: params.size, search: params.search || '' };
-    const data: KubePaginationResponse<AIModel[]> = await new AIModel().getModelList('huggingface', p);
-    pagination = Object.assign(pagination, convertResponse2Pagination<AIModel>(data));
+    const data: KubePaginationResponse<AIBase[]> = await new AIBase().getSetList(
+      'huggingface',
+      props.kind === 'modelset' ? 'models' : 'datasets',
+      p,
+    );
+    pagination = Object.assign(pagination, convertResponse2Pagination<AIBase>(data));
   };
 
   onMounted(() => {

@@ -63,7 +63,7 @@
   import { deepCopy } from '@kubegems/libs/utils/helpers';
   import { reactive, ref } from 'vue';
 
-  import { AIModel } from '../../../../api/model';
+  import { AIBase } from '../../../../api/model';
   import { useI18n } from '../../i18n';
 
   const i18n = useGlobalI18n();
@@ -73,9 +73,10 @@
   const state = reactive({
     dialog: false,
     valid: false,
+    kind: 'models',
   });
 
-  const obj = ref({
+  const obj = ref<any>({
     tags: [],
   });
   const objRules = {
@@ -86,7 +87,8 @@
     state.dialog = true;
   };
 
-  const init = (item: AIModel): void => {
+  const init = (item: AIBase, kind: string): void => {
+    state.kind = kind;
     obj.value = deepCopy(item);
     tag.tagItems = item.tags
       ? item.tags.map((t) => {
@@ -100,7 +102,7 @@
     init,
   });
 
-  const form = ref(null);
+  const form = ref<any>(null);
   const reset = (): void => {
     state.dialog = false;
     obj.value = {
@@ -109,7 +111,7 @@
     form.value.resetValidation();
   };
 
-  const tag = reactive({
+  const tag = reactive<any>({
     tagText: '',
     tagItems: [],
   });
@@ -139,7 +141,7 @@
   const emit = defineEmits(['refresh']);
   const updateTag = async (): Promise<void> => {
     if (form.value.validate(true)) {
-      await new AIModel(obj.value).updateModelByAdmin();
+      await new AIBase(obj.value).updateSetByAdmin(state.kind);
       reset();
       emit('refresh');
     }

@@ -96,7 +96,7 @@
   const init = async (item: Job): Promise<void> => {
     state.edit = true;
     const data = await new Job(item).getJob();
-    if (data.status.state.phase === 'Paused') {
+    if (data.config.paused) {
       data.config.roles.forEach((d, index) => {
         if (!d.env) d.env = [];
         if (!d.command) d.command = [];

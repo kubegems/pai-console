@@ -40,7 +40,13 @@
           </v-card-text>
         </v-card>
 
-        <component :is="tabItems[tab].value" :ref="tabItems[tab].value" class="mt-3" :item="registry" />
+        <component
+          :is="tabItems[tab].value"
+          :ref="tabItems[tab].value"
+          class="mt-3"
+          :item="registry"
+          :kind="tabItems[tab].tab"
+        />
       </v-col>
     </v-row>
   </v-container>
@@ -52,9 +58,9 @@
   import { useParams } from '@kubegems/extension/router';
   import { onMounted, ref } from 'vue';
 
-  import { AIModelRegistry } from '../../api/model';
+  import { AIRegistry } from '../../api/model';
   import BaseResourceInfo from './components/BaseResourceInfo.vue';
-  import ModelList from './components/ModelList/index.vue';
+  import SetList from './components/SetList/index.vue';
   import { useI18n } from './i18n';
 
   const i18nLocal = useI18n();
@@ -64,13 +70,13 @@
 
   const tab = ref(0);
   const tabItems = [
-    { text: i18nLocal.t('tab.modelset'), value: ModelList, tab: 'modelset' },
-    { text: i18nLocal.t('tab.dataset'), value: null, tab: 'dataset' },
+    { text: i18nLocal.t('tab.modelset'), value: SetList, tab: 'models' },
+    { text: i18nLocal.t('tab.dataset'), value: SetList, tab: 'datasets' },
   ];
 
-  const registry = ref<AIModelRegistry>(undefined);
+  const registry = ref<AIRegistry>(undefined);
   const getModelRegistryDetail = async (): Promise<void> => {
-    registry.value = await new AIModelRegistry({ name: routeParams.value.name }).getRegistryByAdmin();
+    registry.value = await new AIRegistry({ name: routeParams.value.name }).getRegistryByAdmin();
   };
 
   onMounted(() => {

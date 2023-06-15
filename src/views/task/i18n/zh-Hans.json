@@ -24,14 +24,17 @@
     "restart": "重启次数",
     "volume_name": "卷名称",
     "volume_kind": "卷类型",
-    "target_path": "挂载路径"
+    "target_path": "挂载路径",
+    "env_name": "环境变量名称",
+    "env_value": "环境变量值"
   },
   "resource": {
     "task": "训练任务",
     "instance": "实例信息"
   },
   "filter": {
-    "name": "任务名称"
+    "name": "名称",
+    "status": "状态"
   },
   "tip": {
     "basic": "基本信息",
@@ -116,7 +119,9 @@
   "tab": {
     "task_info": "任务信息",
     "task_monitor": "监控",
-    "train_process": "训练流程"
+    "train_process": "训练流程",
+    "env": "环境变量",
+    "volume": "卷"
   },
   "operate": {
     "stop": "暂停",

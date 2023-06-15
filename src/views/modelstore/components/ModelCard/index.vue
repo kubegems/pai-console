@@ -102,6 +102,7 @@
 </template>
 
 <script lang="ts" setup>
+  import { convertResponse2Pagination } from '@kubegems/api/utils';
   import { useGlobalI18n } from '@kubegems/extension/i18n';
   import { useParams, useQuery, useRouter } from '@kubegems/extension/router';
   import { useStore } from '@kubegems/extension/store';
@@ -109,9 +110,8 @@
   import moment from 'moment';
   import { ComputedRef, computed, reactive, ref, watch } from 'vue';
 
-  import { AIModel } from '../../../../api/model';
+  import { AIBase } from '../../../../api/model';
   import config from '../../../../config.json';
-  import { useAiModelPagination } from '../../../../hooks/model';
   import { useI18n } from '../../i18n';
 
   const props = withDefaults(
@@ -119,11 +119,13 @@
       registry?: string;
       online?: boolean;
       recommend?: boolean;
+      kind?: string;
     }>(),
     {
       registry: undefined,
       online: true,
       recommend: false,
+      kind: 'models',
     },
   );
 
@@ -138,25 +140,25 @@
     return parseInt(((window.innerHeight - 210) / store.state.Scale).toString());
   });
 
-  let pagination: Pagination<AIModel> = reactive<Pagination<AIModel>>({
+  let pagination: Pagination<AIBase> = reactive<Pagination<AIBase>>({
     page: 1,
     size: 28,
     pageCount: 0,
     items: [],
   });
 
-  const getModelStoreList = async (search: { [key: string]: string } = {}, append = false): Promise<void> => {
+  const getSetStoreList = async (search: { [key: string]: string } = {}, append = false): Promise<void> => {
     let queryParams = { ...query.value, ...search };
     if (append) {
       queryParams = { ...queryParams, noprocessing: 'true' };
     }
-    const data: Pagination<AIModel> = await useAiModelPagination(
-      new AIModel({ source: props.registry }),
-      pagination.page,
-      pagination.size,
-      '',
-      queryParams,
-    );
+    const _data = await new AIBase().getSetList(props.registry, props.kind, {
+      ...queryParams,
+      page: pagination.page,
+      size: pagination.size,
+    });
+    const data = convertResponse2Pagination(_data);
+
     if (props.recommend) {
       data.items = data.items.filter((item) => item.recomment > 0);
     }
@@ -169,11 +171,11 @@
   };
 
   const search = (s: string): void => {
-    getModelStoreList({ search: s, page: '1' });
+    getSetStoreList({ search: s, page: '1' });
   };
 
   const filter = (filter: { [key: string]: string }): void => {
-    getModelStoreList({ ...filter, page: '1' });
+    getSetStoreList({ ...filter, page: '1' });
   };
 
   defineExpose({
@@ -181,7 +183,7 @@
     filter,
   });
 
-  const toModelDetail = (item: AIModel) => {
+  const toModelDetail = (item: AIBase) => {
     router.push({
       name: 'pai-model-detail',
       params: {
@@ -193,6 +195,7 @@
         registry: props.registry,
         online: props.online.toString(),
         from: props.recommend ? 'catalog' : 'list',
+        kind: props.kind,
       },
     });
   };
@@ -219,7 +222,7 @@
       pagination.page += 1;
       if (pagination.pageCount < pagination.page) return;
       state.loading = true;
-      await getModelStoreList({}, true);
+      await getSetStoreList({}, true);
       state.loading = false;
     }
   };
@@ -239,9 +242,21 @@
       pagination.items = [];
       pagination.pageCount = 0;
       pagination.page = 1;
-      getModelStoreList();
+      getSetStoreList();
     },
     { immediate: true, deep: true },
+  );
+
+  watch(
+    () => props.kind,
+    async (newValue) => {
+      if (!newValue) return;
+      pagination.items = [];
+      pagination.pageCount = 0;
+      pagination.page = 1;
+      getSetStoreList();
+    },
+    { deep: true },
   );
 </script>
 

@@ -29,7 +29,7 @@
       </v-card-text>
     </v-card>
 
-    <ModelCard v-if="tab === 0" :online="online" recommend :registry="registry" />
+    <ModelCard :kind="tabItems[tab].value" :online="online" recommend :registry="registry" />
   </div>
 </template>
 
@@ -54,7 +54,7 @@
 
   const tab = ref(0);
   const tabItems = [
-    { text: i18nLocal.t('tip.modelset'), value: 'modelset', icon: 'mdi:cube' },
-    { text: i18nLocal.t('tip.dataset'), value: 'dataset', icon: 'mdi:database' },
+    { text: i18nLocal.t('tip.modelset'), value: 'models', icon: 'mdi:cube' },
+    { text: i18nLocal.t('tip.dataset'), value: 'datasets', icon: 'mdi:database' },
   ];
 </script>

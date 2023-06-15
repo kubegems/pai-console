@@ -99,7 +99,7 @@
   import { onMounted, ref } from 'vue';
   import VueI18n from 'vue-i18n';
 
-  import { AIModelRegistry } from '../../api/model';
+  import { AIRegistry } from '../../api/model';
   import config from '../../config.json';
   import { useI18n } from './i18n';
 
@@ -109,9 +109,7 @@
   const router = useRouter();
   const routeParams = useParams();
 
-  const getRegistryMeta = (
-    item: AIModelRegistry,
-  ): { imgSrc: string; tip: VueI18n.TranslateResult; address: string } => {
+  const getRegistryMeta = (item: AIRegistry): { imgSrc: string; tip: VueI18n.TranslateResult; address: string } => {
     switch (item.name) {
       case 'huggingface':
         return {
@@ -142,11 +140,11 @@
     }
   };
 
-  const registryItems = ref<AIModelRegistry[]>([]);
+  const registryItems = ref<AIRegistry[]>([]);
   const getModelRegistryList = async (): Promise<void> => {
-    let data = await new AIModelRegistry().getRegistryListByAdmin({ count: true });
+    let data = await new AIRegistry().getRegistryListByAdmin({ count: true });
     data = data.map((d) => {
-      return new AIModelRegistry({
+      return new AIRegistry({
         ...d,
         ...getRegistryMeta(d),
       });
@@ -160,7 +158,7 @@
     registryItems.value = data;
   };
 
-  const toModelRegistryDetail = (item: AIModelRegistry): void => {
+  const toModelRegistryDetail = (item: AIRegistry): void => {
     router.push({
       name: 'admin-pai-management-index-detail',
       params: { ...routeParams.value, name: item.name },

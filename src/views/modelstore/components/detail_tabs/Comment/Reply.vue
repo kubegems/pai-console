@@ -34,7 +34,7 @@
   import { useStore } from '@kubegems/extension/store';
   import { reactive, ref } from 'vue';
 
-  import { AIModelComment } from '../../../../../api/model';
+  import { AIBaseComment } from '../../../../../api/model';
   import CommentBaseForm from './CommentBaseForm.vue';
 
   const i18n = useGlobalI18n();
@@ -53,8 +53,8 @@
     state.title = title;
   };
 
-  const comment = ref<AIModelComment>(undefined);
-  const init = (item: AIModelComment, reply: boolean): void => {
+  const comment = ref<AIBaseComment>(undefined);
+  const init = (item: AIBaseComment, reply: boolean): void => {
     state.reply = reply;
     comment.value = item;
   };
@@ -70,9 +70,9 @@
     if (form.value.validate()) {
       const data = form.value.getData();
       if (data.id) {
-        await new AIModelComment(data).updateComment(query.value.registry, params.value.name);
+        await new AIBaseComment(data).updateComment(query.value.registry, query.value.kind, params.value.name);
       } else {
-        await new AIModelComment(data).addComment(query.value.registry, params.value.name);
+        await new AIBaseComment(data).addComment(query.value.registry, query.value.kind, params.value.name);
       }
       reset();
       emit('refresh', state.reply, data?.replyTo?.rootID);

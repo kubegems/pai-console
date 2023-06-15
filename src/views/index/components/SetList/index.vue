@@ -164,17 +164,18 @@
         :size="pagination.size"
         @changepage="pageChange"
         @changesize="sizeChange"
-        @loaddata="getModelList"
+        @loaddata="getSetList"
       />
 
-      <Recommend ref="recommend" @refresh="getModelList" />
-      <RecommendContent ref="recommendContent" @refresh="getModelList" />
-      <TagModel ref="tag" @refresh="getModelList" />
+      <Recommend ref="recommend" @refresh="getSetList" />
+      <RecommendContent ref="recommendContent" @refresh="getSetList" />
+      <TagModel ref="tag" @refresh="getSetList" />
     </v-card-text>
   </v-card>
 </template>
 
 <script lang="ts" setup>
+  import { convertResponse2Pagination } from '@kubegems/api/utils';
   import { useGlobalI18n } from '@kubegems/extension/i18n';
   import { useRouter } from '@kubegems/extension/proxy';
   import { useParams, useQuery } from '@kubegems/extension/router';
@@ -183,8 +184,7 @@
   import moment from 'moment';
   import { ComputedRef, computed, onMounted, reactive, ref, watch } from 'vue';
 
-  import { AIModel, AIModelRegistry } from '../../../../api/model';
-  import { useAdminAiModelPagination } from '../../../../hooks/model';
+  import { AIBase, AIRegistry } from '../../../../api/model';
   import { useI18n } from '../../i18n';
   import Recommend from './Recommend.vue';
   import RecommendContent from './RecommendContent.vue';
@@ -198,10 +198,12 @@
 
   const props = withDefaults(
     defineProps<{
-      item?: AIModelRegistry;
+      item?: AIRegistry;
+      kind?: string;
     }>(),
     {
       item: undefined,
+      kind: 'models',
     },
   );
 
@@ -223,7 +225,7 @@
     return items;
   });
 
-  let pagination: Pagination<AIModel> = reactive<Pagination<AIModel>>({
+  let pagination: Pagination<AIBase> = reactive<Pagination<AIBase>>({
     page: 1,
     size: 10,
     pageCount: 0,
@@ -244,26 +246,32 @@
     pagination.size = size;
   };
 
-  const getModelList = async (params: KubePaginationRequest = pagination): Promise<void> => {
+  const getSetList = async (params: KubePaginationRequest = pagination): Promise<void> => {
     params.request = Object.assign(params.request, useQuery().value);
-    const data: Pagination<AIModel> = await useAdminAiModelPagination(
-      new AIModel({ source: props.item.name }),
-      params.page,
-      params.size,
-      params.search,
-      params.request,
-    );
-    pagination = Object.assign(pagination, data);
+    const data = await new AIBase().getSetListByAdmin(props.item.name, props.kind, params);
+    pagination = Object.assign(pagination, convertResponse2Pagination(data));
   };
 
   watch(
     () => props.item,
     async (newValue) => {
       if (!newValue) return;
-      getModelList();
+      getSetList();
     },
     {
       immediate: true,
+      deep: true,
+    },
+  );
+
+  watch(
+    () => props.kind,
+    async (newValue) => {
+      if (!newValue) return;
+      pagination.page = 1;
+      getSetList();
+    },
+    {
       deep: true,
     },
   );
@@ -277,7 +285,7 @@
     async (newValue, oldValue) => {
       if (newValue !== oldValue && newValue !== null) {
         pagination.request.search = newValue;
-        getModelList();
+        getSetList();
       } else {
         pagination.search = '';
       }
@@ -291,7 +299,7 @@
     async (newValue, oldValue) => {
       if (newValue !== oldValue && newValue !== null) {
         pagination.request.license = newValue;
-        getModelList();
+        getSetList();
       } else {
         pagination.request.license = '';
       }
@@ -305,7 +313,7 @@
     async (newValue, oldValue) => {
       if (newValue !== oldValue && newValue !== null) {
         pagination.request.framework = newValue;
-        getModelList();
+        getSetList();
       } else {
         pagination.request.framework = '';
       }
@@ -319,7 +327,7 @@
     async (newValue, oldValue) => {
       if (newValue !== oldValue && newValue !== null) {
         pagination.request.task = newValue;
-        getModelList();
+        getSetList();
       } else {
         pagination.request.task = '';
       }
@@ -329,9 +337,9 @@
     },
   );
 
-  const conditions = ref([]);
+  const conditions = ref<any>([]);
   const generateFilter = async (): Promise<void> => {
-    const data = await new AIModelRegistry({ name: routeParams.value.name }).getSelector();
+    const data = await new AIRegistry({ name: routeParams.value.name }).getSelector(props.kind);
     conditions.value.push({
       text: i18nLocal.t('filter.framework'),
       value: 'framework',
@@ -359,15 +367,15 @@
     generateFilter();
   });
 
-  const selectedModelList = ref<AIModel[]>([]);
-  const toggleSelectAll = (params: { items: AIModel[]; value: boolean }): void => {
+  const selectedModelList = ref<AIBase[]>([]);
+  const toggleSelectAll = (params: { items: AIBase[]; value: boolean }): void => {
     if (params.value) {
       selectedModelList.value = deepCopy(params.items);
     } else {
       selectedModelList.value = [];
     }
   };
-  const selected = (params: { item: AIModel; value: boolean }): void => {
+  const selected = (params: { item: AIBase; value: boolean }): void => {
     const index = selectedModelList.value.findIndex((u) => {
       return u.name === params.item.name;
     });
@@ -378,7 +386,7 @@
     }
   };
 
-  const toModelDetail = (item: AIModel): void => {
+  const toModelDetail = (item: AIBase): void => {
     router.push({
       name: 'modelstore-detail',
       params: { name: item.name },
@@ -389,25 +397,25 @@
     });
   };
 
-  const recommend = ref(null);
-  const recommendModel = (item: AIModel): void => {
-    recommend.value.init(item);
+  const recommend = ref<any>(null);
+  const recommendModel = (item: AIBase): void => {
+    recommend.value.init(item, props.kind);
     recommend.value.open();
   };
 
-  const recommendContent = ref(null);
-  const recommendContentModel = (item: AIModel): void => {
-    recommendContent.value.init(item);
+  const recommendContent = ref<any>(null);
+  const recommendContentModel = (item: AIBase): void => {
+    recommendContent.value.init(item, props.kind);
     recommendContent.value.open();
   };
 
-  const tag = ref(null);
-  const tagModel = (item: AIModel): void => {
-    tag.value.init(item);
+  const tag = ref<any>(null);
+  const tagModel = (item: AIBase): void => {
+    tag.value.init(item, props.kind);
     tag.value.open();
   };
 
-  const removeModel = (item: AIModel): void => {
+  const removeModel = (item: AIBase): void => {
     store.commit('SET_CONFIRM', {
       title: `${i18n.t('operate.delete')} ${i18nLocal.t('tab.ai_model')}`,
       content: {
@@ -417,13 +425,13 @@
       },
       param: { item },
       doFunc: async (param) => {
-        await new AIModel({ source: param.item.source, name: param.item.name }).deleteModelByAdmin();
-        getModelList();
+        await new AIBase({ source: param.item.source, name: param.item.name }).deleteSetByAdmin(props.kind);
+        getSetList();
       },
     });
   };
 
-  const setTokenStatus = (item: AIModel, status: boolean): void => {
+  const setTokenStatus = (item: AIBase, status: boolean): void => {
     store.commit('SET_CONFIRM', {
       title: `${i18nLocal.t('operate.cancel_auth_flag')}`,
       content: {
@@ -437,13 +445,13 @@
           data.annotations = {};
         }
         data.annotations['modelx.kubegems.io/token-required'] = status.toString();
-        await new AIModel(data).updateModelByAdmin();
-        getModelList();
+        await new AIBase(data).updateSetByAdmin(props.kind);
+        getSetList();
       },
     });
   };
 
-  const togglePublishModel = (item: AIModel): void => {
+  const togglePublishModel = (item: AIBase): void => {
     store.commit('SET_CONFIRM', {
       title: item.enabled
         ? `${i18nLocal.t('operate.offline')} ${i18nLocal.t('tab.ai_model')}`
@@ -458,8 +466,8 @@
       doFunc: async (param) => {
         const data = deepCopy(param.item);
         data.enabled = !data.enabled;
-        await new AIModel(data).updateModelByAdmin();
-        getModelList();
+        await new AIBase(data).updateSetByAdmin(props.kind);
+        getSetList();
       },
     });
   };
@@ -472,7 +480,7 @@
       });
       return;
     }
-    const resources: string[] = selectedModelList.value.map((c: AIModel) => c.name);
+    const resources: string[] = selectedModelList.value.map((c: AIBase) => c.name);
     store.commit('SET_CONFIRM', {
       title: online
         ? `${i18n.t('operate.batch')} ${i18nLocal.t('operate.online')} ${i18nLocal.t('tab.ai_model')}`
@@ -490,7 +498,7 @@
           const model = selectedModelList.value[index];
           try {
             model.enabled = online;
-            await new AIModel(model).updateModelByAdmin();
+            await new AIBase(model).updateSetByAdmin(props.kind);
             store.commit('SET_CONFIRM_STATUS', {
               key: model.name,
               value: true,
@@ -502,12 +510,12 @@
             });
           }
         }
-        getModelList();
+        getSetList();
       },
     });
   };
 
-  const cacheModel = (item: AIModel): void => {
+  const cacheModel = (item: AIBase): void => {
     return;
   };
 </script>

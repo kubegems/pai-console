@@ -121,12 +121,9 @@
           <template #item.createdAt="{ item }">
             {{ moment(item.createdAt).format('YYYY-MM-DD HH:mm:ss') }}
           </template>
-          <template #item.source="{ item }">
-            {{ item.tenant }}
-          </template>
           <template #item.description="{ item }">
             <v-menu
-              v-if="item.description.length > 30"
+              v-if="item.description.length > 20"
               :close-delay="200"
               max-width="300"
               min-width="80"
@@ -147,6 +144,21 @@
             <div v-else class="table__descritpion">
               {{ item.description }}
             </div>
+          </template>
+          <template #item.source="{ item }">
+            <div class="float-left">
+              <BaseLogo
+                class="mr-2"
+                :color="store.state.ThemeColor"
+                default-logo="kubegems"
+                :icon-name="item.tenant"
+                :ml="0"
+                :mt="1"
+                :width="20"
+              />
+            </div>
+            <div class="float-left table__icon">{{ item.tenant }}</div>
+            <div class="kubegems__clear-float" />
           </template>
           <template #item.public="{ item }">
             <v-icon v-if="item.public" color="primary" small>mdi-check-circle</v-icon>
@@ -328,7 +340,6 @@
     { text: i18nLocal.t('table.source'), value: 'source' },
     { text: i18nLocal.t('table.public_set'), value: 'public' },
     { text: i18nLocal.t('table.created_at'), value: 'createdAt' },
-    { text: i18nLocal.t('table.creator'), value: 'creator' },
     { text: i18nLocal.t('table.target_mount'), value: 'targetPath', width: 300 },
   ];
   const obj = ref<MountSet[]>([]);
@@ -391,12 +402,19 @@
     });
   });
 
+  const defaultPathMap = {
+    dataset: '/datas/datasets',
+    modelset: '/datas/models',
+    codeset: '/datas/code',
+    workspace: '/datas/workspaces',
+  };
+
   const _itemHandler = (d: SetBase, type: string): SetBase => {
     const _selected = props.value.find((s) => `${s.kind}-${s.source}-${s.name}` === `${type}-${d.tenant}-${d.name}`);
     const item = {
       ...d,
       type: type,
-      targetPath: _selected?.targetPath || d.annotations[PAI_SET_MOUNT_PATH_KEY] || '',
+      targetPath: _selected?.targetPath || d.annotations[PAI_SET_MOUNT_PATH_KEY] || defaultPathMap[type] || '',
       _targetPath: '',
       edit: false,
       id: `${type}-${d.tenant}-${d.name}`,
@@ -540,10 +558,14 @@
     border: 2px solid var(--primary-color);
 
     &__descritpion {
-      max-width: 250px;
+      max-width: 200px;
       text-overflow: ellipsis;
       overflow: hidden;
       white-space: pre;
+    }
+
+    &__icon {
+      line-height: 28px;
     }
   }
 </style>

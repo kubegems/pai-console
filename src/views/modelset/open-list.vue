@@ -30,7 +30,7 @@
 
     <v-card class="mb-3 rounded">
       <v-card-text class="pa-3">
-        <v-tabs v-model="tab" class="rounded-t" height="40">
+        <v-tabs v-model="tab" class="rounded-t" height="40" @change="tabChanged">
           <v-tab v-for="item in tabItems" :key="item.value">
             <BaseLogo class="mr-2" :icon-name="item.icon" :ml="0" :mt="1" :width="20" />
             {{ item.text }}
@@ -41,10 +41,10 @@
       </v-card-text>
     </v-card>
 
-    <div id="open__modelset" class="mx-3" :style="{ height: `${height}px`, overflowY: 'auto', overflowX: 'hidden' }">
+    <div id="open__modelset" :style="{ height: `${height}px`, overflowY: 'auto', overflowX: 'hidden' }">
       <v-row v-scroll:#open__modelset="_.debounce(scrolled, 50)" class="mt-0">
-        <v-col v-for="(item, index) in pagination.items" :key="index" class="pt-0" cols="6">
-          <SetCard :item="item" kind="modelset" @viewSet="viewSet" />
+        <v-col v-for="(item, index) in pagination.items" :key="index" class="pt-0" cols="3">
+          <SetCard apply-for="management" :item="item" kind="modelset" @viewSet="viewSet" />
         </v-col>
       </v-row>
 
@@ -82,6 +82,7 @@
 
   import { Modelset } from '../../api/modelset';
   import config from '../../config.json';
+  import SetCard from '../components/SetCard.vue';
   import ViewSet from '../components/ViewSet.vue';
   import { useI18n } from './i18n';
 
@@ -104,6 +105,10 @@
     { text: 'Hugging Face', value: 'huggingface', icon: 'huggingface' },
     { text: 'Model X', value: 'modelx', icon: 'kubegems' },
   ];
+  const tabChanged = (): void => {
+    pagination.page = 1;
+    getPublicModelsetList();
+  };
 
   let pagination: Pagination<Modelset> = reactive<Pagination<Modelset>>({
     page: 1,

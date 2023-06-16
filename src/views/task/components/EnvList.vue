@@ -43,7 +43,7 @@
   import { useStore } from '@kubegems/extension/store';
   import { ComputedRef, computed, ref, watch } from 'vue';
 
-  import { Job, Env } from '../../../api/job';
+  import { Env, Job } from '../../../api/job';
   import { useI18n } from '../i18n';
 
   const props = withDefaults(
@@ -72,11 +72,13 @@
     (newValue) => {
       if (newValue) {
         newValue.config.roles.forEach((role) => {
-          role.env.forEach((e) => {
+          role.env?.forEach((e) => {
             if (
               !envItems.value.some((v) => {
                 return v.name === e.name && v.value === e.value;
-              })
+              }) &&
+              e.name !== 'PASSWORD' &&
+              e.name !== 'JUPYTER_TOKEN'
             ) {
               envItems.value.push({ ...e, showName: `${e.name} (${role.name})` });
             }

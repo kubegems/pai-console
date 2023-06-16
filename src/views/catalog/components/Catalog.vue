@@ -49,7 +49,7 @@
 </template>
 
 <script lang="ts" setup>
-  import { useParams, useRouter } from '@kubegems/extension/router';
+  import { useParams, useQuery, useRouter } from '@kubegems/extension/router';
   import { useStore } from '@kubegems/extension/store';
   import { onMounted, ref } from 'vue';
 
@@ -59,12 +59,12 @@
   const routeParams = useParams();
   const i18nLocal = useI18n();
   const store = useStore();
+  const query = useQuery();
 
-  const catalog = ref('CloudMinds');
   const catalogItems = ref([
     {
       text: 'ModelX 模型 Hub',
-      value: 'CloudMinds',
+      value: 'modelx',
       desc: 'KubeGems PAI提供',
       icon: 'kubegems',
       color: store.state.ThemeColor,
@@ -77,10 +77,19 @@
       color: '#FFB02F',
     },
   ]);
+  const catalogMap = {
+    modelx: 0,
+    huggingface: 1,
+  };
+  const catalog = ref('modelx');
 
   const emit = defineEmits(['change', 'input']);
   const setCatalog = (item: any) => {
     catalog.value = item.value;
+    router.replace({
+      params: { ...routeParams.value, registry: item.value },
+      query: { ...query.value, registry: item.value },
+    });
     emit('input', item.value);
     emit('change', item.value);
   };
@@ -94,6 +103,7 @@
   };
 
   onMounted(() => {
+    catalog.value = catalogItems.value[catalogMap[query.value?.registry || 0]]?.value || 'modelx';
     emit('input', catalog.value);
     emit('change', catalog.value);
   });

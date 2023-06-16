@@ -90,8 +90,12 @@
             single-line
           />
         </template>
-        <template #item.creatAt="{ item }">
-          {{ moment(item.createdAt, 'YYYY-MM-DDTHH:mm:ssZ').format('lll') }}
+        <template #item.lastTriggerAt="{ item, index }">
+          <History :job="item" :top="pagination.size - index <= 5 || (pagination.items.length <= 5 && index >= 1)">
+            <template #trigger>
+              {{ getLastTriggerTime(item) || moment(item.createdAt, 'YYYY-MM-DDTHH:mm:ssZ').format('lll') }}
+            </template>
+          </History>
         </template>
         <template #item.action="{ item, index }">
           <v-flex :id="`r-task${index}`" />
@@ -157,12 +161,13 @@
   import { useStore } from '@kubegems/extension/store';
   import { POD_STATUS_COLOR } from '@kubegems/libs/constants/resource';
   import moment from 'moment';
-  import { onMounted, reactive, ref, watch, computed } from 'vue';
+  import { reactive, ref, watch } from 'vue';
 
   import { Instance } from '../../api/instance';
   import { Job, Role } from '../../api/job';
   import { usePreCheck } from '../../hooks/precheck';
   import ChangePriority from './components/ChangePriority.vue';
+  import History from './components/History.vue';
   import TaskFrom from './components/TaskForm/index.vue';
   import TaskStatusTip from './components/TaskStatusTip.vue';
   import { useI18n } from './i18n';
@@ -180,7 +185,7 @@
     { text: i18nLocal.t('table.gpu'), value: 'gpu', align: 'start' },
     { text: i18nLocal.t('table.status'), value: 'status', align: 'start' },
     { text: i18nLocal.t('table.creator'), value: 'creator', align: 'start' },
-    { text: i18nLocal.t('table.creat_at'), value: 'creatAt', align: 'start' },
+    { text: i18nLocal.t('table.last_trigger_at'), value: 'lastTriggerAt', align: 'start' },
     { text: '', value: 'action', align: 'center', width: 20 },
   ];
 
@@ -307,6 +312,14 @@
     return roles.map((r) => {
       return r.sku;
     });
+  };
+
+  const getLastTriggerTime = (item: Job): string => {
+    const [history] = item.status?.history || [];
+    if (history) {
+      return history.startTimestamp ? moment(history.startTimestamp, 'YYYY-MM-DDTHH:mm:ssZ').format('lll') : void 0;
+    }
+    return void 0;
   };
 
   const task = ref(null);

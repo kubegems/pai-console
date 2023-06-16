@@ -144,14 +144,14 @@ export class AIBase {
 
   public async updateSetByAdmin(kind: string): Promise<AIBase> {
     const data: { [key: string]: any } = await axios.put(
-      `admin/sources/${this.source}/${kind}/${Base64.encode(this.name)}`,
+      `pai/admin/sources/${this.source}/${kind}/${Base64.encode(this.name)}`,
       this,
     );
     return data as AIBase;
   }
 
   public async deleteSetByAdmin(kind: string): Promise<void> {
-    await axios.delete(`admin/sources/${this.source}/${kind}/${Base64.encode(this.name)}`);
+    await axios.delete(`pai/admin/sources/${this.source}/${kind}/${Base64.encode(this.name)}`);
   }
 
   public async getSetRateInfo(

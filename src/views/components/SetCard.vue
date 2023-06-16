@@ -18,15 +18,34 @@
 <template>
   <v-hover #default="{ hover }">
     <v-card class="mx-auto pa-3" :elevation="hover ? 5 : 0" flat height="100%">
+      <v-menu v-if="applyFor === 'management'" left>
+        <template #activator="{ on }">
+          <v-btn class="float-right" icon>
+            <v-icon color="primary" small v-on="on"> mdi-cog </v-icon>
+          </v-btn>
+        </template>
+        <v-card>
+          <v-card-text class="pa-2">
+            <v-flex>
+              <v-btn color="primary" small text @click="refreshCache(item)">
+                {{ i18nLocal.t('operate.refresh_cache') }}
+              </v-btn>
+            </v-flex>
+          </v-card-text>
+        </v-card>
+      </v-menu>
       <div class="text-h6 primary--text">
         <div class="float-left">
           {{ item.name }}
         </div>
         <div class="kubegems__clear-float" />
       </div>
-      <div class="mb-2 text-caption">
+      <div class="text-caption">
         {{ moment(item.updatedAt || item.lastModified).format('YYYY-MM-DD HH:mm:ss') }} By
         {{ item.creator }}
+      </div>
+      <div class="mb-2 text-caption">
+        From <strong>{{ item.tenant }}</strong>
       </div>
 
       <v-divider />
@@ -53,7 +72,7 @@
 
         <v-spacer />
         <v-spacer />
-        <v-list-item-subtitle class="text-body-2 text--lighten-4 card__desc text-end">
+        <v-list-item-subtitle v-if="applyFor === 'panel'" class="text-body-2 text--lighten-4 card__desc text-end">
           <v-btn color="primary" small text @click="viewSet(item)">
             {{ i18nLocal.t('operate.view') }}
           </v-btn>
@@ -74,12 +93,14 @@
     defineProps<{
       item?: any | SetBase;
       kind?: string;
+      applyFor?: string;
     }>(),
     {
       item: () => {
         return {};
       },
       kind: void 0,
+      applyFor: 'panel',
     },
   );
 
@@ -97,9 +118,13 @@
     }
   };
 
-  const emit = defineEmits(['viewSet']);
-  const viewSet = (item: any) => {
+  const emit = defineEmits(['viewSet', 'refreshCache']);
+  const viewSet = (item: any): void => {
     emit('viewSet', item);
+  };
+
+  const refreshCache = (item: any): void => {
+    emit('refreshCache', item);
   };
 </script>
 

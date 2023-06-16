@@ -128,7 +128,7 @@
                 </v-flex>
                 <v-flex>
                   <v-btn color="primary" small text @click="cacheModel(item)">
-                    {{ i18nLocal.t('operate.cache') }}
+                    {{ i18nLocal.t('operate.cache', [i18nLocal.t(`resource.${kind}`)]) }}
                   </v-btn>
                 </v-flex>
                 <v-flex>
@@ -136,18 +136,6 @@
                     {{ i18nLocal.t('operate.recommend_content') }}
                   </v-btn>
                 </v-flex>
-                <template v-if="item && !item.online">
-                  <v-flex v-if="item.annotations && item.annotations['modelx.kubegems.io/token-required'] === 'true'">
-                    <v-btn color="error" small text @click="setTokenStatus(item, false)">
-                      {{ i18nLocal.t('operate.cancel_auth_flag') }}
-                    </v-btn>
-                  </v-flex>
-                  <v-flex v-else>
-                    <v-btn color="primary" small text @click="setTokenStatus(item, true)">
-                      {{ i18nLocal.t('operate.set_auth_flag') }}
-                    </v-btn>
-                  </v-flex>
-                </template>
                 <v-flex>
                   <v-btn color="error" small text @click="removeModel(item)"> {{ i18n.t('operate.delete') }} </v-btn>
                 </v-flex>
@@ -170,6 +158,7 @@
       <Recommend ref="recommend" @refresh="getSetList" />
       <RecommendContent ref="recommendContent" @refresh="getSetList" />
       <TagModel ref="tag" @refresh="getSetList" />
+      <Cache ref="cache" />
     </v-card-text>
   </v-card>
 </template>
@@ -186,6 +175,7 @@
 
   import { AIBase, AIRegistry } from '../../../../api/model';
   import { useI18n } from '../../i18n';
+  import Cache from './Cache.vue';
   import Recommend from './Recommend.vue';
   import RecommendContent from './RecommendContent.vue';
   import TagModel from './TagModel.vue';
@@ -248,7 +238,11 @@
 
   const getSetList = async (params: KubePaginationRequest = pagination): Promise<void> => {
     params.request = Object.assign(params.request, useQuery().value);
-    const data = await new AIBase().getSetListByAdmin(props.item.name, props.kind, params);
+    const data = await new AIBase().getSetListByAdmin(props.item.name, props.kind, {
+      page: params.page,
+      size: params.size,
+      ...params.request,
+    });
     pagination = Object.assign(pagination, convertResponse2Pagination(data));
   };
 
@@ -431,26 +425,6 @@
     });
   };
 
-  const setTokenStatus = (item: AIBase, status: boolean): void => {
-    store.commit('SET_CONFIRM', {
-      title: `${i18nLocal.t('operate.cancel_auth_flag')}`,
-      content: {
-        text: `${i18nLocal.t('operate.cancel_auth_flag_c', [`${i18nLocal.t('tab.ai_model')} ${item.name}`])}`,
-        type: 'confirm',
-      },
-      param: { item },
-      doFunc: async (param) => {
-        const data = deepCopy(param.item);
-        if (!data.annotations) {
-          data.annotations = {};
-        }
-        data.annotations['modelx.kubegems.io/token-required'] = status.toString();
-        await new AIBase(data).updateSetByAdmin(props.kind);
-        getSetList();
-      },
-    });
-  };
-
   const togglePublishModel = (item: AIBase): void => {
     store.commit('SET_CONFIRM', {
       title: item.enabled
@@ -515,7 +489,9 @@
     });
   };
 
+  const cache = ref(null);
   const cacheModel = (item: AIBase): void => {
-    return;
+    cache.value.init(item, props.kind);
+    cache.value.open();
   };
 </script>

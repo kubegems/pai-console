@@ -74,7 +74,7 @@
     (newValue) => {
       if (newValue) {
         newValue.config.roles.forEach((role) => {
-          role.volumeMountSets.forEach((mount) => {
+          role.volumeMountSets?.forEach((mount) => {
             if (
               !volumeMountItems.value.some((v) => {
                 return v.name === mount.name && v.kind === mount.kind && v.targetPath === mount.targetPath;

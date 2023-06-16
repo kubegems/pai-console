@@ -197,7 +197,7 @@
   import { POD_STATUS_COLOR } from '@kubegems/libs/constants/resource';
   import _ from 'lodash';
   import moment from 'moment';
-  import { ComputedRef, computed, onMounted, reactive, ref, watch } from 'vue';
+  import { ComputedRef, computed, reactive, ref, watch } from 'vue';
 
   import { Instance } from '../../api/instance';
   import { Job } from '../../api/job';
@@ -330,7 +330,7 @@
       const memory = sku.resources.find((r) => r.resourceName.indexOf('memory') > -1);
       return gpu
         ? {
-            '': `GPU: ${gpu?.name || '-'} core, CPU: ${cpu?.resourceQuantity || '-'} core, ${i18n.t(
+            '': `GPU: ${gpu?.resourceQuantity || '-'} core, CPU: ${cpu?.resourceQuantity || '-'} core, ${i18n.t(
               'resource.memory',
             )}: ${memory?.resourceQuantity || '-'}`,
           }

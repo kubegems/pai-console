@@ -172,7 +172,13 @@
 
   const obj = ref<Modelset | Dataset>(props.set);
   const objRules = {
-    uri: [required, (v) => !v || !!new RegExp('(http[s]?://.*;)+').test(v.trim()) || i18nLocal.t('ruler.uri')],
+    uri: [
+      required,
+      (v) =>
+        !v ||
+        !!new RegExp('^(http[s]?://[-1-9a-zA-Z_#\\*\\.:@]+;?)+$', 'gi').test(v.trim()) ||
+        i18nLocal.t('ruler.uri'),
+    ],
     token: [required],
   };
 

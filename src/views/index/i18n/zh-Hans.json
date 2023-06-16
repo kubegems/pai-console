@@ -32,7 +32,8 @@
     "set_auth_flag": "添加认证标识",
     "cancel_auth_flag_c": "将 {0} 认证标识取消",
     "set_auth_flag_c": "为 {0} 添加认证标识",
-    "cache": "缓存模型"
+    "cache": "缓存{0}",
+    "cache_c": "缓存{0}{1}到本地"
   },
   "filter": {
     "search": "模型名称",
@@ -74,9 +75,14 @@
     "need_auth": "是",
     "not_need_auth": "否",
     "cloudminds": "来自达闼机器人的算法模型",
-    "index": "Index服务"
+    "index": "Index服务",
+    "region": "区域"
   },
   "form": {
     "recomment_rule": "格式错误(0-100)"
+  },
+  "resource": {
+    "models": "模型",
+    "datasets": "数据集"
   }
 }

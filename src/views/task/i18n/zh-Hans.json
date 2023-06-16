@@ -26,7 +26,8 @@
     "volume_kind": "卷类型",
     "target_path": "挂载路径",
     "env_name": "环境变量名称",
-    "env_value": "环境变量值"
+    "env_value": "环境变量值",
+    "last_trigger_at": "上次更新时间"
   },
   "resource": {
     "task": "训练任务",
@@ -114,7 +115,8 @@
     "gpu_power": "GPU功耗",
     "workspace": "工作空间",
     "job": "训练任务",
-    "warn_text": "删除job会导致ouput数据一并删除,请谨慎操作！"
+    "warn_text": "删除job会导致ouput数据一并删除,请谨慎操作！",
+    "history": "历史操作"
   },
   "tab": {
     "task_info": "任务信息",

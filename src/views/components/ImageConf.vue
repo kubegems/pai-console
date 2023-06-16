@@ -58,7 +58,7 @@
           <v-list-item-content class="py-2">
             <v-list-item-subtitle class="text-body-2 py-0 text-center">
               <v-btn color="primary" text @click="open">
-                <v-icon left small> mdi-swap-horizontal </v-icon>
+                <v-icon left small> mdi-box-shadow </v-icon>
                 {{ i18nLocal.t('operate.image_conf') }}
               </v-btn>
             </v-list-item-subtitle>
@@ -169,7 +169,21 @@
             {{ item.labels ? item.labels.os || '-' : '-' }}
           </template>
           <template #item.framework="{ item }">
-            {{ item.labels ? item.labels.framework || '-' : '-' }}
+            <div class="float-left">
+              <BaseLogo
+                class="mr-2"
+                :color="store.state.ThemeColor"
+                default-logo="none"
+                :icon-name="item.labels ? item.labels.framework || '-' : '-'"
+                :ml="0"
+                :mt="1"
+                :width="20"
+              />
+            </div>
+            <div class="float-left table__icon">
+              {{ item.labels ? item.labels.framework || '-' : '-' }}
+            </div>
+            <div class="kubegems__clear-float" />
           </template>
           <template #item.description="{ item }">
             <v-menu
@@ -469,6 +483,10 @@
       text-overflow: ellipsis;
       overflow: hidden;
       white-space: pre;
+    }
+
+    &__icon {
+      line-height: 28px;
     }
   }
 </style>

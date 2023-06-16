@@ -130,7 +130,8 @@
     "view_c": "{0}",
     "another_mount_c": "继续{0}挂载",
     "image_conf": "镜像配置",
-    "view": "浏览"
+    "view": "浏览",
+    "refresh_cache": "刷新缓存"
   },
   "tab": {
     "single": "单卡",

@@ -119,6 +119,7 @@ export class Job extends Base implements Operator {
     message: string;
     roles: RoleStatus[];
     host?: string;
+    history?: any[];
   };
   [others: string]: any;
 

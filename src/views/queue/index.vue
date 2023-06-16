@@ -62,11 +62,9 @@
         <template #item.reclaimable="{ item }">
           <span v-if="item.reclaimable">
             <v-icon color="primary" small> mdi-check-circle </v-icon>
-            {{ i18nLocal.t('tip.reclaimabled') }}
           </span>
           <span v-else>
             <v-icon color="error" small> mdi-minus-circle </v-icon>
-            {{ i18nLocal.t('tip.no_reclaimabled') }}
           </span>
         </template>
         <template #item.action="{ item, index }">

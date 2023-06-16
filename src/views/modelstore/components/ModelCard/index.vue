@@ -156,12 +156,10 @@
       ...queryParams,
       page: pagination.page,
       size: pagination.size,
+      recomment: props.recommend,
     });
     const data = convertResponse2Pagination(_data);
 
-    if (props.recommend) {
-      data.items = data.items.filter((item) => item.recomment > 0);
-    }
     if (append) {
       pagination.items = pagination.items.concat(data.items);
     } else {

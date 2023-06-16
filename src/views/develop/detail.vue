@@ -119,9 +119,9 @@
     }).getJob();
   };
 
-  onMounted(() => {
+  onMounted(async () => {
+    await getInstanceList();
     getJobDetail();
-    getInstanceList();
   });
 
   const develop = ref(null);

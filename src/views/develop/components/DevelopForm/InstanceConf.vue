@@ -152,6 +152,7 @@
   const image = ref<Image>(new Image());
   const outputImage = (item: Image): void => {
     image.value = item;
+    obj.value.config.roles[0].ports = item.config.ports;
     passwordChange();
   };
   const passwordChange = (): void => {

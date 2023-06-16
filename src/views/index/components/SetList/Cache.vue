@@ -66,7 +66,7 @@
   import { useStore } from '@kubegems/extension/store';
   import { reactive, ref } from 'vue';
 
-  import { Downloader, HuggingfaceConfig, SetBase } from '../../../../api/base';
+  import { Downloader, HuggingfaceConfig, SetBase, ModelXConfig } from '../../../../api/base';
   import { Dataset } from '../../../../api/dataset';
   import { AIBase } from '../../../../api/model';
   import { Modelset } from '../../../../api/modelset';
@@ -128,9 +128,12 @@
         description: item.value.task,
         downloaders: [
           new Downloader({
-            name: item.value.name,
-            kind: routeParams.value.name === 'huggingface' ? 'HuggingFace' : '',
-            config: routeParams.value.name === 'huggingface' ? new HuggingfaceConfig({ name: item.value.name }) : {},
+            name: routeParams.value.name,
+            kind: routeParams.value.name === 'huggingface' ? 'HuggingFace' : 'ModelX',
+            config:
+              routeParams.value.name === 'huggingface'
+                ? new HuggingfaceConfig({ name: item.value.name })
+                : new ModelXConfig({ name: item.value.name }),
           }),
         ],
       });

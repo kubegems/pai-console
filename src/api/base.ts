@@ -80,6 +80,15 @@ export class SetStatus {
   [others: string]: any;
 }
 
+export class ModelXConfig {
+  constructor(config?: { [key: string]: any }) {
+    Object.assign(this, config);
+  }
+
+  name: string;
+  [others: string]: any;
+}
+
 export class HuggingfaceConfig {
   constructor(config?: { [key: string]: any }) {
     Object.assign(this, config);
@@ -106,7 +115,7 @@ export class Downloader {
 
   name: string;
   kind: string;
-  config: UriConfig | HuggingfaceConfig;
+  config: UriConfig | HuggingfaceConfig | ModelXConfig;
 
   [others: string]: any;
 }

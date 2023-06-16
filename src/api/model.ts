@@ -79,6 +79,14 @@ export class AIRegistry {
     await axios.delete(`pai/admin/sources/${this.name}`);
   }
 
+  public async addSyncTask(): Promise<void> {
+    await axios.post(`pai/sources/${this.name}/sync`);
+  }
+
+  public async deleteSyncTask(): Promise<void> {
+    await axios.delete(`pai/sources/${this.name}/sync`);
+  }
+
   // extend info
   public async getSelector(
     kind: string,

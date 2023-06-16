@@ -110,4 +110,12 @@ export class Modelset extends SetBase {
   public async deleteModelset(): Promise<void> {
     await axios.delete(`pai/tenants/${this.tenant}/regions/${this.region}/modelsets/${this.name}`);
   }
+
+  public async reCacheModelsetByAdmin(): Promise<Modelset> {
+    const data: { [key: string]: any } = await axios.post(
+      `pai/tenants/${this.tenant}/regions/${this.region}/modelsets/${this.name}:recache`,
+      this,
+    );
+    return data as Modelset;
+  }
 }

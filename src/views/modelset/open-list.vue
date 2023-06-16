@@ -44,7 +44,13 @@
     <div id="open__modelset" :style="{ height: `${height}px`, overflowY: 'auto', overflowX: 'hidden' }">
       <v-row v-scroll:#open__modelset="_.debounce(scrolled, 50)" class="mt-0">
         <v-col v-for="(item, index) in pagination.items" :key="index" class="pt-0" cols="3">
-          <SetCard apply-for="management" :item="item" kind="modelset" @viewSet="viewSet" />
+          <SetCard
+            apply-for="management"
+            :item="item"
+            kind="modelset"
+            @refreshCache="refreshCache"
+            @viewSet="viewSet"
+          />
         </v-col>
       </v-row>
 
@@ -185,6 +191,23 @@
   const viewSet = (item: Modelset): void => {
     viewer.value.open();
     viewer.value.init(item, `${i18nLocal.t('resource.model')} ${item.name}`);
+  };
+
+  const refreshCache = (item: Modelset): void => {
+    store.commit('SET_CONFIRM', {
+      title: i18nLocal.t('operate.recache_c', [i18nLocal.t('resource.model')]),
+      content: {
+        text: `${i18nLocal.t('operate.recache_c', [i18nLocal.t('resource.model')])} ${item.name}`,
+        type: 'confirm',
+      },
+      param: { item },
+      doFunc: async (param) => {
+        if (param.item.name.length > 0) {
+          await new Modelset(param.item).reCacheModelsetByAdmin();
+          getPublicModelsetList();
+        }
+      },
+    });
   };
 
   const returnManagePage = (): void => {

@@ -62,13 +62,25 @@
                   <span class="font-weight-medium primary--text"> {{ item.name }} </span>
                   {{ item.tip }}
                 </div>
-                <div class="mr-4 float-left registry__stat text-subtitle-2">
+                <!-- <div class="mr-4 float-left registry__stat text-subtitle-2">
                   {{ i18nLocal.t('tip.model_count') }} : {{ item ? item.modelsCount : 0 }}
-                </div>
+                </div> -->
                 <div class="mr-4 float-right">
-                  <v-btn color="primary" text @click="toModelRegistryDetail(item)">{{
-                    i18nLocal.t('operate.manage')
-                  }}</v-btn>
+                  <v-btn color="primary" text @click="toModelRegistryDetail(item)">
+                    {{ i18nLocal.t('operate.manage') }}
+                  </v-btn>
+                  <v-btn
+                    v-if="!item.online"
+                    :color="['INITIALIZE', 'PROGRESS'].indexOf(item.status) > -1 ? `error` : 'primary'"
+                    text
+                    @click="syncRegistry(item)"
+                  >
+                    {{
+                      ['INITIALIZE', 'PROGRESS'].indexOf(item.status) > -1
+                        ? i18nLocal.t('operate.stop_sync')
+                        : i18n.t('operate.sync')
+                    }}
+                  </v-btn>
                 </div>
                 <div class="kubegems__clear-float" />
               </div>
@@ -87,7 +99,32 @@
           </v-card>
         </v-hover>
       </v-col>
+
+      <v-col
+        v-if="
+          !registryItems.some((r) => {
+            return r.kind === 'modelx';
+          })
+        "
+        class="pt-0 pb-3"
+        cols="12"
+      >
+        <v-card class="kubegems__full-height" flat min-height="123">
+          <v-card-text class="pa-0 kubegems__full-height">
+            <v-list-item class="kubegems__full-height" three-line>
+              <v-list-item-content>
+                <v-btn class="text-h6 kubegems__full-center" color="primary" max-width="200" text @click="addRegitry">
+                  <v-icon left>mdi-plus-box</v-icon>
+                  {{ i18n.t('operate.add_c', [i18nLocal.t('tip.index')]) }}
+                </v-btn>
+              </v-list-item-content>
+            </v-list-item>
+          </v-card-text>
+        </v-card>
+      </v-col>
     </v-row>
+
+    <RegistryForm ref="modelRegitry" @refresh="getModelRegistryList" />
   </v-container>
 </template>
 
@@ -101,6 +138,7 @@
 
   import { AIRegistry } from '../../api/model';
   import config from '../../config.json';
+  import RegistryForm from './components/RegistryForm/index.vue';
   import { useI18n } from './i18n';
 
   const i18n = useGlobalI18n();
@@ -140,6 +178,11 @@
     }
   };
 
+  const modelRegitry = ref(null);
+  const addRegitry = (): void => {
+    modelRegitry.value.open();
+  };
+
   const registryItems = ref<AIRegistry[]>([]);
   const getModelRegistryList = async (): Promise<void> => {
     let data = await new AIRegistry().getRegistryListByAdmin({ count: true });
@@ -163,6 +206,31 @@
       name: 'admin-pai-management-index-detail',
       params: { ...routeParams.value, name: item.name },
       query: { modelCount: item?.modelsCount?.toString(), framework: '', task: '', search: '', license: '' },
+    });
+  };
+
+  const syncRegistry = (item: AIRegistry): void => {
+    store.commit('SET_CONFIRM', {
+      title:
+        ['INITIALIZE', 'PROGRESS'].indexOf(item.status) > -1
+          ? i18nLocal.t('operate.stop_sync_c', [i18n.t('header.model_store')])
+          : i18n.t('operate.sync_c', [i18n.t('header.model_store')]),
+      content: {
+        text:
+          ['INITIALIZE', 'PROGRESS'].indexOf(item.status) > -1
+            ? `${i18nLocal.t('operate.stop_sync_c', [i18n.t('header.model_store')])} ${item.name}`
+            : `${i18n.t('operate.sync_c', [i18n.t('header.model_store')])} ${item.name}`,
+        type: 'confirm',
+      },
+      param: { item },
+      doFunc: async (param) => {
+        if (param.item.status === 'running') {
+          await new AIRegistry(param.item).deleteSyncTask();
+        } else {
+          await new AIRegistry(param.item).addSyncTask();
+        }
+        getModelRegistryList();
+      },
     });
   };
 

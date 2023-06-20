@@ -91,7 +91,7 @@
   });
 
   const obj = ref({
-    region: 0,
+    region: void 0,
   });
   const objRules = {
     region: [required],
@@ -115,9 +115,14 @@
   const form = ref<any>(null);
   const reset = (): void => {
     state.dialog = false;
+    obj.value.region = void 0;
     form.value.resetValidation();
   };
 
+  const kindMap = {
+    huggingface: 'HuggingFace',
+    modelx: 'ModelX',
+  };
   const confirm = async (): Promise<void> => {
     if (form.value.validate(true)) {
       const set = new SetBase({
@@ -129,11 +134,8 @@
         downloaders: [
           new Downloader({
             name: routeParams.value.name,
-            kind: routeParams.value.name === 'huggingface' ? 'HuggingFace' : 'ModelX',
-            config:
-              routeParams.value.name === 'huggingface'
-                ? new HuggingfaceConfig({ name: item.value.name })
-                : new ModelXConfig({ name: item.value.name }),
+            kind: kindMap[routeParams.value.name],
+            config: { name: item.value.name },
           }),
         ],
       });

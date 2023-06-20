@@ -381,14 +381,21 @@
   };
 
   const toModelDetail = (item: AIBase): void => {
-    router.push({
-      name: 'modelstore-detail',
-      params: { name: item.name },
+    const url = router.resolve({
+      name: 'pai-model-detail',
+      params: {
+        ...routeParams.value,
+        registry: routeParams.value.name,
+        name: item.name,
+      },
       query: {
         registry: routeParams.value.name,
         online: props.item.online.toString(),
+        from: 'catalog',
+        kind: props.kind,
       },
     });
+    window.open(url.href);
   };
 
   const recommend = ref<any>(null);
@@ -449,7 +456,7 @@
   const batchOperateModel = (online = true): void => {
     if (selectedModelList.value.length === 0) {
       store.commit('SET_SNACKBAR', {
-        text: i18n.t('tip.batch_select_c', [i18nLocal.t('tab.ai_model')]),
+        text: i18n.t('tip.batch_select_c', [i18nLocal.t(`resource.${props.kind}`)]),
         color: 'warning',
       });
       return;

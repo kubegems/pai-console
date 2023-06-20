@@ -1,7 +1,7 @@
 {
   "tab": {
     "ai_model": "算法模型",
-    "modelset": "模型集",
+    "modelset": "模型",
     "dataset": "数据集"
   },
   "table": {
@@ -70,7 +70,6 @@
     "passwd_auth": "基于用户名密码的认证",
     "token_auth": "基于Token的认证",
     "passwd_or_token_auth": "基于用户名密码或Token的认证",
-    "model_select": "请勾选算法模型",
 
     "need_auth": "是",
     "not_need_auth": "否",

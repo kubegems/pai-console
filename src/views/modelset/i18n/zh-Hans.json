@@ -20,7 +20,7 @@
     "model_desc": "模型描述",
     "model_mount": "挂载路径",
     "model_version": "模型版本",
-    "version": "版本号",
+    "version": "版本",
     "model_registry": "模型仓库",
     "other": "其他",
     "modelx_desc": "基于Kubegems ModelX模型管理插件进行模型管理",
@@ -30,7 +30,18 @@
     "model_source": "模型来源",
     "model_capacity": "模型容量",
     "share_modelset": "共享模型集",
-    "view_my": "我的模型集"
+    "view_my": "我的模型集",
+    "task_type": "任务类型",
+    "inference_image": "推理镜像",
+    "base_info": "基本信息",
+    "resource_conf": "最小资源配置",
+    "registry_conf": "仓库配置",
+    "registry": "模型仓库",
+    "token": "令牌",
+    "image_conf": "镜像配置",
+    "memory": "内存",
+    "gpu_memory": "显存",
+    "needGpu": "需要GPU"
   },
   "ruler": {
     "gt_zero": "格式错误(正数)",

@@ -23,14 +23,16 @@
     "core": "核心",
     "hour": "小时",
     "memory": "内存",
-    "spec": "vCPU/内存规格"
+    "spec": "vCPU/内存规格",
+    "region": "区域",
+    "spec_type": "类别"
   },
   "resource": {
     "instance": "规格",
     "spec": "规格"
   },
   "filter": {
-    "spec": "规格名称"
+    "spec": "规格"
   },
   "table": {
     "instance": "规格",

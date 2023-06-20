@@ -157,7 +157,6 @@
   import { useQuery } from '@kubegems/extension/router';
   import { required } from '@kubegems/extension/ruler';
   import { useStore } from '@kubegems/extension/store';
-  import { SKU_PREFIX_LIST } from '@kubegems/libs/constants/sku';
   import { ComputedRef, computed, reactive, ref } from 'vue';
 
   import { Instance, SkuResource } from '../../../api/instance';
@@ -197,38 +196,70 @@
     });
   });
 
+  const SKU_PREFIX_LIST = [
+    { sku: '1080-Ti', prefix: 'G.1Mt' },
+    { sku: 'TITAN-X', prefix: 'G.1T' },
+    { sku: 'TITAN-Xp', prefix: 'G.1TP' },
+    { sku: '2080-Ti', prefix: 'G.2Mt' },
+    { sku: '3080-Ti', prefix: 'G.3Mt' },
+    { sku: '4080-Ti', prefix: 'G.4Mt' },
+    { sku: '3080', prefix: 'G.3M' },
+    { sku: '3090', prefix: 'G.3X' },
+    { sku: '3070', prefix: 'G.3S' },
+    { sku: '4070', prefix: 'G.4S' },
+    { sku: '4080', prefix: 'G.4M' },
+    { sku: '4090', prefix: 'G.4X' },
+    { sku: 'A100', prefix: 'T.A100' },
+    { sku: 'A800', prefix: 'T.A800' },
+    { sku: 'P4', prefix: 'T.P4' },
+    { sku: 'P100', prefix: 'T.P100' },
+    { sku: 'T4', prefix: 'T.T4' },
+  ];
+
+  const _cpuSequence = [1, 2, 4, 8, 12, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112];
+  const _memorySequence = [
+    2, 4, 8, 12, 16, 24, 32, 40, 48, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320, 384, 448, 512, 576, 640, 768, 896,
+    1024,
+  ];
+  const generateSkuWithGpu = (): any[] => {
+    const result = [];
+    const cpuSequence = _cpuSequence.slice(2);
+    const memorySequence = _memorySequence.slice(2);
+    cpuSequence.forEach((cpu) => {
+      memorySequence.forEach((memory) => {
+        if (cpu * 20 > memory && cpu < memory) {
+          result.push({
+            text: `${cpu}${i18nLocal.t('tip.core')} ${memory}Gi`,
+            value: `${cpu}C${memory}G`,
+            cpu: cpu,
+            memory: `${memory}Gi`,
+          });
+        }
+      });
+    });
+    return result;
+  };
+  const generateSkuWithoutGpu = (): any[] => {
+    const result = [];
+    _cpuSequence.forEach((cpu) => {
+      _memorySequence.forEach((memory) => {
+        if (cpu * 20 > memory && cpu < memory) {
+          result.push({
+            text: `${cpu}${i18nLocal.t('tip.core')} ${memory}Gi`,
+            value: `${cpu}C${memory}G`,
+            cpu: cpu,
+            memory: `${memory}Gi`,
+          });
+        }
+      });
+    });
+    return result;
+  };
+
   const cpuSku = ref(void 0);
   const cpuSkuMapItems = computed(() => {
-    if (state.needGpu)
-      return [
-        { text: `4${i18nLocal.t('tip.core')} 30Gi`, value: 'large', cpu: 4, memory: '30Gi' },
-        { text: `8${i18nLocal.t('tip.core')} 60Gi`, value: '2xlarge', cpu: 8, memory: '60Gi' },
-        { text: `12${i18nLocal.t('tip.core')} 60Gi`, value: '3xslarge', cpu: 12, memory: '60Gi' },
-        { text: `12${i18nLocal.t('tip.core')} 90Gi`, value: '3xlarge', cpu: 12, memory: '90Gi' },
-        { text: `16${i18nLocal.t('tip.core')} 90Gi`, value: '4xslarge', cpu: 16, memory: '90Gi' },
-        { text: `16${i18nLocal.t('tip.core')} 112Gi`, value: '4xlarge', cpu: 16, memory: '112Gi' },
-        { text: `32${i18nLocal.t('tip.core')} 112Gi`, value: '8xslarge', cpu: 32, memory: '112Gi' },
-        { text: `32${i18nLocal.t('tip.core')} 224Gi`, value: '8xlarge', cpu: 32, memory: '224Gi' },
-        { text: `48${i18nLocal.t('tip.core')} 224Gi`, value: '12xslarge', cpu: 48, memory: '224Gi' },
-        { text: `48${i18nLocal.t('tip.core')} 420Gi`, value: '12xlarge', cpu: 48, memory: '420Gi' },
-        { text: `56${i18nLocal.t('tip.core')} 420Gi`, value: '14xslarge', cpu: 56, memory: '420Gi' },
-        { text: `56${i18nLocal.t('tip.core')} 600Gi`, value: '14xlarge', cpu: 56, memory: '600Gi' },
-        { text: `80${i18nLocal.t('tip.core')} 600Gi`, value: '20xslarge', cpu: 80, memory: '600Gi' },
-      ];
-    else
-      return [
-        { text: `1${i18nLocal.t('tip.core')} 2Gi`, value: 'standard', cpu: 1, memory: '2Gi' },
-        { text: `2${i18nLocal.t('tip.core')} 4Gi`, value: 'medium', cpu: 2, memory: '4Gi' },
-        { text: `4${i18nLocal.t('tip.core')} 8Gi`, value: 'large', cpu: 4, memory: '8Gi' },
-        { text: `8${i18nLocal.t('tip.core')} 60Gi`, value: '2xlarge', cpu: 8, memory: '60Gi' },
-        { text: `12${i18nLocal.t('tip.core')} 60Gi`, value: '3xslarge', cpu: 12, memory: '60Gi' },
-        { text: `12${i18nLocal.t('tip.core')} 90Gi`, value: '3xlarge', cpu: 12, memory: '90Gi' },
-        { text: `16${i18nLocal.t('tip.core')} 90Gi`, value: '4xslarge', cpu: 16, memory: '90Gi' },
-        { text: `16${i18nLocal.t('tip.core')} 112Gi`, value: '4xlarge', cpu: 16, memory: '112Gi' },
-        { text: `32${i18nLocal.t('tip.core')} 112Gi`, value: '8xslarge', cpu: 32, memory: '112Gi' },
-        { text: `32${i18nLocal.t('tip.core')} 224Gi`, value: '8xlarge', cpu: 32, memory: '224Gi' },
-        { text: `48${i18nLocal.t('tip.core')} 224Gi`, value: '12xslarge', cpu: 48, memory: '224Gi' },
-      ];
+    if (state.needGpu) return generateSkuWithGpu();
+    else return generateSkuWithoutGpu();
   });
   const cpuSkuItems = computed(() => {
     return cpuSkuMapItems.value.map((item) => {
@@ -255,12 +286,12 @@
     const _memory = obj.value.resources.find((r) => {
       return r.resourceName.indexOf('memory') > -1;
     });
-    cpu.value = _cpu.name;
+    cpu.value = _cpu?.name;
     cpuSku.value = cpuSkuMapItems.value.find((c) => {
-      return c.cpu === parseInt(_cpu.resourceQuantity) && c.memory === _memory.resourceQuantity;
+      return c.cpu === parseInt(_cpu?.resourceQuantity || '0') && c.memory === _memory?.resourceQuantity;
     })?.value;
     if (_gpu) {
-      gpu.value = _gpu.name;
+      gpu.value = _gpu?.name;
       gpuCore.value = parseInt(_gpu?.resourceQuantity || '0');
       gpuChanged();
     }
@@ -351,49 +382,17 @@
   };
 
   const specName = computed(() => {
+    let cpuPrefix = '';
+    if (cpu.value) {
+      cpuPrefix = cpu.value.indexOf('Intel') > -1 ? 'I' : 'A';
+    }
     if (state.needGpu) {
-      return `${prefix.value}-${gpuCore.value}.${cpuSku.value || ''}`;
+      return `${prefix.value}-${gpuCore.value}.${cpuPrefix}.${cpuSku.value || ''}`;
     } else {
-      if (cpu.value) {
-        const cpuPrefix = cpu.value.indexOf('Intel') > -1 ? 'I' : 'A';
+      if (cpuPrefix) {
         return `${cpuPrefix}.${cpuSku.value || ''}`;
       }
       return '';
     }
   });
 </script>
-
-<style lang="scss" scoped>
-  .instance {
-    border: 2px solid var(--primary-color);
-
-    &__pos {
-      position: relative;
-      background-color: #ffffff;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    &__watermark-bg {
-      position: absolute;
-      width: 100px;
-      height: 90px;
-      transform: rotate(47deg);
-      top: -42px;
-      right: -65px;
-      background-color: var(--primary-color);
-      padding: 0;
-    }
-
-    &__watermark {
-      position: absolute;
-      top: 7px;
-      right: 3px;
-      transform: rotate(47deg);
-      text-transform: uppercase;
-      color: white;
-      font-size: 12px;
-    }
-  }
-</style>

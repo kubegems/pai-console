@@ -16,15 +16,55 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
 -->
 <template>
-  <v-form ref="form" v-model="state.valid" lazy-validation @submit.prevent />
+  <v-form ref="form" v-model="state.valid" lazy-validation @submit.prevent>
+    <BaseSubTitle :title="i18nLocal.t('tip.image_conf')" />
+    <v-card-text class="pa-2">
+      <v-row>
+        <v-col cols="12">
+          <v-text-field :label="i18nLocal.t('tip.inference_image')" required />
+        </v-col>
+        <v-col cols="12">
+          <v-text-field :label="i18nLocal.t('tip.model_mount')" required />
+        </v-col>
+      </v-row>
+    </v-card-text>
+    <BaseSubTitle :title="i18nLocal.t('tip.resource_conf')" />
+    <v-card-text class="pa-2">
+      <v-row>
+        <v-col cols="6">
+          <v-text-field label="CPU" required />
+        </v-col>
+        <v-col cols="6">
+          <v-text-field :label="i18nLocal.t('tip.memory')" required />
+        </v-col>
+        <v-col cols="12">
+          <v-switch v-model="needGpu" hide-details :label="i18nLocal.t('tip.needGpu')" />
+        </v-col>
+        <template v-if="needGpu">
+          <v-col cols="6">
+            <v-text-field label="GPU" required />
+          </v-col>
+          <v-col cols="6">
+            <v-text-field :label="i18nLocal.t('tip.gpu_memory')" required />
+          </v-col>
+        </template>
+      </v-row>
+    </v-card-text>
+  </v-form>
 </template>
 
 <script lang="ts" setup>
   import { reactive, ref } from 'vue';
 
+  import { useI18n } from '../../i18n';
+
+  const i18nLocal = useI18n();
+
   const state = reactive({
     valid: false,
   });
+
+  const needGpu = ref(false);
 
   const form = ref(null);
   const validate = (): boolean => {

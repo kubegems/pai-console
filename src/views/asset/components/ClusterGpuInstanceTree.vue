@@ -46,7 +46,7 @@
       transition
     >
       <template #prepend="{ item }">
-        <v-icon v-if="item.type === 'region'" color="primary" left small> mdi-map-marker-radius </v-icon>
+        <v-icon v-if="item.type === 'region'" color="primary" left small> mdi-map </v-icon>
 
         <v-icon v-else color="primary" left small> mdi-expansion-card </v-icon>
       </template>

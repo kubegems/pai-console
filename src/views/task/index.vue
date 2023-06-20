@@ -60,7 +60,7 @@
           <BaseStatus
             v-if="item.status.state.phase === 'Running'"
             :bg-color="POD_STATUS_COLOR[item.status.state.phase]"
-            :status="item.status.state.phase"
+            :status="item.status.state.phase || 'Unknown'"
           />
           <TaskStatusTip
             v-else
@@ -71,7 +71,7 @@
               <BaseStatus
                 :bg-color="POD_STATUS_COLOR[item.status.state.phase]"
                 :flashing="item.status.state.phase === 'Pending'"
-                :status="item.status.state.phase"
+                :status="item.status.state.phase || 'Unknown'"
               />
             </template>
           </TaskStatusTip>

@@ -23,15 +23,23 @@
 
       <div v-if="!!instance" slot="tooltip" class="text-caption" :style="{ maxWidth: '200px' }">
         <v-flex class="text-body-2 text-center primary white--text py-2">
-          <v-icon color="white" left small> mdi-cloud </v-icon>
+          <v-icon color="white" left small> mdi-map </v-icon>
           <span>{{ i18nLocal.t('resource.instance') }}</span>
         </v-flex>
         <v-list class="pa-0 kubegems__tip" dense>
           <v-list-item>
             <v-list-item-content>
-              <v-list-item-title>{{}}</v-list-item-title>
+              <v-list-item-title>{{ i18nLocal.t('tip.region') }}</v-list-item-title>
               <v-list-item-content class="text-caption kubegems__text">
-                {{ instance.clusterName }}
+                {{ instance.region }}
+              </v-list-item-content>
+            </v-list-item-content>
+          </v-list-item>
+          <v-list-item>
+            <v-list-item-content>
+              <v-list-item-title>{{ i18nLocal.t('tip.spec_type') }}</v-list-item-title>
+              <v-list-item-content class="text-caption kubegems__text">
+                {{ instance.name }}
               </v-list-item-content>
             </v-list-item-content>
           </v-list-item>

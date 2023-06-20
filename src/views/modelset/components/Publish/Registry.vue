@@ -16,11 +16,27 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
 -->
 <template>
-  <v-form ref="form" v-model="state.valid" lazy-validation @submit.prevent />
+  <v-form ref="form" v-model="state.valid" lazy-validation @submit.prevent>
+    <BaseSubTitle :title="i18nLocal.t('tip.registry_conf')" />
+    <v-card-text class="pa-2">
+      <v-row>
+        <v-col cols="12">
+          <v-text-field :label="i18nLocal.t('tip.registry')" required />
+        </v-col>
+        <v-col cols="12">
+          <v-text-field :label="i18nLocal.t('tip.token')" required />
+        </v-col>
+      </v-row>
+    </v-card-text>
+  </v-form>
 </template>
 
 <script lang="ts" setup>
   import { reactive, ref } from 'vue';
+
+  import { useI18n } from '../../i18n';
+
+  const i18nLocal = useI18n();
 
   const state = reactive({
     valid: false,

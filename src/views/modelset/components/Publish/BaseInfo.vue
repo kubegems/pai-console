@@ -16,11 +16,59 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
 -->
 <template>
-  <v-form ref="form" v-model="state.valid" lazy-validation @submit.prevent />
+  <v-form ref="form" v-model="state.valid" lazy-validation @submit.prevent>
+    <BaseSubTitle :title="i18nLocal.t('tip.base_info')" />
+    <v-card-text class="pa-2">
+      <v-row>
+        <v-col cols="6">
+          <v-autocomplete
+            color="primary"
+            hide-selected
+            :items="[]"
+            :label="i18nLocal.t('tip.task_type')"
+            :no-data-text="i18n.t('data.no_data')"
+          >
+            <template #selection="{ item }">
+              <v-chip color="primary" small>
+                {{ item.text }}
+              </v-chip>
+            </template>
+          </v-autocomplete>
+        </v-col>
+        <v-col cols="6">
+          <v-autocomplete
+            color="primary"
+            hide-selected
+            :items="[]"
+            :label="i18nLocal.t('tip.model_type')"
+            :no-data-text="i18n.t('data.no_data')"
+          >
+            <template #selection="{ item }">
+              <v-chip color="primary" small>
+                {{ item.text }}
+              </v-chip>
+            </template>
+          </v-autocomplete>
+        </v-col>
+        <v-col cols="12">
+          <v-textarea auto-grow :label="i18nLocal.t('tip.model_desc')" required />
+        </v-col>
+        <v-col cols="6">
+          <v-text-field :label="i18nLocal.t('tip.version')" required />
+        </v-col>
+      </v-row>
+    </v-card-text>
+  </v-form>
 </template>
 
 <script lang="ts" setup>
+  import { useGlobalI18n } from '@kubegems/extension/i18n';
   import { reactive, ref } from 'vue';
+
+  import { useI18n } from '../../i18n';
+
+  const i18nLocal = useI18n();
+  const i18n = useGlobalI18n();
 
   const state = reactive({
     valid: false,

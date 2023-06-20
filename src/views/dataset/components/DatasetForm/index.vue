@@ -24,7 +24,7 @@
         ? i18n.t('operate.update_c', [i18nLocal.t('resource.dataset')])
         : i18n.t('operate.create_c', [i18nLocal.t('resource.dataset')])
     "
-    :width="1200"
+    :width="1000"
     @reset="reset"
   >
     <template #content>

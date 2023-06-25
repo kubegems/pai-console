@@ -1,1 +1,51 @@
-{}
+{
+  "operate": {
+    "import": "インポート",
+    "import_c": "import {0}"
+  },
+  "table": {
+    "name": "ホスト名",
+    "status": "ステータス",
+    "cpu": "CPU情報",
+    "gpu": "GPU情報",
+    "memory": "メモリー情報",
+    "driver": "ドライバー",
+    "cpu_allocate": "CPU の割り当て",
+    "gpuUsed": "GPUs used（GPUの使用数）",
+    "gpuMemoryUsed": "ビデオメモリ使用量",
+    "cpuUsed": "CPUUsed",
+    "memoryUsed": "メモリー使用量",
+    "load": "ロード"
+  },
+  "filter": {
+    "name": "ホスト名"
+  },
+  "tip": {
+    "cluster": "クラスタ",
+    "node_monitor": "host_monitor",
+    "alias": "エイリアス",
+    "name": "area_name",
+    "desc": "description",
+    "kubernetes_version": "Kubernetesのバージョン",
+    "load": "5分ロード",
+    "cpu_rate": "CPU使用率",
+    "memory_rate": "memory_used_rate",
+    "memory_used_status": "memory_used_status",
+    "network": "ネットワーク帯域幅",
+    "remaining_storage": "remaining_disk_capacity",
+    "disk_iops": "ディスク IOPS",
+    "load_1": "1分間の負荷",
+    "load_5": "5分の負荷",
+    "load_15": "15 分間の負荷",
+    "in_traffic": "incoming_traffic",
+    "out_traffic": "outgoing_traffic",
+    "write_iops": "書き込み IOPS",
+    "read_iops": "read_iops",
+    "cluster_name": "クラスタ名",
+    "core": "core",
+    "total_memory": "total_memory",
+    "used_memory": "used_memory",
+    "buffer_memory": "バッファ",
+    "cached_memory": "キャッシュ"
+  }
+}

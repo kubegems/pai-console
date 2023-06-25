@@ -1,1 +1,17 @@
-{}
+{
+  "resource": {
+    "output": "輸出"
+  },
+  "operate": {
+    "view_c": "瀏覽{0}"
+  },
+  "tip": {
+    "output_name": "輸出名稱",
+    "output_desc": "輸出描述",
+    "output_mount": "輸出掛載",
+    "output_source": "輸出源",
+    "self": "自建輸出",
+    "self_desc": "從0開始創建自己的輸出",
+    "now_select": "當前選擇"
+  }
+}

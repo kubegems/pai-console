@@ -1,1 +1,26 @@
-{}
+{
+  "table": {
+    "name": "名稱",
+    "description": "描述",
+    "region": "區域",
+    "weight": "權重",
+    "creator": "創建者",
+    "update_at": "更新時間",
+    "reclaimable": "回收資源"
+  },
+  "filter": {
+    "name": "名稱"
+  },
+  "tip": {
+    "queue_name": "隊列名稱",
+    "queue_desc": "隊列描述",
+    "queue_weight": "權重",
+    "queue_reclaimable": "資源回收",
+    "basic": "基本資訊",
+    "resource_conf": "資源配置",
+    "queue_cpu": "CPU",
+    "queue_memory": "記憶體",
+    "no_reclaimabled": "否",
+    "reclaimabled": "是"
+  }
+}

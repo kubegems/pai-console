@@ -1,1 +1,51 @@
-{}
+{
+  "operate": {
+    "import": "導入",
+    "import_c": "導入{0}"
+  },
+  "table": {
+    "name": "主機名",
+    "status": "狀態",
+    "cpu": "CPU資訊",
+    "gpu": "GPU資訊",
+    "memory": "記憶體資訊",
+    "driver": "驅動",
+    "cpu_allocate": "CPU分配情况",
+    "gpuUsed": "GPU使用",
+    "gpuMemoryUsed": "顯存使用",
+    "cpuUsed": "CPU使用",
+    "memoryUsed": "記憶體使用",
+    "load": "負載"
+  },
+  "filter": {
+    "name": "主機名"
+  },
+  "tip": {
+    "cluster": "集羣",
+    "node_monitor": "主機監控",
+    "alias": "別名",
+    "name": "區域名稱",
+    "desc": "描述",
+    "kubernetes_version": "Kubernetes版本",
+    "load": "5分鐘負載",
+    "cpu_rate": "CPU使用率",
+    "memory_rate": "記憶體使用率",
+    "memory_used_status": "記憶體使用狀態",
+    "network": "網路頻寬",
+    "remain_storage": "磁片剩餘容量",
+    "disk_iops": "磁片IOPS",
+    "load_1": "1分鐘負載",
+    "load_5": "5分鐘負載",
+    "load_15": "15分鐘負載",
+    "in_traffic": "入口流量",
+    "out_traffic": "出口流量",
+    "write_iops": "寫入IOPS",
+    "read_iops": "讀取IOPS",
+    "cluster_name": "集羣名稱",
+    "core": "覈心",
+    "total_memory": "總記憶體",
+    "used_memory": " 使用内存 ",
+    "buffer_memory": "緩衝區",
+    "cached_memory": "已緩存"
+  }
+}

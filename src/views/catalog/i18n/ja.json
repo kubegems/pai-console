@@ -1,1 +1,11 @@
-{}
+{
+  "tip": {
+    "modelset": "モデルセット",
+    "dataset": "データセット",
+    "recommend_content": "おすすめコンテンツ",
+    "now_select": "current_source"
+  },
+  "operate": {
+    "view": "ビュー"
+  }
+}

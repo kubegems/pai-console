@@ -1,1 +1,17 @@
-{}
+{
+  "resource": {
+    "output": "出力"
+  },
+  "operator": {
+    "view_c": "ビュー{0}"
+  },
+  "tip": {
+    "output_name": "出力名",
+    "output_desc": "出力_説明",
+    "output_mount": "出力_マウント",
+    "output_source": "output_source",
+    "self": "self_built_output",
+    "self_desc": "0から独自の出力を作成",
+    "now_select": "現在の選択"
+  }
+}

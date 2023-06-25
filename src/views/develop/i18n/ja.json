@@ -1,1 +1,73 @@
-{}
+{
+  "resource": {
+    "instance": "インスタンス"
+  },
+  "table": {
+    "name": "インスタンス名",
+    "address": "アクセスアドレス",
+    "creator": "作成者",
+    "create_at": "creation_time",
+    "status": "ステータス"
+  },
+  "tip": {
+    "basic": "基本情報",
+    "name": "インスタンス名",
+    "desc": "プロファイル",
+    "conf": "インスタンス構成",
+    "confirm": "注文情報の確認",
+    "region": "ロケールまたはクラスタ",
+    "run_time": "ランタイム",
+    "cost_optz": "コスト最適化",
+    "period": "有効期間(validity_period)",
+    "instance_count": "インスタンス数",
+    "monitor_report": "モニターレポート",
+    "one_week": "1週間",
+    "two_weeks": "2週間",
+    "one_month": "1月",
+    "two_months": "2ヶ月",
+    "three_months": "3月",
+    "half_year": "半期",
+    "one_year": "一年",
+    "custom_time": "カスタムランタイム",
+    "expired_time": "実行期限",
+    "useGpu": "GPUを有効にする",
+    "spec": "instance_spec",
+    "data_conf": "データ管理",
+    "env": "環境変数",
+    "sku_required": "仕様を追加してください",
+    "config_list": "設定リスト",
+    "core": "コア",
+    "base_conf": "base_configuration",
+    "image": "イメージ",
+    "password": "access_password",
+    "password_tip": "(このパスワードを覚えておいてください,一度生成されたパスワードは変更できません!!)",
+    "generate_passwd": "generate_random_password",
+    "port": "ポート",
+    "port_conf": "port_configuration",
+    "no_edit": "このタスクは編集できない状態です",
+    "port_required": "ポートを追加してください",
+    "image_required": "画像を選択してください",
+    "image_conf": "画像設定",
+    "cpu": "CPU",
+    "memory": "メモリー",
+    "nvidia_com_gpu": "GPU"
+  },
+  "filter": {
+    "name": "名前",
+    "status": "ステータス"
+  },
+  "operate": {
+    "stop": "一時停止",
+    "stop_c": "pause{0}",
+    "start": "開始",
+    "start_c": "start{0}",
+    "open": "アクセス"
+  },
+  "tab": {
+    "basic_info": "基本情報",
+    "task_monitor": "モニタリング",
+    "train_process": "トレーニングプロセス",
+    "env": "環境変数",
+    "volume": "ボリューム"
+  }
+}

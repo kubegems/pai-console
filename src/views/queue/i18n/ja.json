@@ -1,1 +1,26 @@
-{}
+{
+  "table": {
+    "name": "名前",
+    "description": "説明",
+    "region": "地域",
+    "weight": "重量",
+    "creator": "作成者",
+    "update_at": "update_time",
+    "reclaimable": "回収可能なリソース"
+  },
+  "filter": {
+    "name": "名前"
+  },
+  "tip": {
+    "queue_name": "キュー名",
+    "queue_desc": "queue_description",
+    "queue_weight": "重み(weight)",
+    "queue_reclaimable": "resource_reclaimable",
+    "basic": "基本情報",
+    "resource_conf": "リソース設定",
+    "queue_cpu": "CPU",
+    "queue_memory": "メモリ",
+    "no_reclaimabled": "いいえ",
+    "reclaimedabled": "yes"
+  }
+}

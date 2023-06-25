@@ -1,1 +1,26 @@
-{}
+{
+  "table": {
+    "name": "Name",
+    "description": "Description",
+    "region": "region",
+    "weight": "weight",
+    "creator": "creator",
+    "update_at": "update_time",
+    "reclaimable": "Reclaimable resources"
+  },
+  "filter": {
+    "name": "name"
+  },
+  "tip": {
+    "queue_name": "Queue name",
+    "queue_desc": "queue_description",
+    "queue_weight": "weight",
+    "queue_reclaimable": "resource_reclaimable",
+    "basic": "Basic Information",
+    "resource_conf": "Resource_Configuration",
+    "queue_cpu": "CPU",
+    "queue_memory": "memory",
+    "no_reclaimabled": "No",
+    "reclaimedabled": "yes"
+  }
+}

@@ -66,7 +66,7 @@
   import { useStore } from '@kubegems/extension/store';
   import { reactive, ref } from 'vue';
 
-  import { Downloader, HuggingfaceConfig, SetBase, ModelXConfig } from '../../../../api/base';
+  import { Downloader, SetBase } from '../../../../api/base';
   import { Dataset } from '../../../../api/dataset';
   import { AIBase } from '../../../../api/model';
   import { Modelset } from '../../../../api/modelset';

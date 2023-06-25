@@ -74,12 +74,6 @@
           state.imgSrc = '/icon/hugging-face.svg';
           state.tip = i18nLocal.t('tip.huggingface').toString();
           break;
-        case 'cloudminds':
-        case 'CloudMinds':
-        case 'cloudminds-modelx':
-          state.imgSrc = '/icon/cloudminds-logo.svg';
-          state.tip = i18nLocal.t('tip.cloudminds').toString();
-          break;
         default:
           state.imgSrc = config.layout.LOGO_PRIMARY;
           state.tip = i18nLocal.t('tip.kubegems').toString();

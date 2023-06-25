@@ -81,10 +81,25 @@
                 </v-card>
               </v-menu>
               <div class="text-h6 primary--text">
-                <!-- <div class="float-left mr-1">
-                  <BaseLogo icon-name="kubegems" :ml="0" :mt="1" :width="22" />
-                </div> -->
-                <div class="float-left">
+                <v-menu
+                  v-if="item.name.length > 30"
+                  bottom
+                  :close-delay="200"
+                  max-width="350"
+                  min-width="80"
+                  open-on-hover
+                  right
+                >
+                  <template #activator="{ on }">
+                    <div class="float-left card__name" v-on="on">
+                      {{ item.name }}
+                    </div>
+                  </template>
+                  <v-card>
+                    <v-card-text class="pa-3 text-body-2"> {{ item.name }} </v-card-text>
+                  </v-card>
+                </v-menu>
+                <div v-else class="float-left card__name">
                   {{ item.name }}
                 </div>
                 <div class="kubegems__clear-float" />
@@ -393,6 +408,14 @@
 <style lang="scss" scoped>
   .card {
     position: relative;
+
+    &__name {
+      white-space: nowrap;
+      overflow: auto;
+      word-break: break-word;
+      text-overflow: ellipsis;
+      width: 90%;
+    }
 
     &__title {
       word-break: break-word;

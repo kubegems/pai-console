@@ -1,1 +1,14 @@
-{}
+{
+  "tip": {
+    "my_task": "My tasks",
+    "pai": "machine_learning",
+    "prepare_data": "data_preparation",
+    "prepare_data_desc": "A one-stop shop for data preparation from datasets, model sets, code sets, to datasets, model set version management,",
+    "model_dev": "Interactive modelling",
+    "model_dev_desc": "A cloud-based interactive development IDE for machine learning tailored for AI developers, open Notebook to quickly read data, develop algorithms, and train anytime, anywhere,",
+    "model_train": "Model Training",
+    "model_train_desc": "Providing you with a flexible, stable, easy-to-use and extreme performance deep learning training environment, you can quickly submit training tasks with the following configuration,",
+    "model_deploy": "Online Inference",
+    "model_deploy_desc": "AI model online inference service with heterogeneous hardware support, Supports one-piece deployment of models and real-time elastic scaling,"
+  }
+}

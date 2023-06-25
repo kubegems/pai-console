@@ -161,14 +161,6 @@
           tip: i18nLocal.t('tip.openmmlab'),
           address: 'https://openmmlab.com/',
         };
-      case 'CloudMinds':
-      case 'cloudminds':
-      case 'cloudminds-modelx':
-        return {
-          imgSrc: '/icon/cloudminds-logo.svg',
-          tip: i18nLocal.t('tip.cloudminds'),
-          address: 'https://www.cloudminds.com/zh/',
-        };
       default:
         return {
           imgSrc: config.layout.LOGO_PRIMARY,

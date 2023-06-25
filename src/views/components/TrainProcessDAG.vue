@@ -171,7 +171,7 @@
             <div class="float-left mr-2">
               <base-logo default-logo="pai" icon-name={_Icon(item)} width={24} ml={0} mt={1} />
             </div>
-            <div class="float-left">{item.name}</div>
+            <div class="float-left training_card__title">{item.name}</div>
             <div class="kubegems__clear-float" />
             <div class="text-left text-body-2">{item.targetPath}</div>
           </div>
@@ -378,6 +378,15 @@
       text-transform: uppercase;
       color: white;
       font-size: 12px;
+    }
+
+    &__title {
+      max-width: 320px;
+      word-break: break-word;
+      white-space: break-spaces;
+      text-overflow: ellipsis;
+      overflow: hidden;
+      text-align: left;
     }
   }
 

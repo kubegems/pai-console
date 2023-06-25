@@ -183,10 +183,10 @@
         name: job.value.name,
         warning: i18nLocal.t('tip.warn_text'),
       },
-      param: { job },
-      doFunc: async (param) => {
-        if (param.job.value.name.length > 0) {
-          await new Job(param.item).deleteJob();
+      param: {},
+      doFunc: async () => {
+        if (job.value.name.length > 0) {
+          await new Job(job.value).deleteJob();
           router.push({
             name: 'pai-train',
           });

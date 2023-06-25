@@ -16,7 +16,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
 -->
 <template>
-  <div class="mt-3 white rounded pa-4">
+  <div class="mt-3 white rounded pa-4" :style="{ height: `${height}px`, overflowY: 'auto' }">
     <template v-if="fileItems.length > 0">
       <div v-for="(item, index) in fileItems" :key="index" class="file text-subtitle-2 kubegems__text">
         <div class="float-left file__item">
@@ -26,14 +26,15 @@
         <div class="kubegems__clear-float" />
       </div>
     </template>
-    <div v-else class="text-center text-body-2 kubegems__text">{{ i18n.t('data.no_data') }}</div>
+    <div v-else class="text-center text-body-2 mt-12 kubegems__text">{{ i18n.t('data.no_data') }}</div>
   </div>
 </template>
 
 <script lang="ts" setup>
   import { useGlobalI18n } from '@kubegems/extension/i18n';
   import { useQuery } from '@kubegems/extension/router';
-  import { ref, watch } from 'vue';
+  import { useStore } from '@kubegems/extension/store';
+  import { ComputedRef, computed, ref, watch } from 'vue';
 
   import { AIBase } from '../../../../api/model';
 
@@ -48,9 +49,15 @@
 
   const i18n = useGlobalI18n();
   const query = useQuery();
+  const store = useStore();
+
+  const height: ComputedRef<number> = computed(() => {
+    return parseInt(((window.innerHeight - 214) / store.state.Scale).toString());
+  });
 
   const fileItems = ref<{ filename: string; content: string }[]>([]);
   const getSetContent = async (): Promise<void> => {
+    if (!props.item.v) return;
     const data = await new AIBase({ source: props.item.source, name: props.item.name }).getSetContent(
       query.value.kind,
       props.item.v,

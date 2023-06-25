@@ -41,7 +41,7 @@
     "image_conf": "镜像配置",
     "memory": "内存",
     "gpu_memory": "显存",
-    "needGpu": "需要GPU"
+    "needGpu": "GPU"
   },
   "ruler": {
     "gt_zero": "格式错误(正数)",

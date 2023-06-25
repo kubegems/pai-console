@@ -1,1 +1,51 @@
-{}
+{
+  "operate": {
+    "import": "import",
+    "import_c": "import {0}"
+  },
+  "table": {
+    "name": "hostname",
+    "status": "status",
+    "cpu": "CPU information",
+    "gpu": "GPU info",
+    "memory": "Memory information",
+    "driver": "driver",
+    "cpu_allocate": "CPU Allocation",
+    "gpuUsed": "GPUUs used",
+    "gpuMemoryUsed": "Video Memory Usage",
+    "cpuUsed": "CPUUsed",
+    "memoryUsed": "MemoryUsed",
+    "load": "load"
+  },
+  "filter": {
+    "name": "hostname"
+  },
+  "tip": {
+    "cluster": "cluster",
+    "node_monitor": "host_monitor",
+    "alias": "alias",
+    "name": "area_name",
+    "desc": "description",
+    "kubernetes_version": "Kubernetes version",
+    "load": "5 minute load",
+    "cpu_rate": "CPU usage",
+    "memory_rate": "memory_used_rate",
+    "memory_used_status": "memory_used_status",
+    "network": "network_bandwidth",
+    "remaining_storage": "remaining_disk_capacity",
+    "disk_iops": "Disk IOPS",
+    "load_1": "1 minute load",
+    "load_5": "5 minutes load",
+    "load_15": "15-minute load",
+    "in_traffic": "incoming_traffic",
+    "out_traffic": "outgoing_traffic",
+    "write_iops": "Write IOPS",
+    "read_iops": "read_iops",
+    "cluster_name": "cluster_name",
+    "core": "core",
+    "total_memory": "total_memory",
+    "used_memory": "used_memory",
+    "buffer_memory": "Buffers",
+    "cached_memory": "Cached"
+  }
+}

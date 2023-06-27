@@ -17,21 +17,29 @@
 -->
 <template>
   <v-container fluid>
-    <BaseBreadcrumb />
+    <BaseBreadcrumb>
+      <template #extend>
+        <v-flex class="kubegems__full-right">
+          <span>{{ i18n.t('resource.tenant') }} : {{ store.getters.Tenant().TenantName }}</span>
+        </v-flex>
+      </template>
+    </BaseBreadcrumb>
+
+    <ResourceViewer />
 
     <Intro />
-
-    <TaskView />
   </v-container>
 </template>
 
 <script lang="ts" setup>
+  import { useGlobalI18n } from '@kubegems/extension/i18n';
   import { useStore } from '@kubegems/extension/store';
 
   import Intro from './components/Intro.vue';
-  import TaskView from './components/TaskView.vue';
+  import ResourceViewer from './components/ResourceViewer/index.vue';
 
   const store = useStore();
+  const i18n = useGlobalI18n();
 
   if (store.state.pai.RegionStore?.length === 0) {
     store.dispatch('UPDATE_REGION_DATA');

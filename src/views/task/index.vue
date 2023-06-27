@@ -165,7 +165,7 @@
 
   import { Instance } from '../../api/instance';
   import { Job, Role } from '../../api/job';
-  import { usePreCheck } from '../../hooks/precheck';
+  import { usePreCheck, useQueueCheck } from '../../hooks/precheck';
   import ChangePriority from './components/ChangePriority.vue';
   import History from './components/History.vue';
   import TaskFrom from './components/TaskForm/index.vue';
@@ -303,7 +303,7 @@
       });
       return {
         value: sku?.name?.replaceAll('-', ' '),
-        text: `${sku?.resourceQuantity || ''} ${i18nLocal.t('tip.core')}`,
+        text: sku?.resourceQuantity ? `${sku.resourceQuantity} ${i18nLocal.t('tip.core')}` : '-',
       };
     });
   };
@@ -324,6 +324,7 @@
 
   const task = ref(null);
   const addTask = (): void => {
+    if (!useQueueCheck()) return;
     task.value.open();
   };
 

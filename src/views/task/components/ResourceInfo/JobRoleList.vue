@@ -43,8 +43,8 @@
           <td>
             {{
               roleSkuMap[item.name] && roleSkuMap[item.name].memory ? roleSkuMap[item.name].memory.memory || '-' : '-'
-            }}</td
-          >
+            }}
+          </td>
           <td>
             <BaseCollapseChips
               :chips="roleSkuMap[item.name] ? roleSkuMap[item.name].gpu || {} : {}"

@@ -20,7 +20,7 @@
     v-model="state.dialog"
     icon="mdi-human-queue"
     :title="i18n.t('operate.add_c', [i18n.t('resource.queue')])"
-    :width="1000"
+    :width="500"
     @reset="reset"
   >
     <template #content>
@@ -28,42 +28,22 @@
         <BaseSubTitle :title="i18nLocal.t('tip.basic')" />
         <v-card-text class="pa-2">
           <v-row>
-            <v-col cols="6">
-              <v-text-field
-                v-model.trim="obj.name"
-                :label="i18nLocal.t('tip.queue_name')"
-                :readonly="state.edit"
-                required
-                :rules="objRules.name"
-              />
-            </v-col>
-          </v-row>
-          <v-row>
             <v-col cols="12">
-              <v-textarea
-                v-model="obj.description"
-                auto-grow
-                :label="i18nLocal.t('tip.queue_desc')"
-                required
-                :rules="objRules.description"
-              />
-            </v-col>
-          </v-row>
-        </v-card-text>
-        <BaseSubTitle :title="i18nLocal.t('tip.resource_conf')" />
-        <v-card-text class="pa-2">
-          <v-row>
-            <v-col cols="6">
-              <v-text-field
-                v-model.number="obj.weight"
-                :label="i18nLocal.t('tip.queue_weight')"
-                required
-                :rules="objRules.weight"
-                type="number"
-              />
-            </v-col>
-            <v-col cols="6">
-              <v-switch v-model="obj.reclaimable" class="mt-6" :label="i18nLocal.t('tip.queue_reclaimable')" required />
+              <v-autocomplete
+                v-model="obj.name"
+                color="primary"
+                hide-selected
+                :items="tenantItems"
+                :label="i18nLocal.t('tip.queue_name')"
+                :no-data-text="i18n.t('data.no_data')"
+                :rules="objRules.name"
+              >
+                <template #selection="{ item }">
+                  <v-chip color="primary" small>
+                    {{ item.text }}
+                  </v-chip>
+                </template>
+              </v-autocomplete>
             </v-col>
           </v-row>
         </v-card-text>
@@ -79,7 +59,7 @@
 
 <script lang="ts" setup>
   import { useGlobalI18n } from '@kubegems/extension/i18n';
-  import { name, positiveInteger, required } from '@kubegems/extension/ruler';
+  import { name, required } from '@kubegems/extension/ruler';
   import { useStore } from '@kubegems/extension/store';
   import { reactive, ref } from 'vue';
 
@@ -93,17 +73,18 @@
   const state = reactive({
     dialog: false,
     valid: false,
-    edit: false,
   });
 
   const obj = ref<Queue>(new Queue());
   const objRules = {
     name: [required, name],
-    description: [],
-    weight: [required, positiveInteger],
   };
 
+  const tenantItems = ref([]);
   const open = (): void => {
+    tenantItems.value = store.state.TenantStore.map((t) => {
+      return { text: t.TenantName, value: t.TenantName };
+    });
     state.dialog = true;
   };
   const init = async (item: Queue): Promise<void> => {
@@ -119,11 +100,7 @@
   const confirm = async (): Promise<void> => {
     if (form.value.validate(true)) {
       obj.value.region = store.getters.Region().RegionName;
-      if (state.edit) {
-        await new Queue(obj.value).updateQueue();
-      } else {
-        await new Queue(obj.value).addQueue();
-      }
+      await new Queue(obj.value).addQueue();
       reset();
       emit('refresh');
     }
@@ -131,7 +108,6 @@
 
   const reset = (): void => {
     state.dialog = false;
-    state.edit = false;
     form.value.resetValidation();
     obj.value = new Queue();
   };

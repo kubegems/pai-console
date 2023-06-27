@@ -21,6 +21,30 @@
     "queue_cpu": "CPU",
     "queue_memory": "memory",
     "no_reclaimabled": "No",
-    "reclaimedabled": "yes"
+    "reclaimabled": "Yes",
+    "weight_type": "weight_type",
+    "weight": "weight",
+    "by_cpu": "Initialize weights by CPU",
+    "by_gpu": "Initialize weight by GPU",
+    "by_memory": "By memory initialization weight",
+    "by_custom": "Custom weight",
+    "cpu": "CPU",
+    "memory": "memory",
+    "gpu": "GPU",
+    "max_resource": "max_resource",
+    "weight_not_equal": "The total value of the queue weight is not equal to the weight setting",
+    "weight_positive": "Weight is a positive integer"
+  },
+  "operate": {
+    "auto_generate": "Automatically generate weights",
+    "update_reclaimable": "Update queue return status",
+    "save_weight": "Save weights"
+  },
+  "ruler": {
+    "cpu_format_rule": "Format error (example: 1m,1)",
+    "memory_format_rule": "Format error (example: 1Mi,1Gi)",
+    "cpu_max_rule": "Exceed CPU maximum limit",
+    "memory_max_rule": "Memory_max_rule exceeded",
+    "gpu_max_rule": "Exceed GPU max limit"
   }
 }

@@ -28,6 +28,14 @@ export class Queue extends Base {
   reclaimable = true;
   weight = 0;
   region: string;
+  capability: { [key: string]: string } = {};
+  status: {
+    allocated: {
+      cpu: string;
+      memory: string;
+      [others: string]: string;
+    };
+  };
   [others: string]: any;
 
   public async getQueueList(params: KubeRequest = {}): Promise<Queue[]> {

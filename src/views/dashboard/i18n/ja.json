@@ -1,1 +1,34 @@
-{}
+{
+  "tip": {
+    "my_task": "マイタスク",
+    "pai": "機械学習",
+    "prepare_data": "データ準備",
+    "prepare_data_desc": "データセット,モデルセット,コードセット,データセット,モデルセットのバージョン管理から,ワンストップデータ準備サービスを提供します",
+    "model_dev": "インタラクティブモデリング",
+    "model_dev_desc": "AI開発者のためにカスタマイズされたクラウドマシン学習インタラクティブ開発IDE,Notebookをいつでもどこでも迅速にデータ読み取り,アルゴリズム開発,トレーニングを開始する",
+    "model_train": "モデルトレーニング",
+    "model_train_desc": "柔軟で安定した,使いやすく,究極のパフォーマンスを提供するディープラーニングトレーニング環境を提供します。以下の構成でトレーニングタスクを迅速に提出できます",
+    "model_deploy": "オンライン推論",
+    "model_deplay_desc": "AIモデルオンライン推論サービス,異種ハードウェアをサポートする。モデルの1件の配置とリアルタイムの弾性拡張をサポートする",
+
+    "cpu": "CPU",
+    "memory": "メモリー",
+    "gpu": "GPU",
+    "job": "タスク",
+    "allocated": "割り当て済み",
+    "running": "実行中",
+    "training": "トレーニング",
+    "modelling": "モデリング",
+    "tenant_resource": "Tenant queue resources",
+    "tenant_max_resource": "テナントキューマックスリソース"
+  },
+  "operate": {
+    "detail": "詳細"
+  },
+  "table": {
+    "request": "リクエスト",
+    "limit": "リミット",
+    "job": "タスク",
+    "type": "タイプ"
+  }
+}

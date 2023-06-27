@@ -15,7 +15,8 @@
     "gpuMemoryUsed": "Video Memory Usage",
     "cpuUsed": "CPUUsed",
     "memoryUsed": "MemoryUsed",
-    "load": "load"
+    "load": "load",
+    "cuda": "Cuda Version"
   },
   "filter": {
     "name": "hostname"

@@ -60,7 +60,7 @@
     <template #item.name="{ item }">
       {{ item.name }}
       <div v-if="!item.onSale">
-        <v-chip class="lighten-1" color="grey" label x-small>{{ i18nLocal.t('tip.soldout') }}</v-chip>
+        <v-chip class="lighten-1" color="orange" label x-small>{{ i18nLocal.t('tip.soldout') }}</v-chip>
       </div>
     </template>
     <template #item.cpu="{ item }"> {{ getSkuInfo(item, 'cpu').resourceQuantity }} vCPU </template>

@@ -21,6 +21,30 @@
     "queue_cpu": "CPU",
     "queue_memory": "記憶體",
     "no_reclaimabled": "否",
-    "reclaimabled": "是"
+    "reclaimabled": "是",
+    "weight_type": "權重類型",
+    "weight": "權重",
+    "by_cpu": "按CPU初始化權重",
+    "by_gpu": "按GPU初始化權重",
+    "by_memory": "按記憶體初始化權重",
+    "by_custom": "自定義權重",
+    "cpu": "CPU",
+    "memory": "記憶體",
+    "gpu": "GPU",
+    "max_resource": "最大資源",
+    "weight_not_equal": "隊列權重總值與權重設定不相等",
+    "weight_positive": "權重為正整數"
+  },
+  "operate": {
+    "auto_generate": "自動生成權重",
+    "update_reclaimable": "更新隊列歸還狀態",
+    "save_weight": "保存權重"
+  },
+  "ruler": {
+    "cpu_format_rule": "格式錯誤（示例:1m,1）",
+    "memory_format_rule": "格式錯誤（示例:1Mi,1Gi）",
+    "cpu_max_rule": "超過CPU最大限額",
+    "memory_max_rule": "超過記憶體最大限額",
+    "gpu_max_rule": "超過GPU最大限額"
   }
 }

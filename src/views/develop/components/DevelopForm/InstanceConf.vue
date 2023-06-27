@@ -133,7 +133,7 @@
   const obj = ref(props.job);
   const objRules = {
     image: [required],
-    password: [required],
+    password: [],
   };
 
   const password = ref('');

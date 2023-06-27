@@ -160,6 +160,30 @@
             <div class="float-left table__icon">{{ item.tenant }}</div>
             <div class="kubegems__clear-float" />
           </template>
+          <template #item.name="{ item }">
+            <v-menu
+              v-if="item.name.length > 20"
+              :close-delay="200"
+              max-width="300"
+              min-width="80"
+              nudge-right="25px"
+              nudge-top="-5px"
+              open-on-hover
+              top
+            >
+              <template #activator="{ on }">
+                <div class="table__name" v-on="on">
+                  {{ item.name }}
+                </div>
+              </template>
+              <v-card>
+                <v-card-text class="pa-3 text-caption"> {{ item.name }} </v-card-text>
+              </v-card>
+            </v-menu>
+            <div v-else class="table__name">
+              {{ item.name }}
+            </div>
+          </template>
           <template #item.public="{ item }">
             <v-icon v-if="item.public" color="primary" small>mdi-check-circle</v-icon>
             <v-icon v-else color="error" small>mdi-minus-circle</v-icon>
@@ -327,7 +351,7 @@
   const source = ref(void 0);
   const sourceItems = computed(() => {
     return [
-      { text: i18nLocal.t('tip.platform'), value: store.getters.Tenant().TenantName },
+      { text: i18nLocal.t('tip.platform'), value: 'platform' },
       { text: 'Model X', value: 'modelx' },
       { text: 'Hugging Face', value: 'huggingface' },
     ];
@@ -388,7 +412,13 @@
       items = items.filter((item) => item.type === kindItems[kind.value].value);
     }
     if (source.value > -1) {
-      items = items.filter((item) => item.tenant === sourceItems.value[source.value].value);
+      items = items.filter((item) => {
+        if (sourceItems.value[source.value].value === 'platform') {
+          return item.tenant !== 'modelx' && item.tenant !== 'huggingface';
+        } else {
+          return item.tenant === sourceItems.value[source.value].value;
+        }
+      });
     }
     if (state.viewSelectData) {
       items = items.filter((item) => selected.value.some((s) => s.id === item.id));
@@ -558,6 +588,13 @@
     border: 2px solid var(--primary-color);
 
     &__descritpion {
+      max-width: 200px;
+      text-overflow: ellipsis;
+      overflow: hidden;
+      white-space: pre;
+    }
+
+    &__name {
       max-width: 200px;
       text-overflow: ellipsis;
       overflow: hidden;

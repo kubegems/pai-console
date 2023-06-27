@@ -9,6 +9,26 @@
     "model_train": "模型训练",
     "model_train_desc": "为您提供灵活、稳定、易用和极致性能的深度学习训练环境，您可通过如下配置快速提交训练任务。",
     "model_deploy": "在线推理",
-    "model_deploy_desc": "AI模型在线推理服务，支持异构硬件。支持模型一件部署和实时弹性扩缩容。"
+    "model_deploy_desc": "AI模型在线推理服务，支持异构硬件。支持模型一件部署和实时弹性扩缩容。",
+
+    "cpu": "CPU",
+    "memory": "内存",
+    "gpu": "GPU",
+    "job": "任务",
+    "allocated": "已分配",
+    "running": "正在运行",
+    "training": "训练",
+    "modeling": "建模",
+    "tenant_resource": "租户队列资源",
+    "tenant_max_resource": "租户队列最大资源"
+  },
+  "operate": {
+    "detail": "详情"
+  },
+  "table": {
+    "request": "Request",
+    "limit": "Limit",
+    "job": "任务",
+    "type": "类型"
   }
 }

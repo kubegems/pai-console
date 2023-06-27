@@ -15,7 +15,8 @@
     "gpuMemoryUsed": "显存使用",
     "cpuUsed": "CPU使用",
     "memoryUsed": "内存使用",
-    "load": "负载"
+    "load": "负载",
+    "cuda": "Cuda版本"
   },
   "filter": {
     "name": "主机名"

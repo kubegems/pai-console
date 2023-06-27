@@ -19,190 +19,55 @@
   <v-container fluid>
     <BaseRegionHeader />
     <BaseBreadcrumb />
-    <v-card>
-      <v-card-title class="py-4">
-        <BaseFilter1
-          :default="{ items: [], text: i18nLocal.t('filter.name'), value: 'search' }"
-          :filters="filters"
-          :reload="false"
-          @filter="customFilter"
-        />
-        <v-spacer />
-        <v-menu left>
-          <template #activator="{ on }">
-            <v-btn icon>
-              <v-icon color="primary" v-on="on"> mdi-dots-vertical </v-icon>
-            </v-btn>
-          </template>
-          <v-card>
-            <v-card-text class="pa-2">
-              <v-flex>
-                <v-btn color="primary" text @click="addQueue">
-                  <v-icon left>mdi-plus-box</v-icon>
-                  {{ i18n.t('operate.create_c', [i18n.t('resource.queue')]) }}
-                </v-btn>
-              </v-flex>
-            </v-card-text>
-          </v-card>
-        </v-menu>
-      </v-card-title>
-      <v-data-table
-        class="mx-4"
-        disable-sort
-        :headers="headers"
-        hide-default-footer
-        :items="pagination.items"
-        :items-per-page="pagination.size"
-        :no-data-text="i18n.t('data.no_data')"
-        :page.sync="pagination.page"
-      >
-        <template #item.updatedAt="{ item }">
-          {{ moment(item.updatedAt).format('YYYY-MM-DD HH:mm:ss') }}
-        </template>
-        <template #item.reclaimable="{ item }">
-          <span v-if="item.reclaimable">
-            <v-icon color="primary" small> mdi-check-circle </v-icon>
-          </span>
-          <span v-else>
-            <v-icon color="error" small> mdi-minus-circle </v-icon>
-          </span>
-        </template>
-        <template #item.action="{ item, index }">
-          <v-flex :id="`r-queue${index}`" />
-          <v-menu :attach="`#r-queue${index}`" left>
-            <template #activator="{ on }">
-              <v-btn icon>
-                <v-icon color="primary" small v-on="on"> mdi-dots-vertical </v-icon>
-              </v-btn>
-            </template>
-            <v-card>
-              <v-card-text class="pa-2">
-                <v-flex>
-                  <v-btn color="primary" small text @click="updateQueue(item)">
-                    {{ i18n.t('operate.edit') }}
-                  </v-btn>
-                </v-flex>
-                <v-flex>
-                  <v-btn color="error" small text @click="removeQueue(item)">
-                    {{ i18n.t('operate.delete') }}
-                  </v-btn>
-                </v-flex>
-              </v-card-text>
-            </v-card>
-          </v-menu>
-        </template>
-      </v-data-table>
 
-      <BasePagination
-        v-if="pagination.pageCount >= 1"
-        v-model="pagination.page"
-        :front-page="true"
-        :page-count="pagination.pageCount"
-        :size="pagination.size"
-        @changepage="pageChange"
-        @changesize="sizeChange"
-        @loaddata="getQueueList"
-      />
-    </v-card>
+    <v-row>
+      <v-col cols="2">
+        <ResourceCard icon="mdi-cpu-64-bit" :subtitle="`${resource.cpu} core`" title="总CPU" />
+      </v-col>
+      <v-col cols="2">
+        <ResourceCard icon="mdi-nas" :subtitle="`${resource.memory.toFixed(1)} Gi`" title="总内存" />
+      </v-col>
+      <v-col cols="2">
+        <ResourceCard icon="mdi-expansion-card" :subtitle="`${resource.gpu}`" title="总GPU" />
+      </v-col>
+    </v-row>
 
-    <QueueForm ref="queue" @refresh="getQueueList" />
+    <TableForm :resource="resource" />
   </v-container>
 </template>
 
 <script lang="ts" setup>
-  import { useGlobalI18n } from '@kubegems/extension/i18n';
-  import { useQuery } from '@kubegems/extension/router';
+  import { Node } from '@kubegems/api/typed/node';
+  import { convertResponse2Pagination } from '@kubegems/api/utils';
   import { useStore } from '@kubegems/extension/store';
-  import moment from 'moment';
-  import { onMounted, reactive, ref } from 'vue';
+  import { sizeOfCpu, sizeOfStorage } from '@kubegems/libs/utils/helpers';
+  import { onMounted, ref } from 'vue';
 
-  import { Queue } from '../../api/queue';
-  import { usePreCheck } from '../../hooks/precheck';
-  import QueueForm from './components/QueueForm.vue';
-  import { useI18n } from './i18n';
+  import ResourceCard from './components/ResourceCard.vue';
+  import TableForm from './components/TableForm.vue';
 
-  const i18n = useGlobalI18n();
-  const i18nLocal = useI18n();
   const store = useStore();
-
-  const headers = [
-    { text: i18nLocal.t('table.name'), value: 'name', align: 'start' },
-    { text: i18nLocal.t('table.description'), value: 'description', align: 'start' },
-    { text: i18nLocal.t('table.region'), value: 'region', align: 'start' },
-    { text: i18nLocal.t('table.weight'), value: 'weight', align: 'start' },
-    { text: i18nLocal.t('table.reclaimable'), value: 'reclaimable', align: 'start' },
-    { text: i18nLocal.t('table.creator'), value: 'creator', align: 'start' },
-    { text: i18nLocal.t('table.update_at'), value: 'updatedAt', align: 'start' },
-    { text: '', value: 'action', align: 'center', width: 20 },
-  ];
-
-  let pagination: Pagination<Queue> = reactive<Pagination<Queue>>({
-    page: 1,
-    size: 10,
-    pageCount: 0,
-    items: [],
-    search: '',
+  const resource = ref<{ cpu: number; memory: number; gpu: number }>({
+    cpu: 0,
+    memory: 0,
+    gpu: 0,
   });
 
-  const getQueueList = async (): Promise<void> => {
-    const data = await new Queue({ region: store.getters.Region().RegionName }).getQueueList();
-    pagination.items = data;
-    itemsCopy.value = data;
-    pagination.pageCount = Math.ceil(data.length / pagination.size);
-  };
-
-  const filters = [{ text: i18nLocal.t('filter.name'), value: 'search', items: [] }];
-  const itemsCopy = ref([]);
-  const query = useQuery();
-  const customFilter = () => {
-    if (query.value.search) {
-      pagination.items = itemsCopy.value.filter((item) => {
-        return item.name && item.name.toLocaleLowerCase().indexOf(query.value.search.toLocaleLowerCase()) > -1;
-      });
-    } else {
-      pagination.items = itemsCopy.value;
-    }
+  const getResource = async (): Promise<void> => {
+    const data = await new Node().getNodeList(store.getters.Region().ClusterName, { page: 1, size: 1000 });
+    convertResponse2Pagination(data).items.forEach((n) => {
+      if (
+        n.metadata.labels?.[`node-role.kubernetes.io/master`] !== '' &&
+        n.metadata.labels?.[`kubernetes.io/role`] !== 'master'
+      ) {
+        resource.value.cpu += sizeOfCpu(n.status.capacity.cpu);
+        resource.value.memory += sizeOfStorage(n.status.capacity.memory);
+        resource.value.gpu += parseInt(n.status.capacity?.['nvidia.com/gpu'] || '0');
+      }
+    });
   };
 
   onMounted(() => {
-    if (!usePreCheck()) return;
-    getQueueList();
+    getResource();
   });
-
-  const pageChange = (page: number): void => {
-    pagination.page = page;
-  };
-
-  const sizeChange = (size: number): void => {
-    pagination.page = 1;
-    pagination.size = size;
-  };
-
-  const queue = ref(null);
-  const addQueue = (): void => {
-    queue.value.open();
-  };
-
-  const updateQueue = (item: Queue): void => {
-    queue.value.init(item);
-    queue.value.open();
-  };
-
-  const removeQueue = (item: Queue): void => {
-    store.commit('SET_CONFIRM', {
-      title: i18n.t('operate.delete_c', [i18n.t('resource.queue')]),
-      content: {
-        text: `${i18n.t('operate.delete_c', [i18n.t('resource.queue')])} ${item.name}`,
-        type: 'delete',
-        name: item.name,
-      },
-      param: { item },
-      doFunc: async (param) => {
-        if (param.item.name.length > 0) {
-          await new Queue(param.item).deleteQueue();
-          getQueueList();
-        }
-      },
-    });
-  };
 </script>

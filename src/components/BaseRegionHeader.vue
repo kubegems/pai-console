@@ -90,7 +90,7 @@
           small
           @click.stop
         >
-          <BaseLogo class="mr-2 logo" default-logo="kubernetes" icon-name="region" :ml="0" :width="20" />
+          <BaseLogo class="mr-2 logo" default-logo="kubernetes" icon-name="mdi:map" :ml="0" :width="20" />
           {{ store.getters.Region().RegionName }}
         </v-btn>
       </v-sheet>

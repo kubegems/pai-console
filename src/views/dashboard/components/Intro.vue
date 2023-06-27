@@ -17,7 +17,7 @@
 -->
 
 <template>
-  <v-row>
+  <v-row class="mt-0">
     <v-col cols="4">
       <v-card class="pa-2" flat height="100%">
         <BaseSubTitle class="pt-2" :divider="false" :title="i18nLocal.t('tip.pai')" />

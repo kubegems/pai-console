@@ -133,7 +133,7 @@
               class="kubegems__full-height kubegems__pointer"
               :elevation="hover ? 5 : 0"
               flat
-              min-height="272"
+              min-height="206"
               @click="addDevelopInstance"
             >
               <v-card-text class="pa-0 kubegems__full-height">
@@ -202,7 +202,7 @@
   import { Instance } from '../../api/instance';
   import { Job } from '../../api/job';
   import config from '../../config.json';
-  import { usePreCheck } from '../../hooks/precheck';
+  import { usePreCheck, useQueueCheck } from '../../hooks/precheck';
   import TaskStatusTip from '../task/components/TaskStatusTip.vue';
   import DevelopForm from './components/DevelopForm/index.vue';
   import SkuInfo from './components/SkuInfo.vue';
@@ -345,6 +345,7 @@
 
   const develop = ref(null);
   const addDevelopInstance = (): void => {
+    if (!useQueueCheck()) return;
     develop.value.open();
   };
 
@@ -471,7 +472,7 @@
     }
 
     &__content {
-      max-height: 105px;
+      max-height: 65px;
       overflow: auto;
       white-space: normal;
       word-break: break-word;

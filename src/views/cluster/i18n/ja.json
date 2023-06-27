@@ -15,7 +15,8 @@
     "gpuMemoryUsed": "ビデオメモリ使用量",
     "cpuUsed": "CPUUsed",
     "memoryUsed": "メモリー使用量",
-    "load": "ロード"
+    "load": "ロード",
+    "cuda": "Cudaのバージョン"
   },
   "filter": {
     "name": "ホスト名"

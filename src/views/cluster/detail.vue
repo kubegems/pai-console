@@ -123,6 +123,12 @@
             {{ item.load ? item.load : 0 }}
           </v-sheet>
         </template>
+        <template #item.cuda="{ item }">
+          {{ item.usage.nvidiaCudaVersion }}
+        </template>
+        <template #item.driver="{ item }">
+          {{ item.usage.nvidiaDriverVersion }}
+        </template>
       </v-data-table>
     </v-card>
 
@@ -153,6 +159,8 @@
   const headers = [
     { text: i18nLocal.t('table.name'), value: 'name', align: 'start' },
     { text: i18nLocal.t('table.status'), value: 'status', align: 'start' },
+    { text: i18nLocal.t('table.driver'), value: 'driver', align: 'start' },
+    { text: i18nLocal.t('table.cuda'), value: 'cuda', align: 'start' },
     { text: i18nLocal.t('table.cpu'), value: 'cpu', align: 'start' },
     { text: i18nLocal.t('table.gpu'), value: 'gpu', align: 'start' },
     { text: i18nLocal.t('table.load'), value: 'load', align: 'start' },

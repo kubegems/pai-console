@@ -1,1 +1,34 @@
-{}
+{
+  "tip": {
+    "my_task": "我的任務",
+    "pai": "機器學習",
+    "prepare_data": "數據準備",
+    "prepare_data_desc": "從數据集,模型集,程式碼集,再到數据集,模型集的版本管理,為您提供一站式數據準備服務。",
+    "model_dev": "互動式建模",
+    "model_dev_desc": "為AI開發者量身定制的雲端機器學習互動式開發IDE,隨時隨地開啟Notebook快速讀取數據、開發算灋、訓練。",
+    "model_train": "模型訓練",
+    "model_train_desc": "為您提供靈活、穩定、易用和極致效能的深度學習訓練環境,您可通過如下配寘快速提交訓練任務。",
+    "model_deploy": "線上推理",
+    "model_deploy_desc": "AI模型線上推理服務,支持異構硬體。支持模型一件部署和實时彈性擴縮容。",
+
+    "cpu": "CPU",
+    "memory": "記憶體",
+    "gpu": "GPU",
+    "job": "任務",
+    "allocated": "已分配",
+    "running": "正在運行",
+    "training": "訓練",
+    "modeling": "建模",
+    "tenant_resource": "租戶隊列資源",
+    "tenant_max_resource": "租戶隊列最大資源"
+  },
+  "operate": {
+    "detail": "詳情"
+  },
+  "table": {
+    "request": "Request",
+    "limit": "Limit",
+    "job": "任務",
+    "type": "類型"
+  }
+}

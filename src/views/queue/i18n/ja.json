@@ -21,6 +21,30 @@
     "queue_cpu": "CPU",
     "queue_memory": "メモリ",
     "no_reclaimabled": "いいえ",
-    "reclaimedabled": "yes"
+    "reclaimabled": "Yes",
+    "weight_type": "weight_type",
+    "weight": "ウェイト",
+    "by_cpu": "CPUでウェイトを初期化",
+    "by_gpu": "GPUでウェイトを初期化",
+    "by_memory": "by_memory_initialization_weight",
+    "by_custom": "カスタムウェイト",
+    "cpu": "CPU",
+    "memory": "メモリー",
+    "gpu": "GPU",
+    "max_resource": "最大リソース",
+    "weight_not_equal": "キューの総ウェイト値がウェイト設定と等しくない",
+    "weight_positive": "weight は正の整数です"
+  },
+  "operate": {
+    "auto_generate": "自動的にウェイトを生成する",
+    "update_reclaimable": "更新キューの戻りステータス",
+    "save_weight": "ウェイトを保存する"
+  },
+  "ruler": {
+    "cpu_format_rule": "フォーマットエラー（例：1m,1）",
+    "memory_format_rule": "フォーマットエラー（例：1Mi,1Gi）",
+    "cpu_max_rule": "CPU の上限を超えました",
+    "memory_max_rule": "メモリの最大制限を超過",
+    "gpu_max_rule": "GPU 最大制限を超過"
   }
 }

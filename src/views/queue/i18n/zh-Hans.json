@@ -6,7 +6,9 @@
     "weight": "权重",
     "creator": "创建者",
     "update_at": "更新时间",
-    "reclaimable": "回收资源"
+    "reclaimable": "归还",
+    "capability": "最大额度",
+    "predict_resource": "预计资源"
   },
   "filter": {
     "name": "名称"
@@ -21,6 +23,30 @@
     "queue_cpu": "CPU",
     "queue_memory": "内存",
     "no_reclaimabled": "否",
-    "reclaimabled": "是"
+    "reclaimabled": "是",
+    "weight_type": "权重类型",
+    "weight": "权重",
+    "by_cpu": "按CPU初始化权重",
+    "by_gpu": "按GPU初始化权重",
+    "by_memory": "按内存初始化权重",
+    "by_custom": "自定义权重",
+    "cpu": "CPU",
+    "memory": "内存",
+    "gpu": "GPU",
+    "max_resource": "最大资源",
+    "weight_not_equal": "队列权重总值与权重设置不相等",
+    "weight_positive": "权重为正整数"
+  },
+  "operate": {
+    "auto_generate": "自动生成权重",
+    "update_reclaimable": "更新队列归还状态",
+    "save_weight": "保存权重"
+  },
+  "ruler": {
+    "cpu_format_rule": "格式错误(示例:1m,1)",
+    "memory_format_rule": "格式错误(示例:1Mi,1Gi)",
+    "cpu_max_rule": "超过CPU最大限额",
+    "memory_max_rule": "超过内存最大限额",
+    "gpu_max_rule": "超过GPU最大限额"
   }
 }

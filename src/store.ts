@@ -19,26 +19,43 @@ import { useRouter } from '@kubegems/extension/router';
 import { useStore } from '@kubegems/extension/store';
 import { ActionContext } from 'vuex';
 
+import { Queue } from './api/queue';
 import { Region } from './api/region';
 import { Tenant } from './api/tenant';
 
 const store = useStore();
 const router = useRouter();
 const RegionStore = 'regionStore';
+const QueueStore = 'queueStore';
 
 const useRegion = async (): Promise<Region[]> => {
   const data = await new Region().getRegionList({ page: 1, size: 1000, noprocessing: true });
   return data;
 };
 
+const useQueue = async (): Promise<Queue[]> => {
+  const data = await new Queue({ region: store.getters.Region().RegionName }).getQueueList({
+    page: 1,
+    size: 1000,
+    noprocessing: true,
+  });
+  return data;
+};
+
 store.registerModule('pai', {
   state: {
     RegionStore: JSON.parse(window.localStorage.getItem(RegionStore) as string) || [],
+    QueueStore: JSON.parse(window.localStorage.getItem(QueueStore) as string) || [],
+    QueueTimer: void 0,
   },
   mutations: {
     SET_REGION(state: { [key: string]: any }, payload: { [key: string]: string | number }[]): void {
       state.RegionStore = payload;
       window.localStorage.setItem(RegionStore, JSON.stringify(payload));
+    },
+    SET_QUEUE(state: { [key: string]: any }, payload: { [key: string]: string | number }[]): void {
+      state.QueueStore = payload;
+      window.localStorage.setItem(QueueStore, JSON.stringify(payload));
     },
   },
   actions: {
@@ -54,6 +71,31 @@ store.registerModule('pai', {
     >): Promise<void> {
       const data: { [key: string]: string | number }[] = await useRegion();
       commit('SET_REGION', data);
+    },
+    async UPDATE_QUEUE_DATA({
+      state,
+      commit,
+    }: ActionContext<
+      {
+        [key: string]: any;
+      },
+      {
+        [key: string]: any;
+      }
+    >): Promise<void> {
+      const _func = async () => {
+        const data: { [key: string]: string | number }[] = await useQueue();
+        commit(
+          'SET_QUEUE',
+          data.map((d) => {
+            return d.name;
+          }),
+        );
+      };
+      if (!state.QueueTimer) {
+        _func();
+        state.QueueTimer = setInterval(_func, 1000 * 30);
+      }
     },
   },
   getters: {

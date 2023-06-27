@@ -75,7 +75,7 @@
   const tabItems = computed(() => {
     return [
       { text: '全部', value: '', icon: 'mdi:all-inclusive' },
-      { text: '平台', value: store.getters.Tenant().TenantName, icon: 'kubegems' },
+      { text: '平台', value: 'platform', icon: 'kubegems' },
       { text: 'Model X', value: 'modelx', icon: 'kubegems' },
       { text: 'Hugging Face', value: 'huggingface', icon: 'huggingface' },
     ];
@@ -108,7 +108,8 @@
       size: params.size,
       noprocessing: append,
       search: params.search || '',
-      source: tabItems.value[tab.value].value || '',
+      source: ['', 'platform'].indexOf(tabItems.value[tab.value].value) > -1 ? '' : tabItems.value[tab.value].value,
+      'local-shared-only': tabItems.value[tab.value].value === 'platform',
     };
     const data =
       state.kind === 'modelset'

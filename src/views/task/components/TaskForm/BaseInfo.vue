@@ -45,7 +45,7 @@
     <BaseSubTitle :title="i18nLocal.t('tip.base')" />
     <v-card-text class="pa-2">
       <v-row>
-        <v-col cols="6">
+        <!-- <v-col cols="6">
           <v-autocomplete
             v-model="obj.config.queue"
             color="primary"
@@ -61,7 +61,7 @@
               </v-chip>
             </template>
           </v-autocomplete>
-        </v-col>
+        </v-col> -->
         <v-col cols="6">
           <v-autocomplete
             v-model="obj.config.priority"
@@ -92,7 +92,7 @@
 
   import { Job } from '../../../../api/job';
   import { Priority } from '../../../../api/priority';
-  import { Queue } from '../../../../api/queue';
+  // import { Queue } from '../../../../api/queue';
   import { useI18n } from '../../i18n';
 
   const i18nLocal = useI18n();
@@ -146,15 +146,15 @@
     reset,
   });
 
-  const queueItems = ref([]);
-  const getQueueItems = async (): Promise<void> => {
-    const data = await new Queue({
-      region: obj.value.region,
-    }).getQueueList({ page: 1, size: 1000 });
-    queueItems.value = data.map((d) => {
-      return { text: d.name, value: d.name };
-    });
-  };
+  // const queueItems = ref([]);
+  // const getQueueItems = async (): Promise<void> => {
+  //   const data = await new Queue({
+  //     region: obj.value.region,
+  //   }).getQueueList({ page: 1, size: 1000 });
+  //   queueItems.value = data.map((d) => {
+  //     return { text: d.name, value: d.name };
+  //   });
+  // };
 
   const priorityItems = ref([]);
   const getPriorityItems = async (): Promise<void> => {
@@ -167,7 +167,7 @@
   };
 
   onMounted(() => {
-    getQueueItems();
+    // getQueueItems();
     getPriorityItems();
   });
 </script>

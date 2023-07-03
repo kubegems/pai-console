@@ -17,7 +17,7 @@
 -->
 
 <template>
-  <v-card class="primary--text kubegems__pointer" flat theme="dark">
+  <v-card class="primary--text kubegems__pointer" flat height="100%" theme="dark">
     <v-card-title class="text-h6">
       <v-btn class="elevation-0 mr-2 float-left" color="primary" dark fab small>
         <v-icon>{{ icon }}</v-icon>
@@ -38,7 +38,7 @@
     </v-card-subtitle>
     <v-card-actions class="pt-0">
       <v-spacer />
-      <v-btn color="primary" small text @click="openPanel">
+      <v-btn v-if="type !== 'job'" color="primary" small text @click="openPanel">
         {{ i18nLocal.t('operate.detail') }}
       </v-btn>
     </v-card-actions>
@@ -94,13 +94,13 @@
 
   const allocated = computed((): string => {
     if (props.type === 'cpu') {
-      return `${props.used} / ${props.total}core`;
+      return `${props.used} / ${props.total.toFixed(1)}core`;
     }
     if (props.type === 'memory') {
       return `${sizeOfStorage(props.used).toFixed(1)}Gi / ${props.total.toFixed(1)}Gi`;
     }
     if (props.type === 'gpu') {
-      return `${props.used} / ${props.total}`;
+      return `${props.used} / ${props.total.toFixed(1)}`;
     }
     return `${props.used} / ${props.total}`;
   });

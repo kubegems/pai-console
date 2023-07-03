@@ -44,7 +44,7 @@
                   </div>
                 </v-col>
                 <v-col cols="6">
-                  <div class="text-body-2">
+                  <div v-if="getSkuInfo(instanceMap[item.name], 'gpu').name" class="text-body-2">
                     GPU:
                     {{ getSkuInfo(instanceMap[item.name], 'gpu').name }}
                     {{ getSkuInfo(instanceMap[item.name], 'gpu').resourceQuantity }} {{ i18nLocal.t('tip.core') }}
@@ -193,7 +193,7 @@
       }
       const index = tickLabels.findIndex((item) => item.value === newValue.config.ttl);
       if (index === -1 && newValue.config.ttl !== '0') {
-        if (newValue.config.ttl === null) {
+        if (newValue.config.ttl === null || newValue.config.ttl === '0s') {
           tick.value = 0;
           return;
         }

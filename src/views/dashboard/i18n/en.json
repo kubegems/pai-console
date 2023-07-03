@@ -29,6 +29,7 @@
     "request": "Request",
     "limit": "Limit",
     "job": "Task",
-    "type": "Type"
+    "type": "Type",
+    "status": "Status"
   }
 }

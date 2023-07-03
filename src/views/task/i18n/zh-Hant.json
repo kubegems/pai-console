@@ -86,7 +86,7 @@
     "replicas": "副本數量",
     "instance_conf": "實例配寘",
     "queue": "任務隊列",
-    "command": "啟動命令",
+    "command": "啟動腳本",
     "priority": "優先順序",
     "task_conf": "任務配寘",
     "common": "通用",

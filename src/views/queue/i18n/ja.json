@@ -6,7 +6,8 @@
     "weight": "重量",
     "creator": "作成者",
     "update_at": "update_time",
-    "reclaimable": "回収可能なリソース"
+    "reclaimable": "回収可能なリソース",
+    "type": "タイプ"
   },
   "filter": {
     "name": "名前"
@@ -33,7 +34,10 @@
     "gpu": "GPU",
     "max_resource": "最大リソース",
     "weight_not_equal": "キューの総ウェイト値がウェイト設定と等しくない",
-    "weight_positive": "weight は正の整数です"
+    "weight_positive": "weight は正の整数です",
+    "im": "モデリング",
+    "inference": "推論",
+    "training": "訓練"
   },
   "operate": {
     "auto_generate": "自動的にウェイトを生成する",

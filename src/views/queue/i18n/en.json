@@ -6,7 +6,8 @@
     "weight": "weight",
     "creator": "creator",
     "update_at": "update_time",
-    "reclaimable": "Reclaimable resources"
+    "reclaimable": "Reclaimable resources",
+    "type": "Type"
   },
   "filter": {
     "name": "name"
@@ -33,7 +34,10 @@
     "gpu": "GPU",
     "max_resource": "max_resource",
     "weight_not_equal": "The total value of the queue weight is not equal to the weight setting",
-    "weight_positive": "Weight is a positive integer"
+    "weight_positive": "Weight is a positive integer",
+    "im": "Modeling",
+    "inference": "Inference",
+    "training": "Training"
   },
   "operate": {
     "auto_generate": "Automatically generate weights",

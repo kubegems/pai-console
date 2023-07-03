@@ -81,7 +81,17 @@
   import { reactive, ref } from 'vue';
 
   import { Priority } from '../../../api/priority';
+  import { Region } from '../../../api/region';
   import { useI18n } from '../i18n';
+
+  const props = withDefaults(
+    defineProps<{
+      region?: Region;
+    }>(),
+    {
+      region: void 0,
+    },
+  );
 
   const i18nLocal = useI18n();
   const i18n = useGlobalI18n();
@@ -115,7 +125,7 @@
   const emit = defineEmits(['refresh']);
   const confirm = async (): Promise<void> => {
     if (form.value.validate(true)) {
-      obj.value.region = store.getters.Region().RegionName;
+      obj.value.region = props.region.name;
       if (state.edit) {
         await new Priority(obj.value).updatePriority();
       } else {

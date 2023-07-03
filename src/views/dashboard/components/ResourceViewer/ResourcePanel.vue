@@ -38,7 +38,7 @@
             <thead>
               <tr>
                 <th class="text-left">{{ i18nLocal.t('table.job') }}</th>
-                <th class="text-left">{{ i18nLocal.t('table.type') }}</th>
+                <th class="text-left">{{ i18nLocal.t('table.status') }}</th>
                 <th class="text-left">{{ i18nLocal.t('table.request') }}</th>
                 <th class="text-left"> {{ i18nLocal.t('table.limit') }} </th>
               </tr>
@@ -46,9 +46,11 @@
             <tbody>
               <tr v-for="(item, index) in jobItems" :key="index">
                 <td>{{ item.name }}</td>
-                <td>{{ jobKindMap[item.config.kind] }}</td>
-                <td />
-                <td />
+                <td>
+                  <BaseStatus :bg-color="POD_STATUS_COLOR[item.phase]" :status="item.phase || 'Unknown'" />
+                </td>
+                <td>{{ item.requests[resourceKeyMap[state.type]] || '-' }}</td>
+                <td>{{ item.limits[resourceKeyMap[state.type]] || '-' }}</td>
               </tr>
             </tbody>
           </template>
@@ -61,10 +63,11 @@
 <script lang="ts" setup>
   import { convertResponse2Pagination } from '@kubegems/api/utils';
   import { useStore } from '@kubegems/extension/store';
+  import { POD_STATUS_COLOR } from '@kubegems/libs/constants/resource';
   import { sizeOfCpu, sizeOfStorage } from '@kubegems/libs/utils/helpers';
   import { ComputedRef, computed, reactive, ref } from 'vue';
 
-  import { Job } from '../../../../api/job';
+  import { Job, JobResource } from '../../../../api/job';
   import { useI18n } from '../../i18n';
 
   const i18nLocal = useI18n();
@@ -128,16 +131,17 @@
     init,
   });
 
-  const jobKindMap = {
-    training: i18nLocal.t('tip.training'),
-    modeling: i18nLocal.t('tip.modeling'),
+  const resourceKeyMap = {
+    cpu: 'cpu',
+    memory: 'memory',
+    gpu: 'nvidia.com/gpu',
   };
-  const jobItems = ref<Job[]>([]);
+  const jobItems = ref<JobResource[]>([]);
   const getJobList = async (): Promise<void> => {
     const data = await new Job({
       region: store.getters.Region().RegionName,
       tenant: store.getters.Tenant().TenantName,
-    }).getJobList({ page: 1, size: 1000, phase: 'Running' });
+    }).getJobResourceList({ page: 1, size: 1000 });
     jobItems.value = convertResponse2Pagination(data).items;
   };
 

@@ -34,7 +34,9 @@ const useRegion = async (): Promise<Region[]> => {
 };
 
 const useQueue = async (): Promise<Queue[]> => {
-  const data = await new Queue({ region: store.getters.Region().RegionName }).getQueueList({
+  const region = store.getters.Region().RegionName;
+  if (!region) return;
+  const data = await new Queue({ region: region }).getQueueList({
     page: 1,
     size: 1000,
     noprocessing: true,
@@ -87,9 +89,11 @@ store.registerModule('pai', {
         const data: { [key: string]: string | number }[] = await useQueue();
         commit(
           'SET_QUEUE',
-          data.map((d) => {
-            return d.name;
-          }),
+          data
+            ? data.map((d) => {
+                return d.name;
+              })
+            : [],
         );
       };
       if (!state.QueueTimer) {

@@ -29,6 +29,7 @@
     "request": "Request",
     "limit": "Limit",
     "job": "任務",
-    "type": "類型"
+    "type": "類型",
+    "status": "狀態"
   }
 }

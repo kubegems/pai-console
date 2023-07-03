@@ -6,7 +6,8 @@
     "weight": "權重",
     "creator": "創建者",
     "update_at": "更新時間",
-    "reclaimable": "回收資源"
+    "reclaimable": "回收資源",
+    "type": "類型"
   },
   "filter": {
     "name": "名稱"
@@ -33,7 +34,10 @@
     "gpu": "GPU",
     "max_resource": "最大資源",
     "weight_not_equal": "隊列權重總值與權重設定不相等",
-    "weight_positive": "權重為正整數"
+    "weight_positive": "權重為正整數",
+    "im": "建模",
+    "inference": "推理",
+    "training": "訓練"
   },
   "operate": {
     "auto_generate": "自動生成權重",

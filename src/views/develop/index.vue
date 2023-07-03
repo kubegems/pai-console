@@ -100,7 +100,7 @@
 
               <v-divider />
               <v-list-item class="px-0" three-line>
-                <v-list-item-avatar class="primary--text" size="80" tile>
+                <v-list-item-avatar class="primary--text mb-0" size="80" tile>
                   <BaseLogo default-logo="pai" icon-name="mdi:graphql" :width="70" />
                 </v-list-item-avatar>
                 <v-list-item-content class="card__content">
@@ -133,7 +133,7 @@
               class="kubegems__full-height kubegems__pointer"
               :elevation="hover ? 5 : 0"
               flat
-              min-height="206"
+              min-height="226"
               @click="addDevelopInstance"
             >
               <v-card-text class="pa-0 kubegems__full-height">
@@ -472,7 +472,7 @@
     }
 
     &__content {
-      max-height: 65px;
+      max-height: 90px;
       overflow: auto;
       white-space: normal;
       word-break: break-word;

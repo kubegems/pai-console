@@ -31,9 +31,12 @@
       <v-flex v-if="command.length > 0" class="grey lighten-4 rounded" v-on="on">
         <v-list-item two-line>
           <v-list-item-content class="py-2">
-            <v-list-item-subtitle class="text-body-1 py-0 text-start">
-              {{ command }}
-            </v-list-item-subtitle>
+            <div
+              v-for="(cmd, index) in command"
+              :key="index"
+              class="text-body-1 py-0 text-start kubegems__text"
+              v-html="`- ${cmd.replaceAll('\n', '<br />&nbsp;&nbsp;&nbsp;')}`"
+            />
           </v-list-item-content>
           <v-btn color="primary" dark fab right text x-small @click="updateCommand">
             <v-icon>mdi-pencil</v-icon>
@@ -103,23 +106,9 @@
   const commandStr = ref<string>('');
   const emit = defineEmits(['input', 'change', 'overlay']);
   const addCommand = (): void => {
-    const matches = commandStr.value.match(new RegExp(`['"].*?['"]`, 'g'));
-    matches?.forEach((m) => {
-      commandStr.value = commandStr.value.replace(m, m.replaceAll(' ', '%space%'));
-    });
-    let commands = commandStr.value.split(new RegExp('[ \\n]', 'g'));
-    if (commands?.length > 0) {
-      commands = commands
-        .filter((c) => {
-          return Boolean(c);
-        })
-        .map((c) => {
-          return c.replaceAll('%space%', ' ');
-        });
-      command.value = commands;
-    }
     state.menu = false;
-    if (command.value.length > 0) {
+    if (commandStr.value.length > 0) {
+      command.value = ['sh', '-c', `|\n${commandStr.value}`];
       emit('input', command.value);
       emit('change', command.value);
       close();
@@ -127,12 +116,11 @@
   };
 
   const removeCommand = (): void => {
-    command.value = [];
     commandStr.value = '';
   };
 
   const updateCommand = (): void => {
-    commandStr.value = command.value.join(' ');
+    commandStr.value = command.value[2]?.replace('|\n', '') || '';
     state.menu = true;
     emit('overlay', true);
   };
@@ -152,7 +140,7 @@
     () => props.value,
     (newValue) => {
       if (newValue) {
-        command.value = newValue;
+        commandStr.value = command.value[2]?.replace('|\n', '') || '';
       }
     },
     {

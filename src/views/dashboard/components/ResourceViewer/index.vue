@@ -79,10 +79,7 @@
     const _totalResource = { cpu: 0, memory: 0, gpu: 0 };
     const nodeData = await new Node().getNodeList(store.getters.Region().ClusterName, { page: 1, size: 1000 });
     convertResponse2Pagination(nodeData).items.forEach((n) => {
-      if (
-        n.metadata.labels?.[`node-role.kubernetes.io/master`] !== '' &&
-        n.metadata.labels?.[`kubernetes.io/role`] !== 'master'
-      ) {
+      if (n.metadata.labels?.['pai.kubegems.io/node-role'] === 'compute') {
         _totalResource.cpu += sizeOfCpu(n.status.capacity.cpu);
         _totalResource.memory += sizeOfStorage(n.status.capacity.memory);
         _totalResource.gpu += parseInt(n.status.capacity?.['nvidia.com/gpu'] || '0');

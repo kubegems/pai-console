@@ -3,7 +3,7 @@
     "search": "搜索",
     "per_page": "每页数量",
     "selected": "已选",
-    "command": "启动命令",
+    "command": "启动脚本",
     "volume": "卷",
     "modelset": "模型集",
     "dataset": "数据集",
@@ -94,7 +94,8 @@
     "uri": "URI(多个地址以分号分割)",
     "public_dataset": "共享数据集",
     "public_modelset": "共享模型集",
-    "platform": "平台"
+    "platform": "平台",
+    "region": "区域"
   },
   "table": {
     "instance_spec": "实例规格",

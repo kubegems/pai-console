@@ -17,8 +17,11 @@
 -->
 <template>
   <v-container fluid>
-    <BaseRegionHeader />
-    <BaseBreadcrumb />
+    <BaseBreadcrumb>
+      <template #extend>
+        <RegionSelect v-model="region" />
+      </template>
+    </BaseBreadcrumb>
     <v-card>
       <v-card-title class="py-4">
         <BaseFilter1
@@ -92,7 +95,7 @@
       />
     </v-card>
 
-    <PriorityForm ref="priority" @refresh="getPriorityList" />
+    <PriorityForm ref="priority" :region="region" @refresh="getPriorityList" />
   </v-container>
 </template>
 
@@ -101,10 +104,11 @@
   import { useQuery } from '@kubegems/extension/router';
   import { useStore } from '@kubegems/extension/store';
   import moment from 'moment';
-  import { onMounted, reactive, ref } from 'vue';
+  import { reactive, ref, watch } from 'vue';
 
   import { Priority } from '../../api/priority';
   import { usePreCheck } from '../../hooks/precheck';
+  import RegionSelect from '../components/RegionSelect.vue';
   import PriorityForm from './components/PriorityForm.vue';
   import { useI18n } from './i18n';
 
@@ -131,7 +135,7 @@
   });
 
   const getPriorityList = async (): Promise<void> => {
-    const data = await new Priority({ region: store.getters.Region().RegionName }).getPriorityList();
+    const data = await new Priority({ region: region.value.name }).getPriorityList();
     pagination.items = data;
     itemsCopy.value = data;
     pagination.pageCount = Math.ceil(data.length / pagination.size);
@@ -150,10 +154,17 @@
     }
   };
 
-  onMounted(() => {
-    if (!usePreCheck()) return;
-    getPriorityList();
-  });
+  const region = ref(void 0);
+  watch(
+    () => region.value,
+    (newValue) => {
+      if (newValue) {
+        if (!usePreCheck()) return;
+        getPriorityList();
+      }
+    },
+    { deep: true, immediate: true },
+  );
 
   const pageChange = (page: number): void => {
     pagination.page = page;

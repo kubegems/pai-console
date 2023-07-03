@@ -29,6 +29,7 @@
     "request": "Request",
     "limit": "Limit",
     "job": "任务",
-    "type": "类型"
+    "type": "类型",
+    "status": "状态"
   }
 }

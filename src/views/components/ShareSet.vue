@@ -12,7 +12,7 @@
         <v-card-text class="pa-3">
           <v-tabs v-model="tab" class="rounded-t" height="40" @change="tabChanged">
             <v-tab v-for="item in tabItems" :key="item.value">
-              <BaseLogo class="mr-2" :icon-name="item.icon" :ml="0" :mt="1" :width="20" />
+              <BaseLogo class="mr-2" default-logo="mdi:shape" :icon-name="item.icon" :ml="0" :mt="1" :width="20" />
               {{ item.text }}
             </v-tab>
             <v-text-field
@@ -76,7 +76,7 @@
     return [
       { text: '全部', value: '', icon: 'mdi:all-inclusive' },
       { text: '平台', value: 'platform', icon: 'kubegems' },
-      { text: 'Model X', value: 'modelx', icon: 'kubegems' },
+      { text: 'Model X', value: 'modelx', icon: 'modelx' },
       { text: 'Hugging Face', value: 'huggingface', icon: 'huggingface' },
     ];
   });

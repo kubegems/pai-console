@@ -8,7 +8,8 @@
     "update_at": "更新时间",
     "reclaimable": "归还",
     "capability": "最大额度",
-    "predict_resource": "预计资源"
+    "predict_resource": "预计资源",
+    "type": "类型"
   },
   "filter": {
     "name": "名称"
@@ -35,7 +36,10 @@
     "gpu": "GPU",
     "max_resource": "最大资源",
     "weight_not_equal": "队列权重总值与权重设置不相等",
-    "weight_positive": "权重为正整数"
+    "weight_positive": "权重为正整数",
+    "im": "建模",
+    "inference": "推理",
+    "training": "训练"
   },
   "operate": {
     "auto_generate": "自动生成权重",

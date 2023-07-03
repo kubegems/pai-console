@@ -87,7 +87,7 @@
 
     "instance_conf": "Instance configuration",
     "queue": "Task queue",
-    "command": "start_command",
+    "command": "Startup Script",
     "priority": "priority",
     "task_conf": "task_configuration",
     "common": "common",

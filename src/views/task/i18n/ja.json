@@ -87,7 +87,7 @@
 
     "instance_conf": "インスタンスの設定",
     "queue": "タスクキュー",
-    "command": "start_command",
+    "command": "起動スクリプト",
     "priority": "優先度",
     "task_conf": "タスク設定",
     "common": "共通",

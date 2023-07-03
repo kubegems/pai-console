@@ -17,8 +17,11 @@
 -->
 <template>
   <v-container fluid>
-    <BaseRegionHeader />
-    <BaseBreadcrumb />
+    <BaseBreadcrumb>
+      <template #extend>
+        <RegionSelect v-model="region" />
+      </template>
+    </BaseBreadcrumb>
 
     <v-row>
       <v-col cols="2">
@@ -32,21 +35,21 @@
       </v-col>
     </v-row>
 
-    <TableForm :resource="resource" />
+    <TableForm :region="region" :resource="resource" />
   </v-container>
 </template>
 
 <script lang="ts" setup>
   import { Node } from '@kubegems/api/typed/node';
   import { convertResponse2Pagination } from '@kubegems/api/utils';
-  import { useStore } from '@kubegems/extension/store';
   import { sizeOfCpu, sizeOfStorage } from '@kubegems/libs/utils/helpers';
-  import { onMounted, ref } from 'vue';
+  import { ref, watch } from 'vue';
 
+  import { Region } from '../../api/region';
+  import RegionSelect from '../components/RegionSelect.vue';
   import ResourceCard from './components/ResourceCard.vue';
   import TableForm from './components/TableForm.vue';
 
-  const store = useStore();
   const resource = ref<{ cpu: number; memory: number; gpu: number }>({
     cpu: 0,
     memory: 0,
@@ -54,12 +57,9 @@
   });
 
   const getResource = async (): Promise<void> => {
-    const data = await new Node().getNodeList(store.getters.Region().ClusterName, { page: 1, size: 1000 });
+    const data = await new Node().getNodeList(region.value.clusterName, { page: 1, size: 1000 });
     convertResponse2Pagination(data).items.forEach((n) => {
-      if (
-        n.metadata.labels?.[`node-role.kubernetes.io/master`] !== '' &&
-        n.metadata.labels?.[`kubernetes.io/role`] !== 'master'
-      ) {
+      if (n.metadata.labels?.['pai.kubegems.io/node-role'] === 'compute') {
         resource.value.cpu += sizeOfCpu(n.status.capacity.cpu);
         resource.value.memory += sizeOfStorage(n.status.capacity.memory);
         resource.value.gpu += parseInt(n.status.capacity?.['nvidia.com/gpu'] || '0');
@@ -67,7 +67,14 @@
     });
   };
 
-  onMounted(() => {
-    getResource();
-  });
+  const region = ref<Region>(void 0);
+  watch(
+    () => region.value,
+    (newValue) => {
+      if (newValue) {
+        getResource();
+      }
+    },
+    { deep: true, immidiate: true },
+  );
 </script>

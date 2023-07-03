@@ -151,10 +151,13 @@
           </v-card>
         </v-menu>
       </template>
+      <template #item.type="{ item }">
+        {{ typeMap[item.name] || i18nLocal.t('tip.training') }}
+      </template>
     </v-data-table>
 
     <CapabilityForm ref="capability" :resource="resource" @refresh="getQueueList" />
-    <QueueForm ref="queue" @refresh="getQueueList" />
+    <QueueForm ref="queue" :region="region" @refresh="getQueueList" />
   </v-card>
 </template>
 
@@ -162,9 +165,10 @@
   import { useGlobalI18n } from '@kubegems/extension/i18n';
   import { useStore } from '@kubegems/extension/store';
   import _ from 'lodash';
-  import { onMounted, reactive, ref } from 'vue';
+  import { reactive, ref, watch } from 'vue';
 
   import { Queue } from '../../../api/queue';
+  import { Region } from '../../../api/region';
   import { usePreCheck } from '../../../hooks/precheck';
   import { useI18n } from '../i18n';
   import CapabilityForm from './CapabilityForm.vue';
@@ -173,9 +177,11 @@
   const props = withDefaults(
     defineProps<{
       resource?: { cpu: number; memory: number; gpu: number };
+      region?: Region;
     }>(),
     {
       resource: void 0,
+      region: void 0,
     },
   );
 
@@ -183,8 +189,14 @@
   const store = useStore();
   const i18nLocal = useI18n();
 
+  const typeMap = {
+    im: i18nLocal.t('tip.im'),
+    inference: i18nLocal.t('tip.inference'),
+  };
+
   const headers = [
     { text: i18nLocal.t('table.name'), value: 'name', align: 'start' },
+    { text: i18nLocal.t('table.type'), value: 'type', align: 'start' },
     { text: i18nLocal.t('table.weight'), value: 'weight', align: 'start', width: '200px' },
     { text: i18nLocal.t('table.predict_resource'), value: 'predictResource', align: 'start' },
     { text: i18nLocal.t('table.capability'), value: 'capability', align: 'start' },
@@ -201,7 +213,7 @@
   });
 
   const getQueueList = async (): Promise<void> => {
-    const data = await new Queue({ region: store.getters.Region().RegionName }).getQueueList();
+    const data = await new Queue({ region: props.region.name }).getQueueList();
     pagination.items = data.map((d) => {
       defaultWeight.value += d.weight;
       return new Queue({
@@ -212,10 +224,19 @@
     });
   };
 
-  onMounted(() => {
-    if (!usePreCheck()) return;
-    getQueueList();
-  });
+  watch(
+    () => props.region,
+    (newValue) => {
+      if (newValue) {
+        if (!usePreCheck()) return;
+        getQueueList();
+      }
+    },
+    {
+      deep: true,
+      immediate: true,
+    },
+  );
 
   const weightType = ref('custom');
   const weightTypeItems = [

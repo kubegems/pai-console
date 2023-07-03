@@ -87,7 +87,7 @@
 
     "instance_conf": "实例配置",
     "queue": "任务队列",
-    "command": "启动命令",
+    "command": "启动脚本",
     "priority": "优先级",
     "task_conf": "任务配置",
     "common": "通用",

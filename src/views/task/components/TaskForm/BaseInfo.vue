@@ -45,39 +45,28 @@
     <BaseSubTitle :title="i18nLocal.t('tip.base')" />
     <v-card-text class="pa-2">
       <v-row>
-        <!-- <v-col cols="6">
-          <v-autocomplete
-            v-model="obj.config.queue"
-            color="primary"
-            hide-selected
-            :items="queueItems"
-            :label="i18nLocal.t('tip.queue')"
-            :no-data-text="i18n.t('data.no_data')"
-            :rules="objRules.queue"
-          >
-            <template #selection="{ item }">
-              <v-chip color="primary" small>
-                {{ item.text }}
-              </v-chip>
+        <v-col cols="4">
+          <v-switch v-model="obj.config.preempt" hide-details :label="i18nLocal.t('tip.preempt')">
+            <template #label>
+              {{ i18nLocal.t('tip.preempt') }}
+              <v-menu
+                :close-delay="200"
+                max-width="300"
+                min-width="80"
+                nudge-right="25px"
+                nudge-top="-5px"
+                open-on-hover
+                top
+              >
+                <template #activator="{ on }">
+                  <v-icon class="mt-1 ml-1" color="orange" small v-on="on">mdi-alert-decagram</v-icon>
+                </template>
+                <v-card>
+                  <v-card-text class="pa-3 text-caption"> {{ i18nLocal.t('tip.preempt_tip') }} </v-card-text>
+                </v-card>
+              </v-menu>
             </template>
-          </v-autocomplete>
-        </v-col> -->
-        <v-col cols="6">
-          <v-autocomplete
-            v-model="obj.config.priority"
-            color="primary"
-            hide-selected
-            :items="priorityItems"
-            :label="i18nLocal.t('tip.priority')"
-            :no-data-text="i18n.t('data.no_data')"
-            :rules="objRules.priority"
-          >
-            <template #selection="{ item }">
-              <v-chip color="primary" small>
-                {{ item.text }}
-              </v-chip>
-            </template>
-          </v-autocomplete>
+          </v-switch>
         </v-col>
       </v-row>
     </v-card-text>
@@ -85,18 +74,14 @@
 </template>
 
 <script lang="ts" setup>
-  import { useGlobalI18n } from '@kubegems/extension/i18n';
   import { name, required } from '@kubegems/extension/ruler';
   import { useStore } from '@kubegems/extension/store';
-  import { onMounted, reactive, ref, watch } from 'vue';
+  import { reactive, ref, watch } from 'vue';
 
   import { Job } from '../../../../api/job';
-  import { Priority } from '../../../../api/priority';
-  // import { Queue } from '../../../../api/queue';
   import { useI18n } from '../../i18n';
 
   const i18nLocal = useI18n();
-  const i18n = useGlobalI18n();
   const store = useStore();
 
   const props = withDefaults(
@@ -144,30 +129,5 @@
   defineExpose({
     validate,
     reset,
-  });
-
-  // const queueItems = ref([]);
-  // const getQueueItems = async (): Promise<void> => {
-  //   const data = await new Queue({
-  //     region: obj.value.region,
-  //   }).getQueueList({ page: 1, size: 1000 });
-  //   queueItems.value = data.map((d) => {
-  //     return { text: d.name, value: d.name };
-  //   });
-  // };
-
-  const priorityItems = ref([]);
-  const getPriorityItems = async (): Promise<void> => {
-    const data = await new Priority({
-      region: obj.value.region,
-    }).getPriorityList({ page: 1, size: 1000 });
-    priorityItems.value = data.map((d) => {
-      return { text: d.name, value: d.name };
-    });
-  };
-
-  onMounted(() => {
-    // getQueueItems();
-    getPriorityItems();
   });
 </script>

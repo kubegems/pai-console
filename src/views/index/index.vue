@@ -69,9 +69,9 @@
                   <v-btn color="primary" text @click="toModelRegistryDetail(item)">
                     {{ i18nLocal.t('operate.manage') }}
                   </v-btn>
-                  <v-btn v-if="!item.online" color="primary" text @click="updateRegistry(item)">{{
-                    i18n.t('operate.edit')
-                  }}</v-btn>
+                  <v-btn v-if="!item.online" color="primary" text @click="updateRegistry(item)">
+                    {{ i18n.t('operate.edit') }}
+                  </v-btn>
                   <v-btn
                     v-if="!item.online"
                     :color="['INITIALIZE', 'PROGRESS'].indexOf(item.status) > -1 ? `error` : 'primary'"

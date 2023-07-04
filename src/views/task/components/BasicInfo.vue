@@ -36,6 +36,22 @@
     </v-list-item>
     <v-list-item two-line>
       <v-list-item-content class="kubegems__text">
+        <v-list-item-title class="text-subtitle-2"> {{ i18nLocal.t('tip.task_queue') }} </v-list-item-title>
+        <v-list-item-subtitle class="text-body-2">
+          {{ job.config.queue }}
+        </v-list-item-subtitle>
+      </v-list-item-content>
+    </v-list-item>
+    <v-list-item two-line>
+      <v-list-item-content class="kubegems__text">
+        <v-list-item-title class="text-subtitle-2"> {{ i18nLocal.t('tip.queue_weight') }} </v-list-item-title>
+        <v-list-item-subtitle class="text-body-2">
+          {{ queue.weight }}
+        </v-list-item-subtitle>
+      </v-list-item-content>
+    </v-list-item>
+    <v-list-item two-line>
+      <v-list-item-content class="kubegems__text">
         <v-list-item-title class="text-subtitle-2"> {{ i18nLocal.t('tip.creator') }} </v-list-item-title>
         <v-list-item-subtitle class="text-body-2">
           {{ job.creator }}
@@ -71,10 +87,11 @@
   import { useParams } from '@kubegems/extension/router';
   import { useStore } from '@kubegems/extension/store';
   import moment from 'moment';
-  import { ComputedRef, computed } from 'vue';
+  import { ComputedRef, computed, ref, watch } from 'vue';
 
   import { Instance } from '../../../api/instance';
   import { Job } from '../../../api/job';
+  import { Queue } from '../../../api/queue';
   import { useI18n } from '../i18n';
 
   const props = withDefaults(
@@ -117,4 +134,21 @@
     }
     return i18nLocal.t('tip.no_expired').toString();
   });
+
+  const queue = ref(new Queue());
+  const getQueue = async () => {
+    queue.value = await new Queue({
+      name: props.job.config.queue,
+      region: store.getters.Region().RegionName,
+    }).getQueue();
+  };
+  watch(
+    () => props.job,
+    (newValue) => {
+      if (newValue?.config?.queue) {
+        getQueue();
+      }
+    },
+    { deep: true, immediate: true },
+  );
 </script>

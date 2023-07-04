@@ -27,10 +27,11 @@ export class Config {
 
   roles: Role[] = [new Role()];
   paused?: boolean;
-  priority?: string;
+  priority?: string = '';
   queue?: string;
   ttl?: string = '0';
   kind = 'training';
+  preempt?: boolean = false;
 }
 
 export class RoleStatus {

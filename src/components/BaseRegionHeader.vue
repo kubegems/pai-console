@@ -155,6 +155,7 @@
         query: { ...query.value, namespace: null, page: '1' },
       });
       await store.dispatch('UPDATE_REGION_DATA');
+      store.dispatch('UPDATE_QUEUE_DATA');
       reload();
     }
   };

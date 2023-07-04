@@ -20,128 +20,132 @@
     <BaseRegionHeader />
     <BaseBreadcrumb />
 
-    <v-card>
-      <v-card-title class="py-4">
-        <BaseFilter1
-          :default="{ items: [], text: i18nLocal.t('filter.name'), value: 'search' }"
-          :filters="filters"
-          :reload="false"
-          @filter="customFilter"
-        />
-        <v-spacer />
-        <v-menu v-if="tab === 0" left>
-          <template #activator="{ on }">
-            <v-btn icon>
-              <v-icon color="primary" v-on="on"> mdi-dots-vertical </v-icon>
-            </v-btn>
-          </template>
-          <v-card>
-            <v-card-text class="pa-2">
-              <v-flex>
-                <v-btn color="primary" text @click="addImage">
-                  <v-icon left>mdi-plus-box</v-icon>
-                  {{ i18n.t('operate.create_c', [i18nLocal.t('resource.self')]) }}
-                </v-btn>
-              </v-flex>
-            </v-card-text>
-          </v-card>
-        </v-menu>
-      </v-card-title>
-      <v-card-text>
-        <v-tabs v-model="tab" class="rounded-t" height="30" @change="tabChanged">
-          <v-tab v-for="item in tabItems" :key="item.value">
-            {{ item.text }}
-          </v-tab>
-        </v-tabs>
-        <v-data-table
-          disable-sort
-          :headers="headers"
-          hide-default-footer
-          :items="pagination.items"
-          :items-per-page="pagination.size"
-          :no-data-text="i18n.t('data.no_data')"
-          :page.sync="pagination.page"
-        >
-          <template #item.for="{ item }">
-            {{ i18nLocal.t(`tip.${item.labels ? item.labels.for : 'generic'}`) }}
-          </template>
-          <template #item.framework="{ item }">
-            <div class="float-left">
-              <BaseLogo
-                class="mr-2"
-                :color="store.state.ThemeColor"
-                default-logo="none"
-                :icon-name="item.labels ? item.labels.framework : '-'"
-                :ml="0"
-                :mt="1"
-                :width="20"
-              />
-            </div>
-            <div class="float-left table__icon">
-              {{ item.labels ? item.labels.framework : '-' }}
-            </div>
-            <div class="kubegems__clear-float" />
-          </template>
-          <template #item.version="{ item }">
-            {{ item.labels ? item.labels.python : '-' }}
-          </template>
-          <template #item.os="{ item }">
-            <div class="float-left">
-              <BaseLogo
-                class="mr-2"
-                :color="store.state.ThemeColor"
-                default-logo="none"
-                :icon-name="item.labels ? item.labels.os : '-'"
-                :ml="0"
-                :mt="1"
-                :width="20"
-              />
-            </div>
-            <div class="float-left table__icon">
-              {{ item.labels ? item.labels.os : '-' }}
-            </div>
-            <div class="kubegems__clear-float" />
-          </template>
-          <template #item.processor="{ item }">
-            {{ item.labels ? item.labels.processor : '-' }}
-          </template>
-          <template #item.action="{ item, index }">
-            <v-flex :id="`r-image${index}`" />
-            <v-menu :attach="`#r-image${index}`" left>
-              <template #activator="{ on }">
-                <v-btn icon>
-                  <v-icon color="primary" small v-on="on"> mdi-dots-vertical </v-icon>
-                </v-btn>
-              </template>
-              <v-card>
-                <v-card-text class="pa-2">
-                  <v-flex>
-                    <v-btn color="primary" small text @click="updateImage(item)">
-                      {{ i18n.t('operate.edit') }}
-                    </v-btn>
-                  </v-flex>
-                  <v-flex>
-                    <v-btn color="error" small text @click="removeImage(item)">
-                      {{ i18n.t('operate.delete') }}
-                    </v-btn>
-                  </v-flex>
-                </v-card-text>
-              </v-card>
-            </v-menu>
-          </template>
-        </v-data-table>
-        <BasePagination
-          v-if="pagination.pageCount >= 1"
-          v-model="pagination.page"
-          :front-page="true"
-          :page-count="pagination.pageCount"
-          :size="pagination.size"
-          @changepage="pageChange"
-          @changesize="sizeChange"
-          @loaddata="getImageList"
-        />
-      </v-card-text>
-    </v-card>
+    <template v-if="useQueueCheck()">
+      <v-card>
+        <v-card-title class="py-4">
+          <BaseFilter1
+            :default="{ items: [], text: i18nLocal.t('filter.name'), value: 'search' }"
+            :filters="filters"
+            :reload="false"
+            @filter="customFilter"
+          />
+          <v-spacer />
+          <v-menu v-if="tab === 0" left>
+            <template #activator="{ on }">
+              <v-btn icon>
+                <v-icon color="primary" v-on="on"> mdi-dots-vertical </v-icon>
+              </v-btn>
+            </template>
+            <v-card>
+              <v-card-text class="pa-2">
+                <v-flex>
+                  <v-btn color="primary" text @click="addImage">
+                    <v-icon left>mdi-plus-box</v-icon>
+                    {{ i18n.t('operate.create_c', [i18nLocal.t('resource.self')]) }}
+                  </v-btn>
+                </v-flex>
+              </v-card-text>
+            </v-card>
+          </v-menu>
+        </v-card-title>
+        <v-card-text>
+          <v-tabs v-model="tab" class="rounded-t" height="30" @change="tabChanged">
+            <v-tab v-for="item in tabItems" :key="item.value">
+              {{ item.text }}
+            </v-tab>
+          </v-tabs>
+          <v-data-table
+            disable-sort
+            :headers="headers"
+            hide-default-footer
+            :items="pagination.items"
+            :items-per-page="pagination.size"
+            :no-data-text="i18n.t('data.no_data')"
+            :page.sync="pagination.page"
+          >
+            <template #item.for="{ item }">
+              {{ i18nLocal.t(`tip.${item.labels ? item.labels.for : 'generic'}`) }}
+            </template>
+            <template #item.framework="{ item }">
+              <div class="float-left">
+                <BaseLogo
+                  class="mr-2"
+                  :color="store.state.ThemeColor"
+                  default-logo="none"
+                  :icon-name="item.labels ? item.labels.framework : '-'"
+                  :ml="0"
+                  :mt="1"
+                  :width="20"
+                />
+              </div>
+              <div class="float-left table__icon">
+                {{ item.labels ? item.labels.framework : '-' }}
+              </div>
+              <div class="kubegems__clear-float" />
+            </template>
+            <template #item.version="{ item }">
+              {{ item.labels ? item.labels.python : '-' }}
+            </template>
+            <template #item.os="{ item }">
+              <div class="float-left">
+                <BaseLogo
+                  class="mr-2"
+                  :color="store.state.ThemeColor"
+                  default-logo="none"
+                  :icon-name="item.labels ? item.labels.os : '-'"
+                  :ml="0"
+                  :mt="1"
+                  :width="20"
+                />
+              </div>
+              <div class="float-left table__icon">
+                {{ item.labels ? item.labels.os : '-' }}
+              </div>
+              <div class="kubegems__clear-float" />
+            </template>
+            <template #item.processor="{ item }">
+              {{ item.labels ? item.labels.processor : '-' }}
+            </template>
+            <template #item.action="{ item, index }">
+              <v-flex :id="`r-image${index}`" />
+              <v-menu :attach="`#r-image${index}`" left>
+                <template #activator="{ on }">
+                  <v-btn icon>
+                    <v-icon color="primary" small v-on="on"> mdi-dots-vertical </v-icon>
+                  </v-btn>
+                </template>
+                <v-card>
+                  <v-card-text class="pa-2">
+                    <v-flex>
+                      <v-btn color="primary" small text @click="updateImage(item)">
+                        {{ i18n.t('operate.edit') }}
+                      </v-btn>
+                    </v-flex>
+                    <v-flex>
+                      <v-btn color="error" small text @click="removeImage(item)">
+                        {{ i18n.t('operate.delete') }}
+                      </v-btn>
+                    </v-flex>
+                  </v-card-text>
+                </v-card>
+              </v-menu>
+            </template>
+          </v-data-table>
+          <BasePagination
+            v-if="pagination.pageCount >= 1"
+            v-model="pagination.page"
+            :front-page="true"
+            :page-count="pagination.pageCount"
+            :size="pagination.size"
+            @changepage="pageChange"
+            @changesize="sizeChange"
+            @loaddata="getImageList"
+          />
+        </v-card-text>
+      </v-card>
+    </template>
+
+    <BaseQueuePremission v-else />
 
     <ImageForm ref="image" @refresh="getImageList" />
   </v-container>
@@ -154,7 +158,7 @@
   import { computed, onMounted, reactive, ref } from 'vue';
 
   import { Image } from '../../api/image';
-  import { usePreCheck } from '../../hooks/precheck';
+  import { usePreCheck, useQueueCheck } from '../../hooks/precheck';
   import ImageForm from './components/ImageForm.vue';
   import { useI18n } from './i18n';
 
@@ -219,7 +223,7 @@
   };
 
   onMounted(() => {
-    if (!usePreCheck()) return;
+    if (!usePreCheck() || !useQueueCheck()) return;
     getImageList();
   });
 

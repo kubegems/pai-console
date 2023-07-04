@@ -15,12 +15,13 @@
     "memory": "内存",
     "gpu": "GPU",
     "job": "任务",
-    "allocated": "已分配",
+    "allocated": "使用中",
     "running": "正在运行",
     "training": "训练",
     "modeling": "建模",
     "tenant_resource": "租户队列资源",
-    "tenant_max_resource": "租户队列最大资源"
+    "tenant_max_resource": "租户队列最大资源",
+    "inference": "推理"
   },
   "operate": {
     "detail": "详情"
@@ -30,6 +31,7 @@
     "limit": "Limit",
     "job": "任务",
     "type": "类型",
-    "status": "状态"
+    "status": "状态",
+    "desc": "描述"
   }
 }

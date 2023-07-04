@@ -18,8 +18,17 @@
 <template>
   <v-container fluid>
     <BaseRegionHeader />
-    <BaseBreadcrumb />
-    <v-card>
+    <BaseBreadcrumb>
+      <template #extend>
+        <v-flex class="kubegems__full-right">
+          <v-btn color="primary" small text @click="refresh">
+            <v-icon small>mdi-refresh</v-icon>
+            {{ i18n.t('operate.refresh') }}
+          </v-btn>
+        </v-flex>
+      </template>
+    </BaseBreadcrumb>
+    <v-card v-if="useQueueCheck()">
       <v-card-title class="py-4">
         <BaseFilter1 :default="{ items: [], text: i18nLocal.t('filter.name'), value: 'search' }" :filters="filters" />
         <v-spacer />
@@ -149,6 +158,8 @@
       />
     </v-card>
 
+    <BaseQueuePremission v-else />
+
     <TaskFrom ref="task" @refresh="getTaskList" />
     <ChangePriority ref="priority" @refresh="getTaskList" />
   </v-container>
@@ -254,7 +265,7 @@
       } else {
         pagination.phase = '';
       }
-      if (!usePreCheck()) return;
+      if (!usePreCheck() || !useQueueCheck()) return;
       getTaskList();
     },
     {
@@ -262,6 +273,11 @@
       immediate: true,
     },
   );
+
+  const refresh = () => {
+    if (!usePreCheck() || !useQueueCheck()) return;
+    getTaskList();
+  };
 
   const pageChange = (page: number): void => {
     pagination.page = page;
@@ -324,7 +340,6 @@
 
   const task = ref(null);
   const addTask = (): void => {
-    if (!useQueueCheck()) return;
     task.value.open();
   };
 

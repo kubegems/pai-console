@@ -15,12 +15,13 @@
     "memory": "メモリー",
     "gpu": "GPU",
     "job": "タスク",
-    "allocated": "割り当て済み",
+    "allocated": "使用する",
     "running": "実行中",
     "training": "トレーニング",
     "modelling": "モデリング",
     "tenant_resource": "Tenant queue resources",
-    "tenant_max_resource": "テナントキューマックスリソース"
+    "tenant_max_resource": "テナントキューマックスリソース",
+    "inference": "推論"
   },
   "operate": {
     "detail": "詳細"
@@ -30,6 +31,7 @@
     "limit": "リミット",
     "job": "タスク",
     "type": "タイプ",
-    "status": "スターテス"
+    "status": "スターテス",
+    "desc": "説明"
   }
 }

@@ -40,8 +40,4 @@
 
   const store = useStore();
   const i18n = useGlobalI18n();
-
-  if (store.state.pai.RegionStore?.length === 0) {
-    store.dispatch('UPDATE_REGION_DATA');
-  }
 </script>

@@ -25,13 +25,25 @@
 
     <v-row>
       <v-col cols="2">
-        <ResourceCard icon="mdi-cpu-64-bit" :subtitle="`${resource.cpu} core`" title="总CPU" />
+        <ResourceCard
+          icon="mdi-cpu-64-bit"
+          :subtitle="`${resource.cpu} core`"
+          :title="i18nLocal.t('tip.total', ['CPU']).toString()"
+        />
       </v-col>
       <v-col cols="2">
-        <ResourceCard icon="mdi-nas" :subtitle="`${resource.memory.toFixed(1)} Gi`" title="总内存" />
+        <ResourceCard
+          icon="mdi-nas"
+          :subtitle="`${resource.memory.toFixed(1)} Gi`"
+          :title="i18nLocal.t('tip.total', [i18n.t('resource.memory')]).toString()"
+        />
       </v-col>
       <v-col cols="2">
-        <ResourceCard icon="mdi-expansion-card" :subtitle="`${resource.gpu}`" title="总GPU" />
+        <ResourceCard
+          icon="mdi-expansion-card"
+          :subtitle="`${resource.gpu}`"
+          :title="i18nLocal.t('tip.total', ['GPU']).toString()"
+        />
       </v-col>
     </v-row>
 
@@ -42,6 +54,7 @@
 <script lang="ts" setup>
   import { Node } from '@kubegems/api/typed/node';
   import { convertResponse2Pagination } from '@kubegems/api/utils';
+  import { useGlobalI18n } from '@kubegems/extension/i18n';
   import { sizeOfCpu, sizeOfStorage } from '@kubegems/libs/utils/helpers';
   import { ref, watch } from 'vue';
 
@@ -49,6 +62,10 @@
   import RegionSelect from '../components/RegionSelect.vue';
   import ResourceCard from './components/ResourceCard.vue';
   import TableForm from './components/TableForm.vue';
+  import { useI18n } from './i18n';
+
+  const i18n = useGlobalI18n();
+  const i18nLocal = useI18n();
 
   const resource = ref<{ cpu: number; memory: number; gpu: number }>({
     cpu: 0,

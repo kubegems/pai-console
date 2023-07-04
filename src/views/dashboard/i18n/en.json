@@ -15,12 +15,13 @@
     "memory": "memory",
     "gpu": "GPU",
     "job": "tasks",
-    "allocated": "allocated",
+    "allocated": "Using",
     "running": "running",
     "training": "Training",
     "modelling": "modelling",
     "tenant_resource": "Tenant queue resources",
-    "tenant_max_resource": "Tenant queue max resource"
+    "tenant_max_resource": "Tenant queue max resource",
+    "inference": "Inference"
   },
   "operate": {
     "detail": "Details"
@@ -30,6 +31,7 @@
     "limit": "Limit",
     "job": "Task",
     "type": "Type",
-    "status": "Status"
+    "status": "Status",
+    "desc": "Description"
   }
 }

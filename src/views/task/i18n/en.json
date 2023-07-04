@@ -116,7 +116,11 @@
     "workspace": "workspace",
     "job": "training_task",
     "warn_text": "Deleting jobs will cause ouput data to be deleted as well, please proceed with caution!",
-    "history": "History of operations"
+    "history": "History of operations",
+    "preempt": "Enable preemption",
+    "preempt_tip": "After preemption is enabled, ordinary training tasks will be interrupted randomly in case of insufficient resources, please use it with caution.",
+    "task_queue": "Task queue",
+    "queue_weight": "Queue weight"
   },
   "tab": {
     "task_info": "Task Information",

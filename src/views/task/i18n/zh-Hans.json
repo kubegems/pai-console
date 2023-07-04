@@ -116,7 +116,11 @@
     "workspace": "工作空间",
     "job": "训练任务",
     "warn_text": "删除job会导致ouput数据一并删除,请谨慎操作！",
-    "history": "历史操作"
+    "history": "历史操作",
+    "preempt": "启用抢占",
+    "preempt_tip": "启用抢占后，在资源不足的情况下会优先随机中断普通训练任务，请谨慎使用。",
+    "task_queue": "任务队列",
+    "queue_weight": "队列权重"
   },
   "tab": {
     "task_info": "任务信息",

@@ -108,7 +108,7 @@
   const addCommand = (): void => {
     state.menu = false;
     if (commandStr.value.length > 0) {
-      command.value = ['sh', '-c', `|\n${commandStr.value}`];
+      command.value = ['sh', '-c', `${commandStr.value}`];
       emit('input', command.value);
       emit('change', command.value);
       close();
@@ -120,7 +120,7 @@
   };
 
   const updateCommand = (): void => {
-    commandStr.value = command.value[2]?.replace('|\n', '') || '';
+    commandStr.value = command.value[2] || '';
     state.menu = true;
     emit('overlay', true);
   };
@@ -140,7 +140,7 @@
     () => props.value,
     (newValue) => {
       if (newValue) {
-        commandStr.value = command.value[2]?.replace('|\n', '') || '';
+        commandStr.value = command.value[2] || '';
       }
     },
     {

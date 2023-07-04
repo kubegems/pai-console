@@ -37,7 +37,8 @@
     "weight_positive": "weight は正の整数です",
     "im": "モデリング",
     "inference": "推論",
-    "training": "訓練"
+    "training": "訓練",
+    "now_weight": "現在の体重"
   },
   "operate": {
     "auto_generate": "自動的にウェイトを生成する",

@@ -76,6 +76,13 @@
           <v-btn color="primary" depressed small @click="saveWeight">
             {{ i18nLocal.t('operate.save_weight') }}
           </v-btn>
+          <template v-if="weightType !== 'custom'">
+            <div class="text-body-2 mx-2">{{ i18nLocal.t('tip.now_weight') }}</div>
+            <div :class="{ 'text-body-1': true, 'mr-2': true, 'error--text': !equalWeight }">
+              <template v-if="equalWeight"> {{ nowWeight }}</template>
+              <template v-else> {{ nowWeight }} ≠ {{ parseInt(resource[weightType].toString()) }}</template>
+            </div>
+          </template>
           <v-spacer />
           <v-spacer />
           <v-spacer />
@@ -106,7 +113,7 @@
       <template #item.weight="{ item }">
         <template v-if="!item.edit">
           {{ item.weight }}
-          <v-btn v-if="weightType === 'custom'" color="orange" icon small @click="updateWeight(item)">
+          <v-btn color="orange" icon small @click="updateWeight(item)">
             <v-icon small> mdi-pencil </v-icon>
           </v-btn>
         </template>
@@ -164,8 +171,9 @@
 <script lang="ts" setup>
   import { useGlobalI18n } from '@kubegems/extension/i18n';
   import { useStore } from '@kubegems/extension/store';
+  import { sleep } from '@kubegems/libs/utils/helpers';
   import _ from 'lodash';
-  import { reactive, ref, watch } from 'vue';
+  import { computed, reactive, ref, watch } from 'vue';
 
   import { Queue } from '../../../api/queue';
   import { Region } from '../../../api/region';
@@ -212,6 +220,17 @@
     search: '',
   });
 
+  const nowWeight = computed(() => {
+    return _.sum(
+      pagination.items.map((item) => {
+        return parseInt(item.weight.toString());
+      }),
+    );
+  });
+  const equalWeight = computed(() => {
+    return nowWeight.value === parseInt(props.resource?.[weightType.value].toString());
+  });
+
   const getQueueList = async (): Promise<void> => {
     const data = await new Queue({ region: props.region.name }).getQueueList();
     pagination.items = data.map((d) => {
@@ -222,6 +241,14 @@
         edit: false,
       });
     });
+    await sleep(800);
+    if (defaultWeight.value === props.resource.cpu) {
+      weightType.value = 'cpu';
+    } else if (defaultWeight.value === parseInt(props.resource.memory.toString())) {
+      weightType.value = 'memory';
+    } else if (defaultWeight.value === props.resource.gpu) {
+      weightType.value = 'gpu';
+    }
   };
 
   watch(
@@ -293,6 +320,15 @@
       },
     });
   };
+  const produceDataSeries = (n: number, total: number): number[] => {
+    let arr = new Array(n).fill(0);
+    for (let i = 0; i < total; i++) {
+      var num = parseInt((Math.random() * n).toString());
+      arr[num]++;
+    }
+    return arr;
+  };
+
   const autoGenerateWeight = (): void => {
     let totalWeight = 0;
     if (weightType.value === 'cpu') {
@@ -302,11 +338,10 @@
     } else if (weightType.value === 'gpu') {
       totalWeight = props.resource.gpu;
     }
-    const preWeight = Math.floor(totalWeight / pagination.items.length);
-    const offset = totalWeight % pagination.items.length;
+    const weightArr = produceDataSeries(pagination.items.length, totalWeight);
     defaultWeight.value = 0;
     pagination.items.forEach((item, index) => {
-      item.weight = preWeight + (index === 0 ? offset : 0);
+      item.weight = weightArr[index];
       defaultWeight.value += item.weight;
     });
   };

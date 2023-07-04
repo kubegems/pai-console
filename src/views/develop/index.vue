@@ -18,102 +18,97 @@
 <template>
   <v-container fluid>
     <BaseRegionHeader />
-    <BaseBreadcrumb />
+    <BaseBreadcrumb>
+      <template #extend>
+        <v-flex class="kubegems__full-right">
+          <v-btn color="primary" small text @click="refresh">
+            <v-icon small>mdi-refresh</v-icon>
+            {{ i18n.t('operate.refresh') }}
+          </v-btn>
+        </v-flex>
+      </template>
+    </BaseBreadcrumb>
 
-    <v-card>
-      <v-card-title class="py-4">
-        <BaseFilter1 :default="{ items: [], text: i18nLocal.t('filter.name'), value: 'search' }" :filters="filters" />
-      </v-card-title>
-    </v-card>
+    <template v-if="useQueueCheck()">
+      <v-card>
+        <v-card-title class="py-4">
+          <BaseFilter1 :default="{ items: [], text: i18nLocal.t('filter.name'), value: 'search' }" :filters="filters" />
+        </v-card-title>
+      </v-card>
 
-    <div id="develop__set" class="card" :style="{ height: `${height}px`, overflowY: 'auto', overflowX: 'hidden' }">
-      <v-row v-scroll:#develop__set="_.debounce(scrolled, 50)" class="mt-3">
-        <v-col v-for="(item, index) in pagination.items" :key="index" class="pt-0" cols="3">
-          <v-hover #default="{ hover }">
-            <v-card class="mx-auto pa-3" :elevation="hover ? 5 : 0" flat height="100%">
-              <v-menu left>
-                <template #activator="{ on }">
-                  <v-btn class="float-right" icon>
-                    <v-icon color="primary" small v-on="on"> mdi-cog </v-icon>
-                  </v-btn>
-                </template>
-                <v-card>
-                  <v-card-text class="pa-2">
-                    <v-flex v-if="item.config.paused">
-                      <v-btn color="primary" small text @click="updateDevelop(item)">
-                        {{ i18n.t('operate.edit') }}
-                      </v-btn>
-                    </v-flex>
-                    <v-flex v-if="item.config.paused">
-                      <v-btn color="primary" small text @click="startDevelop(item)">
-                        {{ i18nLocal.t('operate.start') }}
-                      </v-btn>
-                    </v-flex>
-                    <v-flex v-else>
-                      <v-btn color="warning" small text @click="stopDevelop(item)">
-                        {{ i18nLocal.t('operate.stop') }}
-                      </v-btn>
-                    </v-flex>
-                    <v-flex>
-                      <v-btn color="error" small text @click="removeDevelop(item)">
-                        {{ i18n.t('operate.delete') }}
-                      </v-btn>
-                    </v-flex>
-                  </v-card-text>
-                </v-card>
-              </v-menu>
-              <div class="text-h6 primary--text">
-                <div class="float-left">
-                  <a @click="toDevelopDetail(item)">
-                    {{ item.name }}
-                  </a>
-                </div>
-                <div class="kubegems__clear-float" />
-              </div>
-              <div class="text-caption">
-                <div class="float-left">
-                  {{ moment(item.updatedAt).format('YYYY-MM-DD HH:mm:ss') }} By {{ item.creator }}
-                </div>
-                <div class="float-right">
-                  <BaseStatus
-                    v-if="item.status.state.phase === 'Running'"
-                    :bg-color="POD_STATUS_COLOR[item.status.state.phase]"
-                    :status="item.status.state.phase || 'Unknown'"
-                  />
-                  <TaskStatusTip v-else :job="item">
-                    <template #trigger>
-                      <BaseStatus
-                        :bg-color="POD_STATUS_COLOR[item.status.state.phase]"
-                        :flashing="item.status.state.phase === 'Pending'"
-                        :status="item.status.state.phase || 'Unknown'"
-                      />
-                    </template>
-                  </TaskStatusTip>
-                </div>
-                <div class="kubegems__clear-float" />
-                <SkuInfo :instance="instanceMap[item.config.roles[0].sku.toLocaleLowerCase()]">
-                  <template #trigger>
-                    <BaseCollapseChips :chips="getShowSpec(item)" force-show icon="mdi-expansion-card" single-line />
+      <div id="develop__set" class="card" :style="{ height: `${height}px`, overflowY: 'auto', overflowX: 'hidden' }">
+        <v-row v-scroll:#develop__set="_.debounce(scrolled, 50)" class="mt-3">
+          <v-col v-for="(item, index) in pagination.items" :key="index" class="pt-0" cols="3">
+            <v-hover #default="{ hover }">
+              <v-card class="mx-auto pa-3" :elevation="hover ? 5 : 0" flat height="100%">
+                <v-menu left>
+                  <template #activator="{ on }">
+                    <v-btn class="float-right" icon>
+                      <v-icon color="primary" small v-on="on"> mdi-cog </v-icon>
+                    </v-btn>
                   </template>
-                </SkuInfo>
-              </div>
-
-              <v-divider />
-              <v-list-item class="px-0" three-line>
-                <v-list-item-avatar class="primary--text mb-0" size="80" tile>
-                  <BaseLogo default-logo="pai" icon-name="mdi:graphql" :width="70" />
-                </v-list-item-avatar>
-                <v-list-item-content class="card__content">
-                  {{ item.description }}
-                </v-list-item-content>
-              </v-list-item>
-
-              <v-card-actions class="px-0">
-                <v-list-item-subtitle class="text-body-2 text--lighten-4">
-                  <v-spacer />
+                  <v-card>
+                    <v-card-text class="pa-2">
+                      <v-flex v-if="item.config.paused">
+                        <v-btn color="primary" small text @click="updateDevelop(item)">
+                          {{ i18n.t('operate.edit') }}
+                        </v-btn>
+                      </v-flex>
+                      <v-flex v-if="item.config.paused">
+                        <v-btn color="primary" small text @click="startDevelop(item)">
+                          {{ i18nLocal.t('operate.start') }}
+                        </v-btn>
+                      </v-flex>
+                      <v-flex v-else>
+                        <v-btn color="warning" small text @click="stopDevelop(item)">
+                          {{ i18nLocal.t('operate.stop') }}
+                        </v-btn>
+                      </v-flex>
+                      <v-flex>
+                        <v-btn color="error" small text @click="removeDevelop(item)">
+                          {{ i18n.t('operate.delete') }}
+                        </v-btn>
+                      </v-flex>
+                    </v-card-text>
+                  </v-card>
+                </v-menu>
+                <div class="text-h6 primary--text">
+                  <div class="float-left">
+                    <a @click="toDevelopDetail(item)">
+                      {{ item.name }}
+                    </a>
+                  </div>
+                  <div class="kubegems__clear-float" />
+                </div>
+                <div class="text-caption">
+                  <div class="float-left">
+                    {{ moment(item.updatedAt).format('YYYY-MM-DD HH:mm:ss') }} By {{ item.creator }}
+                  </div>
+                  <div class="float-right">
+                    <BaseStatus
+                      v-if="item.status.state.phase === 'Running'"
+                      :bg-color="POD_STATUS_COLOR[item.status.state.phase]"
+                      :status="item.status.state.phase || 'Unknown'"
+                    />
+                    <TaskStatusTip v-else :job="item">
+                      <template #trigger>
+                        <BaseStatus
+                          :bg-color="POD_STATUS_COLOR[item.status.state.phase]"
+                          :flashing="item.status.state.phase === 'Pending'"
+                          :status="item.status.state.phase || 'Unknown'"
+                        />
+                      </template>
+                    </TaskStatusTip>
+                  </div>
+                  <div class="kubegems__clear-float" />
+                  <SkuInfo :instance="instanceMap[item.config.roles[0].sku.toLocaleLowerCase()]">
+                    <template #trigger>
+                      <BaseCollapseChips :chips="getShowSpec(item)" force-show icon="mdi-expansion-card" single-line />
+                    </template>
+                  </SkuInfo>
                   <v-btn
                     v-if="item.status.state.phase === 'Running'"
-                    class="float-right"
+                    class="float-right pr-0"
                     color="primary"
                     small
                     text
@@ -121,69 +116,81 @@
                   >
                     {{ i18nLocal.t('operate.open') }}
                   </v-btn>
-                </v-list-item-subtitle>
-              </v-card-actions>
-            </v-card>
-          </v-hover>
-        </v-col>
+                </div>
 
-        <v-col class="pt-0 pb-3" cols="3">
-          <v-hover #default="{ hover }">
-            <v-card
-              class="kubegems__full-height kubegems__pointer"
-              :elevation="hover ? 5 : 0"
-              flat
-              min-height="226"
-              @click="addDevelopInstance"
-            >
-              <v-card-text class="pa-0 kubegems__full-height">
-                <v-list-item class="kubegems__full-height" three-line>
-                  <v-list-item-content>
-                    <div block class="text-h6 primary--text text-center">
-                      <v-icon class="mt-n1" color="primary">mdi-plus-box</v-icon>
-                      {{ i18n.t('operate.create_c', [i18nLocal.t('resource.instance')]) }}
-                    </div>
+                <v-divider />
+                <v-list-item class="px-0" three-line>
+                  <v-list-item-avatar class="primary--text mb-0" size="80" tile>
+                    <BaseLogo default-logo="pai" icon-name="mdi:graphql" :width="70" />
+                  </v-list-item-avatar>
+                  <v-list-item-content class="card__content">
+                    {{ item.description }}
                   </v-list-item-content>
                 </v-list-item>
-              </v-card-text>
-            </v-card>
-          </v-hover>
-        </v-col>
-      </v-row>
+              </v-card>
+            </v-hover>
+          </v-col>
 
-      <div v-if="state.loading" class="my-3 py-2 text-center card__scroll__loading">
-        <BaseDropProgress :progress="config.layout.PLATFORM" />
+          <v-col class="pt-0 pb-3" cols="3">
+            <v-hover #default="{ hover }">
+              <v-card
+                class="kubegems__full-height kubegems__pointer"
+                :elevation="hover ? 5 : 0"
+                flat
+                min-height="212"
+                @click="addDevelopInstance"
+              >
+                <v-card-text class="pa-0 kubegems__full-height">
+                  <v-list-item class="kubegems__full-height" three-line>
+                    <v-list-item-content>
+                      <div block class="text-h6 primary--text text-center">
+                        <v-icon class="mt-n1" color="primary">mdi-plus-box</v-icon>
+                        {{ i18n.t('operate.create_c', [i18nLocal.t('resource.instance')]) }}
+                      </div>
+                    </v-list-item-content>
+                  </v-list-item>
+                </v-card-text>
+              </v-card>
+            </v-hover>
+          </v-col>
+        </v-row>
+
+        <div v-if="state.loading" class="my-3 py-2 text-center card__scroll__loading">
+          <BaseDropProgress :progress="config.layout.PLATFORM" />
+        </div>
+
+        <v-btn
+          bottom
+          class="card__top"
+          color="primary"
+          direction="left"
+          fab
+          fixed
+          right
+          transition="slide-x-reverse-transition"
+          @click="addDevelopInstance"
+        >
+          <v-icon>mdi-plus</v-icon>
+        </v-btn>
+
+        <v-btn
+          v-if="offsetTop"
+          bottom
+          class="card__top_s"
+          color="primary"
+          direction="left"
+          fab
+          fixed
+          right
+          transition="slide-x-reverse-transition"
+          @click="goToTop"
+        >
+          <v-icon>mdi-chevron-double-up</v-icon>
+        </v-btn>
       </div>
+    </template>
 
-      <v-btn
-        bottom
-        class="card__top"
-        color="primary"
-        direction="left"
-        fab
-        fixed
-        right
-        transition="slide-x-reverse-transition"
-        @click="addDevelopInstance"
-      >
-        <v-icon>mdi-plus</v-icon>
-      </v-btn>
-
-      <v-btn
-        v-if="offsetTop"
-        bottom
-        class="card__top_s"
-        color="primary"
-        direction="left"
-        fab
-        fixed
-        right
-        transition="slide-x-reverse-transition"
-        @click="goToTop"
-      >
-        <v-icon>mdi-chevron-double-up</v-icon>
-      </v-btn>
-    </div>
+    <BaseQueuePremission v-else />
 
     <DevelopForm ref="develop" @refresh="getJobList({ page: 1, size: 16 })" />
   </v-container>
@@ -279,7 +286,7 @@
         pagination.phase = '';
       }
       pagination.page = 1;
-      if (!usePreCheck()) return;
+      if (!usePreCheck() || !useQueueCheck()) return;
       getJobList();
     },
     {
@@ -287,6 +294,11 @@
       immediate: true,
     },
   );
+
+  const refresh = () => {
+    if (!usePreCheck() || !useQueueCheck()) return;
+    getJobList();
+  };
 
   const instanceMap = ref<{ [key: string]: Instance }>({});
   const getInstanceList = async () => {
@@ -345,7 +357,6 @@
 
   const develop = ref(null);
   const addDevelopInstance = (): void => {
-    if (!useQueueCheck()) return;
     develop.value.open();
   };
 

@@ -17,7 +17,7 @@
 -->
 
 <template>
-  <v-card class="primary--text kubegems__pointer" flat height="100%" theme="dark">
+  <v-card class="primary--text" flat height="100%" theme="dark">
     <v-card-title class="text-h6">
       <v-btn class="elevation-0 mr-2 float-left" color="primary" dark fab small>
         <v-icon>{{ icon }}</v-icon>
@@ -28,17 +28,20 @@
       </div>
     </v-card-title>
 
-    <v-card-subtitle class="pt-3">
-      <div>
-        <div class="text-center text-h6"> {{ precent }}</div>
-        <div class="text-body-1 text-center">
-          {{ type === 'job' ? i18nLocal.t('tip.running') : i18nLocal.t('tip.allocated') }} {{ allocated }}
-        </div>
+    <v-card-subtitle class="pt-0">
+      <div class="text-center">
+        <v-progress-circular color="primary" :rotate="-90" :size="135" :value="parseInt(precent)" :width="15">
+          {{ precent }}
+        </v-progress-circular>
       </div>
     </v-card-subtitle>
     <v-card-actions class="pt-0">
       <v-spacer />
-      <v-btn v-if="type !== 'job'" color="primary" small text @click="openPanel">
+      <div class="text-body-1 text-center mb-1">
+        {{ type === 'job' ? i18nLocal.t('tip.running') : i18nLocal.t('tip.allocated') }} {{ allocated }}
+      </div>
+      <v-spacer />
+      <v-btn v-if="type !== 'job'" class="detail" color="primary" small text @click="openPanel">
         {{ i18nLocal.t('operate.detail') }}
       </v-btn>
     </v-card-actions>
@@ -118,5 +121,11 @@
     position: absolute;
     right: 15px;
     top: 15px;
+  }
+
+  .detail {
+    position: absolute;
+    right: 5px;
+    bottom: 9px;
   }
 </style>

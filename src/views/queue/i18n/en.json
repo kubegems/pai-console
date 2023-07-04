@@ -37,7 +37,8 @@
     "weight_positive": "Weight is a positive integer",
     "im": "Modeling",
     "inference": "Inference",
-    "training": "Training"
+    "training": "Training",
+    "now_weight": "Current weight"
   },
   "operate": {
     "auto_generate": "Automatically generate weights",

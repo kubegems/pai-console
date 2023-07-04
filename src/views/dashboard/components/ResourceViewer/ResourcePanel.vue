@@ -38,17 +38,24 @@
             <thead>
               <tr>
                 <th class="text-left">{{ i18nLocal.t('table.job') }}</th>
-                <th class="text-left">{{ i18nLocal.t('table.status') }}</th>
+                <th class="text-left">{{ i18nLocal.t('table.desc') }}</th>
+                <th class="text-left">{{ i18nLocal.t('table.type') }}</th>
                 <th class="text-left">{{ i18nLocal.t('table.request') }}</th>
                 <th class="text-left"> {{ i18nLocal.t('table.limit') }} </th>
               </tr>
             </thead>
             <tbody>
               <tr v-for="(item, index) in jobItems" :key="index">
-                <td>{{ item.name }}</td>
                 <td>
-                  <BaseStatus :bg-color="POD_STATUS_COLOR[item.phase]" :status="item.phase || 'Unknown'" />
+                  <div class="float-left mr-1">
+                    <BaseStatus :bg-color="POD_STATUS_COLOR[item.phase]" />
+                  </div>
+                  <div class="float-left">
+                    {{ item.name }}
+                  </div>
                 </td>
+                <td>{{ item.description }}</td>
+                <td>{{ typeMap[item.labels['pai.kubegems.io/job-kind']] || '-' }}</td>
                 <td>{{ item.requests[resourceKeyMap[state.type]] || '-' }}</td>
                 <td>{{ item.limits[resourceKeyMap[state.type]] || '-' }}</td>
               </tr>
@@ -117,6 +124,12 @@
     job: i18nLocal.t('tip.job'),
   };
 
+  const typeMap = {
+    training: i18nLocal.t('tip.training'),
+    modeling: i18nLocal.t('tip.modeling'),
+    inference: i18nLocal.t('tip.inference'),
+  };
+
   const open = (): void => {
     state.panel = true;
   };
@@ -142,7 +155,9 @@
       region: store.getters.Region().RegionName,
       tenant: store.getters.Tenant().TenantName,
     }).getJobResourceList({ page: 1, size: 1000 });
-    jobItems.value = convertResponse2Pagination(data).items;
+    jobItems.value = convertResponse2Pagination(data).items.filter((item) => {
+      return item.phase === 'Running';
+    });
   };
 
   const dispose = () => {

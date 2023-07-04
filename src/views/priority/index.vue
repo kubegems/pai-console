@@ -121,7 +121,7 @@
     { text: i18nLocal.t('table.description'), value: 'description', align: 'start' },
     { text: i18nLocal.t('table.region'), value: 'region', align: 'start' },
     { text: i18nLocal.t('table.weight'), value: 'weight', align: 'start' },
-    { text: i18nLocal.t('table.creator'), value: 'creator', align: 'start' },
+    // { text: i18nLocal.t('table.creator'), value: 'creator', align: 'start' },
     { text: i18nLocal.t('table.update_at'), value: 'updatedAt', align: 'start' },
     { text: '', value: 'action', align: 'center', width: 20 },
   ];

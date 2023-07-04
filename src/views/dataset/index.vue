@@ -29,177 +29,184 @@
       </template>
     </BaseBreadcrumb>
 
-    <v-card>
-      <v-card-text class="pa-3">
-        <v-tabs v-model="tab" class="rounded-t" height="40" @change="getDatasetList({ page: 1, size: 16 })">
-          <v-tab v-for="item in tabItems" :key="item.tab">
-            <BaseLogo class="mr-2" :icon-name="item.tab" :ml="0" :mt="1" :width="20" />
-            {{ item.text }}
-          </v-tab>
-          <v-spacer />
-          <BaseFilter1 :default="{ items: [], text: i18nLocal.t('filter.name'), value: 'search' }" :filters="filters" />
-          <v-switch
-            v-model="filterCreator"
-            class="ml-3 mt-2"
-            hide-details
-            :label="i18nLocal.t('tip.view_my')"
-            @change="filterCreatorChanged"
-          />
-        </v-tabs>
-      </v-card-text>
-    </v-card>
+    <template v-if="useQueueCheck()">
+      <v-card>
+        <v-card-text class="pa-3">
+          <v-tabs v-model="tab" class="rounded-t" height="40" @change="getDatasetList({ page: 1, size: 16 })">
+            <v-tab v-for="item in tabItems" :key="item.tab">
+              <BaseLogo class="mr-2" :icon-name="item.tab" :ml="0" :mt="1" :width="20" />
+              {{ item.text }}
+            </v-tab>
+            <v-spacer />
+            <BaseFilter1
+              :default="{ items: [], text: i18nLocal.t('filter.name'), value: 'search' }"
+              :filters="filters"
+            />
+            <v-switch
+              v-model="filterCreator"
+              class="ml-3 mt-2"
+              hide-details
+              :label="i18nLocal.t('tip.view_my')"
+              @change="filterCreatorChanged"
+            />
+          </v-tabs>
+        </v-card-text>
+      </v-card>
 
-    <div id="data__set" class="card" :style="{ height: `${height}px`, overflowY: 'auto', overflowX: 'hidden' }">
-      <v-row v-scroll:#data__set="_.debounce(scrolled, 50)" class="mt-3">
-        <v-col v-for="(item, index) in pagination.items" :key="index" class="pt-0" cols="3">
-          <v-hover #default="{ hover }">
-            <v-card class="mx-auto pa-3" :elevation="hover ? 5 : 0" flat height="100%">
-              <v-menu left>
-                <template #activator="{ on }">
-                  <v-btn class="float-right" icon>
-                    <v-icon color="primary" small v-on="on"> mdi-cog </v-icon>
-                  </v-btn>
-                </template>
-                <v-card>
-                  <v-card-text class="pa-2">
-                    <v-flex>
-                      <v-btn color="primary" small text @click="openDataset(item)">
-                        {{ i18nLocal.t('operate.open') }}
-                      </v-btn>
-                    </v-flex>
-                    <v-flex>
-                      <v-btn color="primary" small text @click="editDataset(item)">
-                        {{ i18n.t('operate.edit') }}
-                      </v-btn>
-                    </v-flex>
-                    <v-flex>
-                      <v-btn color="error" small text @click="removeDataset(item)">
-                        {{ i18n.t('operate.delete') }}
-                      </v-btn>
-                    </v-flex>
-                  </v-card-text>
-                </v-card>
-              </v-menu>
-              <div class="text-h6 primary--text">
-                <v-menu
-                  v-if="item.name.length > 30"
-                  bottom
-                  :close-delay="200"
-                  max-width="350"
-                  min-width="80"
-                  open-on-hover
-                  right
-                >
+      <div id="data__set" class="card" :style="{ height: `${height}px`, overflowY: 'auto', overflowX: 'hidden' }">
+        <v-row v-scroll:#data__set="_.debounce(scrolled, 50)" class="mt-3">
+          <v-col v-for="(item, index) in pagination.items" :key="index" class="pt-0" cols="3">
+            <v-hover #default="{ hover }">
+              <v-card class="mx-auto pa-3" :elevation="hover ? 5 : 0" flat height="100%">
+                <v-menu left>
                   <template #activator="{ on }">
-                    <div class="float-left card__name" v-on="on">
-                      {{ item.name }}
-                    </div>
+                    <v-btn class="float-right" icon>
+                      <v-icon color="primary" small v-on="on"> mdi-cog </v-icon>
+                    </v-btn>
                   </template>
                   <v-card>
-                    <v-card-text class="pa-3 text-body-2"> {{ item.name }} </v-card-text>
+                    <v-card-text class="pa-2">
+                      <v-flex>
+                        <v-btn color="primary" small text @click="openDataset(item)">
+                          {{ i18nLocal.t('operate.open') }}
+                        </v-btn>
+                      </v-flex>
+                      <v-flex>
+                        <v-btn color="primary" small text @click="editDataset(item)">
+                          {{ i18n.t('operate.edit') }}
+                        </v-btn>
+                      </v-flex>
+                      <v-flex>
+                        <v-btn color="error" small text @click="removeDataset(item)">
+                          {{ i18n.t('operate.delete') }}
+                        </v-btn>
+                      </v-flex>
+                    </v-card-text>
                   </v-card>
                 </v-menu>
-                <div v-else class="float-left card__name">
-                  {{ item.name }}
+                <div class="text-h6 primary--text">
+                  <v-menu
+                    v-if="item.name.length > 30"
+                    bottom
+                    :close-delay="200"
+                    max-width="350"
+                    min-width="80"
+                    open-on-hover
+                    right
+                  >
+                    <template #activator="{ on }">
+                      <div class="float-left card__name" v-on="on">
+                        {{ item.name }}
+                      </div>
+                    </template>
+                    <v-card>
+                      <v-card-text class="pa-3 text-body-2"> {{ item.name }} </v-card-text>
+                    </v-card>
+                  </v-menu>
+                  <div v-else class="float-left card__name">
+                    {{ item.name }}
+                  </div>
+                  <div class="kubegems__clear-float" />
                 </div>
-                <div class="kubegems__clear-float" />
-              </div>
-              <div class="mb-2 text-caption">
-                {{ moment(item.updatedAt).format('YYYY-MM-DD HH:mm:ss') }} By {{ item.creator }}
-              </div>
-              <v-divider />
-              <v-list-item class="px-0" three-line>
-                <v-list-item-avatar class="primary--text" size="80" tile>
-                  <BaseLogo
-                    :icon-name="(item.labels && item.labels[PAI_DATASET_CATALOG_KEY]) || 'mdi:database'"
-                    :width="70"
-                  />
-                </v-list-item-avatar>
-                <v-list-item-content class="card__content">
-                  {{ item.description }}
-                </v-list-item-content>
-              </v-list-item>
-
-              <v-card-actions class="px-0">
-                <v-list-item-subtitle class="text-body-2 text--lighten-4 card__desc card__desc__wd">
-                  <v-icon color="orange" small>mdi-chart-donut</v-icon>
-                  Size: {{ item.status.size || 0 }}
-                  <span class="mx-2" />
-                </v-list-item-subtitle>
-                <v-list-item-subtitle class="text-body-2 text--lighten-4 card__desc card__desc__wd">
-                  <v-icon color="orange" small>mdi-bucket</v-icon>
-                  Objects: {{ item.status.count || 0 }}
-                  <span class="mx-2" />
-                </v-list-item-subtitle>
-                <v-spacer />
-                <v-spacer />
-                <v-spacer />
-                <v-list-item-subtitle class="text-body-2 text--lighten-4 card__desc text-end">
-                  <v-btn class="px-1" color="primary" small text @click="viewSet(item)">
-                    {{ i18nLocal.t('operate.view_c', [i18nLocal.t('resource.dataset')]) }}
-                  </v-btn>
-                </v-list-item-subtitle>
-              </v-card-actions>
-            </v-card>
-          </v-hover>
-        </v-col>
-        <v-col class="pt-0" cols="3">
-          <v-hover #default="{ hover }">
-            <v-card
-              class="kubegems__full-height kubegems__pointer"
-              :elevation="hover ? 5 : 0"
-              flat
-              min-height="244"
-              @click="createDataset"
-            >
-              <v-card-text class="pa-0 kubegems__full-height">
-                <v-list-item class="kubegems__full-height" three-line>
-                  <v-list-item-content>
-                    <div block class="text-h6 primary--text text-center">
-                      <v-icon class="mt-n1" color="primary">mdi-plus-box</v-icon>
-                      {{ i18nLocal.t('operate.create_c', [i18nLocal.t('resource.dataset')]) }}
-                    </div>
+                <div class="mb-2 text-caption">
+                  {{ moment(item.updatedAt).format('YYYY-MM-DD HH:mm:ss') }} By {{ item.creator }}
+                </div>
+                <v-divider />
+                <v-list-item class="px-0" three-line>
+                  <v-list-item-avatar class="primary--text" size="80" tile>
+                    <BaseLogo
+                      :icon-name="(item.labels && item.labels[PAI_DATASET_CATALOG_KEY]) || 'mdi:database'"
+                      :width="70"
+                    />
+                  </v-list-item-avatar>
+                  <v-list-item-content class="card__content">
+                    {{ item.description }}
                   </v-list-item-content>
                 </v-list-item>
-              </v-card-text>
-            </v-card>
-          </v-hover>
-        </v-col>
-      </v-row>
 
-      <div v-if="state.loading" class="my-3 py-2 text-center card__scroll__loading">
-        <BaseDropProgress :progress="config.layout.PLATFORM" />
+                <v-card-actions class="px-0">
+                  <v-list-item-subtitle class="text-body-2 text--lighten-4 card__desc card__desc__wd">
+                    <v-icon color="orange" small>mdi-chart-donut</v-icon>
+                    Size: {{ item.status.size || 0 }}
+                    <span class="mx-2" />
+                  </v-list-item-subtitle>
+                  <v-list-item-subtitle class="text-body-2 text--lighten-4 card__desc card__desc__wd">
+                    <v-icon color="orange" small>mdi-bucket</v-icon>
+                    Objects: {{ item.status.count || 0 }}
+                    <span class="mx-2" />
+                  </v-list-item-subtitle>
+                  <v-spacer />
+                  <v-spacer />
+                  <v-spacer />
+                  <v-list-item-subtitle class="text-body-2 text--lighten-4 card__desc text-end">
+                    <v-btn class="px-1" color="primary" small text @click="viewSet(item)">
+                      {{ i18nLocal.t('operate.view_c', [i18nLocal.t('resource.dataset')]) }}
+                    </v-btn>
+                  </v-list-item-subtitle>
+                </v-card-actions>
+              </v-card>
+            </v-hover>
+          </v-col>
+          <v-col class="pt-0" cols="3">
+            <v-hover #default="{ hover }">
+              <v-card
+                class="kubegems__full-height kubegems__pointer"
+                :elevation="hover ? 5 : 0"
+                flat
+                min-height="244"
+                @click="createDataset"
+              >
+                <v-card-text class="pa-0 kubegems__full-height">
+                  <v-list-item class="kubegems__full-height" three-line>
+                    <v-list-item-content>
+                      <div block class="text-h6 primary--text text-center">
+                        <v-icon class="mt-n1" color="primary">mdi-plus-box</v-icon>
+                        {{ i18nLocal.t('operate.create_c', [i18nLocal.t('resource.dataset')]) }}
+                      </div>
+                    </v-list-item-content>
+                  </v-list-item>
+                </v-card-text>
+              </v-card>
+            </v-hover>
+          </v-col>
+        </v-row>
+
+        <div v-if="state.loading" class="my-3 py-2 text-center card__scroll__loading">
+          <BaseDropProgress :progress="config.layout.PLATFORM" />
+        </div>
+
+        <v-btn
+          bottom
+          class="card__top"
+          color="primary"
+          direction="left"
+          fab
+          fixed
+          right
+          transition="slide-x-reverse-transition"
+          @click="createDataset"
+        >
+          <v-icon>mdi-plus</v-icon>
+        </v-btn>
+
+        <v-btn
+          v-if="offsetTop"
+          bottom
+          class="card__top_s"
+          color="primary"
+          direction="left"
+          fab
+          fixed
+          right
+          transition="slide-x-reverse-transition"
+          @click="goToTop"
+        >
+          <v-icon>mdi-chevron-double-up</v-icon>
+        </v-btn>
       </div>
+    </template>
 
-      <v-btn
-        bottom
-        class="card__top"
-        color="primary"
-        direction="left"
-        fab
-        fixed
-        right
-        transition="slide-x-reverse-transition"
-        @click="createDataset"
-      >
-        <v-icon>mdi-plus</v-icon>
-      </v-btn>
-
-      <v-btn
-        v-if="offsetTop"
-        bottom
-        class="card__top_s"
-        color="primary"
-        direction="left"
-        fab
-        fixed
-        right
-        transition="slide-x-reverse-transition"
-        @click="goToTop"
-      >
-        <v-icon>mdi-chevron-double-up</v-icon>
-      </v-btn>
-    </div>
+    <BaseQueuePremission v-else />
 
     <DatasetForm ref="dataset" @refresh="getDatasetList({ page: 1, size: 16 })" />
     <ViewSet ref="viewer" />
@@ -222,7 +229,7 @@
   import { SetBase } from '../../api/base';
   import { Dataset } from '../../api/dataset';
   import config from '../../config.json';
-  import { usePreCheck } from '../../hooks/precheck';
+  import { usePreCheck, useQueueCheck } from '../../hooks/precheck';
   import ShareSet from '../components/ShareSet.vue';
   import ViewSet from '../components/ViewSet.vue';
   import DatasetForm from './components/DatasetForm/index.vue';
@@ -315,7 +322,7 @@
         pagination.search = '';
       }
       pagination.page = 1;
-      if (!usePreCheck()) return;
+      if (!usePreCheck() || !useQueueCheck()) return;
       getDatasetList();
     },
     {

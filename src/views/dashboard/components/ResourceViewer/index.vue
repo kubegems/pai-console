@@ -24,7 +24,7 @@
     <v-col cols="3">
       <ResourceCard
         icon="mdi-nas"
-        title="内存"
+        :title="i18n.t('resource.memory').toString()"
         :total="totalResource.memory"
         type="memory"
         :used="usedResource.memory"
@@ -40,7 +40,13 @@
       />
     </v-col>
     <v-col cols="3">
-      <ResourceCard icon="mdi-file-tree" title="任务" :total="totalJobs" type="job" :used="`${runningJobs}`" />
+      <ResourceCard
+        icon="mdi-file-tree"
+        :title="i18nLocal.t('tip.job').toString()"
+        :total="totalJobs"
+        type="job"
+        :used="`${runningJobs}`"
+      />
     </v-col>
   </v-row>
 </template>
@@ -48,15 +54,19 @@
 <script lang="ts" setup>
   import { Node } from '@kubegems/api/typed/node';
   import { convertResponse2Pagination } from '@kubegems/api/utils';
+  import { useGlobalI18n } from '@kubegems/extension/i18n';
   import { useStore } from '@kubegems/extension/store';
   import { sizeOfCpu, sizeOfStorage } from '@kubegems/libs/utils/helpers';
   import { onMounted, ref } from 'vue';
 
   import { Job } from '../../../../api/job';
   import { Queue } from '../../../../api/queue';
+  import { useI18n } from '../../i18n';
   import ResourceCard from './ResourceCard.vue';
 
   const store = useStore();
+  const i18n = useGlobalI18n();
+  const i18nLocal = useI18n();
 
   const usedResource = ref<{ cpu: string; memory: string; gpu: string }>({ cpu: '0', memory: '0', gpu: '0' });
   const totalResource = ref<{ cpu: number; memory: number; gpu: number }>({ cpu: 0, memory: 0, gpu: 0 });

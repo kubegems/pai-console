@@ -85,6 +85,7 @@ store.registerModule('pai', {
         [key: string]: any;
       }
     >): Promise<void> {
+      clearInterval(state.QueueTimer);
       const _func = async () => {
         const data: { [key: string]: string | number }[] = await useQueue();
         commit(

@@ -20,133 +20,137 @@
     <BaseRegionHeader />
     <BaseBreadcrumb />
 
-    <v-card>
-      <v-card-title class="py-4">
-        <BaseFilter1 :default="{ items: [], text: i18nLocal.t('filter.name'), value: 'search' }" :filters="filters" />
-        <v-switch
-          v-model="filterCreator"
-          class="ml-3"
-          hide-details
-          :label="i18nLocal.t('tip.view_my')"
-          @change="filterCreatorChanged"
-        />
-      </v-card-title>
-    </v-card>
+    <template v-if="useQueueCheck()">
+      <v-card>
+        <v-card-title class="py-4">
+          <BaseFilter1 :default="{ items: [], text: i18nLocal.t('filter.name'), value: 'search' }" :filters="filters" />
+          <v-switch
+            v-model="filterCreator"
+            class="ml-3"
+            hide-details
+            :label="i18nLocal.t('tip.view_my')"
+            @change="filterCreatorChanged"
+          />
+        </v-card-title>
+      </v-card>
 
-    <div id="code__set" class="card" :style="{ height: `${height}px`, overflowY: 'auto', overflowX: 'hidden' }">
-      <v-row v-scroll:#code__set="_.debounce(scrolled, 50)" class="mt-3">
-        <v-col v-for="(item, index) in pagination.items" :key="index" class="pt-0" cols="3">
-          <v-hover #default="{ hover }">
-            <v-card class="mx-auto pa-3" :elevation="hover ? 5 : 0" flat height="100%">
-              <v-menu left>
-                <template #activator="{ on }">
-                  <v-btn class="float-right" icon>
-                    <v-icon color="primary" small v-on="on"> mdi-cog </v-icon>
-                  </v-btn>
-                </template>
-                <v-card>
-                  <v-card-text class="pa-2">
-                    <v-flex>
-                      <v-btn color="primary" small text @click="editCodeset(item)">
-                        {{ i18n.t('operate.edit') }}
-                      </v-btn>
-                    </v-flex>
-                    <v-flex>
-                      <v-btn color="error" small text @click="removeCodeset(item)">
-                        {{ i18n.t('operate.delete') }}
-                      </v-btn>
-                    </v-flex>
-                  </v-card-text>
-                </v-card>
-              </v-menu>
-              <div class="text-h6 primary--text">
-                {{ item.name }}
-              </div>
-              <div class="mb-1 text-caption">
-                {{ item.config ? item.config.addr || '-' : '-' }}
-              </div>
-              <div class="mb-2 text-caption">
-                {{ moment(item.updatedAt).format('YYYY-MM-DD HH:mm:ss') }} By {{ item.creator }}
-              </div>
-              <v-divider />
-              <v-list-item class="px-0" three-line>
-                <v-list-item-avatar class="primary--text mb-0" size="80" tile>
-                  <BaseLogo icon-name="mdi:git" :width="70" />
-                </v-list-item-avatar>
-                <v-list-item-content class="card__content">
-                  {{ item.description }}
-                </v-list-item-content>
-              </v-list-item>
-
-              <v-card-actions class="px-0">
-                <v-list-item-subtitle class="text-body-2 text--lighten-4 card__desc card__desc__wd">
-                  <v-icon color="orange" small>mdi-source-branch</v-icon>
-                  Branch: {{ item.config ? item.config.branch : '-' }}
-                  <span class="mx-2" />
-                </v-list-item-subtitle>
-                <v-spacer />
-                <v-spacer />
-              </v-card-actions>
-            </v-card>
-          </v-hover>
-        </v-col>
-        <v-col class="pt-0" cols="3">
-          <v-hover #default="{ hover }">
-            <v-card
-              class="kubegems__full-height kubegems__pointer"
-              :elevation="hover ? 5 : 0"
-              flat
-              min-height="244"
-              @click="createCodeset"
-            >
-              <v-card-text class="pa-0 kubegems__full-height">
-                <v-list-item class="kubegems__full-height" three-line>
-                  <v-list-item-content>
-                    <div block class="text-h6 primary--text text-center">
-                      <v-icon class="mt-n1" color="primary">mdi-plus-box</v-icon>
-                      {{ i18nLocal.t('operate.add_c', [i18nLocal.t('resource.codeset')]) }}
-                    </div>
+      <div id="code__set" class="card" :style="{ height: `${height}px`, overflowY: 'auto', overflowX: 'hidden' }">
+        <v-row v-scroll:#code__set="_.debounce(scrolled, 50)" class="mt-3">
+          <v-col v-for="(item, index) in pagination.items" :key="index" class="pt-0" cols="3">
+            <v-hover #default="{ hover }">
+              <v-card class="mx-auto pa-3" :elevation="hover ? 5 : 0" flat height="100%">
+                <v-menu left>
+                  <template #activator="{ on }">
+                    <v-btn class="float-right" icon>
+                      <v-icon color="primary" small v-on="on"> mdi-cog </v-icon>
+                    </v-btn>
+                  </template>
+                  <v-card>
+                    <v-card-text class="pa-2">
+                      <v-flex>
+                        <v-btn color="primary" small text @click="editCodeset(item)">
+                          {{ i18n.t('operate.edit') }}
+                        </v-btn>
+                      </v-flex>
+                      <v-flex>
+                        <v-btn color="error" small text @click="removeCodeset(item)">
+                          {{ i18n.t('operate.delete') }}
+                        </v-btn>
+                      </v-flex>
+                    </v-card-text>
+                  </v-card>
+                </v-menu>
+                <div class="text-h6 primary--text">
+                  {{ item.name }}
+                </div>
+                <div class="mb-1 text-caption">
+                  {{ item.config ? item.config.addr || '-' : '-' }}
+                </div>
+                <div class="mb-2 text-caption">
+                  {{ moment(item.updatedAt).format('YYYY-MM-DD HH:mm:ss') }} By {{ item.creator }}
+                </div>
+                <v-divider />
+                <v-list-item class="px-0" three-line>
+                  <v-list-item-avatar class="primary--text mb-0" size="80" tile>
+                    <BaseLogo icon-name="mdi:git" :width="70" />
+                  </v-list-item-avatar>
+                  <v-list-item-content class="card__content">
+                    {{ item.description }}
                   </v-list-item-content>
                 </v-list-item>
-              </v-card-text>
-            </v-card>
-          </v-hover>
-        </v-col>
-      </v-row>
 
-      <div v-if="state.loading" class="my-3 py-2 text-center card__scroll__loading">
-        <BaseDropProgress :progress="config.layout.PLATFORM" />
+                <v-card-actions class="px-0">
+                  <v-list-item-subtitle class="text-body-2 text--lighten-4 card__desc card__desc__wd">
+                    <v-icon color="orange" small>mdi-source-branch</v-icon>
+                    Branch: {{ item.config ? item.config.branch : '-' }}
+                    <span class="mx-2" />
+                  </v-list-item-subtitle>
+                  <v-spacer />
+                  <v-spacer />
+                </v-card-actions>
+              </v-card>
+            </v-hover>
+          </v-col>
+          <v-col class="pt-0" cols="3">
+            <v-hover #default="{ hover }">
+              <v-card
+                class="kubegems__full-height kubegems__pointer"
+                :elevation="hover ? 5 : 0"
+                flat
+                min-height="244"
+                @click="createCodeset"
+              >
+                <v-card-text class="pa-0 kubegems__full-height">
+                  <v-list-item class="kubegems__full-height" three-line>
+                    <v-list-item-content>
+                      <div block class="text-h6 primary--text text-center">
+                        <v-icon class="mt-n1" color="primary">mdi-plus-box</v-icon>
+                        {{ i18nLocal.t('operate.add_c', [i18nLocal.t('resource.codeset')]) }}
+                      </div>
+                    </v-list-item-content>
+                  </v-list-item>
+                </v-card-text>
+              </v-card>
+            </v-hover>
+          </v-col>
+        </v-row>
+
+        <div v-if="state.loading" class="my-3 py-2 text-center card__scroll__loading">
+          <BaseDropProgress :progress="config.layout.PLATFORM" />
+        </div>
+
+        <v-btn
+          bottom
+          class="card__top"
+          color="primary"
+          direction="left"
+          fab
+          fixed
+          right
+          transition="slide-x-reverse-transition"
+          @click="createCodeset"
+        >
+          <v-icon>mdi-plus</v-icon>
+        </v-btn>
+
+        <v-btn
+          v-if="offsetTop"
+          bottom
+          class="card__top_s"
+          color="primary"
+          direction="left"
+          fab
+          fixed
+          right
+          transition="slide-x-reverse-transition"
+          @click="goToTop"
+        >
+          <v-icon>mdi-chevron-double-up</v-icon>
+        </v-btn>
       </div>
+    </template>
 
-      <v-btn
-        bottom
-        class="card__top"
-        color="primary"
-        direction="left"
-        fab
-        fixed
-        right
-        transition="slide-x-reverse-transition"
-        @click="createCodeset"
-      >
-        <v-icon>mdi-plus</v-icon>
-      </v-btn>
-
-      <v-btn
-        v-if="offsetTop"
-        bottom
-        class="card__top_s"
-        color="primary"
-        direction="left"
-        fab
-        fixed
-        right
-        transition="slide-x-reverse-transition"
-        @click="goToTop"
-      >
-        <v-icon>mdi-chevron-double-up</v-icon>
-      </v-btn>
-    </div>
+    <BaseQueuePremission v-else />
 
     <CodeForm ref="codeset" @refresh="getCodesetList({ page: 1, size: 16 })" />
   </v-container>
@@ -163,7 +167,7 @@
 
   import { Codeset } from '../../api/codeset';
   import config from '../../config.json';
-  import { usePreCheck } from '../../hooks/precheck';
+  import { usePreCheck, useQueueCheck } from '../../hooks/precheck';
   import CodeForm from './components/CodeForm.vue';
   import { useI18n } from './i18n';
 
@@ -219,7 +223,7 @@
         pagination.search = '';
       }
       pagination.page = 1;
-      if (!usePreCheck()) return;
+      if (!usePreCheck() || !useQueueCheck()) return;
       getCodesetList();
     },
     {

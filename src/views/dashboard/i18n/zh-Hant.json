@@ -20,7 +20,8 @@
     "training": "訓練",
     "modeling": "建模",
     "tenant_resource": "租戶隊列資源",
-    "tenant_max_resource": "租戶隊列最大資源"
+    "tenant_max_resource": "租戶隊列最大資源",
+    "inference": "推理"
   },
   "operate": {
     "detail": "詳情"
@@ -30,6 +31,7 @@
     "limit": "Limit",
     "job": "任務",
     "type": "類型",
-    "status": "狀態"
+    "status": "狀態",
+    "desc": "描述"
   }
 }

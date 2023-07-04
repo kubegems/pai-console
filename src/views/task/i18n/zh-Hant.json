@@ -115,7 +115,11 @@
     "workspace": "工作空間",
     "job": "訓練任務",
     "warn_text": "删除job會導致ouput數據一併删除,請謹慎操作！",
-    "history": "歷史操作"
+    "history": "歷史操作",
+    "preempt": "啟用搶占",
+    "preempt_tip": "啟用搶占後，在資源不足的情況下會優先隨機中斷普通訓練任務，請謹慎使用。",
+    "task_queue": "任務隊列",
+    "queue_weight": "隊列權重"
   },
   "tab": {
     "task_info": "任務資訊",

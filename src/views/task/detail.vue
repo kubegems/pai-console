@@ -21,6 +21,10 @@
     <BaseBreadcrumb>
       <template #extend>
         <v-flex class="kubegems__full-right">
+          <v-btn color="primary" small text @click="refresh">
+            <v-icon small>mdi-refresh</v-icon>
+            {{ i18n.t('operate.refresh') }}
+          </v-btn>
           <v-menu left>
             <template #activator="{ on }">
               <v-btn icon>
@@ -133,6 +137,10 @@
     await getInstanceList();
     getJobDetail();
   });
+
+  const refresh = () => {
+    getJobDetail();
+  };
 
   const task = ref(null);
   const updateTask = (): void => {

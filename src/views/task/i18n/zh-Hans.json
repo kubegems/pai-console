@@ -120,7 +120,7 @@
     "preempt": "启用抢占",
     "preempt_tip": "启用抢占后，在资源不足的情况下会优先随机中断普通训练任务，请谨慎使用。",
     "task_queue": "任务队列",
-    "queue_weight": "队列权重"
+    "queue_priority": "队列优先级"
   },
   "tab": {
     "task_info": "任务信息",

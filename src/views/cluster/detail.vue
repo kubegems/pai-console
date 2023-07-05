@@ -129,6 +129,19 @@
         <template #item.driver="{ item }">
           {{ item.usage.nvidiaDriverVersion }}
         </template>
+        <template #item.name="{ item }">
+          <v-icon v-if="item.labels && item.labels['pai.kubegems.io/node-role'] === 'compute'" color="primary" small>
+            mdi-alpha-w-circle
+          </v-icon>
+          <v-icon
+            v-else-if="item.labels && item.labels['pai.kubegems.io/node-role'] === 'controller'"
+            color="primary"
+            small
+          >
+            mdi-alpha-c-circle
+          </v-icon>
+          {{ item.name }}
+        </template>
       </v-data-table>
     </v-card>
 

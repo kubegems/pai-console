@@ -44,9 +44,21 @@
     </v-list-item>
     <v-list-item two-line>
       <v-list-item-content class="kubegems__text">
-        <v-list-item-title class="text-subtitle-2"> {{ i18nLocal.t('tip.queue_weight') }} </v-list-item-title>
+        <v-list-item-title class="text-subtitle-2"> {{ i18nLocal.t('tip.queue_priority') }} </v-list-item-title>
         <v-list-item-subtitle class="text-body-2">
-          {{ queue.weight }}
+          {{ job.config.priority }}
+        </v-list-item-subtitle>
+      </v-list-item-content>
+    </v-list-item>
+    <v-list-item two-line>
+      <v-list-item-content class="kubegems__text">
+        <v-list-item-title class="text-subtitle-2"> {{ i18nLocal.t('tip.spec') }} </v-list-item-title>
+        <v-list-item-subtitle class="text-body-2">
+          <SkuInfo :instance="instanceMap[job.config.roles[0].sku.toLocaleLowerCase()]">
+            <template #trigger>
+              <BaseCollapseChips :chips="getShowSpec(job)" force-show icon="mdi-expansion-card" single-line />
+            </template>
+          </SkuInfo>
         </v-list-item-subtitle>
       </v-list-item-content>
     </v-list-item>
@@ -84,14 +96,15 @@
 </template>
 
 <script lang="ts" setup>
+  import { useGlobalI18n } from '@kubegems/extension/i18n';
   import { useParams } from '@kubegems/extension/router';
   import { useStore } from '@kubegems/extension/store';
   import moment from 'moment';
-  import { ComputedRef, computed, ref, watch } from 'vue';
+  import { ComputedRef, computed } from 'vue';
 
   import { Instance } from '../../../api/instance';
   import { Job } from '../../../api/job';
-  import { Queue } from '../../../api/queue';
+  import SkuInfo from '../../develop/components/SkuInfo.vue';
   import { useI18n } from '../i18n';
 
   const props = withDefaults(
@@ -106,6 +119,7 @@
   );
 
   const i18nLocal = useI18n();
+  const i18n = useGlobalI18n();
   const routeParams = useParams();
   const store = useStore();
 
@@ -135,20 +149,24 @@
     return i18nLocal.t('tip.no_expired').toString();
   });
 
-  const queue = ref(new Queue());
-  const getQueue = async () => {
-    queue.value = await new Queue({
-      name: props.job.config.queue,
-      region: store.getters.Region().RegionName,
-    }).getQueue();
+  const getShowSpec = (item: Job): { [key: string]: string } => {
+    const sku = props.instanceMap[item.config.roles[0].sku.toLocaleLowerCase()];
+    if (sku) {
+      const gpu = sku.resources.find((r) => r.resourceName.indexOf('gpu') > -1);
+      const cpu = sku.resources.find((r) => r.resourceName.indexOf('cpu') > -1);
+      const memory = sku.resources.find((r) => r.resourceName.indexOf('memory') > -1);
+      return gpu
+        ? {
+            '': `GPU: ${gpu?.resourceQuantity || '-'}, CPU: ${cpu?.resourceQuantity || '-'}, ${i18n.t(
+              'resource.memory',
+            )}: ${memory?.resourceQuantity || '-'}`,
+          }
+        : {
+            '': `CPU: ${cpu?.resourceQuantity || '-'}, ${i18n.t('resource.memory')}: ${
+              memory?.resourceQuantity || '-'
+            }`,
+          };
+    }
+    return {};
   };
-  watch(
-    () => props.job,
-    (newValue) => {
-      if (newValue?.config?.queue) {
-        getQueue();
-      }
-    },
-    { deep: true, immediate: true },
-  );
 </script>

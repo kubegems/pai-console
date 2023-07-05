@@ -79,7 +79,7 @@
             <template #trigger>
               <BaseStatus
                 :bg-color="POD_STATUS_COLOR[item.status.state.phase]"
-                :flashing="item.status.state.phase === 'Pending'"
+                :flashing="['Queued', 'Pending'].indexOf(item.status.state.phase) > -1"
                 :status="item.status.state.phase || 'Unknown'"
               />
             </template>

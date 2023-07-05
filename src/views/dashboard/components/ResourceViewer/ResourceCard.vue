@@ -31,7 +31,11 @@
     <v-card-subtitle class="pt-0">
       <div class="text-center">
         <v-progress-circular color="primary" :rotate="-90" :size="135" :value="parseInt(precent)" :width="15">
-          {{ precent }}
+          <template #default>
+            <div class="text-h6">
+              {{ precent }}
+            </div>
+          </template>
         </v-progress-circular>
       </div>
     </v-card-subtitle>
@@ -41,7 +45,7 @@
         {{ type === 'job' ? i18nLocal.t('tip.running') : i18nLocal.t('tip.allocated') }} {{ allocated }}
       </div>
       <v-spacer />
-      <v-btn v-if="type !== 'job'" class="detail" color="primary" small text @click="openPanel">
+      <v-btn class="detail" color="primary" small text @click="openPanel">
         {{ i18nLocal.t('operate.detail') }}
       </v-btn>
     </v-card-actions>

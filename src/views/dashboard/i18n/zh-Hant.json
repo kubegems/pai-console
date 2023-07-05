@@ -19,9 +19,10 @@
     "running": "正在運行",
     "training": "訓練",
     "modeling": "建模",
-    "tenant_resource": "租戶隊列資源",
-    "tenant_max_resource": "租戶隊列最大資源",
-    "inference": "推理"
+    "tenant_max_resource": "租戶資源",
+    "inference": "推理",
+    "modeling_alert": "所有交互建模任務共享一個資源隊列，並無條件為訓練任務讓出資源。",
+    "used_detail": "使用詳情"
   },
   "operate": {
     "detail": "詳情"
@@ -32,6 +33,15 @@
     "job": "任務",
     "type": "類型",
     "status": "狀態",
-    "desc": "描述"
+    "desc": "描述",
+    "m1_cpu": "Max CPU(24h)",
+    "m2_cpu": "Avg CPU(24h)",
+    "m1_memory": "Max内存(24h)",
+    "m2_memory": "Avg内存(24h)",
+    "m1_gpu": "Max算力(24h)",
+    "m2_gpu": "Max顯存(24h)",
+    "m1_job": "優先級",
+    "m2_job": "更新時間",
+    "creator": "創建者"
   }
 }

@@ -94,7 +94,7 @@
                       <template #trigger>
                         <BaseStatus
                           :bg-color="POD_STATUS_COLOR[item.status.state.phase]"
-                          :flashing="item.status.state.phase === 'Pending'"
+                          :flashing="['Queued', 'Pending'].indexOf(item.status.state.phase) > -1"
                           :status="item.status.state.phase || 'Unknown'"
                         />
                       </template>
@@ -106,16 +106,32 @@
                       <BaseCollapseChips :chips="getShowSpec(item)" force-show icon="mdi-expansion-card" single-line />
                     </template>
                   </SkuInfo>
-                  <v-btn
-                    v-if="item.status.state.phase === 'Running'"
-                    class="float-right pr-0"
-                    color="primary"
-                    small
-                    text
-                    @click="toAddress(item)"
+                  <v-menu
+                    :close-delay="200"
+                    max-width="350"
+                    min-width="80"
+                    nudge-right="5px"
+                    nudge-top="35px"
+                    open-on-hover
+                    top
                   >
-                    {{ i18nLocal.t('operate.open') }}
-                  </v-btn>
+                    <template #activator="{ on }">
+                      <v-btn
+                        v-if="item.status.state.phase === 'Running'"
+                        class="float-right pr-0"
+                        color="primary"
+                        small
+                        text
+                        v-on="on"
+                        @click="toAddress(item)"
+                      >
+                        {{ i18nLocal.t('operate.open') }}
+                      </v-btn>
+                    </template>
+                    <v-card>
+                      <v-card-text class="pa-3 text-caption menu__break"> {{ getAddress(item) }} </v-card-text>
+                    </v-card>
+                  </v-menu>
                 </div>
 
                 <v-divider />
@@ -342,12 +358,12 @@
       const memory = sku.resources.find((r) => r.resourceName.indexOf('memory') > -1);
       return gpu
         ? {
-            '': `GPU: ${gpu?.resourceQuantity || '-'} core, CPU: ${cpu?.resourceQuantity || '-'} core, ${i18n.t(
+            '': `GPU: ${gpu?.resourceQuantity || '-'}, CPU: ${cpu?.resourceQuantity || '-'}, ${i18n.t(
               'resource.memory',
             )}: ${memory?.resourceQuantity || '-'}`,
           }
         : {
-            '': `CPU: ${cpu?.resourceQuantity || '-'} core, ${i18n.t('resource.memory')}: ${
+            '': `CPU: ${cpu?.resourceQuantity || '-'}, ${i18n.t('resource.memory')}: ${
               memory?.resourceQuantity || '-'
             }`,
           };
@@ -490,6 +506,12 @@
       font-size: 15px;
       color: rgba(0, 0, 0, 0.6);
       line-height: 22px;
+    }
+  }
+
+  .menu {
+    &__break {
+      word-break: break-all;
     }
   }
 </style>

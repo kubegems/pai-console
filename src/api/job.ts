@@ -102,14 +102,6 @@ interface Operator {
   stopJob(): Promise<Job>;
 }
 
-export class JobResource {
-  name: string;
-  requests: { [key: string]: string } = {};
-  limits: { [key: string]: string } = {};
-  phase: string;
-  [others: string]: any;
-}
-
 export class Job extends Base implements Operator {
   constructor(job?: { [key: string]: any }) {
     super();
@@ -202,15 +194,5 @@ export class Job extends Base implements Operator {
       },
     );
     return data as { roles: { name: string; mounts: SetBase[] }[] };
-  }
-
-  public async getJobResourceList(params: KubePaginationRequest): Promise<KubePaginationResponse<JobResource[]>> {
-    const data: { [key: string]: any } = await axios(
-      `pai/tenants/${this.tenant}/regions/${this.region}/job-resources`,
-      {
-        params: params,
-      },
-    );
-    return data as KubePaginationResponse<JobResource[]>;
   }
 }

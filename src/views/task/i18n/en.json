@@ -120,7 +120,7 @@
     "preempt": "Enable preemption",
     "preempt_tip": "After preemption is enabled, ordinary training tasks will be interrupted randomly in case of insufficient resources, please use it with caution.",
     "task_queue": "Task queue",
-    "queue_weight": "Queue weight"
+    "queue_priority": "Queue priority"
   },
   "tab": {
     "task_info": "Task Information",

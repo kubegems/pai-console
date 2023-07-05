@@ -17,21 +17,25 @@
 -->
 
 <template>
-  <BasePanel
-    v-model="state.panel"
-    icon="mdi-format-list-text"
-    :title="titleMap[state.type]"
-    :width="`50%`"
-    @dispose="dispose"
-  >
+  <BasePanel v-model="state.panel" icon="mdi-format-list-text" :title="title" :width="`50%`" @dispose="dispose">
     <template #header>
       <span class="ml-3 text-subtitle-2 white--text" />
     </template>
     <template #content>
       <v-card flat :max-height="height" :style="{ overflow: 'auto' }">
-        <div v-if="state.type !== 'job'" class="ma-4 text-body-1">
-          <div class="mb-2">{{ i18nLocal.t('tip.tenant_resource') }}: {{ used }}</div>
-          <div>{{ i18nLocal.t('tip.tenant_max_resource') }}: {{ total }}</div>
+        <div class="ma-4 text-body-1">
+          <div>{{ i18nLocal.t('tip.tenant_max_resource') }}: {{ used }} / {{ total }}</div>
+        </div>
+
+        <v-tabs v-model="tab" class="rounded-t mx-4" height="30" @change="tabChanged">
+          <v-tab v-for="item in tabItems" :key="item.value">
+            {{ item.text }}
+            ({{ tabCount[item.value] }})
+          </v-tab>
+        </v-tabs>
+        <div v-if="tabItems[tab].value === 'modeling'" class="mx-4 text-body-2 orange--text my-2">
+          <v-icon color="orange" small>mdi-alert</v-icon>
+          {{ i18nLocal.t('tip.modeling_alert') }}
         </div>
         <v-simple-table class="mx-2 pa-2 pb-3">
           <template #default>
@@ -39,9 +43,10 @@
               <tr>
                 <th class="text-left">{{ i18nLocal.t('table.job') }}</th>
                 <th class="text-left">{{ i18nLocal.t('table.desc') }}</th>
-                <th class="text-left">{{ i18nLocal.t('table.type') }}</th>
-                <th class="text-left">{{ i18nLocal.t('table.request') }}</th>
-                <th class="text-left"> {{ i18nLocal.t('table.limit') }} </th>
+                <th v-if="state.type !== 'job'" class="text-left">{{ i18nLocal.t(`tip.${state.type || 'cpu'}`) }}</th>
+                <th class="text-left">{{ i18nLocal.t(`table.m1_${state.type || 'cpu'}`) }}</th>
+                <th v-if="state.type === 'job'" class="text-left">{{ i18nLocal.t('table.creator') }}</th>
+                <th class="text-left"> {{ i18nLocal.t(`table.m2_${state.type || 'cpu'}`) }} </th>
               </tr>
             </thead>
             <tbody>
@@ -55,9 +60,10 @@
                   </div>
                 </td>
                 <td>{{ item.description }}</td>
-                <td>{{ typeMap[item.labels['pai.kubegems.io/job-kind']] || '-' }}</td>
-                <td>{{ item.requests[resourceKeyMap[state.type]] || '-' }}</td>
-                <td>{{ item.limits[resourceKeyMap[state.type]] || '-' }}</td>
+                <td v-if="state.type !== 'job'">{{ item.resource.limit || '-' }}</td>
+                <td>{{ item.m1 || '-' }}</td>
+                <td v-if="state.type === 'job'">{{ item.creator }}</td>
+                <td>{{ item.m2 || '-' }}</td>
               </tr>
             </tbody>
           </template>
@@ -68,13 +74,22 @@
 </template>
 
 <script lang="ts" setup>
-  import { convertResponse2Pagination } from '@kubegems/api/utils';
+  import { Vector } from '@kubegems/api/typed/prometheus';
   import { useStore } from '@kubegems/extension/store';
+  import {
+    NVIDIA_CPU_MAX_DURATION_PROMQL,
+    NVIDIA_MEMORY_MAX_DURATION_PROMQL,
+    POD_AVG_CPU_USAGE_DURATION_PROMQL,
+    POD_AVG_MEMORY_USAGE_DURATION_PROMQL,
+    POD_MAX_CPU_USAGE_DURATION_PROMQL,
+    POD_MAX_MEMORY_USAGE_DURATION_PROMQL,
+  } from '@kubegems/libs/constants/prometheus';
   import { POD_STATUS_COLOR } from '@kubegems/libs/constants/resource';
-  import { sizeOfCpu, sizeOfStorage } from '@kubegems/libs/utils/helpers';
+  import { beautifyCpuUnit, beautifyStorageUnit, sizeOfCpu, sizeOfStorage } from '@kubegems/libs/utils/helpers';
+  import moment from 'moment';
   import { ComputedRef, computed, reactive, ref } from 'vue';
 
-  import { Job, JobResource } from '../../../../api/job';
+  import { JobResource, Tenant } from '../../../../api/tenant';
   import { useI18n } from '../../i18n';
 
   const i18nLocal = useI18n();
@@ -89,6 +104,18 @@
 
   const height: ComputedRef<number> = computed(() => {
     return (window.innerHeight - 64) / store.state.Scale - 1;
+  });
+
+  const tab = ref(0);
+  const tabItems = [
+    { text: i18nLocal.t('tip.modeling'), value: 'modeling' },
+    { text: i18nLocal.t('tip.training'), value: 'training' },
+    { text: i18nLocal.t('tip.inference'), value: 'inference' },
+  ];
+  const tabCount = ref({
+    modeling: 0,
+    training: 0,
+    inference: 0,
   });
 
   const used = computed(() => {
@@ -124,11 +151,9 @@
     job: i18nLocal.t('tip.job'),
   };
 
-  const typeMap = {
-    training: i18nLocal.t('tip.training'),
-    modeling: i18nLocal.t('tip.modeling'),
-    inference: i18nLocal.t('tip.inference'),
-  };
+  const title = computed(() => {
+    return `${store.getters.Tenant().TenantName} ${titleMap[state.type]} ${i18nLocal.t('tip.used_detail')}`;
+  });
 
   const open = (): void => {
     state.panel = true;
@@ -144,24 +169,147 @@
     init,
   });
 
-  const resourceKeyMap = {
-    cpu: 'cpu',
-    memory: 'memory',
-    gpu: 'nvidia.com/gpu',
-  };
   const jobItems = ref<JobResource[]>([]);
   const getJobList = async (): Promise<void> => {
-    const data = await new Job({
+    const data = await new Tenant({
       region: store.getters.Region().RegionName,
       tenant: store.getters.Tenant().TenantName,
-    }).getJobResourceList({ page: 1, size: 1000 });
-    jobItems.value = convertResponse2Pagination(data).items.filter((item) => {
-      return item.phase === 'Running';
+    }).getResourceDetail(state.type, { page: 1, size: 1000 });
+    jobItems.value = [];
+    tabCount.value = {
+      modeling: 0,
+      training: 0,
+      inference: 0,
+    };
+    data.jobs.forEach((item) => {
+      if (item.phase === 'Running') {
+        if (item?.labels?.['pai.kubegems.io/job-kind'] === tabItems[tab.value].value) {
+          jobItems.value.push(item);
+        }
+        tabCount.value[item?.labels?.['pai.kubegems.io/job-kind']] += 1;
+      }
     });
+    if (jobItems.value.length === 0) return;
+    let [m1, m2] = [[], []];
+    if (state.type === 'cpu') {
+      m1 = await podCPUMAXUsage();
+      m2 = await podCPUAVGUsage();
+    } else if (state.type === 'memory') {
+      m1 = await podMemoryMAXUsage();
+      m2 = await podMemoryAVGUsage();
+    } else if (state.type === 'gpu') {
+      m1 = await podGPUMAXUsage();
+      m2 = await podGPUMemoryMAXUsage();
+    }
+    jobItems.value.forEach((item) => {
+      const _m1 = m1.find((m) => {
+        return m.metric.pod.startsWith(`${prefix.value}${item.name}`);
+      });
+      const _m2 = m2.find((m) => {
+        return m.metric.pod.startsWith(`${prefix.value}${item.name}`);
+      });
+      if (state.type === 'cpu') {
+        item.m1 = beautifyCpuUnit(parseFloat(_m1.value[1]), 3);
+        item.m2 = beautifyCpuUnit(parseFloat(_m2.value[1]), 3);
+      } else if (state.type === 'memory') {
+        item.m1 = beautifyStorageUnit(_m1.value[1], 2);
+        item.m2 = beautifyStorageUnit(_m2.value[1], 2);
+      } else if (state.type === 'gpu') {
+        item.m1 = _m1.value[1] + '%';
+        item.m2 = _m2.value[1] + '%';
+      } else if (state.type === 'job') {
+        item.m1 = item.priority;
+        item.m2 = moment(item.updatedAt, 'YYYY-MM-DDTHH:mm:ssZ').format('lll');
+      }
+    });
+    jobItems.value = jobItems.value.slice();
+  };
+
+  const prefix = computed(() => {
+    if (tabItems[tab.value].value === 'modeling') {
+      return 'im-';
+    } else if (tabItems[tab.value].value === 'inference') {
+      return 'inference-';
+    } else {
+      return `${store.getters.Tenant().TenantName}-`;
+    }
+  });
+
+  const podCPUMAXUsage = async (): Promise<Vector[]> => {
+    const query = POD_MAX_CPU_USAGE_DURATION_PROMQL.replaceAll(
+      '$1',
+      jobItems.value
+        .map((j) => {
+          return `${prefix.value}${j.name}.*`;
+        })
+        .join('|'),
+    );
+    return await new Vector().getVector(store.getters.Region().ClusterName, { query: query, noprocessing: true });
+  };
+  const podCPUAVGUsage = async (): Promise<Vector[]> => {
+    const query = POD_AVG_CPU_USAGE_DURATION_PROMQL.replaceAll(
+      '$1',
+      jobItems.value
+        .map((j) => {
+          return `${prefix.value}${j.name}.*`;
+        })
+        .join('|'),
+    );
+    return await new Vector().getVector(store.getters.Region().ClusterName, { query: query, noprocessing: true });
+  };
+
+  const podMemoryMAXUsage = async (): Promise<Vector[]> => {
+    const query = POD_MAX_MEMORY_USAGE_DURATION_PROMQL.replaceAll(
+      '$1',
+      jobItems.value
+        .map((j) => {
+          return `${prefix.value}${j.name}.*`;
+        })
+        .join('|'),
+    );
+    return await new Vector().getVector(store.getters.Region().ClusterName, { query: query, noprocessing: true });
+  };
+  const podMemoryAVGUsage = async (): Promise<Vector[]> => {
+    const query = POD_AVG_MEMORY_USAGE_DURATION_PROMQL.replaceAll(
+      '$1',
+      jobItems.value
+        .map((j) => {
+          return `${prefix.value}${j.name}.*`;
+        })
+        .join('|'),
+    );
+    return await new Vector().getVector(store.getters.Region().ClusterName, { query: query, noprocessing: true });
+  };
+
+  const podGPUMAXUsage = async (): Promise<Vector[]> => {
+    const query = NVIDIA_CPU_MAX_DURATION_PROMQL.replaceAll(
+      '$1',
+      jobItems.value
+        .map((j) => {
+          return `${prefix.value}${j.name}.*`;
+        })
+        .join('|'),
+    );
+    return await new Vector().getVector(store.getters.Region().ClusterName, { query: query, noprocessing: true });
+  };
+  const podGPUMemoryMAXUsage = async (): Promise<Vector[]> => {
+    const query = NVIDIA_MEMORY_MAX_DURATION_PROMQL.replaceAll(
+      '$1',
+      jobItems.value
+        .map((j) => {
+          return `${prefix.value}${j.name}.*`;
+        })
+        .join('|'),
+    );
+    return await new Vector().getVector(store.getters.Region().ClusterName, { query: query, noprocessing: true });
   };
 
   const dispose = () => {
     state.panel = false;
     jobItems.value = [];
+  };
+
+  const tabChanged = () => {
+    getJobList();
   };
 </script>

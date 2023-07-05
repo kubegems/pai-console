@@ -315,6 +315,12 @@
         }
         pagination.items.forEach((item) => {
           item.weight = parseInt(item.weight.toString());
+          if (!item.request) item.request = {};
+          item.request['cpu'] = Math.round((item.weight / defaultWeight.value) * props.resource.cpu).toString();
+          item.request['memory'] = `${Math.round((item.weight / defaultWeight.value) * props.resource.memory)}Gi`;
+          item.request['nvidia.com/gpu'] = Math.round(
+            (item.weight / defaultWeight.value) * props.resource.gpu,
+          ).toString();
           new Queue(item).updateQueue();
         });
       },

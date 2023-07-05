@@ -19,9 +19,10 @@
     "running": "実行中",
     "training": "トレーニング",
     "modelling": "モデリング",
-    "tenant_resource": "Tenant queue resources",
-    "tenant_max_resource": "テナントキューマックスリソース",
-    "inference": "推論"
+    "tenant_max_resource": "テナントのリソース",
+    "inference": "推論",
+    "modeling_alert": "すべての対話型モデリング タスクはリソース キューを共有し、トレーニング タスク用のリソースを無条件に放棄します。",
+    "used_detail": "利用明細"
   },
   "operate": {
     "detail": "詳細"
@@ -32,6 +33,15 @@
     "job": "タスク",
     "type": "タイプ",
     "status": "スターテス",
-    "desc": "説明"
+    "desc": "説明",
+    "m1_cpu": "Max CPU(24h)",
+    "m2_cpu": "Avg CPU(24h)",
+    "m1_memory": "Max Memory(24h)",
+    "m2_memory": "Avg Memory(24h)",
+    "m1_gpu": "Max GPU(24h)",
+    "m2_gpu": "Max GPU Memory(24h)",
+    "m1_job": "優先順位",
+    "m2_job": "更新時間",
+    "creator": "クリエイター"
   }
 }

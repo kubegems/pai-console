@@ -119,7 +119,7 @@
     "preempt": "啟用搶占",
     "preempt_tip": "啟用搶占後，在資源不足的情況下會優先隨機中斷普通訓練任務，請謹慎使用。",
     "task_queue": "任務隊列",
-    "queue_weight": "隊列權重"
+    "queue_priority": "隊列優先級"
   },
   "tab": {
     "task_info": "任務資訊",

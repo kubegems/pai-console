@@ -29,6 +29,7 @@ export class Queue extends Base {
   weight = 0;
   region: string;
   capability: { [key: string]: string } = {};
+  request: { [key: string]: string } = {};
   status: {
     allocated: {
       cpu: string;

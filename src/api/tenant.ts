@@ -19,6 +19,14 @@ import axios from 'axios';
 
 import { Base } from './base';
 
+export class JobResource {
+  name: string;
+  requests: { [key: string]: string } = {};
+  limits: { [key: string]: string } = {};
+  phase: string;
+  [others: string]: any;
+}
+
 export class Tenant extends Base {
   constructor(tenant?: { [key: string]: any }) {
     super();
@@ -63,5 +71,22 @@ export class Tenant extends Base {
       params: params,
     });
     return data as { config: { accessKey: string; s3addr: string; secretKey: string } };
+  }
+
+  public async getResourceDetail(resource: string, params: KubeRequest = {}): Promise<{ jobs: JobResource[] }> {
+    const data: { [key: string]: any } = await axios(
+      `pai/tenants/${this.tenant}/regions/${this.region}/summary/${resource}`,
+      {
+        params: params,
+      },
+    );
+    return data as { jobs: JobResource[] };
+  }
+
+  public async getResource(params: KubeRequest = {}): Promise<any> {
+    const data: { [key: string]: any } = await axios(`pai/tenants/${this.tenant}/regions/${this.region}/summary`, {
+      params: params,
+    });
+    return data;
   }
 }

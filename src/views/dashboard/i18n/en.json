@@ -19,9 +19,10 @@
     "running": "running",
     "training": "Training",
     "modelling": "modelling",
-    "tenant_resource": "Tenant queue resources",
-    "tenant_max_resource": "Tenant queue max resource",
-    "inference": "Inference"
+    "tenant_max_resource": "Tenant resource",
+    "inference": "Inference",
+    "modeling_alert": "All interactive modeling tasks share a resource queue and unconditionally give up resources for training tasks.",
+    "used_detail": "Usage Detail"
   },
   "operate": {
     "detail": "Details"
@@ -32,6 +33,15 @@
     "job": "Task",
     "type": "Type",
     "status": "Status",
-    "desc": "Description"
+    "desc": "Description",
+    "m1_cpu": "Max CPU(24h)",
+    "m2_cpu": "Avg CPU(24h)",
+    "m1_memory": "Max Memory(24h)",
+    "m2_memory": "Avg Memory(24h)",
+    "m1_gpu": "Max GPU(24h)",
+    "m2_gpu": "Max GPU Memory(24h)",
+    "m1_job": "Priority",
+    "m2_job": "Update Time",
+    "creator": "Creator"
   }
 }

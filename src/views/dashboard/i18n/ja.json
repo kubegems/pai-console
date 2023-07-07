@@ -22,7 +22,11 @@
     "tenant_max_resource": "テナントのリソース",
     "inference": "推論",
     "modeling_alert": "すべての対話型モデリング タスクはリソース キューを共有し、トレーニング タスク用のリソースを無条件に放棄します。",
-    "used_detail": "利用明細"
+    "used_detail": "利用明細",
+    "modelset": "モデルセット",
+    "dataset": "データセット",
+    "workspace": "ワークスペース",
+    "all": "すべてのデータ"
   },
   "operate": {
     "detail": "詳細"
@@ -42,6 +46,8 @@
     "m2_gpu": "Max GPU Memory(24h)",
     "m1_job": "優先順位",
     "m2_job": "更新時間",
-    "creator": "クリエイター"
+    "creator": "クリエイター",
+    "bucket": "Bucket",
+    "files": "ファイルの数"
   }
 }

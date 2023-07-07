@@ -19,36 +19,30 @@ import { useRouter } from '@kubegems/extension/router';
 import { useStore } from '@kubegems/extension/store';
 import { ActionContext } from 'vuex';
 
-import { Queue } from './api/queue';
 import { Region } from './api/region';
 import { Tenant } from './api/tenant';
 
 const store = useStore();
 const router = useRouter();
 const RegionStore = 'regionStore';
-const QueueStore = 'queueStore';
+const HasQueue = 'hasQueue';
 
 const useRegion = async (): Promise<Region[]> => {
   const data = await new Region().getRegionList({ page: 1, size: 1000, noprocessing: true });
   return data;
 };
 
-const useQueue = async (): Promise<Queue[]> => {
-  const region = store.getters.Region().RegionName;
-  if (!region) return;
-  const data = await new Queue({ region: region }).getQueueList({
-    page: 1,
-    size: 1000,
+const useQueueInTenant = async (region: string) => {
+  const data = await new Tenant({ name: store.getters.Tenant().TenantName }).getRegionStatusInTenant(region, {
     noprocessing: true,
   });
-  return data;
+  store.commit('SET_QUEUE', data.enabled);
 };
 
 store.registerModule('pai', {
   state: {
     RegionStore: JSON.parse(window.localStorage.getItem(RegionStore) as string) || [],
-    QueueStore: JSON.parse(window.localStorage.getItem(QueueStore) as string) || [],
-    QueueTimer: void 0,
+    HasQueue: [true, 'true'].includes(window.localStorage.getItem(HasQueue) as string),
   },
   mutations: {
     SET_REGION(state: { [key: string]: any }, payload: { [key: string]: string | number }[]): void {
@@ -56,8 +50,8 @@ store.registerModule('pai', {
       window.localStorage.setItem(RegionStore, JSON.stringify(payload));
     },
     SET_QUEUE(state: { [key: string]: any }, payload: { [key: string]: string | number }[]): void {
-      state.QueueStore = payload;
-      window.localStorage.setItem(QueueStore, JSON.stringify(payload));
+      state.HasQueue = payload;
+      window.localStorage.setItem(HasQueue, JSON.stringify(payload));
     },
   },
   actions: {
@@ -74,9 +68,8 @@ store.registerModule('pai', {
       const data: { [key: string]: string | number }[] = await useRegion();
       commit('SET_REGION', data);
     },
-    async UPDATE_QUEUE_DATA({
-      state,
-      commit,
+    async UPDATE_QUEUE_STATUS_DATA({
+      getters,
     }: ActionContext<
       {
         [key: string]: any;
@@ -85,22 +78,7 @@ store.registerModule('pai', {
         [key: string]: any;
       }
     >): Promise<void> {
-      clearInterval(state.QueueTimer);
-      const _func = async () => {
-        const data: { [key: string]: string | number }[] = await useQueue();
-        commit(
-          'SET_QUEUE',
-          data
-            ? data.map((d) => {
-                return d.name;
-              })
-            : [],
-        );
-      };
-      if (!state.QueueTimer) {
-        _func();
-        state.QueueTimer = setInterval(_func, 1000 * 30);
-      }
+      useQueueInTenant(getters.Region().RegionName);
     },
   },
   getters: {
@@ -124,9 +102,7 @@ store.registerModule('pai', {
       }
       const _region = _store.length > 0 ? _store[0] : void 0;
       if (_region) {
-        new Tenant({ name: store.getters.Tenant().TenantName }).getRegionStatusInTenant(_region?.name as string, {
-          noprocessing: true,
-        });
+        useQueueInTenant(_region?.name as string);
       }
       return {
         RegionName: _region?.name,

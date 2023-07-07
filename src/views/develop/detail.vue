@@ -57,7 +57,7 @@
     </BaseBreadcrumb>
     <v-row class="mt-0">
       <v-col class="pt-0" cols="2">
-        <BasicInfo :job="job" />
+        <BasicInfo :instance-map="instanceMap" :job="job" />
       </v-col>
       <v-col class="pt-0" cols="10">
         <v-card flat>

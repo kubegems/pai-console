@@ -119,7 +119,27 @@
     "preempt": "啟用搶占",
     "preempt_tip": "啟用搶占後，在資源不足的情況下會優先隨機中斷普通訓練任務，請謹慎使用。",
     "task_queue": "任務隊列",
-    "queue_priority": "隊列優先級"
+    "queue_priority": "隊列優先級",
+
+    "load": "負載",
+    "cpu_rate": "CPU使用率",
+    "memory_rate": "內存使用率",
+    "memory_used_status": "內存使用狀態",
+    "network": "網路頻寬",
+    "remain_storage": "磁碟剩餘容量",
+    "disk_iops": "磁碟IOPS",
+    "load_1": "1分鐘負載",
+    "load_5": "5分鐘負載",
+    "load_15": "15分鐘負載",
+    "in_traffic": "入口流量",
+    "out_traffic": "出口流量",
+    "write_iops": "寫入IOPS",
+    "read_iops": "讀取IOPS",
+    "total_memory": "總內存",
+    "used_memory": "使用内存",
+    "buffer_memory": "Buffers",
+    "cached_memory": "Cached",
+    "node_monitor": "節點監控"
   },
   "tab": {
     "task_info": "任務資訊",

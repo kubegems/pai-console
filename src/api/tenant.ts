@@ -63,14 +63,11 @@ export class Tenant extends Base {
     await axios.delete(`pai/tenants/${this.name}`);
   }
 
-  public async getRegionStatusInTenant(
-    region: string,
-    params: KubeRequest = {},
-  ): Promise<{ config: { accessKey: string; s3addr: string; secretKey: string } }> {
+  public async getRegionStatusInTenant(region: string, params: KubeRequest = {}): Promise<{ enabled: boolean }> {
     const data: { [key: string]: any } = await axios(`pai/tenants/${this.name}/region-status/${region}`, {
       params: params,
     });
-    return data as { config: { accessKey: string; s3addr: string; secretKey: string } };
+    return data as { enabled: boolean };
   }
 
   public async getResourceDetail(resource: string, params: KubeRequest = {}): Promise<{ jobs: JobResource[] }> {

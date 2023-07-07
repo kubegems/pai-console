@@ -120,7 +120,27 @@
     "preempt": "启用抢占",
     "preempt_tip": "启用抢占后，在资源不足的情况下会优先随机中断普通训练任务，请谨慎使用。",
     "task_queue": "任务队列",
-    "queue_priority": "队列优先级"
+    "queue_priority": "队列优先级",
+
+    "load": "负载",
+    "cpu_rate": "CPU使用率",
+    "memory_rate": "内存使用率",
+    "memory_used_status": "内存使用状态",
+    "network": "网络带宽",
+    "remain_storage": "磁盘剩余容量",
+    "disk_iops": "磁盘IOPS",
+    "load_1": "1分钟负载",
+    "load_5": "5分钟负载",
+    "load_15": "15分钟负载",
+    "in_traffic": "入口流量",
+    "out_traffic": "出口流量",
+    "write_iops": "写入IOPS",
+    "read_iops": "读取IOPS",
+    "total_memory": "总内存",
+    "used_memory": "使用内存",
+    "buffer_memory": "Buffers",
+    "cached_memory": "Cached",
+    "node_monitor": "节点监控"
   },
   "tab": {
     "task_info": "任务信息",

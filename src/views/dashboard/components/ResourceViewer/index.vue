@@ -17,53 +17,84 @@
 -->
 
 <template>
-  <v-row>
-    <v-col cols="3">
-      <ResourceCard icon="mdi-cpu-64-bit" title="CPU" :total="totalResource.cpu" type="cpu" :used="usedResource.cpu" />
-    </v-col>
-    <v-col cols="3">
-      <ResourceCard
-        icon="mdi-nas"
-        :title="i18n.t('resource.memory').toString()"
-        :total="totalResource.memory"
-        type="memory"
-        :used="usedResource.memory"
-      />
-    </v-col>
-    <v-col cols="3">
-      <ResourceCard
-        icon="mdi-expansion-card"
-        title="GPU"
-        :total="totalResource.gpu"
-        type="gpu"
-        :used="usedResource.gpu"
-      />
-    </v-col>
-    <v-col cols="3">
-      <ResourceCard
-        icon="mdi-file-tree"
-        :title="i18nLocal.t('tip.job').toString()"
-        :total="totalResource.job"
-        type="job"
-        :used="usedResource.job"
-      />
-    </v-col>
-  </v-row>
+  <div>
+    <v-row>
+      <v-col cols="3">
+        <SetCard :total-map="totalMap" />
+      </v-col>
+      <v-col cols="3">
+        <v-row>
+          <v-col cols="12">
+            <FileCard :data-map="fileMap" title="Files" type="file" />
+          </v-col>
+          <v-col class="pt-0" cols="12">
+            <FileCard :data-map="capabilityMap" title="Capability" type="capability" />
+          </v-col>
+        </v-row>
+      </v-col>
+      <v-col cols="6">
+        <v-row class="mt-0">
+          <v-col class="pt-0" cols="6">
+            <ResourceCard
+              icon="mdi-cpu-64-bit"
+              title="CPU"
+              :total="totalResource.cpu"
+              type="cpu"
+              :used="usedResource.cpu"
+            />
+          </v-col>
+          <v-col class="pt-0" cols="6">
+            <ResourceCard
+              icon="mdi-nas"
+              :title="i18n.t('resource.memory').toString()"
+              :total="totalResource.memory"
+              type="memory"
+              :used="usedResource.memory"
+            />
+          </v-col>
+          <v-col class="pt-0" cols="6">
+            <ResourceCard
+              icon="mdi-expansion-card"
+              title="GPU"
+              :total="totalResource.gpu"
+              type="gpu"
+              :used="usedResource.gpu"
+            />
+          </v-col>
+          <v-col class="pt-0" cols="6">
+            <ResourceCard
+              icon="mdi-file-tree"
+              :title="i18n.t('resource.job').toString()"
+              :total="totalResource.job"
+              type="job"
+              :used="usedResource.job"
+            />
+          </v-col>
+        </v-row>
+      </v-col>
+    </v-row>
+  </div>
 </template>
 
 <script lang="ts" setup>
+  import { Vector } from '@kubegems/api/typed/prometheus';
   import { useGlobalI18n } from '@kubegems/extension/i18n';
   import { useStore } from '@kubegems/extension/store';
+  import {
+    PAI_SET_CAPABILITY_PROMQL,
+    PAI_SET_COUNT_PROMQL,
+    PAI_SET_FILES_PROMQL,
+  } from '@kubegems/libs/constants/prometheus';
   import { sizeOfCpu, sizeOfStorage } from '@kubegems/libs/utils/helpers';
   import { onMounted, ref } from 'vue';
 
   import { Tenant } from '../../../../api/tenant';
-  import { useI18n } from '../../i18n';
+  import FileCard from './FileCard.vue';
   import ResourceCard from './ResourceCard.vue';
+  import SetCard from './SetCard.vue';
 
   const store = useStore();
   const i18n = useGlobalI18n();
-  const i18nLocal = useI18n();
 
   const usedResource = ref<{ cpu: string; memory: string; gpu: string; job: string }>({
     cpu: '0',
@@ -98,7 +129,49 @@
     };
   };
 
+  const totalMap = ref<any>({
+    workspace: 0,
+    dataset: 0,
+    modelset: 0,
+  });
+  const getSetCount = async (): Promise<void> => {
+    const query = PAI_SET_COUNT_PROMQL.replaceAll('$1', store.getters.Tenant().TenantName);
+    const data = await new Vector().getVector(store.getters.Region().ClusterName, { query: query, noprocessing: true });
+    data.forEach((d) => {
+      if (d.metric?.storageset_kind) totalMap.value[d.metric?.storageset_kind] = d.value[1];
+    });
+  };
+
+  const fileMap = ref<any>({
+    workspace: 0,
+    dataset: 0,
+    modelset: 0,
+  });
+  const getFile = async (): Promise<void> => {
+    const query = PAI_SET_FILES_PROMQL.replaceAll('$1', store.getters.Tenant().TenantName);
+    const data = await new Vector().getVector(store.getters.Region().ClusterName, { query: query, noprocessing: true });
+    data.forEach((d) => {
+      if (d.metric?.storageset_kind) fileMap.value[d.metric?.storageset_kind] = d.value[1];
+    });
+  };
+
+  const capabilityMap = ref<any>({
+    workspace: 0,
+    dataset: 0,
+    modelset: 0,
+  });
+  const getCapability = async (): Promise<void> => {
+    const query = PAI_SET_CAPABILITY_PROMQL.replaceAll('$1', store.getters.Tenant().TenantName);
+    const data = await new Vector().getVector(store.getters.Region().ClusterName, { query: query, noprocessing: true });
+    data.forEach((d) => {
+      if (d.metric?.storageset_kind) capabilityMap.value[d.metric?.storageset_kind] = d.value[1];
+    });
+  };
+
   onMounted(() => {
     getResource();
+    getSetCount();
+    getFile();
+    getCapability();
   });
 </script>

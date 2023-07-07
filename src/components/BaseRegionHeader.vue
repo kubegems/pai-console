@@ -147,9 +147,10 @@
 
   const selectRegion = async (): Promise<void> => {
     if (state.region > -1) {
-      await new Tenant({ name: store.getters.Tenant().TenantName }).getRegionStatusInTenant(
+      const data = await new Tenant({ name: store.getters.Tenant().TenantName }).getRegionStatusInTenant(
         store.state.pai.RegionStore[state.region]?.name,
       );
+      store.commit('SET_QUEUE', data.enabled);
       await router.replace({
         params: { region: store.state.pai.RegionStore[state.region]?.name || '' },
         query: { ...query.value, namespace: null, page: '1' },

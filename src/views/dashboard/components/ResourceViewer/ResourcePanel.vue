@@ -85,7 +85,7 @@
     POD_MAX_MEMORY_USAGE_DURATION_PROMQL,
   } from '@kubegems/libs/constants/prometheus';
   import { POD_STATUS_COLOR } from '@kubegems/libs/constants/resource';
-  import { beautifyCpuUnit, beautifyStorageUnit, sizeOfCpu, sizeOfStorage } from '@kubegems/libs/utils/helpers';
+  import { beautifyCpuUnit, beautifyStorageUnit } from '@kubegems/libs/utils/helpers';
   import moment from 'moment';
   import { ComputedRef, computed, reactive, ref } from 'vue';
 
@@ -120,10 +120,10 @@
 
   const used = computed(() => {
     if (state.type === 'cpu') {
-      return sizeOfCpu(state.used).toFixed(1) + 'core';
+      return state.used + 'core';
     }
     if (state.type === 'memory') {
-      return sizeOfStorage(state.used).toFixed(1) + 'Gi';
+      return state.used + 'Gi';
     }
     if (state.type === 'gpu') {
       return state.used;
@@ -226,13 +226,13 @@
   };
 
   const prefix = computed(() => {
-    if (tabItems[tab.value].value === 'modeling') {
-      return 'im-';
-    } else if (tabItems[tab.value].value === 'inference') {
-      return 'inference-';
-    } else {
-      return `${store.getters.Tenant().TenantName}-`;
-    }
+    // if (tabItems[tab.value].value === 'modeling') {
+    //   return 'im-';
+    // } else if (tabItems[tab.value].value === 'inference') {
+    //   return 'inference-';
+    // } else {
+    return `${store.getters.Tenant().TenantName}-`;
+    // }
   });
 
   const podCPUMAXUsage = async (): Promise<Vector[]> => {

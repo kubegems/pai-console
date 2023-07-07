@@ -17,45 +17,51 @@
 -->
 
 <template>
-  <v-card class="primary--text" flat height="100%" theme="dark">
-    <v-card-title class="text-h6">
-      <v-btn class="elevation-0 mr-2 float-left" color="primary" dark fab small>
-        <v-icon>{{ icon }}</v-icon>
-      </v-btn>
-      {{ title }}
-      <div v-if="parseFloat(precent) > 100" class="alert">
-        <v-icon color="orange">mdi-alert</v-icon>
+  <v-card class="white" elevation="0">
+    <div class="d-flex align-center px-4 pt-3">
+      <v-icon color="primary" size="30">{{ icon }}</v-icon>
+      <div class="mx-4">
+        <h4 class="text-h6 primary--text"> {{ title }} </h4>
       </div>
-    </v-card-title>
-
-    <v-card-subtitle class="pt-0">
-      <div class="text-center">
-        <v-progress-circular color="primary" :rotate="-90" :size="135" :value="parseInt(precent)" :width="15">
-          <template #default>
-            <div class="text-h6">
-              {{ precent }}
-            </div>
-          </template>
-        </v-progress-circular>
-      </div>
-    </v-card-subtitle>
-    <v-card-actions class="pt-0">
-      <v-spacer />
-      <div class="text-body-1 text-center mb-1">
-        {{ type === 'job' ? i18nLocal.t('tip.running') : i18nLocal.t('tip.allocated') }} {{ allocated }}
-      </div>
-      <v-spacer />
       <v-btn class="detail" color="primary" small text @click="openPanel">
         {{ i18nLocal.t('operate.detail') }}
       </v-btn>
-    </v-card-actions>
+    </div>
+    <div class="pa-5 pt-2">
+      <div class="d-flex align-center mt-2 primary--text">
+        <div class="pr-4 py-2">
+          <h6 class="text-subtitle-2">
+            {{ type === 'job' ? i18nLocal.t('tip.running') : i18nLocal.t('tip.allocated') }}
+          </h6>
+          <span class="font-weight-medium">{{ allocated.used }}</span>
+        </div>
+
+        <div class="px-3 py-2">
+          <h6 class="text-subtitle-2"> {{ i18nLocal.t('tip.total') }} </h6>
+          <span class="font-weight-medium">{{ allocated.total }}</span>
+        </div>
+        <v-spacer />
+        <div class="px-3 py-2 text-h6">
+          {{ precent }}
+        </div>
+      </div>
+      <v-sparkline
+        auto-draw
+        color="primary"
+        fill
+        :height="38"
+        :line-width="2"
+        :padding="2"
+        smooth
+        :value="[0, 2, 5, 9, 5, 10, 3, 5, 0, 0, 1, 8, 2, 9, 0]"
+      />
+    </div>
 
     <ResourcePanel ref="panel" />
   </v-card>
 </template>
 
 <script lang="ts" setup>
-  import { sizeOfCpu, sizeOfStorage } from '@kubegems/libs/utils/helpers';
   import { computed, ref } from 'vue';
 
   import { useI18n } from '../../i18n';
@@ -88,10 +94,10 @@
 
   const precent = computed((): string => {
     if (props.type === 'cpu') {
-      return (props.total === 0 ? 0 : (sizeOfCpu(props.used) / props.total) * 100).toFixed(0) + '%';
+      return (props.total === 0 ? 0 : (parseFloat(props.used) / props.total) * 100).toFixed(0) + '%';
     }
     if (props.type === 'memory') {
-      return (props.total === 0 ? 0 : (sizeOfStorage(props.used) / props.total) * 100).toFixed(0) + '%';
+      return (props.total === 0 ? 0 : (parseFloat(props.used) / props.total) * 100).toFixed(0) + '%';
     }
     if (props.type === 'gpu') {
       return (props.total === 0 ? 0 : (parseInt(props.used) / props.total) * 100).toFixed(0) + '%';
@@ -99,17 +105,17 @@
     return props.used;
   });
 
-  const allocated = computed((): string => {
+  const allocated = computed((): any => {
     if (props.type === 'cpu') {
-      return `${props.used} / ${props.total.toFixed(1)}core`;
+      return { used: `${props.used}core`, total: `${props.total.toFixed(1)}core` };
     }
     if (props.type === 'memory') {
-      return `${sizeOfStorage(props.used).toFixed(1)}Gi / ${props.total.toFixed(1)}Gi`;
+      return { used: `${props.used}Gi`, total: `${props.total.toFixed(1)}Gi` };
     }
     if (props.type === 'gpu') {
-      return `${props.used} / ${props.total.toFixed(1)}`;
+      return { used: `${props.used}`, total: `${props.total.toFixed(1)}` };
     }
-    return `${props.used} / ${props.total}`;
+    return { used: `${props.used}`, total: `${props.total}` };
   });
 </script>
 
@@ -121,15 +127,9 @@
     font-weight: 400;
   }
 
-  .alert {
-    position: absolute;
-    right: 15px;
-    top: 15px;
-  }
-
   .detail {
     position: absolute;
-    right: 5px;
-    bottom: 9px;
+    right: 10px;
+    top: 16px;
   }
 </style>

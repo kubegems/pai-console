@@ -22,7 +22,11 @@
     "tenant_max_resource": "租戶資源",
     "inference": "推理",
     "modeling_alert": "所有交互建模任務共享一個資源隊列，並無條件為訓練任務讓出資源。",
-    "used_detail": "使用詳情"
+    "used_detail": "使用詳情",
+    "modelset": "模型集",
+    "dataset": "數據集",
+    "workspace": "工作空間",
+    "all": "所有數據"
   },
   "operate": {
     "detail": "詳情"
@@ -42,6 +46,8 @@
     "m2_gpu": "Max顯存(24h)",
     "m1_job": "優先級",
     "m2_job": "更新時間",
-    "creator": "創建者"
+    "creator": "創建者",
+    "bucket": "Bucket",
+    "files": "文件數"
   }
 }

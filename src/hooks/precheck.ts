@@ -62,11 +62,7 @@ export const useRegionCheck = (): boolean => {
 };
 
 export const useQueueCheck = (): boolean => {
-  if (store.state.pai.QueueStore.indexOf(store.getters.Tenant().TenantName) === -1) {
-    store.commit('SET_SNACKBAR', {
-      text: i18n.t('tip.missing_queue'),
-      color: 'warning',
-    });
+  if (!store.state.pai.HasQueue) {
     return false;
   }
   return true;

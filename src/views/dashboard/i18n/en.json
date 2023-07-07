@@ -22,7 +22,11 @@
     "tenant_max_resource": "Tenant resource",
     "inference": "Inference",
     "modeling_alert": "All interactive modeling tasks share a resource queue and unconditionally give up resources for training tasks.",
-    "used_detail": "Usage Detail"
+    "used_detail": "Usage Detail",
+    "modelset": "Modelset",
+    "dataset": "Dataset",
+    "workspace": "Workspace",
+    "all": "All Set"
   },
   "operate": {
     "detail": "Details"
@@ -42,6 +46,8 @@
     "m2_gpu": "Max GPU Memory(24h)",
     "m1_job": "Priority",
     "m2_job": "Update Time",
-    "creator": "Creator"
+    "creator": "Creator",
+    "bucket": "Bucket",
+    "files": "Files"
   }
 }

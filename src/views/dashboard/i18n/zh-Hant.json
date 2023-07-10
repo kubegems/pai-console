@@ -26,7 +26,13 @@
     "modelset": "模型集",
     "dataset": "數據集",
     "workspace": "工作空間",
-    "all": "所有數據"
+    "all": "所有數據",
+    "total": "總共",
+    "files": "文件",
+    "capability": "容量",
+    "output": "輸出",
+    "codeset": "代碼集",
+    "data": "數據"
   },
   "operate": {
     "detail": "詳情"

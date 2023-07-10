@@ -18,14 +18,20 @@
 <template>
   <v-container fluid>
     <BaseBreadcrumb />
-    <Catalog v-model="catalog" />
-    <RecommendList :registry="catalog" />
+
+    <template v-if="useQueueCheck()">
+      <Catalog v-model="catalog" />
+      <RecommendList :registry="catalog" />
+    </template>
+
+    <BaseQueuePremission v-else />
   </v-container>
 </template>
 
 <script lang="ts" setup>
   import { ref } from 'vue';
 
+  import { useQueueCheck } from '../../hooks/precheck';
   import Catalog from './components/Catalog.vue';
   import RecommendList from './components/RecommendList.vue';
 

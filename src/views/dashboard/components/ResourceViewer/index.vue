@@ -25,10 +25,15 @@
       <v-col cols="3">
         <v-row>
           <v-col cols="12">
-            <FileCard :data-map="fileMap" title="Files" type="file" />
+            <FileCard :data-map="fileMap" :title="i18nLocal.t('tip.files').toString()" type="file" />
           </v-col>
           <v-col class="pt-0" cols="12">
-            <FileCard :data-map="capabilityMap" title="Capability" type="capability" />
+            <FileCard
+              :data-map="capabilityMap"
+              :title="i18nLocal.t('tip.capability').toString()"
+              type="capability"
+              unit-type="storage"
+            />
           </v-col>
         </v-row>
       </v-col>
@@ -89,12 +94,14 @@
   import { onMounted, ref } from 'vue';
 
   import { Tenant } from '../../../../api/tenant';
+  import { useI18n } from '../../i18n';
   import FileCard from './FileCard.vue';
   import ResourceCard from './ResourceCard.vue';
   import SetCard from './SetCard.vue';
 
   const store = useStore();
   const i18n = useGlobalI18n();
+  const i18nLocal = useI18n();
 
   const usedResource = ref<{ cpu: string; memory: string; gpu: string; job: string }>({
     cpu: '0',

@@ -20,57 +20,32 @@
   <v-card class="overflow-hidden" elevation="0">
     <v-card-text class="pb-1">
       <div class="d-flex align-center">
-        <h2 class="text-h6 text-h6 mb-1 primary--text">数据</h2>
+        <h2 class="text-h6 text-h6 mb-1 primary--text">{{ i18nLocal.t('tip.data') }}</h2>
       </div>
       <!-- lists -->
-      <div v-for="(item, key) in totalMap || {}" :key="key" class="px-2">
-        <template v-if="['workspace', 'modelset', 'dataset'].indexOf(key) > -1">
-          <div class="d-flex align-center py-2">
-            <div class>
-              <v-btn class="elevation-0" color="primary" dark fab small>
-                <v-icon>{{ iconMap[key] }}</v-icon>
+      <div v-for="(item, key) in iconMap || {}" :key="key" class="px-2">
+        <div class="d-flex align-center py-2">
+          <div class>
+            <v-btn class="elevation-0" color="primary" dark fab small>
+              <v-icon>{{ iconMap[key] }}</v-icon>
+            </v-btn>
+          </div>
+          <div class="ml-2">
+            <h4 class="text-subtitle-1 mb-1 mt-n1">
+              {{ i18nLocal.t(`tip.${key}`) }}
+            </h4>
+            <span class="text-grey-darken-1 text-subtitle-2 d-block text-truncate">{{ key }}</span>
+          </div>
+          <div class="ml-auto">
+            <div class="text-h5">
+              <v-btn class="elevation-0" color="primary" dark fab small @click="openPanel(key)">
+                {{ totalMap[key] || 0 }}
               </v-btn>
             </div>
-            <div class="ml-2">
-              <h4 class="text-subtitle-1 mb-1 mt-n1">
-                {{ i18nLocal.t(`tip.${key}`) }}
-              </h4>
-              <span class="text-grey-darken-1 text-subtitle-2 d-block text-truncate">{{ key }}</span>
-            </div>
-            <div class="ml-auto">
-              <div class="text-h5">
-                <v-btn class="elevation-0" color="primary" dark fab small @click="openPanel(key)">
-                  {{ item }}
-                </v-btn>
-              </div>
-            </div>
           </div>
-        </template>
+        </div>
       </div>
     </v-card-text>
-
-    <!-- <BaseAreaChart
-      :class="`px-4 float-right clear-zoom-${store.state.Scale.toString().replaceAll('.', '-')} mb-4`"
-      :extend-height="100"
-      :global-plugins-check="false"
-      :metrics="totalMetrics"
-      sample
-      title=""
-      unit=""
-    /> -->
-
-    <v-sparkline
-      auto-draw
-      auto-line-width
-      class="mb-4 mx-4"
-      color="primary"
-      fill
-      :height="94"
-      :line-width="2"
-      :padding="2"
-      smooth
-      :value="totalMetrics"
-    />
 
     <FilePanel ref="panel" />
   </v-card>
@@ -108,6 +83,8 @@
     workspace: 'mdi-home',
     dataset: 'mdi-database',
     modelset: 'mdi-microsoft',
+    codeset: 'mdi-code-json',
+    output: 'mdi-logout',
   };
 
   const totalMetrics = ref([]);
@@ -119,12 +96,8 @@
       start: moment().utc().add(-7, 'days').format(),
       end: moment().utc().format(),
     });
-    const [_metrics] = data;
-    if (_metrics) {
-      totalMetrics.value = _metrics.values.map((d) => {
-        return parseInt(d[1] as string);
-      });
-    }
+    data[0].metric['name'] = 'Total';
+    totalMetrics.value = data;
   };
 
   onMounted(() => {

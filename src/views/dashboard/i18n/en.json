@@ -26,7 +26,13 @@
     "modelset": "Modelset",
     "dataset": "Dataset",
     "workspace": "Workspace",
-    "all": "All Set"
+    "all": "All Set",
+    "total": "Total",
+    "files": "Files",
+    "capability": "Capability",
+    "output": "Output",
+    "codeset": "Codeset",
+    "data": "Data"
   },
   "operate": {
     "detail": "Details"

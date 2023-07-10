@@ -72,7 +72,8 @@
     modelset: i18nLocal.t('tip.modelset'),
     dataset: i18nLocal.t('tip.dataset'),
     workspace: i18nLocal.t('tip.workspace'),
-    all: i18nLocal.t('tip.all'),
+    output: i18nLocal.t('tip.output'),
+    codeset: i18nLocal.t('tip.codeset'),
   };
 
   const title = computed(() => {

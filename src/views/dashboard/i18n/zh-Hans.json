@@ -27,7 +27,12 @@
     "dataset": "数据集",
     "workspace": "工作空间",
     "all": "所有数据",
-    "total": "总共"
+    "total": "总共",
+    "files": "文件",
+    "capability": "容量",
+    "output": "输出",
+    "codeset": "代码集",
+    "data": "数据"
   },
   "operate": {
     "detail": "详情"

@@ -27,7 +27,7 @@
         {{ i18nLocal.t('operate.detail') }}
       </v-btn>
     </div>
-    <div class="pa-5 pt-2">
+    <div class="px-5 py-2">
       <div class="d-flex align-center mt-2 primary--text">
         <div class="pr-4 py-2">
           <h6 class="text-subtitle-2">
@@ -45,15 +45,17 @@
           {{ precent }}
         </div>
       </div>
-      <v-sparkline
-        auto-draw
-        color="primary"
-        fill
-        :height="38"
-        :line-width="2"
-        :padding="2"
-        smooth
-        :value="[0, 2, 5, 9, 5, 10, 3, 5, 0, 0, 1, 8, 2, 9, 0]"
+
+      <BaseAreaChart
+        :class="`clear-zoom-${store.state.Scale.toString().replaceAll('.', '-')}`"
+        :extend-height="52"
+        :global-plugins-check="false"
+        :metrics="chartValues"
+        :precision="['job', 'gpu'].indexOf(type) > -1 ? 0 : 2"
+        sample
+        title=""
+        type=""
+        :unit="unit"
       />
     </div>
 
@@ -62,7 +64,16 @@
 </template>
 
 <script lang="ts" setup>
-  import { computed, ref } from 'vue';
+  import { Matrix } from '@kubegems/api/typed/prometheus';
+  import { useStore } from '@kubegems/extension/store';
+  import {
+    PAI_JOB_COUNT_GPU_PROMQL,
+    PAI_JOB_COUNT_PROMQL,
+    PAI_JOB_USAGE_CPU_PROMQL,
+    PAI_JOB_USAGE_MEMORY_PROMQL,
+  } from '@kubegems/libs/constants/prometheus';
+  import moment from 'moment';
+  import { computed, onMounted, ref } from 'vue';
 
   import { useI18n } from '../../i18n';
   import ResourcePanel from './ResourcePanel.vue';
@@ -85,6 +96,7 @@
   );
 
   const i18nLocal = useI18n();
+  const store = useStore();
 
   const panel = ref(null);
   const openPanel = () => {
@@ -116,6 +128,44 @@
       return { used: `${props.used}`, total: `${props.total.toFixed(1)}` };
     }
     return { used: `${props.used}`, total: `${props.total}` };
+  });
+
+  const unit = computed(() => {
+    if (props.type === 'cpu') return 'core';
+    else if (props.type === 'memory') return 'B';
+    else if (props.type === 'gpu') return '';
+    else if (props.type === 'job') return '';
+    return '';
+  });
+
+  const chartValues = ref([]);
+  const getMetrics = async () => {
+    let query = '';
+    if (props.type === 'gpu') {
+      query = PAI_JOB_COUNT_GPU_PROMQL.replaceAll('$1', store.getters.Tenant().TenantName);
+    } else if (props.type === 'job') {
+      query = PAI_JOB_COUNT_PROMQL.replaceAll('$1', store.getters.Tenant().TenantName);
+    } else if (props.type === 'cpu') {
+      query = PAI_JOB_USAGE_CPU_PROMQL.replaceAll('$1', store.getters.Tenant().TenantName);
+    } else if (props.type === 'memory') {
+      query = PAI_JOB_USAGE_MEMORY_PROMQL.replaceAll('$1', store.getters.Tenant().TenantName);
+    } else {
+      return;
+    }
+    const data = await new Matrix().getMatrix(store.getters.Region().ClusterName, {
+      query: query,
+      noprocessing: true,
+      start: moment().utc().add(-7, 'days').format(),
+      end: moment().utc().format(),
+    });
+    data[0].metric['name'] = 'Used';
+    if (props.type === 'gpu') data[0].metric['name'] = 'Allocated';
+    else if (props.type === 'job') data[0].metric['name'] = 'Running';
+    chartValues.value = data;
+  };
+
+  onMounted(() => {
+    getMetrics();
   });
 </script>
 

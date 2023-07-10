@@ -29,7 +29,13 @@
                 <i class="mdi mdi-brightness-1 text-primary mx-1" :style="{ color: LINE_THEME_COLORS[2] }" />
               </span>
               <span class="font-weight-regular text-body-2">
-                <v-icon color="primary" small>mdi-microsoft</v-icon>
+                <v-tooltip nudge-bottom="10px" top>
+                  <template #activator="{ on }">
+                    <v-icon color="primary" small v-on="on">mdi-microsoft</v-icon>
+                  </template>
+                  <span>{{ i18nLocal.t('tip.modelset') }}</span>
+                </v-tooltip>
+
                 {{ type === 'file' ? beautifyFloatNum(dataMap.modelset) : beautifyStorageUnit(dataMap.modelset) }}
               </span>
             </span>
@@ -38,7 +44,13 @@
                 <i class="mdi mdi-brightness-1 text-secondary mx-1" :style="{ color: LINE_THEME_COLORS[1] }" />
               </span>
               <span class="font-weight-regular text-body-2">
-                <v-icon color="primary" small>mdi-database</v-icon>
+                <v-tooltip nudge-bottom="10px" top>
+                  <template #activator="{ on }">
+                    <v-icon color="primary" small v-on="on">mdi-database</v-icon>
+                  </template>
+                  <span>{{ i18nLocal.t('tip.dataset') }}</span>
+                </v-tooltip>
+
                 {{ type === 'file' ? beautifyFloatNum(dataMap.dataset) : beautifyStorageUnit(dataMap.dataset) }}
               </span>
             </span>
@@ -49,7 +61,13 @@
                 <i class="mdi mdi-brightness-1 text-warning mx-1" :style="{ color: LINE_THEME_COLORS[0] }" />
               </span>
               <span class="font-weight-regular text-body-2">
-                <v-icon color="primary" small>mdi-home</v-icon>
+                <v-tooltip nudge-bottom="10px" top>
+                  <template #activator="{ on }">
+                    <v-icon color="primary" small v-on="on">mdi-home</v-icon>
+                  </template>
+                  <span>{{ i18nLocal.t('tip.workspace') }}</span>
+                </v-tooltip>
+
                 {{ type === 'file' ? beautifyFloatNum(dataMap.workspace) : beautifyStorageUnit(dataMap.workspace) }}
               </span>
             </span>
@@ -59,11 +77,12 @@
           <div class="position-relative ml-auto">
             <BasePieChart
               :class="`clear-zoom-${store.state.Scale.toString().replaceAll('.', '-')}`"
-              :extend-height="138"
+              :extend-height="140"
               :labels="labels"
               :legend="false"
               :metrics="series"
               type="doughnut"
+              :unit-type="unitType"
             />
           </div>
         </v-col>
@@ -85,11 +104,13 @@
       title: string;
       dataMap: { workspace: number; dataset: number; modelset: number };
       type: string;
+      unitType?: string;
     }>(),
     {
       title: '',
       dataMap: void 0,
       type: 'file',
+      unitType: 'number',
     },
   );
 

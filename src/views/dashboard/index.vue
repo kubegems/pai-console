@@ -25,9 +25,13 @@
       </template>
     </BaseBreadcrumb>
 
-    <ResourceViewer />
+    <template v-if="useQueueCheck()">
+      <ResourceViewer />
 
-    <Intro />
+      <Intro />
+    </template>
+
+    <BaseQueuePremission v-else />
   </v-container>
 </template>
 
@@ -35,6 +39,7 @@
   import { useGlobalI18n } from '@kubegems/extension/i18n';
   import { useStore } from '@kubegems/extension/store';
 
+  import { useQueueCheck } from '../../hooks/precheck';
   import Intro from './components/Intro.vue';
   import ResourceViewer from './components/ResourceViewer/index.vue';
 

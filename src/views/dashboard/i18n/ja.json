@@ -26,7 +26,13 @@
     "modelset": "モデルセット",
     "dataset": "データセット",
     "workspace": "ワークスペース",
-    "all": "すべてのデータ"
+    "all": "すべてのデータ",
+    "total": "合計",
+    "files": "書類",
+    "capability": "容量",
+    "output": "出力",
+    "codeset": "コードセット",
+    "data": "データ"
   },
   "operate": {
     "detail": "詳細"

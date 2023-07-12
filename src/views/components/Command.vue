@@ -140,6 +140,7 @@
     () => props.value,
     (newValue) => {
       if (newValue) {
+        command.value = newValue;
         commandStr.value = command.value[2] || '';
       }
     },

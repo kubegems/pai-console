@@ -43,6 +43,8 @@
               :metrics="cpu"
               :title="i18nLocal.t('tip.pod_cpu')"
               type="cpu"
+              zoom
+              @refresh="podCPUUsage"
             />
           </v-col>
           <v-col cols="6">
@@ -52,6 +54,8 @@
               :metrics="memory"
               :title="i18nLocal.t('tip.pod_memory')"
               unit="B"
+              zoom
+              @refresh="podMemoryUsage"
             />
           </v-col>
           <template v-if="hasGpu">
@@ -62,6 +66,8 @@
                 :metrics="gpu"
                 :title="i18nLocal.t('tip.pod_gpu')"
                 type="%"
+                zoom
+                @refresh="podGpuUsage"
               />
             </v-col>
             <v-col cols="6">
@@ -71,6 +77,8 @@
                 :metrics="gpuMemory"
                 :title="i18nLocal.t('tip.pod_gpu_memory')"
                 type="%"
+                zoom
+                @refresh="podGpuMemoryUsage"
               />
             </v-col>
             <v-col cols="6">
@@ -80,6 +88,8 @@
                 :metrics="gpuTemp"
                 :title="i18nLocal.t('tip.gpu_temp')"
                 unit="°C"
+                zoom
+                @refresh="podGpuTemp"
               />
             </v-col>
             <v-col cols="6">
@@ -89,6 +99,8 @@
                 :metrics="gpuPower"
                 :title="i18nLocal.t('tip.gpu_power')"
                 unit="W"
+                zoom
+                @refresh="podGpuPower"
               />
             </v-col>
           </template>
@@ -99,6 +111,8 @@
               :metrics="networkin"
               :title="i18nLocal.t('tip.traffic_in')"
               type="network"
+              zoom
+              @refresh="podNetworkIn"
             />
           </v-col>
           <v-col cols="6">
@@ -108,6 +122,8 @@
               :metrics="networkout"
               :title="i18nLocal.t('tip.traffic_out')"
               type="network"
+              zoom
+              @refresh="podNetworkOut"
             />
           </v-col>
         </v-row>
@@ -119,38 +135,90 @@
         <span class="text-subtitle-1 kubegems__text">{{ i18nLocal.t('tip.node_monitor') }}</span>
       </v-card-title>
       <v-card-text :class="`clear-zoom-${store.state.Scale.toString().replaceAll('.', '-')}`">
+        <div> {{ i18nLocal.t('tip.node') }} : {{ pod ? pod.spec.nodeName : '' }} </div>
         <v-row>
           <v-col cols="6">
-            <BaseAreaChart label="name" :metrics="load" :title="i18nLocal.t('tip.load')" type="" />
-          </v-col>
-          <v-col cols="6">
-            <BaseAreaChart label="node" :metrics="nodeCpu" :title="i18nLocal.t('tip.cpu_rate')" type="%" />
-          </v-col>
-        </v-row>
-        <v-row>
-          <v-col cols="6">
-            <BaseAreaChart label="node" :metrics="nodeMemory" :title="i18nLocal.t('tip.memory_rate')" type="%" />
+            <BaseAreaChart
+              :global-plugins-check="false"
+              label="name"
+              :metrics="load"
+              :title="i18nLocal.t('tip.load')"
+              type=""
+              zoom
+              @refresh="nodeLoadRange"
+            />
           </v-col>
           <v-col cols="6">
             <BaseAreaChart
-              label="name"
-              :metrics="memoryUsed"
-              :title="i18nLocal.t('tip.memory_used_status')"
-              type="memory"
+              :global-plugins-check="false"
+              label="node"
+              :metrics="nodeCpu"
+              :title="i18nLocal.t('tip.cpu_rate')"
+              type="%"
+              zoom
+              @refresh="nodeCPUUsage"
             />
           </v-col>
         </v-row>
         <v-row>
           <v-col cols="6">
-            <BaseAreaChart label="device" :metrics="disk" :title="i18nLocal.t('tip.remain_storage')" type="storage" />
+            <BaseAreaChart
+              :global-plugins-check="false"
+              label="node"
+              :metrics="nodeMemory"
+              :title="i18nLocal.t('tip.memory_rate')"
+              type="%"
+              zoom
+              @refresh="nodeMemoryUsage"
+            />
           </v-col>
           <v-col cols="6">
-            <BaseAreaChart label="name" :metrics="diskiops" :title="i18nLocal.t('tip.disk_iops')" type="" />
+            <BaseAreaChart
+              :global-plugins-check="false"
+              label="name"
+              :metrics="memoryUsed"
+              :title="i18nLocal.t('tip.memory_used_status')"
+              type="memory"
+              zoom
+              @refresh="nodeMemoryUsed"
+            />
           </v-col>
         </v-row>
         <v-row>
           <v-col cols="6">
-            <BaseAreaChart label="name" :metrics="network" :title="i18nLocal.t('tip.network')" type="network" />
+            <BaseAreaChart
+              :global-plugins-check="false"
+              label="device"
+              :metrics="disk"
+              :title="i18nLocal.t('tip.remain_storage')"
+              type="storage"
+              zoom
+              @refresh="nodeDiskSize"
+            />
+          </v-col>
+          <v-col cols="6">
+            <BaseAreaChart
+              :global-plugins-check="false"
+              label="name"
+              :metrics="diskiops"
+              :title="i18nLocal.t('tip.disk_iops')"
+              type=""
+              zoom
+              @refresh="nodeDiskIOPS"
+            />
+          </v-col>
+        </v-row>
+        <v-row>
+          <v-col cols="6">
+            <BaseAreaChart
+              :global-plugins-check="false"
+              label="name"
+              :metrics="network"
+              :title="i18nLocal.t('tip.network')"
+              type="network"
+              zoom
+              @refresh="nodeNetworkUsage"
+            />
           </v-col>
         </v-row>
       </v-card-text>
@@ -225,6 +293,21 @@
   const podItems = ref<Pod[]>([]);
   const getPodList = async (): Promise<void> => {
     podItems.value = await new Job(props.job).getPodListInJob();
+    if (podItems.value?.length === 0) {
+      props.job.config.roles.forEach((r) => {
+        podItems.value.push(
+          new Pod({
+            metadata: {
+              name: `${store.getters.Tenant().TenantName}-${props.job.name}-${r.name}-0`,
+              namespace: 'kubegems-pai',
+            },
+            spec: {
+              nodeName: '',
+            },
+          }),
+        );
+      });
+    }
     pod.value = podItems.value?.[0];
     datetimeChanged();
   };
@@ -280,126 +363,106 @@
     nodeNetworkUsage();
   };
 
+  const getParams = (query: string, start: number, end: number): { [key: string]: any } => {
+    let _params = Object.assign(params, { query: query, noprocessing: true });
+    if (start && end) {
+      _params = Object.assign(_params, { start: moment(start).utc().format(), end: moment(end).utc().format() });
+    }
+    return _params;
+  };
+
   const cpu = ref<Matrix[]>([]);
-  const podCPUUsage = async (): Promise<void> => {
-    const query = POD_CPU_USAGE_PROMQL.replaceAll('$1', pod.value.metadata.name).replaceAll(
+  const podCPUUsage = async (start = null, end = null): Promise<void> => {
+    const query = POD_CPU_USAGE_PROMQL.replaceAll('$1', pod?.value?.metadata?.name).replaceAll(
       '$2',
-      pod.value.metadata.namespace,
+      pod?.value?.metadata?.namespace,
     );
-    const data = await new Matrix().getMatrix(
-      store.getters.Region().ClusterName,
-      Object.assign(params, { query: query, noprocessing: true }),
-    );
+    const data = await new Matrix().getMatrix(store.getters.Region().ClusterName, getParams(query, start, end));
     if (data) cpu.value = data;
   };
 
   const memory = ref<Matrix[]>([]);
-  const podMemoryUsage = async (): Promise<void> => {
-    const query = POD_MEMORY_USAGE_PROMQL.replaceAll('$1', pod.value.metadata.name).replaceAll(
+  const podMemoryUsage = async (start = null, end = null): Promise<void> => {
+    const query = POD_MEMORY_USAGE_PROMQL.replaceAll('$1', pod?.value?.metadata?.name).replaceAll(
       '$2',
-      pod.value.metadata.namespace,
+      pod?.value?.metadata?.namespace,
     );
-    const data = await new Matrix().getMatrix(
-      store.getters.Region().ClusterName,
-      Object.assign(params, { query: query, noprocessing: true }),
-    );
+    const data = await new Matrix().getMatrix(store.getters.Region().ClusterName, getParams(query, start, end));
     if (data) memory.value = data;
   };
 
   const networkin = ref<Matrix[]>([]);
-  const podNetworkIn = async (): Promise<void> => {
-    const query = POD_NETWORK_IN_PROMQL.replaceAll('$1', pod.value.metadata.name).replaceAll(
+  const podNetworkIn = async (start = null, end = null): Promise<void> => {
+    const query = POD_NETWORK_IN_PROMQL.replaceAll('$1', pod?.value?.metadata?.name).replaceAll(
       '$2',
-      pod.value.metadata.namespace,
+      pod?.value?.metadata?.namespace,
     );
-    const data = await new Matrix().getMatrix(
-      store.getters.Region().ClusterName,
-      Object.assign(params, { query: query, noprocessing: true }),
-    );
+    const data = await new Matrix().getMatrix(store.getters.Region().ClusterName, getParams(query, start, end));
     if (data) networkin.value = data;
   };
 
   const networkout = ref<Matrix[]>([]);
-  const podNetworkOut = async (): Promise<void> => {
-    const query = POD_NETWORK_OUT_PROMQL.replaceAll('$1', pod.value.metadata.name).replaceAll(
+  const podNetworkOut = async (start = null, end = null): Promise<void> => {
+    const query = POD_NETWORK_OUT_PROMQL.replaceAll('$1', pod?.value?.metadata?.name).replaceAll(
       '$2',
-      pod.value.metadata.namespace,
+      pod?.value?.metadata?.namespace,
     );
-    const data = await new Matrix().getMatrix(
-      store.getters.Region().ClusterName,
-      Object.assign(params, { query: query, noprocessing: true }),
-    );
+    const data = await new Matrix().getMatrix(store.getters.Region().ClusterName, getParams(query, start, end));
     if (data) networkout.value = data;
   };
 
   const gpu = ref<Matrix[]>([]);
-  const podGpuUsage = async (): Promise<void> => {
-    const query = NVIDIA_CPU_PROMQL.replaceAll('$1', pod.value.metadata.name);
-    const data = await new Matrix().getMatrix(
-      store.getters.Region().ClusterName,
-      Object.assign(params, { query: query, noprocessing: true }),
-    );
+  const podGpuUsage = async (start = null, end = null): Promise<void> => {
+    const query = NVIDIA_CPU_PROMQL.replaceAll('$1', pod?.value?.metadata?.name);
+    const data = await new Matrix().getMatrix(store.getters.Region().ClusterName, getParams(query, start, end));
     if (data) gpu.value = data;
   };
 
   const gpuMemory = ref<Matrix[]>([]);
-  const podGpuMemoryUsage = async (): Promise<void> => {
-    const query = NVIDIA_MEMORY_PROMQL.replaceAll('$1', pod.value.metadata.name);
-    const data = await new Matrix().getMatrix(
-      store.getters.Region().ClusterName,
-      Object.assign(params, { query: query, noprocessing: true }),
-    );
+  const podGpuMemoryUsage = async (start = null, end = null): Promise<void> => {
+    const query = NVIDIA_MEMORY_PROMQL.replaceAll('$1', pod?.value?.metadata?.name);
+    const data = await new Matrix().getMatrix(store.getters.Region().ClusterName, getParams(query, start, end));
     if (data) gpuMemory.value = data;
   };
 
   const gpuTemp = ref<Matrix[]>([]);
-  const podGpuTemp = async (): Promise<void> => {
-    const query = NVIDIA_TEMP_PROMQL.replaceAll('$1', pod.value.metadata.name);
-    const data = await new Matrix().getMatrix(
-      store.getters.Region().ClusterName,
-      Object.assign(params, { query: query, noprocessing: true }),
-    );
+  const podGpuTemp = async (start = null, end = null): Promise<void> => {
+    const query = NVIDIA_TEMP_PROMQL.replaceAll('$1', pod?.value?.metadata?.name);
+    const data = await new Matrix().getMatrix(store.getters.Region().ClusterName, getParams(query, start, end));
     if (data) gpuTemp.value = data;
   };
 
   const gpuPower = ref<Matrix[]>([]);
-  const podGpuPower = async (): Promise<void> => {
-    const query = NVIDIA_POWER_PROMQL.replaceAll('$1', pod.value.metadata.name);
-    const data = await new Matrix().getMatrix(
-      store.getters.Region().ClusterName,
-      Object.assign(params, { query: query, noprocessing: true }),
-    );
+  const podGpuPower = async (start = null, end = null): Promise<void> => {
+    const query = NVIDIA_POWER_PROMQL.replaceAll('$1', pod?.value?.metadata?.name);
+    let _params = Object.assign(params, { query: query, noprocessing: true });
+    if (start && end) {
+      _params = Object.assign(_params, { start: moment(start).utc().format(), end: moment(end).utc().format() });
+    }
+    const data = await new Matrix().getMatrix(store.getters.Region().ClusterName, _params);
     if (data) gpuPower.value = data;
   };
 
   const memoryUsed = ref([]);
-  const nodeMemoryUsed = async () => {
+  const nodeMemoryUsed = async (start = null, end = null) => {
     const data1 = await new Matrix().getMatrix(
       store.getters.Region().ClusterName,
-      Object.assign(params, {
-        query: NODE_MEMORY_TOTAL_PROMQL.replaceAll('$1', pod.value.spec.nodeName),
-      }),
+      getParams(NODE_MEMORY_TOTAL_PROMQL.replaceAll('$1', pod.value.spec.nodeName), start, end),
     );
     if (data1?.length > 0) data1[0].metric['name'] = i18nLocal.t('tip.total_memory').toString();
     const data2 = await new Matrix().getMatrix(
       store.getters.Region().ClusterName,
-      Object.assign(params, {
-        query: NODE_MEMORY_USED_PROMQL.replaceAll('$1', pod.value.spec.nodeName),
-      }),
+      getParams(NODE_MEMORY_USED_PROMQL.replaceAll('$1', pod.value.spec.nodeName), start, end),
     );
     if (data2?.length > 0) data2[0].metric['name'] = i18nLocal.t('tip.used_memory').toString();
     const data3 = await new Matrix().getMatrix(
       store.getters.Region().ClusterName,
-      Object.assign(params, {
-        query: NODE_MEMORY_BUFFER_PROMQL.replaceAll('$1', pod.value.spec.nodeName),
-      }),
+      getParams(NODE_MEMORY_BUFFER_PROMQL.replaceAll('$1', pod.value.spec.nodeName), start, end),
     );
     if (data3?.length > 0) data3[0].metric['name'] = i18nLocal.t('tip.buffer_memory').toString();
     const data4 = await new Matrix().getMatrix(
       store.getters.Region().ClusterName,
-      Object.assign(params, {
-        query: NODE_MEMORY_CACHED_PROMQL.replaceAll('$1', pod.value.spec.nodeName),
-      }),
+      getParams(NODE_MEMORY_CACHED_PROMQL.replaceAll('$1', pod.value.spec.nodeName), start, end),
     );
     if (data4?.length > 0) data4[0].metric['name'] = i18nLocal.t('tip.cached_memory').toString();
     let data = [];
@@ -411,26 +474,20 @@
   };
 
   const load = ref([]);
-  const nodeLoadRange = async () => {
+  const nodeLoadRange = async (start = null, end = null) => {
     const data1 = await new Matrix().getMatrix(
       store.getters.Region().ClusterName,
-      Object.assign(params, {
-        query: NODE_LOAD1_PROMQL.replaceAll('$1', pod.value.spec.nodeName),
-      }),
+      getParams(NODE_LOAD1_PROMQL.replaceAll('$1', pod.value.spec.nodeName), start, end),
     );
     if (data1?.length > 0) data1[0].metric['name'] = i18nLocal.t('tip.load_1').toString();
     const data2 = await new Matrix().getMatrix(
       store.getters.Region().ClusterName,
-      Object.assign(params, {
-        query: NODE_LOAD5_PROMQL.replaceAll('$1', pod.value.spec.nodeName),
-      }),
+      getParams(NODE_LOAD5_PROMQL.replaceAll('$1', pod.value.spec.nodeName), start, end),
     );
     if (data2?.length > 0) data2[0].metric['name'] = i18nLocal.t('tip.load_5').toString();
     const data3 = await new Matrix().getMatrix(
       store.getters.Region().ClusterName,
-      Object.assign(params, {
-        query: NODE_LOAD15_PROMQL.replaceAll('$1', pod.value.spec.nodeName),
-      }),
+      getParams(NODE_LOAD15_PROMQL.replaceAll('$1', pod.value.spec.nodeName), start, end),
     );
     if (data3?.length > 0) data3[0].metric['name'] = i18nLocal.t('tip.load_15').toString();
     let data = [];
@@ -441,41 +498,29 @@
   };
 
   const nodeCpu = ref([]);
-  const nodeCPUUsage = async () => {
-    const data = await new Matrix().getMatrix(
-      store.getters.Region().ClusterName,
-      Object.assign(params, {
-        query: NODE_CPU_USAGE_PROMQL.replaceAll('$1', pod.value.spec.nodeName),
-      }),
-    );
+  const nodeCPUUsage = async (start = null, end = null) => {
+    const query = NODE_CPU_USAGE_PROMQL.replaceAll('$1', pod.value.spec.nodeName);
+    const data = await new Matrix().getMatrix(store.getters.Region().ClusterName, getParams(query, start, end));
     if (data) nodeCpu.value = data;
   };
 
   const nodeMemory = ref([]);
-  const nodeMemoryUsage = async () => {
-    const data = await new Matrix().getMatrix(
-      store.getters.Region().ClusterName,
-      Object.assign(params, {
-        query: NODE_MEMORY_USAGE_PROMQL.replaceAll('$1', pod.value.spec.nodeName),
-      }),
-    );
+  const nodeMemoryUsage = async (start = null, end = null) => {
+    const query = NODE_MEMORY_USAGE_PROMQL.replaceAll('$1', pod.value.spec.nodeName);
+    const data = await new Matrix().getMatrix(store.getters.Region().ClusterName, getParams(query, start, end));
     if (data) nodeMemory.value = data;
   };
 
   const network = ref([]);
-  const nodeNetworkUsage = async () => {
+  const nodeNetworkUsage = async (start = null, end = null) => {
     const data1 = await new Matrix().getMatrix(
       store.getters.Region().ClusterName,
-      Object.assign(params, {
-        query: NODE_NETWORK_IN_PROMQL.replaceAll('$1', pod.value.spec.nodeName),
-      }),
+      getParams(NODE_NETWORK_IN_PROMQL.replaceAll('$1', pod.value.spec.nodeName), start, end),
     );
     if (data1?.length > 0) data1[0].metric['name'] = i18nLocal.t('tip.in_traffic').toString();
     const data2 = await new Matrix().getMatrix(
       store.getters.Region().ClusterName,
-      Object.assign(params, {
-        query: NODE_NETWORK_OUT_PROMQL.replaceAll('$1', pod.value.spec.nodeName),
-      }),
+      getParams(NODE_NETWORK_OUT_PROMQL.replaceAll('$1', pod.value.spec.nodeName), start, end),
     );
     if (data2?.length > 0) data2[0].metric['name'] = i18nLocal.t('tip.out_traffic').toString();
     let data = [];
@@ -485,30 +530,22 @@
   };
 
   const disk = ref([]);
-  const nodeDiskSize = async () => {
-    const data = await new Matrix().getMatrix(
-      store.getters.Region().ClusterName,
-      Object.assign(params, {
-        query: NODE_DISK_AVAILABLE_SIZE_PROMQL.replaceAll('$1', pod.value.spec.nodeName),
-      }),
-    );
+  const nodeDiskSize = async (start = null, end = null) => {
+    const query = NODE_DISK_AVAILABLE_SIZE_PROMQL.replaceAll('$1', pod.value.spec.nodeName);
+    const data = await new Matrix().getMatrix(store.getters.Region().ClusterName, getParams(query, start, end));
     if (data) disk.value = data;
   };
 
   const diskiops = ref([]);
-  const nodeDiskIOPS = async () => {
+  const nodeDiskIOPS = async (start = null, end = null) => {
     const data1 = await new Matrix().getMatrix(
       store.getters.Region().ClusterName,
-      Object.assign(params, {
-        query: NODE_DISK_WRITE_IOPS_PROMQL.replaceAll('$1', pod.value.spec.nodeName),
-      }),
+      getParams(NODE_DISK_WRITE_IOPS_PROMQL.replaceAll('$1', pod.value.spec.nodeName), start, end),
     );
     if (data1?.length > 0) data1[0].metric['name'] = i18nLocal.t('tip.write_iops').toString();
     const data2 = await new Matrix().getMatrix(
       store.getters.Region().ClusterName,
-      Object.assign(params, {
-        query: NODE_DISK_READ_IOPS_PROMQL.replaceAll('$1', pod.value.spec.nodeName),
-      }),
+      getParams(NODE_DISK_READ_IOPS_PROMQL.replaceAll('$1', pod.value.spec.nodeName), start, end),
     );
     if (data2?.length > 0) data2[0].metric['name'] = i18nLocal.t('tip.read_iops').toString();
     let data = [];

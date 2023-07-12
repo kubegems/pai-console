@@ -31,6 +31,13 @@
     <v-card v-if="useQueueCheck()">
       <v-card-title class="py-4">
         <BaseFilter1 :default="{ items: [], text: i18nLocal.t('filter.name'), value: 'search' }" :filters="filters" />
+        <v-switch
+          v-model="filterCreator"
+          class="ml-3"
+          hide-details
+          :label="i18nLocal.t('tip.view_my')"
+          @change="filterCreatorChanged"
+        />
         <v-spacer />
         <v-menu left>
           <template #activator="{ on }">
@@ -46,6 +53,12 @@
                   {{ i18n.t('operate.create_c', [i18nLocal.t('resource.task')]) }}
                 </v-btn>
               </v-flex>
+              <v-flex>
+                <v-btn color="error" text @click="batchDeleteJobs">
+                  <v-icon left>mdi-minus-box</v-icon>
+                  {{ i18n.t('operate.batch_delete_c', [i18nLocal.t('tip.task')]) }}
+                </v-btn>
+              </v-flex>
             </v-card-text>
           </v-card>
         </v-menu>
@@ -55,10 +68,14 @@
         disable-sort
         :headers="headers"
         hide-default-footer
+        item-key="name"
         :items="pagination.items"
         :items-per-page="pagination.size"
         :no-data-text="i18n.t('data.no_data')"
         :page.sync="pagination.page"
+        show-select
+        @item-selected="selected"
+        @toggle-select-all="toggleSelectAll"
       >
         <template #item.name="{ item }">
           <a class="text-subtitle-2" @click.stop="toTaskDetail(item)">
@@ -99,12 +116,19 @@
             single-line
           />
         </template>
-        <template #item.lastTriggerAt="{ item, index }">
+        <template #item.lastStartupAt="{ item, index }">
           <History :job="item" :top="pagination.size - index <= 5 || (pagination.items.length <= 5 && index >= 1)">
             <template #trigger>
               {{ getLastTriggerTime(item) || moment(item.createdAt, 'YYYY-MM-DDTHH:mm:ssZ').format('lll') }}
             </template>
           </History>
+        </template>
+        <template #item.duration="{ item, index }">
+          <Duration :job="item" :top="pagination.size - index <= 5 || (pagination.items.length <= 5 && index >= 1)">
+            <template #trigger>
+              {{ getLastDurationTime(item) || '0' }}
+            </template>
+          </Duration>
         </template>
         <template #item.action="{ item, index }">
           <v-flex :id="`r-task${index}`" />
@@ -171,6 +195,7 @@
   import { useParams, useQuery, useRouter } from '@kubegems/extension/router';
   import { useStore } from '@kubegems/extension/store';
   import { POD_STATUS_COLOR } from '@kubegems/libs/constants/resource';
+  import { deepCopy, formatDuring } from '@kubegems/libs/utils/helpers';
   import moment from 'moment';
   import { reactive, ref, watch } from 'vue';
 
@@ -178,6 +203,7 @@
   import { Job, Role } from '../../api/job';
   import { usePreCheck, useQueueCheck } from '../../hooks/precheck';
   import ChangePriority from './components/ChangePriority.vue';
+  import Duration from './components/Duration.vue';
   import History from './components/History.vue';
   import TaskFrom from './components/TaskForm/index.vue';
   import TaskStatusTip from './components/TaskStatusTip.vue';
@@ -196,7 +222,8 @@
     { text: i18nLocal.t('table.gpu'), value: 'gpu', align: 'start' },
     { text: i18nLocal.t('table.status'), value: 'status', align: 'start' },
     { text: i18nLocal.t('table.creator'), value: 'creator', align: 'start' },
-    { text: i18nLocal.t('table.last_trigger_at'), value: 'lastTriggerAt', align: 'start' },
+    { text: i18nLocal.t('table.last_startup_at'), value: 'lastStartupAt', align: 'start' },
+    { text: i18nLocal.t('table.duration'), value: 'duration', align: 'start' },
     { text: '', value: 'action', align: 'center', width: 20 },
   ];
 
@@ -209,6 +236,11 @@
     phase: '',
   });
 
+  const filterCreator = ref(false);
+  const filterCreatorChanged = (): void => {
+    getTaskList({ page: 1, size: 10 });
+  };
+
   const getTaskList = async (params: KubePaginationRequest = pagination): Promise<void> => {
     const data = await new Job({
       region: store.getters.Region().RegionName,
@@ -216,9 +248,10 @@
     }).getJobList({
       page: params.page,
       size: params.size,
-      search: params.search,
+      search: params.search || '',
       kind: 'training',
-      phase: params.phase,
+      phase: params.phase || '',
+      creator: filterCreator.value ? store.state.User.Username : '',
     });
     pagination = Object.assign(pagination, convertResponse2Pagination(data));
 
@@ -338,6 +371,16 @@
     return void 0;
   };
 
+  const getLastDurationTime = (item: Job): string => {
+    const [history] = item.status?.history || [];
+    if (history) {
+      const s = new Date(history.startTimestamp || new Date());
+      const e = item.status.state.phase === 'Running' ? new Date() : new Date(history.finishTimestamp || new Date());
+      return formatDuring((e as any) - (s as any));
+    }
+    return '0';
+  };
+
   const task = ref(null);
   const addTask = (): void => {
     task.value.open();
@@ -405,5 +448,64 @@
   const changePriority = (item: Job): void => {
     priority.value.init(item);
     priority.value.open();
+  };
+
+  const selectedJobList = ref<Job[]>([]);
+  const toggleSelectAll = (params: { items: Instance[]; value: boolean }): void => {
+    if (params.value) {
+      selectedJobList.value = deepCopy(params.items);
+    } else {
+      selectedJobList.value = [];
+    }
+  };
+  const selected = (params: { item: Job; value: boolean }): void => {
+    const index = selectedJobList.value.findIndex((u) => {
+      return u.name === params.item.name;
+    });
+    if (params.value) {
+      if (index === -1) selectedJobList.value.push(params.item);
+    } else {
+      if (index > -1) selectedJobList.value.splice(index, 1);
+    }
+  };
+
+  const batchDeleteJobs = (): void => {
+    if (selectedJobList.value.length === 0) {
+      store.commit('SET_SNACKBAR', {
+        text: i18n.t('tip.batch_select_c', [i18nLocal.t('tip.job')]),
+        color: 'warning',
+      });
+      return;
+    }
+    const resources: string[] = selectedJobList.value.map((c: Job) => c.name);
+    store.commit('SET_CONFIRM', {
+      title: i18n.t('operate.batch_delete_c', [i18nLocal.t('tip.job')]),
+      content: {
+        text: `${resources.join(',')}`,
+        type: 'batch_delete',
+        one: resources.length === 1 ? resources[0] : undefined,
+        status: {},
+        tip: `${i18n.t('operate.delete')}`,
+      },
+      param: {},
+      doFunc: async (): Promise<void> => {
+        for (const index in selectedJobList.value) {
+          const model = selectedJobList.value[index];
+          try {
+            await new Job(model).deleteJob();
+            store.commit('SET_CONFIRM_STATUS', {
+              key: model.name,
+              value: true,
+            });
+          } catch {
+            store.commit('SET_CONFIRM_STATUS', {
+              key: model.name,
+              value: false,
+            });
+          }
+        }
+        getTaskList();
+      },
+    });
   };
 </script>

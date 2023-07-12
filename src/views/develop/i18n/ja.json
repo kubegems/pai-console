@@ -50,7 +50,8 @@
     "image_conf": "画像設定",
     "cpu": "CPU",
     "memory": "メモリー",
-    "nvidia_com_gpu": "GPU"
+    "nvidia_com_gpu": "GPU",
+    "view_my": "私のモデリング"
   },
   "filter": {
     "name": "名前",

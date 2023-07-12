@@ -50,7 +50,8 @@
     "image_conf": "镜像配置",
     "cpu": "CPU",
     "memory": "内存",
-    "nvidia_com_gpu": "GPU"
+    "nvidia_com_gpu": "GPU",
+    "view_my": "我的建模"
   },
   "filter": {
     "name": "名称",

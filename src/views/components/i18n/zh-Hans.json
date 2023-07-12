@@ -95,7 +95,8 @@
     "public_dataset": "共享数据集",
     "public_modelset": "共享模型集",
     "platform": "平台",
-    "region": "区域"
+    "region": "区域",
+    "logdir": "日志目录"
   },
   "table": {
     "instance_spec": "实例规格",
@@ -132,7 +133,8 @@
     "another_mount_c": "继续{0}挂载",
     "image_conf": "镜像配置",
     "view": "浏览",
-    "refresh_cache": "刷新缓存"
+    "refresh_cache": "刷新缓存",
+    "visual": "可视化"
   },
   "tab": {
     "single": "单卡",

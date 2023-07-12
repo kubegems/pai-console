@@ -38,7 +38,7 @@
           </div>
           <div class="ml-auto">
             <div class="text-h5">
-              <v-btn class="elevation-0" color="primary" dark fab small @click="openPanel(key)">
+              <v-btn class="elevation-0" color="primary" dark fab small @click="openPanel(key, totalMap[key])">
                 {{ totalMap[key] || 0 }}
               </v-btn>
             </div>
@@ -47,16 +47,12 @@
       </div>
     </v-card-text>
 
-    <FilePanel ref="panel" />
+    <FilePanel ref="panel" :capability-map="capabilityMap" :file-map="fileMap" />
   </v-card>
 </template>
 
 <script lang="ts" setup>
-  import { Matrix } from '@kubegems/api/typed/prometheus';
-  import { useStore } from '@kubegems/extension/store';
-  import { PAI_SET_COUNT_TOTAL_PROMQL } from '@kubegems/libs/constants/prometheus';
-  import moment from 'moment';
-  import { onMounted, ref } from 'vue';
+  import { ref } from 'vue';
 
   import { useI18n } from '../../i18n';
   import FilePanel from './FilePanel.vue';
@@ -64,18 +60,21 @@
   withDefaults(
     defineProps<{
       totalMap: { workspace: number; dataset: number; modelset: number };
+      fileMap: { workspace: number; dataset: number; modelset: number };
+      capabilityMap: { workspace: number; dataset: number; modelset: number };
     }>(),
     {
       totalMap: void 0,
+      fileMap: void 0,
+      capabilityMap: void 0,
     },
   );
 
   const i18nLocal = useI18n();
-  const store = useStore();
 
   const panel = ref(null);
-  const openPanel = (type: string) => {
-    panel.value.init(type);
+  const openPanel = (type: string, files: number) => {
+    panel.value.init(type, files);
     panel.value.open();
   };
 
@@ -86,21 +85,4 @@
     codeset: 'mdi-code-json',
     output: 'mdi-logout',
   };
-
-  const totalMetrics = ref([]);
-  const getMetrics = async (): Promise<void> => {
-    const query = PAI_SET_COUNT_TOTAL_PROMQL.replaceAll('$1', store.getters.Tenant().TenantName);
-    const data = await new Matrix().getMatrix(store.getters.Region().ClusterName, {
-      query: query,
-      noprocessing: true,
-      start: moment().utc().add(-7, 'days').format(),
-      end: moment().utc().format(),
-    });
-    data[0].metric['name'] = 'Total';
-    totalMetrics.value = data;
-  };
-
-  onMounted(() => {
-    getMetrics();
-  });
 </script>

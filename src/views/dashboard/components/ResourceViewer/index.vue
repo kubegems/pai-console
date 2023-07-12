@@ -20,7 +20,7 @@
   <div>
     <v-row>
       <v-col cols="3">
-        <SetCard :total-map="totalMap" />
+        <SetCard :capability-map="capabilityMap" :file-map="fileMap" :total-map="totalMap" />
       </v-col>
       <v-col cols="3">
         <v-row>

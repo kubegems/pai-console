@@ -27,7 +27,9 @@
     "target_path": "mount_path",
     "env_name": "environment_variable_name",
     "env_value": "environment_variable_value",
-    "last_trigger_at": "last_update_time"
+    "last_trigger_at": "last_update_time",
+    "last_startup_at": "last startup time",
+    "duration": "task duration"
   },
   "resource": {
     "task": "training_task",
@@ -140,14 +142,21 @@
     "used_memory": "Used",
     "buffer_memory": "Buffers",
     "cached_memory": "Cached",
-    "node_monitor": "Node Monitoring"
+    "node_monitor": "Node Monitoring",
+    "view_my": "my task",
+    "node": "node",
+    "task": "Task",
+    "start_time": "Start time",
+    "end_time": "End time",
+    "duration": "Duration"
   },
   "tab": {
     "task_info": "Task Information",
     "task_monitor": "monitoring",
     "train_process": "training_process",
     "env": "environment_variables",
-    "volume": "volume"
+    "volume": "volume",
+    "visual": "Visualization"
   },
   "operate": {
     "stop": "pause",

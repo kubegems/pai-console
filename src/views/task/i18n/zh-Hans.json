@@ -27,7 +27,9 @@
     "target_path": "挂载路径",
     "env_name": "环境变量名称",
     "env_value": "环境变量值",
-    "last_trigger_at": "上次更新时间"
+    "last_trigger_at": "上次更新时间",
+    "last_startup_at": "上次启动时间",
+    "duration": "任务持续时间"
   },
   "resource": {
     "task": "训练任务",
@@ -140,14 +142,21 @@
     "used_memory": "使用内存",
     "buffer_memory": "Buffers",
     "cached_memory": "Cached",
-    "node_monitor": "节点监控"
+    "node_monitor": "节点监控",
+    "view_my": "我的任务",
+    "node": "所在节点",
+    "task": "任务",
+    "start_time": "开始时间",
+    "end_time": "结束时间",
+    "duration": "运行时间"
   },
   "tab": {
     "task_info": "任务信息",
     "task_monitor": "监控",
     "train_process": "训练流程",
     "env": "环境变量",
-    "volume": "卷"
+    "volume": "卷",
+    "visual": "可视化"
   },
   "operate": {
     "stop": "暂停",

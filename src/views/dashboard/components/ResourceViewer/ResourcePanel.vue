@@ -22,7 +22,7 @@
       <span class="ml-3 text-subtitle-2 white--text" />
     </template>
     <template #content>
-      <v-card flat :max-height="height" :style="{ overflow: 'auto' }">
+      <v-card flat :max-height="height" :style="{ overflowY: 'auto', overflowX: 'hidden' }">
         <div class="ma-4 text-body-1">
           <div>{{ i18nLocal.t('tip.tenant_max_resource') }}: {{ used }} / {{ total }}</div>
         </div>
@@ -42,10 +42,10 @@
             <thead>
               <tr>
                 <th class="text-left">{{ i18nLocal.t('table.job') }}</th>
+                <th class="text-left">{{ i18nLocal.t('table.creator') }}</th>
                 <th class="text-left">{{ i18nLocal.t('table.desc') }}</th>
                 <th v-if="state.type !== 'job'" class="text-left">{{ i18nLocal.t(`tip.${state.type || 'cpu'}`) }}</th>
                 <th class="text-left">{{ i18nLocal.t(`table.m1_${state.type || 'cpu'}`) }}</th>
-                <th v-if="state.type === 'job'" class="text-left">{{ i18nLocal.t('table.creator') }}</th>
                 <th class="text-left"> {{ i18nLocal.t(`table.m2_${state.type || 'cpu'}`) }} </th>
               </tr>
             </thead>
@@ -59,11 +59,33 @@
                     {{ item.name }}
                   </div>
                 </td>
+                <td>{{ item.creator }}</td>
                 <td>{{ item.description }}</td>
                 <td v-if="state.type !== 'job'">{{ item.resource.limit || '-' }}</td>
-                <td>{{ item.m1 || '-' }}</td>
-                <td v-if="state.type === 'job'">{{ item.creator }}</td>
-                <td>{{ item.m2 || '-' }}</td>
+                <td>
+                  {{ item.m1 || '-' }}
+                  <v-progress-linear
+                    v-if="state.type !== 'job'"
+                    class="rounded font-weight-medium"
+                    :color="getColor(item.m1Precent)"
+                    height="15"
+                    :value="item.m1Precent"
+                  >
+                    <span class="white--text">{{ item.m1Precent ? item.m1Precent.toFixed(2) : '' }}% </span>
+                  </v-progress-linear>
+                </td>
+                <td>
+                  {{ item.m2 || '-' }}
+                  <v-progress-linear
+                    v-if="state.type !== 'job'"
+                    class="rounded font-weight-medium"
+                    :color="getColor(item.m2Precent)"
+                    height="15"
+                    :value="item.m2Precent"
+                  >
+                    <span class="white--text">{{ item.m2Precent ? item.m2Precent.toFixed(2) : '' }}% </span>
+                  </v-progress-linear>
+                </td>
               </tr>
             </tbody>
           </template>
@@ -85,7 +107,7 @@
     POD_MAX_MEMORY_USAGE_DURATION_PROMQL,
   } from '@kubegems/libs/constants/prometheus';
   import { POD_STATUS_COLOR } from '@kubegems/libs/constants/resource';
-  import { beautifyCpuUnit, beautifyStorageUnit } from '@kubegems/libs/utils/helpers';
+  import { beautifyCpuUnit, beautifyStorageUnit, sizeOfCpu, sizeOfStorage } from '@kubegems/libs/utils/helpers';
   import moment from 'moment';
   import { ComputedRef, computed, reactive, ref } from 'vue';
 
@@ -209,17 +231,27 @@
         return m.metric.pod.startsWith(`${prefix.value}${item.name}`);
       });
       if (state.type === 'cpu') {
-        item.m1 = beautifyCpuUnit(parseFloat(_m1.value[1]), 3);
-        item.m2 = beautifyCpuUnit(parseFloat(_m2.value[1]), 3);
+        item.m1 = beautifyCpuUnit(parseFloat(_m1.value[1]) * 1000 * 1000 * 1000, 3);
+        item.m2 = beautifyCpuUnit(parseFloat(_m2.value[1]) * 1000 * 1000 * 1000, 3);
+        item.m1Precent = (parseFloat(_m1.value[1]) / sizeOfCpu(item.resource.limit || 0)) * 100;
+        item.m2Precent = (parseFloat(_m2.value[1]) / sizeOfCpu(item.resource.limit || 0)) * 100;
       } else if (state.type === 'memory') {
         item.m1 = beautifyStorageUnit(_m1.value[1], 2);
         item.m2 = beautifyStorageUnit(_m2.value[1], 2);
+        item.m1Precent =
+          (parseFloat(_m1.value[1]) / 1024 / 1024 / 1024 / sizeOfStorage(item.resource.limit || 0)) * 100;
+        item.m2Precent =
+          (parseFloat(_m2.value[1]) / 1024 / 1024 / 1024 / sizeOfStorage(item.resource.limit || 0)) * 100;
       } else if (state.type === 'gpu') {
         item.m1 = _m1.value[1] + '%';
         item.m2 = _m2.value[1] + '%';
+        item.m1Precent = parseFloat(_m1.value[1]);
+        item.m2Precent = parseFloat(_m2.value[1]);
       } else if (state.type === 'job') {
         item.m1 = item.priority;
         item.m2 = moment(item.updatedAt, 'YYYY-MM-DDTHH:mm:ssZ').format('lll');
+        item.m1Precent = 0;
+        item.m2Precent = 0;
       }
     });
     jobItems.value = jobItems.value.slice();
@@ -311,5 +343,9 @@
 
   const tabChanged = () => {
     getJobList();
+  };
+
+  const getColor = (percentage: number): string => {
+    return percentage ? (percentage < 60 ? 'primary' : percentage < 80 ? 'warning' : 'red darken-1') : 'primary';
   };
 </script>

@@ -94,7 +94,8 @@
     "uri": "URI (multiple addresses split by semicolons)",
     "public_dataset": "Shared Dataset",
     "public_modelset": "shared_modelset",
-    "platform": "platform"
+    "platform": "platform",
+    "logdir": "Log directory"
   },
   "table": {
     "instance_spec": "instance_spec",
@@ -131,7 +132,8 @@
     "another_mount_c": "Continue {0} mounting",
     "image_conf": "Image configuration",
     "view": "browse",
-    "refresh_cache": "Refresh cache"
+    "refresh_cache": "Refresh cache",
+    "visual": "Visualization"
   },
   "tab": {
     "single": "Single card",

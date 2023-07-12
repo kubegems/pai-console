@@ -32,6 +32,7 @@
     </v-card-text>
 
     <ViewSet ref="viewer" />
+    <VisualConfig ref="visual" />
   </v-card>
 </template>
 
@@ -49,6 +50,7 @@
   import { Job } from '../../api/job';
   import { useI18n } from './i18n';
   import ViewSet from './ViewSet.vue';
+  import VisualConfig from './VisualConfig.vue';
 
   const props = withDefaults(
     defineProps<{
@@ -212,6 +214,19 @@
                 >
                   <span class="v-btn__content">{i18nLocal.t('operate.view')}</span>
                 </button>
+                {item.kind === 'outut' ? (
+                  <button
+                    type="button"
+                    class="v-btn v-btn--text theme--light v-size--small primary--text px-1"
+                    onClick={(e) => {
+                      visualConfig(item, e);
+                    }}
+                  >
+                    <span class="v-btn__content">{i18nLocal.t('operate.visual')}</span>
+                  </button>
+                ) : (
+                  ''
+                )}
               </v-list-item-subtitle>
             </v-card-actions>
           ) : ['output'].indexOf(item.kind) > -1 ? (
@@ -274,6 +289,11 @@
   const viewSet = (item: SetBase, e: Event): void => {
     viewer.value.open(e);
     viewer.value.init(item, i18nLocal.t(`tip.${item.kind}`) + ' ' + item.name);
+  };
+
+  const visual = ref(null);
+  const visualConfig = (item: SetBase, e: Event): void => {
+    visual.value.open(item, props.job, e);
   };
 
   watch(

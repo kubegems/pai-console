@@ -50,7 +50,8 @@
     "image_conf": "Image configuration",
     "cpu": "CPU",
     "memory": "memory",
-    "nvidia_com_gpu": "GPU"
+    "nvidia_com_gpu": "GPU",
+    "view_my": "my modeling"
   },
   "filter": {
     "name": "name",

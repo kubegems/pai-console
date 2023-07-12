@@ -33,6 +33,13 @@
       <v-card>
         <v-card-title class="py-4">
           <BaseFilter1 :default="{ items: [], text: i18nLocal.t('filter.name'), value: 'search' }" :filters="filters" />
+          <v-switch
+            v-model="filterCreator"
+            class="ml-3"
+            hide-details
+            :label="i18nLocal.t('tip.view_my')"
+            @change="filterCreatorChanged"
+          />
         </v-card-title>
       </v-card>
 
@@ -250,6 +257,11 @@
     phase: '',
   });
 
+  const filterCreator = ref(false);
+  const filterCreatorChanged = (): void => {
+    getJobList({ page: 1, size: 16 });
+  };
+
   const getJobList = async (params: KubePaginationRequest = pagination, append = false): Promise<void> => {
     const data = await new Job({
       region: store.getters.Region().RegionName,
@@ -259,6 +271,7 @@
       size: params.size,
       kind: 'modeling',
       search: params.search || '',
+      creator: filterCreator.value ? store.state.User.Username : '',
       phase: params.phase || '',
     });
 

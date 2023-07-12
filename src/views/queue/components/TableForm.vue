@@ -42,6 +42,7 @@
             :label="i18nLocal.t('tip.weight_type')"
             :no-data-text="i18n.t('data.no_data')"
             solo
+            @change="weightTypeChanged"
           >
             <template #selection="{ item }">
               <v-chip color="primary" small>
@@ -272,6 +273,22 @@
     { text: i18nLocal.t('tip.by_memory'), value: 'memory' },
     { text: i18nLocal.t('tip.by_custom'), value: 'custom' },
   ];
+  const weightTypeChanged = () => {
+    if (weightType.value === 'custom') {
+      defaultWeight.value = 0;
+      pagination.items.forEach((item) => {
+        defaultWeight.value += item.weight;
+      });
+    } else {
+      if (weightType.value === 'cpu') {
+        defaultWeight.value = props.resource.cpu;
+      } else if (weightType.value === 'gpu') {
+        defaultWeight.value = props.resource.gpu;
+      } else if (weightType.value === 'memory') {
+        defaultWeight.value = parseInt(props.resource.memory.toString());
+      }
+    }
+  };
   let defaultWeight = ref(0);
   const updateWeight = (item: Queue) => {
     item._weight = item.weight;
@@ -313,7 +330,7 @@
           });
           return;
         }
-        pagination.items.forEach((item) => {
+        pagination.items.forEach(async (item) => {
           item.weight = parseInt(item.weight.toString());
           if (!item.request) item.request = {};
           item.request['cpu'] = Math.round((item.weight / defaultWeight.value) * props.resource.cpu).toString();
@@ -321,7 +338,7 @@
           item.request['nvidia.com/gpu'] = Math.round(
             (item.weight / defaultWeight.value) * props.resource.gpu,
           ).toString();
-          new Queue(item).updateQueue();
+          await new Queue(item).updateQueue();
         });
       },
     });

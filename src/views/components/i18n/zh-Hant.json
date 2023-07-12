@@ -90,7 +90,8 @@
     "uri": "URI（多個地址以分號分割）",
     "public_dataset": "共亯數据集",
     "public_modelset": "共亯模型集",
-    "platform": "平臺"
+    "platform": "平臺",
+    "logdir": "日誌目錄"
   },
   "table": {
     "instance_spec": "實例規格",
@@ -120,5 +121,21 @@
     "author": "作者",
     "public_set": "是否公開",
     "source": "來源"
+  },
+  "operate": {
+    "mount_c": "數據掛載配寘",
+    "view_c": "{0}",
+    "another_mount_c": "繼續{0}掛載",
+    "image_conf": "鏡像配寘",
+    "view": "瀏覽",
+    "refresh_cache": "重繪緩存",
+    "visual": "視覺化"
+  },
+  "tab": {
+    "single": "單卡",
+    "multi": "多卡"
+  },
+  "ruler": {
+    "uri": "格式錯誤（URI以分號分割）"
   }
 }

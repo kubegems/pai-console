@@ -36,7 +36,10 @@
     @item-selected="instanceSelected"
   >
     <template #top>
-      <div class="mb-1">
+      <div class="mb-1 kubegems__relative">
+        <v-btn class="refresh" color="primary" icon small @click="refresh">
+          <v-icon>mdi-refresh</v-icon>
+        </v-btn>
         <div>
           <div class="float-left mr-2 filter__label text-body-2">{{ i18nLocal.t('tip.typed') }}</div>
           <v-chip-group v-model="typed" borderless color="primary">
@@ -145,6 +148,9 @@
   });
   const getInstanceList = async () => {
     const data = await new Instance({ region: props.job.region }).getInstanceInfoList();
+    data.sort((a, b) => {
+      return (a.name as any) - (b.name as any);
+    });
     instanceItems.value = data;
 
     const instance = instanceItems.value.find((item) => item.name === props.value);
@@ -202,6 +208,10 @@
   onMounted(() => {
     getInstanceList();
   });
+
+  const refresh = () => {
+    getInstanceList();
+  };
 </script>
 
 <style lang="scss" scoped>
@@ -259,5 +269,12 @@
 
   tbody tr {
     color: grey;
+  }
+
+  .refresh {
+    position: absolute;
+    right: 0;
+    top: 10px;
+    z-index: 99;
   }
 </style>

@@ -27,7 +27,9 @@
     "target_path": "掛載路徑",
     "env_name": "環境變數名稱",
     "env_value": "環境變數值",
-    "last_trigger_at": "上次更新時間"
+    "last_trigger_at": "上次更新時間",
+    "last_startup_at": "上次啟動時間",
+    "duration": "任務持續時間"
   },
   "resource": {
     "task": "訓練任務",
@@ -139,14 +141,21 @@
     "used_memory": "使用内存",
     "buffer_memory": "Buffers",
     "cached_memory": "Cached",
-    "node_monitor": "節點監控"
+    "node_monitor": "節點監控",
+    "view_my": "我的任務",
+    "node": "所在節點",
+    "task": "任務",
+    "start_time": "開始時間",
+    "end_time": "結束時間",
+    "duration": "運行時間"
   },
   "tab": {
     "task_info": "任務資訊",
     "task_monitor": "監控",
     "train_process": "訓練流程",
     "env": "環境變數",
-    "volume": "卷"
+    "volume": "卷",
+    "visual": "可視化"
   },
   "operate": {
     "stop": "暫停",

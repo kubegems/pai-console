@@ -94,7 +94,8 @@
     "uri": "URI（セミコロンで分割された複数のアドレス）",
     "public_dataset": "共有データセット",
     "public_modelset": "shared_modelset",
-    "platform": "プラットフォーム"
+    "platform": "プラットフォーム",
+    "logdir": "ログディレクトリ"
   },
   "table": {
     "instance_spec": "instance_spec",
@@ -131,7 +132,8 @@
     "another_mount_c": "{0} マウントを続ける",
     "image_conf": "イメージの設定",
     "view": "ブラウズ",
-    "refresh_cache": "キャッシュの更新"
+    "refresh_cache": "キャッシュの更新",
+    "visual": "視覚化"
   },
   "tab": {
     "single": "シングルカード",

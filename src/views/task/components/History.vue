@@ -21,7 +21,7 @@
     :close-delay="200"
     :close-on-content-click="false"
     max-height="250px"
-    max-width="200px"
+    max-width="230px"
     min-width="150px"
     nudge-bottom="5px"
     offset-y
@@ -52,11 +52,24 @@
             >
               <v-list-item-content class="py-0">
                 <v-list-item-title>
-                  {{ index + 1 }} {{ moment(item.startTimestamp).format('YYYY-MM-DD HH:mm:ss') }}
+                  {{ i18nLocal.t('tip.task') }} {{ index + 1 }}
+                  <v-chip class="float-right white--text" :color="POD_STATUS_COLOR[item.phase] || 'grey'" label x-small>
+                    {{ item.phase || '-' }}
+                  </v-chip>
                 </v-list-item-title>
                 <v-list-item-content class="text-caption kubegems__text kubegems__break-all">
-                  {{ item.phase || '-' }}
+                  <div>
+                    {{ i18nLocal.t('tip.start_time') }}:{{
+                      item.startTimestamp ? moment(item.startTimestamp).format('YYYY-MM-DD HH:mm:ss') : '-'
+                    }}
+                  </div>
+                  <div>
+                    {{ i18nLocal.t('tip.end_time') }}:{{
+                      item.finishTimestamp ? moment(item.finishTimestamp).format('YYYY-MM-DD HH:mm:ss') : '-'
+                    }}
+                  </div>
                 </v-list-item-content>
+                <v-divider class="mb-2" />
               </v-list-item-content>
             </v-list-item>
             <div
@@ -73,6 +86,7 @@
 </template>
 
 <script lang="ts" setup>
+  import { POD_STATUS_COLOR } from '@kubegems/libs/constants/resource';
   import moment from 'moment';
 
   import { Job } from '../../../api/job';

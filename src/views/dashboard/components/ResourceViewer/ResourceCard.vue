@@ -41,7 +41,7 @@
           <span class="font-weight-medium">{{ allocated.total }}</span>
         </div>
         <v-spacer />
-        <div class="px-3 py-2 text-h6">
+        <div class="px-3 py-2 text-h4">
           {{ precent }}
         </div>
       </div>
@@ -114,25 +114,25 @@
     if (props.type === 'gpu') {
       return (props.total === 0 ? 0 : (parseInt(props.used) / props.total) * 100).toFixed(0) + '%';
     }
-    return props.used;
+    return (props.total === 0 ? 0 : (parseInt(props.used) / props.total) * 100).toFixed(0) + '%';
   });
 
   const allocated = computed((): any => {
     if (props.type === 'cpu') {
-      return { used: `${props.used}core`, total: `${props.total.toFixed(1)}core` };
+      return { used: `${props.used} core`, total: `${props.total.toFixed(0)} core` };
     }
     if (props.type === 'memory') {
-      return { used: `${props.used}Gi`, total: `${props.total.toFixed(1)}Gi` };
+      return { used: `${props.used} Gi`, total: `${props.total.toFixed(0)} Gi` };
     }
     if (props.type === 'gpu') {
-      return { used: `${props.used}`, total: `${props.total.toFixed(1)}` };
+      return { used: `${props.used}`, total: `${props.total.toFixed(0)}` };
     }
     return { used: `${props.used}`, total: `${props.total}` };
   });
 
   const unit = computed(() => {
     if (props.type === 'cpu') return 'core';
-    else if (props.type === 'memory') return 'B';
+    else if (props.type === 'memory') return 'Ki';
     else if (props.type === 'gpu') return '';
     else if (props.type === 'job') return '';
     return '';
@@ -155,9 +155,10 @@
     const data = await new Matrix().getMatrix(store.getters.Region().ClusterName, {
       query: query,
       noprocessing: true,
-      start: moment().utc().add(-7, 'days').format(),
+      start: moment().utc().add(-1, 'days').format(),
       end: moment().utc().format(),
     });
+    if (!data?.[0]) return;
     data[0].metric['name'] = 'Used';
     if (props.type === 'gpu') data[0].metric['name'] = 'Allocated';
     else if (props.type === 'job') data[0].metric['name'] = 'Running';

@@ -37,6 +37,13 @@ html::-webkit-scrollbar {
   transform: translate(-50%, -50%);
 }
 
+.kubegems__full-bottom {
+  position: absolute;
+  left: 50%;
+  bottom: 16px;
+  transform: translate(-50%, 0%);
+}
+
 .kubegems__fixed {
   position: fixed;
 }

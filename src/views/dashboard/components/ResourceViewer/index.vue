@@ -69,6 +69,7 @@
           <v-col class="pt-0" cols="6">
             <ResourceCard
               icon="mdi-file-tree"
+              :summary="jobSummary"
               :title="i18n.t('resource.job').toString()"
               :total="totalResource.job"
               type="job"
@@ -115,6 +116,7 @@
     gpu: 0,
     job: 0,
   });
+  const jobSummary = ref<any>({});
   const getResource = async (): Promise<void> => {
     const resource = await new Tenant({
       region: store.getters.Region().RegionName,
@@ -133,6 +135,11 @@
       memory: sizeOfStorage(resource?.memory?.total || 0),
       gpu: parseInt(resource?.['nvidia.com/gpu']?.total) || 0,
       job: parseInt(resource?.job?.total) || 0,
+    };
+    jobSummary.value = {
+      training: resource['job.modeling'] || { total: '0', used: '0' },
+      modeling: resource['job.training'] || { total: '0', used: '0' },
+      inference: resource['job.inference'] || { total: '0', used: '0' },
     };
   };
 

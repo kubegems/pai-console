@@ -92,6 +92,7 @@ export class Role {
   ports: Port[] = [];
   replicas = 1;
   sku = '';
+  skuDetails: any = {};
   shmSize = '0';
   volumeMountSets: MountSet[] = [];
   [others: string]: any;

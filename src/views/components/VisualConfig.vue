@@ -30,15 +30,6 @@
           <v-row>
             <v-col cols="12">
               <v-text-field
-                v-model.trim="obj.name"
-                :label="i18nLocal.t('tip.name')"
-                :readonly="state.edit"
-                required
-                :rules="objRules.name"
-              />
-            </v-col>
-            <v-col cols="12">
-              <v-text-field
                 v-model.trim="obj.tensorboard.logdir"
                 :label="i18nLocal.t('tip.logdir')"
                 required
@@ -59,7 +50,7 @@
 
 <script lang="ts" setup>
   import { useGlobalI18n } from '@kubegems/extension/i18n';
-  import { name, required } from '@kubegems/extension/ruler';
+  import { required } from '@kubegems/extension/ruler';
   import { useStore } from '@kubegems/extension/store';
   import { reactive, ref } from 'vue';
 
@@ -80,15 +71,14 @@
 
   const obj = ref<VisualConfig>(new VisualConfig());
   const objRules = {
-    name: [required, name],
     logdir: [required],
   };
 
   const open = async (set: SetBase, job: Job): Promise<void> => {
     obj.value.job = job.name;
+    obj.value.name = job.name;
     obj.value.pvc = {
-      kind: set.kind,
-      name: set.name,
+      name: set.fullName,
       mountPath: set.targetPath,
     };
     obj.value.tenant = store.getters.Tenant().TenantName;

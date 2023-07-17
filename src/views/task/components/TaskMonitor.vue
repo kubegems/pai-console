@@ -257,7 +257,6 @@
   import moment from 'moment';
   import { ComputedRef, computed, onUnmounted, reactive, ref, watch } from 'vue';
 
-  import { Instance } from '../../../api/instance';
   import { Job } from '../../../api/job';
   import { useI18n } from '../i18n';
   import JobSelect from './JobSelect.vue';
@@ -265,17 +264,15 @@
   const props = withDefaults(
     defineProps<{
       job?: Job;
-      instanceMap?: { [key: string]: Instance };
     }>(),
     {
       job: void 0,
-      instanceMap: void 0,
     },
   );
 
   const hasGpu: ComputedRef<boolean> = computed(() => {
     return props.job?.config.roles.some((role) => {
-      return props.instanceMap?.[role.sku?.toLocaleLowerCase()]?.resources.some((r) => {
+      return role.skuDetails?.resources.some((r) => {
         return r.resourceName?.indexOf('nvidia.com/gpu') > -1;
       });
     });

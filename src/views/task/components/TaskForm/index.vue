@@ -127,7 +127,7 @@
   const confirm = async (): Promise<void> => {
     if (form.value.validate()) {
       obj.value.tenant = store.getters.Tenant().TenantName;
-      obj.value.config.queue = obj.value.tenant;
+      obj.value.config.queue = store.getters.Tenant().TenantName;
       if (state.edit) {
         obj.value.config.roles.forEach((r, index) => [
           (r.volumeMountSets = r.volumeMountSets.concat(state.otherVolumeMount[index])),

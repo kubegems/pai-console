@@ -28,7 +28,6 @@
             <th class="text-left">{{ i18nLocal.t('table.age') }}</th>
             <th class="text-left">{{ i18nLocal.t('table.instance_ip') }}</th>
             <th class="text-left"> {{ i18nLocal.t('table.host_ip') }} </th>
-            <th class="text-left" />
           </tr>
         </thead>
         <tbody>

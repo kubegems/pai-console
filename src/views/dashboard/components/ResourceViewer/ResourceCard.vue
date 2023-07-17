@@ -29,20 +29,56 @@
     </div>
     <div class="px-5 py-2">
       <div class="d-flex align-center mt-2 primary--text">
-        <div class="pr-4 py-2">
+        <div v-if="type !== 'job'" class="pr-4 py-2">
           <h6 class="text-subtitle-2">
-            {{ type === 'job' ? i18nLocal.t('tip.running') : i18nLocal.t('tip.allocated') }}
+            {{ i18nLocal.t('tip.allocated') }}
           </h6>
           <span class="font-weight-medium">{{ allocated.used }}</span>
         </div>
+        <template v-else>
+          <div class="pr-8 py-2">
+            <h6 class="text-subtitle-2">
+              {{ i18nLocal.t('tip.training') }}
+            </h6>
+            <span class="font-weight-medium">
+              {{ summary && summary.training ? summary.training.used : 0 }}/{{
+                summary && summary.training ? summary.training.total : 0
+              }}
+            </span>
+          </div>
+          <div class="pr-8 py-2">
+            <h6 class="text-subtitle-2">
+              {{ i18nLocal.t('tip.modeling') }}
+            </h6>
+            <span class="font-weight-medium">
+              {{ summary && summary.modeling ? summary.modeling.used : 0 }}/{{
+                summary && summary.modeling ? summary.modeling.total : 0
+              }}
+            </span>
+          </div>
+          <div class="pr-8 py-2">
+            <h6 class="text-subtitle-2">
+              {{ i18nLocal.t('tip.inference') }}
+            </h6>
+            <span class="font-weight-medium">
+              {{ summary && summary.inference ? summary.inference.used : 0 }}/{{
+                summary && summary.inference ? summary.inference.total : 0
+              }}
+            </span>
+          </div>
+        </template>
 
-        <div class="px-3 py-2">
+        <div v-if="type !== 'job'" class="px-3 py-2">
           <h6 class="text-subtitle-2"> {{ i18nLocal.t('tip.total') }} </h6>
           <span class="font-weight-medium">{{ allocated.total }}</span>
         </div>
+
         <v-spacer />
-        <div class="px-3 py-2 text-h4">
+        <div v-if="type !== 'job'" class="px-3 py-2 text-h4">
           {{ precent }}
+        </div>
+        <div v-else class="px-3 py-2 text-h4">
+          {{ jobTotal }}
         </div>
       </div>
 
@@ -85,6 +121,7 @@
       total: number;
       icon: string;
       type: string;
+      summary?: { [key: string]: any };
     }>(),
     {
       title: '',
@@ -92,6 +129,7 @@
       total: void 0,
       icon: '',
       type: '',
+      summary: void 0,
     },
   );
 
@@ -103,6 +141,15 @@
     panel.value.init(props.type, props.used, props.total);
     panel.value.open();
   };
+
+  const jobTotal = computed(() => {
+    if (!props.summary) return 0;
+    return (
+      parseInt(props.summary.training ? props.summary.training.total : 0) +
+      parseInt(props.summary.modeling ? props.summary.modeling.total : 0) +
+      parseInt(props.summary.inference ? props.summary.inference.total : 0)
+    );
+  });
 
   const precent = computed((): string => {
     if (props.type === 'cpu') {

@@ -32,7 +32,6 @@ export class VisualConfig extends Base {
   pvc: {
     mountPath: string;
     name: string;
-    kind: string;
   };
   tensorboard: {
     logdir: string;

@@ -19,6 +19,15 @@
   <v-card flat>
     <v-card-title class="text-h6 primary--text">
       {{ routeParams.name }}
+      <v-btn
+        v-if="['modeling', 'inference'].indexOf(job.config.kind) > -1 && job.status.state.phase === 'Running'"
+        color="primary"
+        depressed
+        icon
+        @click="toAddress"
+      >
+        <v-icon color="primary" small> mdi-open-in-new </v-icon>
+      </v-btn>
     </v-card-title>
     <v-list-item two-line>
       <v-list-item-content class="kubegems__text">
@@ -54,7 +63,7 @@
       <v-list-item-content class="kubegems__text">
         <v-list-item-title class="text-subtitle-2"> {{ i18nLocal.t('tip.spec') }} </v-list-item-title>
         <v-list-item-subtitle class="text-body-2">
-          <SkuInfo :instance="instanceMap[job.config.roles[0].sku.toLocaleLowerCase()]">
+          <SkuInfo :instance="job.config.roles[0].skuDetails">
             <template #trigger>
               <BaseCollapseChips :chips="getShowSpec(job)" force-show icon="mdi-expansion-card" single-line />
             </template>
@@ -102,7 +111,6 @@
   import moment from 'moment';
   import { ComputedRef, computed } from 'vue';
 
-  import { Instance } from '../../../api/instance';
   import { Job } from '../../../api/job';
   import SkuInfo from '../../develop/components/SkuInfo.vue';
   import { useI18n } from '../i18n';
@@ -110,11 +118,9 @@
   const props = withDefaults(
     defineProps<{
       job?: Job;
-      instanceMap?: { [key: string]: Instance };
     }>(),
     {
       job: void 0,
-      instanceMap: void 0,
     },
   );
 
@@ -128,7 +134,7 @@
       return i18nLocal.t('tip.multi_n_multi_g').toString();
     }
     const single = props.job.config.roles.some((role) => {
-      const instance = props.instanceMap?.[role.sku.toLocaleLowerCase()];
+      const instance = role.skuDetails;
       return instance?.resources?.some((r) => {
         return r.resourceName.indexOf('gpu') > -1 && r.resourceQuantity === '1';
       });
@@ -150,11 +156,11 @@
   });
 
   const getShowSpec = (item: Job): { [key: string]: string } => {
-    const sku = props.instanceMap[item.config.roles[0].sku.toLocaleLowerCase()];
+    const sku = item.config.roles[0].skuDetails;
     if (sku) {
-      const gpu = sku.resources.find((r) => r.resourceName.indexOf('gpu') > -1);
-      const cpu = sku.resources.find((r) => r.resourceName.indexOf('cpu') > -1);
-      const memory = sku.resources.find((r) => r.resourceName.indexOf('memory') > -1);
+      const gpu = sku.resources?.find((r) => r.resourceName.indexOf('gpu') > -1);
+      const cpu = sku.resources?.find((r) => r.resourceName.indexOf('cpu') > -1);
+      const memory = sku.resources?.find((r) => r.resourceName.indexOf('memory') > -1);
       return gpu
         ? {
             '': `GPU: ${gpu?.resourceQuantity || '-'}, CPU: ${cpu?.resourceQuantity || '-'}, ${i18n.t(
@@ -168,5 +174,19 @@
           };
     }
     return {};
+  };
+
+  const getAddress = (item: Job): string => {
+    const [role] = item.status.roles || [];
+    if (role) {
+      const [port] = role.ports || [];
+      return port?.access ? port?.access?.host : '-';
+    }
+    return '-';
+  };
+
+  const toAddress = (): void => {
+    const address = getAddress(props.job);
+    if (address && address !== '-') window.open(address);
   };
 </script>

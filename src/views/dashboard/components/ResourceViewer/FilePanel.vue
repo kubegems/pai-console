@@ -17,7 +17,7 @@
 -->
 
 <template>
-  <BasePanel v-model="state.panel" icon="mdi-format-list-text" :title="title" :width="`50%`" @dispose="dispose">
+  <BasePanel v-model="state.panel" icon="mdi-format-list-text" :title="title" :width="`53%`" @dispose="dispose">
     <template #header>
       <span class="ml-3 text-subtitle-2 white--text" />
     </template>
@@ -74,65 +74,145 @@
         </v-row>
 
         <v-row class="px-4 mt-0">
-          <v-col cols="6">
-            <BasePieChart
-              v-if="filesByUserLabels.length > 0"
-              :class="`clear-zoom-${store.state.Scale.toString().replaceAll('.', '-')}`"
-              :extend-height="240"
-              :labels="filesByUserLabels"
-              :metrics="filesByUserSeries"
-              :title="`用户${titleMap[state.type]}文件总数`"
-              type="doughnut"
-              unit-type="number"
-            />
+          <v-col cols="3">
+            <div :class="`clear-zoom-${store.state.Scale.toString().replaceAll('.', '-')}`">
+              <BasePieChart
+                v-if="filesByUserLabels.length > 0"
+                :extend-height="240"
+                :labels="filesByUserLabels"
+                :legend="false"
+                :metrics="filesByUserSeries"
+                :title="`用户${titleMap[state.type]}文件总数`"
+                type="doughnut"
+                unit-type="number"
+              />
+            </div>
           </v-col>
-          <v-col cols="6">
-            <BasePieChart
-              v-if="fileCountByUserLabels.length > 0"
-              :class="`clear-zoom-${store.state.Scale.toString().replaceAll('.', '-')}`"
-              :extend-height="240"
-              :labels="fileCountByUserLabels"
-              :metrics="fileCountByUserSeries"
-              :title="`用户${titleMap[state.type]}数量`"
-              type="doughnut"
-              unit-type="number"
-            />
+          <v-col cols="3">
+            <div class="mt-8">
+              <div v-for="(item, index) in filesByUserSeries" :key="index" class="text-caption">
+                <div class="float-left">
+                  <v-avatar class="mr-1" size="10" :style="{ backgroundColor: color[index % 10] }">
+                    <span class="white--text text-h5" />
+                  </v-avatar>
+                </div>
+                <div class="float-left">{{ filesByUserLabels[index] }}</div>
+                <div class="float-right">{{ beautifyFloatNum(item) }}</div>
+                <div class="kubegems__clear-float" />
+              </div>
+            </div>
           </v-col>
-          <v-col cols="6">
-            <BasePieChart
-              v-if="capabilityByUserLabels.length > 0"
-              :class="`clear-zoom-${store.state.Scale.toString().replaceAll('.', '-')}`"
-              :extend-height="240"
-              :labels="capabilityByUserLabels"
-              :metrics="capabilityByUserSeries"
-              :title="`用户${titleMap[state.type]}文件容量`"
-              type="doughnut"
-              unit-type="storage"
-            />
+          <v-col cols="3">
+            <div :class="`clear-zoom-${store.state.Scale.toString().replaceAll('.', '-')}`">
+              <BasePieChart
+                v-if="fileCountByUserLabels.length > 0"
+                :extend-height="240"
+                :labels="fileCountByUserLabels"
+                :legend="false"
+                :metrics="fileCountByUserSeries"
+                :title="`用户${titleMap[state.type]}数量`"
+                type="doughnut"
+                unit-type="number"
+              />
+            </div>
           </v-col>
-          <v-col cols="6">
-            <BasePieChart
-              v-if="fileTopByUserLabels.length > 0"
-              :class="`clear-zoom-${store.state.Scale.toString().replaceAll('.', '-')}`"
-              :extend-height="240"
-              :labels="fileTopByUserLabels"
-              :metrics="fileTopByUserSeries"
-              :title="`${titleMap[state.type]}文件总数Top10`"
-              type="doughnut"
-              unit-type="number"
-            />
+          <v-col cols="3">
+            <div class="mt-8">
+              <div v-for="(item, index) in fileCountByUserSeries" :key="index" class="text-caption">
+                <div class="float-left">
+                  <v-avatar class="mr-1" size="10" :style="{ backgroundColor: color[index % 10] }">
+                    <span class="white--text text-h5" />
+                  </v-avatar>
+                </div>
+                <div class="float-left">{{ fileCountByUserLabels[index] }}</div>
+                <div class="float-right">{{ beautifyFloatNum(item) }}</div>
+                <div class="kubegems__clear-float" />
+              </div>
+            </div>
           </v-col>
-          <v-col cols="6">
-            <BasePieChart
-              v-if="capabilityTopByUserLabels.length > 0"
-              :class="`clear-zoom-${store.state.Scale.toString().replaceAll('.', '-')}`"
-              :extend-height="240"
-              :labels="capabilityTopByUserLabels"
-              :metrics="capabilityTopByUserSeries"
-              :title="`${titleMap[state.type]}文件容量Top10`"
-              type="doughnut"
-              unit-type="storage"
-            />
+          <v-col cols="3">
+            <div :class="`clear-zoom-${store.state.Scale.toString().replaceAll('.', '-')}`">
+              <BasePieChart
+                v-if="capabilityByUserLabels.length > 0"
+                :extend-height="240"
+                :labels="capabilityByUserLabels"
+                :legend="false"
+                :metrics="capabilityByUserSeries"
+                :title="`用户${titleMap[state.type]}文件容量`"
+                type="doughnut"
+                unit-type="storage"
+              />
+            </div>
+          </v-col>
+          <v-col cols="3">
+            <div class="mt-8">
+              <div v-for="(item, index) in capabilityByUserSeries" :key="index" class="text-caption">
+                <div class="float-left">
+                  <v-avatar class="mr-1" size="10" :style="{ backgroundColor: color[index % 10] }">
+                    <span class="white--text text-h5" />
+                  </v-avatar>
+                </div>
+                <div class="float-left"> {{ capabilityByUserLabels[index] }}</div>
+                <div class="float-right">{{ beautifyStorageUnit(item) }}</div>
+                <div class="kubegems__clear-float" />
+              </div>
+            </div>
+          </v-col>
+          <v-col cols="3">
+            <div :class="`clear-zoom-${store.state.Scale.toString().replaceAll('.', '-')}`">
+              <BasePieChart
+                v-if="fileTopByUserLabels.length > 0"
+                :extend-height="240"
+                :labels="fileTopByUserLabels"
+                :legend="false"
+                :metrics="fileTopByUserSeries"
+                :title="`${titleMap[state.type]}文件总数Top10`"
+                type="doughnut"
+                unit-type="number"
+              />
+            </div>
+          </v-col>
+          <v-col cols="3">
+            <div class="mt-8">
+              <div v-for="(item, index) in fileTopByUserSeries" :key="index" class="text-caption">
+                <div class="float-left">
+                  <v-avatar class="mr-1" size="10" :style="{ backgroundColor: color[index % 10] }">
+                    <span class="white--text text-h5" />
+                  </v-avatar>
+                </div>
+                <div class="float-left">{{ fileTopByUserLabels[index] }}</div>
+                <div class="float-right"> {{ beautifyFloatNum(item) }}</div>
+                <div class="kubegems__clear-float" />
+              </div>
+            </div>
+          </v-col>
+          <v-col cols="3">
+            <div :class="`clear-zoom-${store.state.Scale.toString().replaceAll('.', '-')}`">
+              <BasePieChart
+                v-if="capabilityTopByUserLabels.length > 0"
+                :extend-height="240"
+                :labels="capabilityTopByUserLabels"
+                :legend="false"
+                :metrics="capabilityTopByUserSeries"
+                :title="`${titleMap[state.type]}文件容量Top10`"
+                type="doughnut"
+                unit-type="storage"
+              />
+            </div>
+          </v-col>
+          <v-col cols="3">
+            <div class="mt-8">
+              <div v-for="(item, index) in capabilityTopByUserSeries" :key="index" class="text-caption">
+                <div class="float-left">
+                  <v-avatar class="mr-1" size="10" :style="{ backgroundColor: color[index % 10] }">
+                    <span class="white--text text-h5" />
+                  </v-avatar>
+                </div>
+                <div class="float-left">{{ capabilityTopByUserLabels[index] }}</div>
+                <div class="float-right">{{ beautifyStorageUnit(item) }}</div>
+                <div class="kubegems__clear-float" />
+              </div>
+            </div>
           </v-col>
         </v-row>
       </v-card>
@@ -143,6 +223,7 @@
 <script lang="ts" setup>
   import { Vector } from '@kubegems/api/typed/prometheus';
   import { useStore } from '@kubegems/extension/store';
+  import { LINE_THEME_COLORS } from '@kubegems/libs/constants/chart';
   import {
     PAI_SET_CAPABILITY_BY_USER_PROMQL,
     PAI_SET_COUNT_BY_USER_PROMQL,
@@ -177,6 +258,14 @@
 
   const height: ComputedRef<number> = computed(() => {
     return (window.innerHeight - 64) / store.state.Scale - 1;
+  });
+
+  const color = computed(() => {
+    return LINE_THEME_COLORS.map((item) => {
+      return getComputedStyle(document.documentElement)
+        .getPropertyValue(item.replaceAll('var(', '').replaceAll(')', ''))
+        ?.trim();
+    });
   });
 
   const titleMap = {

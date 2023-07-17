@@ -61,25 +61,22 @@
 <script lang="ts" setup>
   import { computed } from 'vue';
 
-  import { Instance } from '../../../../api/instance';
   import { Job, Role } from '../../../../api/job';
   import { useI18n } from '../../i18n';
 
   const props = withDefaults(
     defineProps<{
       job?: Job;
-      instanceMap?: { [key: string]: Instance };
     }>(),
     {
       job: void 0,
-      instanceMap: void 0,
     },
   );
 
   const i18nLocal = useI18n();
 
   const getResources = (role: Role, type: string): { [key: string]: string } => {
-    const sku = props.instanceMap?.[role.sku.toLocaleLowerCase()]?.resources?.find((res) => {
+    const sku = role.skuDetails?.resources?.find((res) => {
       return res.resourceName.indexOf(type) > -1;
     });
     return sku ? { [sku.name]: sku.resourceQuantity } : undefined;

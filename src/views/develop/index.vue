@@ -108,9 +108,15 @@
                     </TaskStatusTip>
                   </div>
                   <div class="kubegems__clear-float" />
-                  <SkuInfo :instance="instanceMap[item.config.roles[0].sku.toLocaleLowerCase()]">
+                  <SkuInfo :instance="item.config.roles[0].skuDetails">
                     <template #trigger>
-                      <BaseCollapseChips :chips="getShowSpec(item)" force-show icon="mdi-expansion-card" single-line />
+                      <BaseCollapseChips
+                        :chips="getShowSpec(item)"
+                        :empty-line-space="4"
+                        force-show
+                        icon="mdi-expansion-card"
+                        single-line
+                      />
                     </template>
                   </SkuInfo>
                   <v-menu
@@ -229,7 +235,6 @@
   import moment from 'moment';
   import { ComputedRef, computed, reactive, ref, watch } from 'vue';
 
-  import { Instance } from '../../api/instance';
   import { Job } from '../../api/job';
   import config from '../../config.json';
   import { usePreCheck, useQueueCheck } from '../../hooks/precheck';
@@ -281,7 +286,6 @@
       pagination = Object.assign(pagination, convertResponse2Pagination(data));
     }
 
-    await getInstanceList();
     pagination.items = pagination.items.slice();
   };
 
@@ -329,16 +333,6 @@
     getJobList();
   };
 
-  const instanceMap = ref<{ [key: string]: Instance }>({});
-  const getInstanceList = async () => {
-    const data = await new Instance({ region: store.getters.Region().RegionName }).getInstanceInfoList({
-      noprocessing: true,
-    });
-    data.forEach((d) => {
-      instanceMap.value[d.name.toLocaleLowerCase()] = d;
-    });
-  };
-
   const toDevelopDetail = (item: Job): void => {
     router.push({
       name: 'pai-develop-detail',
@@ -364,7 +358,7 @@
   };
 
   const getShowSpec = (item: Job): { [key: string]: string } => {
-    const sku = instanceMap.value[item.config.roles[0].sku.toLocaleLowerCase()];
+    const sku = item.config.roles[0].skuDetails;
     if (sku) {
       const gpu = sku.resources.find((r) => r.resourceName.indexOf('gpu') > -1);
       const cpu = sku.resources.find((r) => r.resourceName.indexOf('cpu') > -1);

@@ -255,18 +255,7 @@
     });
     pagination = Object.assign(pagination, convertResponse2Pagination(data));
 
-    await getInstanceList();
     pagination.items = pagination.items.slice();
-  };
-
-  const instanceMap = ref<{ [key: string]: Instance }>({});
-  const getInstanceList = async () => {
-    const data = await new Instance({ region: store.getters.Region().RegionName }).getInstanceInfoList({
-      noporcessing: true,
-    });
-    data.forEach((d) => {
-      instanceMap.value[d.name.toLocaleLowerCase()] = d;
-    });
   };
 
   const filters = [
@@ -336,7 +325,7 @@
       return i18nLocal.t('tip.multi_n_multi_g').toString();
     }
     const single = roles.some((role) => {
-      const instance = instanceMap.value?.[role.sku.toLocaleLowerCase()];
+      const instance = role.skuDetails;
       return instance?.resources?.some((r) => {
         return r.resourceName.indexOf('gpu') > -1 && r.resourceQuantity === '1';
       });
@@ -347,7 +336,7 @@
 
   const getGpus = (roles: Role[]): { text: string; value: string }[] => {
     return roles.map((r) => {
-      const sku = instanceMap.value?.[r.sku.toLocaleLowerCase()]?.resources?.find((res) => {
+      const sku = r.skuDetails?.resources?.find((res) => {
         return res.resourceName.indexOf('gpu') > -1;
       });
       return {

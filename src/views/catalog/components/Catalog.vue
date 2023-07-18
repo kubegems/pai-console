@@ -53,6 +53,7 @@
   import { useStore } from '@kubegems/extension/store';
   import { onMounted, ref } from 'vue';
 
+  import config from '../../../config.json';
   import { useI18n } from '../i18n';
 
   const router = useRouter();
@@ -67,7 +68,7 @@
       value: 'modelx',
       desc: 'KubeGems PAI提供',
       icon: 'kubegems',
-      color: store.state.ThemeColor,
+      color: store.state.ThemeColor || config.theme.THEME_COLOR.primary,
     },
     {
       text: 'Hugging Face Hub',

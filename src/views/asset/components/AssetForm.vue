@@ -211,8 +211,11 @@
     { sku: '4090', prefix: 'G.4X' },
     { sku: 'A100', prefix: 'T.A100' },
     { sku: 'A800', prefix: 'T.A800' },
+    { sku: 'V100', prefix: 'T.V100' },
+    { sku: 'V800', prefix: 'T.V800' },
     { sku: 'P4', prefix: 'T.P4' },
     { sku: 'P100', prefix: 'T.P100' },
+    { sku: 'P800', prefix: 'T.P800' },
     { sku: 'T4', prefix: 'T.T4' },
   ];
 

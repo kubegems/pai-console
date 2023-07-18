@@ -1,7 +1,11 @@
 {
   "operate": {
     "import": "インポート",
-    "import_c": "import {0}"
+    "import_c": "import {0}",
+    "label_compute": "ワーカーノードにラベルを付ける",
+    "label_compute_c": "{0} をワーカーノードとしてマークします",
+    "label_no_compute": "ワーカーノードのマークを解除する",
+    "label_no_compute_c": "{0} をワーカーノードとしてマーク解除します"
   },
   "table": {
     "name": "ホスト名",

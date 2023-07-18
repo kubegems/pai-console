@@ -33,6 +33,7 @@ const useRegion = async (): Promise<Region[]> => {
 };
 
 const useQueueInTenant = async (region: string) => {
+  if (!region) return;
   const data = await new Tenant({ name: store.getters.Tenant().TenantName }).getRegionStatusInTenant(region, {
     noprocessing: true,
   });

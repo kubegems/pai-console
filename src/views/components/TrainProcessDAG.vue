@@ -225,12 +225,12 @@
                   >
                     <span class="v-btn__content">{i18nLocal.t('operate.visual')}</span>
                   </button>
-                ) : visualConfig.value.status.reason !== 'ready' ? (
+                ) : item.kind === 'output' && visualConfig.value?.status?.reason !== 'ready' ? (
                   <span class="message">
                     <span>
                       <div class="v-menu__content manuable__content__active messagetip">
                         <div class="v-card v-sheet theme--light text-center">
-                          <div class="v-card__text pa-2">{visualConfig.value.status.reason}</div>
+                          <div class="v-card__text pa-2">{visualConfig.value?.status?.reason}</div>
                         </div>
                       </div>
                       <v-icon class="mx-0-5 icon-font kubegems__waiting-circle-flashing reason" color="warning">
@@ -238,7 +238,7 @@
                       </v-icon>
                     </span>
                   </span>
-                ) : (
+                ) : item.kind === 'output' ? (
                   <button
                     type="button"
                     class="v-btn v-btn--text theme--light v-size--small primary--text px-1"
@@ -248,6 +248,8 @@
                   >
                     <span class="v-btn__content">{i18nLocal.t('operate.visual')}</span>
                   </button>
+                ) : (
+                  ''
                 )}
               </v-list-item-subtitle>
             </v-card-actions>

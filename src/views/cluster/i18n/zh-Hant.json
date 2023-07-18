@@ -1,7 +1,11 @@
 {
   "operate": {
     "import": "導入",
-    "import_c": "導入{0}"
+    "import_c": "導入{0}",
+    "label_compute": "標記工作節點",
+    "label_compute_c": "標記 {0} 為工作節點",
+    "label_no_compute": "取消標記工作節點",
+    "label_no_compute_c": "將 {0} 取消標記為工作節點"
   },
   "table": {
     "name": "主機名",

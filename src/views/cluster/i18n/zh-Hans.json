@@ -1,7 +1,11 @@
 {
   "operate": {
     "import": "导入",
-    "import_c": "导入{0}"
+    "import_c": "导入{0}",
+    "label_compute": "标记工作节点",
+    "label_compute_c": "标记 {0} 为工作节点",
+    "label_no_compute": "取消标记工作节点",
+    "label_no_compute_c": "将 {0} 取消标记为工作节点"
   },
   "table": {
     "name": "主机名",

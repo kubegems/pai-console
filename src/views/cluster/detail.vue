@@ -73,11 +73,6 @@
             single-line
           />
         </template>
-        <template #item.action="{ item }">
-          <v-btn color="primary" icon small @click="showNodeMonitor(item)">
-            <v-icon small>mdi-chart-areaspline-variant</v-icon>
-          </v-btn>
-        </template>
         <template #item.gpuUsed="{ item }">
           <template v-if="item.resources['nvidia.com/gpu']">
             {{ item.resources['nvidia.com/gpu'].used }}
@@ -142,6 +137,35 @@
           </v-icon>
           {{ item.name }}
         </template>
+        <template #item.action="{ item, index }">
+          <v-flex :id="`r-cluster${index}`" />
+          <v-menu :attach="`#r-cluster${index}`" left>
+            <template #activator="{ on }">
+              <v-btn icon>
+                <v-icon color="primary" small v-on="on"> mdi-dots-vertical </v-icon>
+              </v-btn>
+            </template>
+            <v-card>
+              <v-card-text class="pa-2">
+                <v-flex>
+                  <v-btn color="primary" small text @click="showNodeMonitor(item)">
+                    {{ i18nLocal.t('tip.node_monitor') }}
+                  </v-btn>
+                </v-flex>
+                <v-flex v-if="item.labels && item.labels['pai.kubegems.io/node-role'] === 'compute'">
+                  <v-btn color="error" small text @click="labelNoCompute(item)">
+                    {{ i18nLocal.t('operate.label_no_compute') }}
+                  </v-btn>
+                </v-flex>
+                <v-flex v-else>
+                  <v-btn color="primary" small text @click="labelCompute(item)">
+                    {{ i18nLocal.t('operate.label_compute') }}
+                  </v-btn>
+                </v-flex>
+              </v-card-text>
+            </v-card>
+          </v-menu>
+        </template>
       </v-data-table>
     </v-card>
 
@@ -150,9 +174,11 @@
 </template>
 
 <script lang="ts" setup>
+  import { Node } from '@kubegems/api/typed/node';
   import { Vector } from '@kubegems/api/typed/prometheus';
   import { useGlobalI18n } from '@kubegems/extension/i18n';
   import { useParams, useQuery } from '@kubegems/extension/router';
+  import { useStore } from '@kubegems/extension/store';
   import {
     NODE_ALL_CPU_USAGE_PROMQL,
     NODE_ALL_MEMORY_USAGE_PROMQL,
@@ -168,6 +194,7 @@
 
   const i18n = useGlobalI18n();
   const i18nLocal = useI18n();
+  const store = useStore();
 
   const headers = [
     { text: i18nLocal.t('table.name'), value: 'name', align: 'start' },
@@ -303,5 +330,45 @@
   const showNodeMonitor = (item: NodeSummary): void => {
     monitor.value.init(item);
     monitor.value.open();
+  };
+
+  const labelCompute = (item: NodeSummary) => {
+    store.commit('SET_CONFIRM', {
+      title: i18nLocal.t('operate.label_compute'),
+      content: {
+        text: i18nLocal.t('operate.label_compute_c', [item.name]),
+        type: 'confirm',
+      },
+      param: { item },
+      doFunc: async (param) => {
+        if (param.item.name.length > 0) {
+          const data = await new Node({ metadata: { name: param.item.name } }).getNode(region.value.clusterName);
+          param.item.labels['pai.kubegems.io/node-role'] = 'compute';
+          data.metadata.labels = param.item.labels;
+          await new Node(data).metaNode(region.value.clusterName);
+          getRegion();
+        }
+      },
+    });
+  };
+
+  const labelNoCompute = (item: NodeSummary) => {
+    store.commit('SET_CONFIRM', {
+      title: i18nLocal.t('operate.label_no_compute'),
+      content: {
+        text: i18nLocal.t('operate.label_no_compute_c', [item.name]),
+        type: 'confirm',
+      },
+      param: { item },
+      doFunc: async (param) => {
+        if (param.item.name.length > 0) {
+          const data = await new Node({ metadata: { name: param.item.name } }).getNode(region.value.clusterName);
+          delete param.item.labels['pai.kubegems.io/node-role'];
+          data.metadata.labels = param.item.labels;
+          await new Node(data).metaNode(region.value.clusterName);
+          getRegion();
+        }
+      },
+    });
   };
 </script>

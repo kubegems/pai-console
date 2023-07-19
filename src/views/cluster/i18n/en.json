@@ -2,10 +2,7 @@
   "operate": {
     "import": "import",
     "import_c": "import {0}",
-    "label_compute": "label worker nodes",
-    "label_compute_c": "mark {0} as worker node",
-    "label_no_compute": "unmark worker nodes",
-    "label_no_compute_c": "unmark {0} as a worker node"
+    "label_compute": "label nodes"
   },
   "table": {
     "name": "hostname",
@@ -51,6 +48,10 @@
     "total_memory": "total_memory",
     "used_memory": "used_memory",
     "buffer_memory": "Buffers",
-    "cached_memory": "Cached"
+    "cached_memory": "Cached",
+    "compute": "worker node",
+    "controller": "controller node",
+    "no_role": "no role",
+    "role": "node role"
   }
 }

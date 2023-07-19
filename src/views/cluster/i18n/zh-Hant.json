@@ -2,10 +2,7 @@
   "operate": {
     "import": "導入",
     "import_c": "導入{0}",
-    "label_compute": "標記工作節點",
-    "label_compute_c": "標記 {0} 為工作節點",
-    "label_no_compute": "取消標記工作節點",
-    "label_no_compute_c": "將 {0} 取消標記為工作節點"
+    "label_compute": "標記節點"
   },
   "table": {
     "name": "主機名",
@@ -51,6 +48,10 @@
     "total_memory": "總記憶體",
     "used_memory": " 使用内存 ",
     "buffer_memory": "緩衝區",
-    "cached_memory": "已緩存"
+    "cached_memory": "已緩存",
+    "compute": "工作節點",
+    "controller": "控制節點",
+    "no_role": "不標記節點",
+    "role": "節點角色"
   }
 }

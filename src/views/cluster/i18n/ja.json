@@ -2,10 +2,7 @@
   "operate": {
     "import": "インポート",
     "import_c": "import {0}",
-    "label_compute": "ワーカーノードにラベルを付ける",
-    "label_compute_c": "{0} をワーカーノードとしてマークします",
-    "label_no_compute": "ワーカーノードのマークを解除する",
-    "label_no_compute_c": "{0} をワーカーノードとしてマーク解除します"
+    "label_compute": "マークノード"
   },
   "table": {
     "name": "ホスト名",
@@ -51,6 +48,10 @@
     "total_memory": "total_memory",
     "used_memory": "used_memory",
     "buffer_memory": "バッファ",
-    "cached_memory": "キャッシュ"
+    "cached_memory": "キャッシュ",
+    "compute": "作業ノード",
+    "controller": "制御ノード",
+    "no_role": "ノードにラベルを付けない",
+    "role": "ノードの役割"
   }
 }

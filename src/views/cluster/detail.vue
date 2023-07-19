@@ -152,13 +152,8 @@
                     {{ i18nLocal.t('tip.node_monitor') }}
                   </v-btn>
                 </v-flex>
-                <v-flex v-if="item.labels && item.labels['pai.kubegems.io/node-role'] === 'compute'">
-                  <v-btn color="error" small text @click="labelNoCompute(item)">
-                    {{ i18nLocal.t('operate.label_no_compute') }}
-                  </v-btn>
-                </v-flex>
-                <v-flex v-else>
-                  <v-btn color="primary" small text @click="labelCompute(item)">
+                <v-flex>
+                  <v-btn color="primary" small text @click="labelNode(item)">
                     {{ i18nLocal.t('operate.label_compute') }}
                   </v-btn>
                 </v-flex>
@@ -170,15 +165,14 @@
     </v-card>
 
     <NodeMonitor ref="monitor" :cluster="region" />
+    <LabelNode ref="label" @refresh="getRegion" />
   </v-container>
 </template>
 
 <script lang="ts" setup>
-  import { Node } from '@kubegems/api/typed/node';
   import { Vector } from '@kubegems/api/typed/prometheus';
   import { useGlobalI18n } from '@kubegems/extension/i18n';
   import { useParams, useQuery } from '@kubegems/extension/router';
-  import { useStore } from '@kubegems/extension/store';
   import {
     NODE_ALL_CPU_USAGE_PROMQL,
     NODE_ALL_MEMORY_USAGE_PROMQL,
@@ -189,12 +183,12 @@
 
   import { NodeSummary, Region } from '../../api/region';
   import config from '../../config.json';
+  import LabelNode from './components/LabelNode.vue';
   import NodeMonitor from './components/NodeMonitor.vue';
   import { useI18n } from './i18n';
 
   const i18n = useGlobalI18n();
   const i18nLocal = useI18n();
-  const store = useStore();
 
   const headers = [
     { text: i18nLocal.t('table.name'), value: 'name', align: 'start' },
@@ -332,43 +326,9 @@
     monitor.value.open();
   };
 
-  const labelCompute = (item: NodeSummary) => {
-    store.commit('SET_CONFIRM', {
-      title: i18nLocal.t('operate.label_compute'),
-      content: {
-        text: i18nLocal.t('operate.label_compute_c', [item.name]),
-        type: 'confirm',
-      },
-      param: { item },
-      doFunc: async (param) => {
-        if (param.item.name.length > 0) {
-          const data = await new Node({ metadata: { name: param.item.name } }).getNode(region.value.clusterName);
-          param.item.labels['pai.kubegems.io/node-role'] = 'compute';
-          data.metadata.labels = param.item.labels;
-          await new Node(data).metaNode(region.value.clusterName);
-          getRegion();
-        }
-      },
-    });
-  };
-
-  const labelNoCompute = (item: NodeSummary) => {
-    store.commit('SET_CONFIRM', {
-      title: i18nLocal.t('operate.label_no_compute'),
-      content: {
-        text: i18nLocal.t('operate.label_no_compute_c', [item.name]),
-        type: 'confirm',
-      },
-      param: { item },
-      doFunc: async (param) => {
-        if (param.item.name.length > 0) {
-          const data = await new Node({ metadata: { name: param.item.name } }).getNode(region.value.clusterName);
-          delete param.item.labels['pai.kubegems.io/node-role'];
-          data.metadata.labels = param.item.labels;
-          await new Node(data).metaNode(region.value.clusterName);
-          getRegion();
-        }
-      },
-    });
+  const label = ref(null);
+  const labelNode = (item: NodeSummary) => {
+    label.value.init(item, region.value);
+    label.value.open();
   };
 </script>

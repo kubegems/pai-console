@@ -19,6 +19,7 @@
   <v-container fluid>
     <BaseBreadcrumb>
       <template #extend>
+        <RegionSelect v-model="region" class="mr-16" />
         <v-flex class="kubegems__full-right">
           <v-btn class="primary--text" small text @click="returnManagePage">
             <v-icon left small>mdi-reply</v-icon>
@@ -84,10 +85,11 @@
   import { useParams, useQuery, useRouter } from '@kubegems/extension/router';
   import { useStore } from '@kubegems/extension/store';
   import _ from 'lodash';
-  import { ComputedRef, computed, onMounted, reactive, ref, watch } from 'vue';
+  import { ComputedRef, computed, reactive, ref, watch } from 'vue';
 
   import { Modelset } from '../../api/modelset';
   import config from '../../config.json';
+  import RegionSelect from '../components/RegionSelect.vue';
   import SetCard from '../components/SetCard.vue';
   import ViewSet from '../components/ViewSet.vue';
   import { useI18n } from './i18n';
@@ -126,7 +128,7 @@
 
   const getPublicModelsetList = async (params: KubePaginationRequest = pagination, append = false): Promise<void> => {
     const data = await new Modelset({
-      region: store.getters.Region().RegionName,
+      region: region.value.name,
     }).getPublicModelsetList({
       page: params.page,
       size: params.size,
@@ -163,9 +165,16 @@
     },
   );
 
-  onMounted(() => {
-    getPublicModelsetList();
-  });
+  const region = ref(void 0);
+  watch(
+    () => region.value,
+    (newValue) => {
+      if (newValue) {
+        getPublicModelsetList();
+      }
+    },
+    { deep: true, immediate: true },
+  );
 
   const offsetTop = ref<number>(0);
   const scrolled = async (e): Promise<void> => {

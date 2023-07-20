@@ -54,10 +54,10 @@
   import { useStore } from '@kubegems/extension/store';
   import { reactive, ref } from 'vue';
 
-  import { SetBase } from '../../api/base';
-  import { Job } from '../../api/job';
-  import { VisualConfig } from '../../api/visualconfig';
-  import { useI18n } from './i18n';
+  import { SetBase } from '../../../api/base';
+  import { Job } from '../../../api/job';
+  import { VisualConfig } from '../../../api/visualconfig';
+  import { useI18n } from '../i18n';
 
   const i18n = useGlobalI18n();
   const i18nLocal = useI18n();
@@ -74,20 +74,24 @@
     logdir: [required],
   };
 
-  const open = async (set: SetBase, job: Job): Promise<void> => {
-    obj.value.job = job.name;
-    obj.value.name = job.name;
-    obj.value.pvc = {
-      name: set.fullName,
-      mountPath: set.targetPath,
-    };
-    obj.value.tenant = store.getters.Tenant().TenantName;
-    obj.value.region = store.getters.Region().RegionName;
+  const open = async (set?: SetBase, job?: Job): Promise<void> => {
+    if (!state.edit) {
+      obj.value.job = job.name;
+      obj.value.name = job.name;
+      obj.value.pvc = {
+        name: set.fullName,
+        mountPath: set.targetPath,
+      };
+    }
     state.dialog = true;
   };
   const init = async (item: VisualConfig): Promise<void> => {
     state.edit = true;
-    obj.value = await new VisualConfig(item).getVisualConfig();
+    obj.value = await new VisualConfig({
+      ...item,
+      tenant: store.getters.Tenant().TenantName,
+      region: store.getters.Region().RegionName,
+    }).getVisualConfig();
   };
   defineExpose({
     open,
@@ -98,7 +102,13 @@
   const emit = defineEmits(['refresh']);
   const confirm = async (): Promise<void> => {
     if (form.value.validate(true)) {
-      await new VisualConfig(obj.value).addVisualConfig();
+      obj.value.tenant = store.getters.Tenant().TenantName;
+      obj.value.region = store.getters.Region().RegionName;
+      if (state.edit) {
+        await new VisualConfig(obj.value).updateVisualConfig();
+      } else {
+        await new VisualConfig(obj.value).addVisualConfig();
+      }
       reset();
       emit('refresh');
     }

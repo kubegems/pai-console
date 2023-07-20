@@ -31,29 +31,31 @@
   >
     <template #activator="on">
       <v-row class="mt-0">
-        <template v-for="(item, index) in obj">
-          <v-col v-if="item.name" :key="index" class="pt-0" cols="4">
-            <v-hover #default="{ hover }">
-              <v-card class="kubegems__pointer volume volume__pos" :elevation="hover ? 2 : 0" flat v-on="on">
-                <v-list-item three-line>
-                  <v-list-item-content>
-                    <v-list-item-title class="text-body-2 kubegems__pointer">
-                      <v-icon color="primary" left>{{ icon[item.kind] }}</v-icon>
-                      {{ item.name }}
-                    </v-list-item-title>
-                    <v-list-item-subtitle>
-                      <span class="text-body-2"> {{ item.targetPath }} </span>
-                    </v-list-item-subtitle>
-                  </v-list-item-content>
-                </v-list-item>
-                <v-flex class="volume__watermark-bg" />
-                <v-flex class="volume__watermark font-weight-medium">
-                  {{ i18nLocal.t(`tip.${item.kind}`) }}
-                </v-flex>
-              </v-card>
-            </v-hover>
-          </v-col>
-        </template>
+        <draggable v-model="obj" class="row ma-0" @end="draggableEnd">
+          <template v-for="(item, index) in obj">
+            <v-col v-if="item.name" :key="index" class="pt-0" cols="4">
+              <v-hover #default="{ hover }">
+                <v-card class="move volume volume__pos" :elevation="hover ? 2 : 0" flat v-on="on">
+                  <v-list-item three-line>
+                    <v-list-item-content>
+                      <v-list-item-title class="text-body-2 move">
+                        <v-icon color="primary" left>{{ icon[item.kind] }}</v-icon>
+                        {{ item.name }}
+                      </v-list-item-title>
+                      <v-list-item-subtitle>
+                        <span class="text-body-2"> {{ item.targetPath }} </span>
+                      </v-list-item-subtitle>
+                    </v-list-item-content>
+                  </v-list-item>
+                  <v-flex class="volume__watermark-bg" />
+                  <v-flex class="volume__watermark font-weight-medium">
+                    {{ i18nLocal.t(`tip.${item.kind}`) }}
+                  </v-flex>
+                </v-card>
+              </v-hover>
+            </v-col>
+          </template>
+        </draggable>
       </v-row>
       <v-flex class="grey lighten-4 rounded mt-3">
         <v-list-item two-line>
@@ -239,6 +241,7 @@
   import _ from 'lodash';
   import moment from 'moment';
   import { ComputedRef, computed, onMounted, reactive, ref, watch } from 'vue';
+  import draggable from 'vuedraggable';
 
   import { SetBase } from '../../api/base';
   import { Codeset } from '../../api/codeset';
@@ -538,6 +541,17 @@
       immediate: true,
     },
   );
+
+  const draggableEnd = (e) => {
+    const copyObj = deepCopy(obj.value);
+    const oldItem = copyObj[e.oldIndex];
+    const newItem = copyObj[e.newIndex];
+    copyObj[e.oldIndex] = new MountSet(oldItem);
+    copyObj[e.newIndex] = new MountSet(newItem);
+    obj.value = copyObj;
+    emit('input', obj.value);
+    emit('change', obj.value);
+  };
 </script>
 
 <style lang="scss" scoped>
@@ -618,5 +632,9 @@
 
   .mount__table .v-data-table__wrapper {
     max-height: 350px;
+  }
+
+  .move {
+    cursor: move;
   }
 </style>

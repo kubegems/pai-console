@@ -29,7 +29,13 @@
     "env_value": "environment_variable_value",
     "last_trigger_at": "last_update_time",
     "last_startup_at": "last startup time",
-    "duration": "task duration"
+    "duration": "task duration",
+
+    "visual_name": "instance name",
+    "visual_status": "status",
+    "visual_url": "access address",
+    "visual_log": "log dir",
+    "update_at": "update time"
   },
   "resource": {
     "task": "training_task",
@@ -148,7 +154,8 @@
     "task": "Task",
     "start_time": "Start time",
     "end_time": "End time",
-    "duration": "Duration"
+    "duration": "Duration",
+    "visual_instance": "Instnace"
   },
   "tab": {
     "task_info": "Task Information",

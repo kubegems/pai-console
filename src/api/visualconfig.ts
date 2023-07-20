@@ -35,8 +35,16 @@ export class VisualConfig extends Base {
   };
   tensorboard: {
     logdir: string;
+    image?: string;
+    command?: string[];
+    port?: number;
     [others: string]: any;
   } = { logdir: '' };
+  labels?: { [key: string]: string } = {};
+  status?: {
+    host?: string;
+    reason?: string;
+  };
   [others: string]: any;
 
   public async getVisualConfigList(params: KubePaginationRequest): Promise<KubePaginationResponse<VisualConfig[]>> {

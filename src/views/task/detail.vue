@@ -90,13 +90,13 @@
 
   import { Instance } from '../../api/instance';
   import { Job } from '../../api/job';
-  import TrainProcessDAG from '../components/TrainProcessDAG.vue';
+  import TrainProcessDAG from '../components/TrainProcessDAG/index.vue';
   import BasicInfo from './components/BasicInfo.vue';
   import EnvList from './components/EnvList.vue';
   import ResourceInfo from './components/ResourceInfo/index.vue';
   import TaskFrom from './components/TaskForm/index.vue';
   import TaskMonitor from './components/TaskMonitor.vue';
-  // import VisualList from './components/VisualList.vue';
+  import VisualList from './components/VisualList/index.vue';
   import VolumeList from './components/VolumeList.vue';
   import { useI18n } from './i18n';
 
@@ -112,7 +112,7 @@
     { text: i18nLocal.t('tab.train_process'), value: TrainProcessDAG, tab: 'process' },
     { text: i18nLocal.t('tab.env'), value: EnvList, tab: 'env' },
     { text: i18nLocal.t('tab.volume'), value: VolumeList, tab: 'volume' },
-    // { text: i18nLocal.t('tab.visual'), value: VisualList, tab: 'visual' },
+    { text: i18nLocal.t('tab.visual'), value: VisualList, tab: 'visual' },
     { text: i18nLocal.t('tab.task_monitor'), value: TaskMonitor, tab: 'monitor' },
   ];
 

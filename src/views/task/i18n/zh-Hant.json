@@ -29,7 +29,13 @@
     "env_value": "環境變數值",
     "last_trigger_at": "上次更新時間",
     "last_startup_at": "上次啟動時間",
-    "duration": "任務持續時間"
+    "duration": "任務持續時間",
+
+    "visual_name": "實例名稱",
+    "visual_status": "狀態",
+    "visual_url": "訪問地址",
+    "visual_log": "日誌路徑",
+    "update_at": "更新時間"
   },
   "resource": {
     "task": "訓練任務",
@@ -147,7 +153,8 @@
     "task": "任務",
     "start_time": "開始時間",
     "end_time": "結束時間",
-    "duration": "運行時間"
+    "duration": "運行時間",
+    "visual_instance": "可視化實例"
   },
   "tab": {
     "task_info": "任務資訊",

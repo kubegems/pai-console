@@ -29,7 +29,13 @@
     "env_value": "環境変数値",
     "last_trigger_at": "last_update_time",
     "last_startup_at": "前回の起動時間",
-    "duration": "タスクの期間"
+    "duration": "タスクの期間",
+
+    "visual_name": "インスタンス名",
+    "visual_status": "州",
+    "visual_url": "住所",
+    "visual_log": "ログパス",
+    "update_at": "更新時間"
   },
   "resource": {
     "task": "training_task",
@@ -148,7 +154,8 @@
     "task": "タスク",
     "start_time": "開始時間",
     "end_time": "終了時間",
-    "duration": "営業時間"
+    "duration": "営業時間",
+    "visual_instance": "可視化例"
   },
   "tab": {
     "task_info": "タスク情報",

@@ -32,7 +32,7 @@
     </v-card-text>
 
     <ViewSet ref="viewer" />
-    <VisualConfigForm ref="visual" />
+    <VisualConfigForm ref="visual" @refresh="getVisualConfig" />
   </v-card>
 </template>
 
@@ -46,11 +46,11 @@
 
   import 'vue-okr-tree/dist/vue-okr-tree.css';
 
-  import { SetBase } from '../../api/base';
-  import { Job } from '../../api/job';
-  import { VisualConfig } from '../../api/visualconfig';
-  import { useI18n } from './i18n';
-  import ViewSet from './ViewSet.vue';
+  import { SetBase } from '../../../api/base';
+  import { Job } from '../../../api/job';
+  import { VisualConfig } from '../../../api/visualconfig';
+  import { useI18n } from '../i18n';
+  import ViewSet from '../ViewSet.vue';
   import VisualConfigForm from './VisualConfig.vue';
 
   const props = withDefaults(
@@ -330,8 +330,8 @@
       name: props.job?.name,
       tenant: store.getters.Tenant().TenantName,
       region: store.getters.Region().RegionName,
-    }).getVisualConfig();
-    if (visualConfig.value.status.reason === 'ready') {
+    }).getVisualConfig({ noprocessing: true });
+    if (visualConfig.value?.status?.reason === 'ready') {
       clearInterval(interval.value);
     }
   };

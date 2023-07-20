@@ -85,7 +85,7 @@
   import { onMounted, ref } from 'vue';
 
   import { Job } from '../../api/job';
-  import TrainProcessDAG from '../components/TrainProcessDAG.vue';
+  import TrainProcessDAG from '../components/TrainProcessDAG/index.vue';
   import BasicInfo from '../task/components/BasicInfo.vue';
   import EnvList from '../task/components/EnvList.vue';
   import ResourceInfo from '../task/components/ResourceInfo/index.vue';

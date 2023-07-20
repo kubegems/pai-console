@@ -271,8 +271,8 @@
   );
 
   const hasGpu: ComputedRef<boolean> = computed(() => {
-    return props.job?.config.roles.some((role) => {
-      return role.skuDetails?.resources.some((r) => {
+    return props.job?.config?.roles?.some((role) => {
+      return role.skuDetails?.resources?.some((r) => {
         return r.resourceName?.indexOf('nvidia.com/gpu') > -1;
       });
     });

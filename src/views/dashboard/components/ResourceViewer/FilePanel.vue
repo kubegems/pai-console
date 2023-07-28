@@ -234,16 +234,19 @@
   import { beautifyFloatNum, beautifyStorageUnit } from '@kubegems/libs/utils/helpers';
   import { ComputedRef, computed, reactive, ref } from 'vue';
 
+  import { Region } from '../../../../api/region';
   import { useI18n } from '../../i18n';
 
-  withDefaults(
+  const props = withDefaults(
     defineProps<{
       fileMap: { workspace: number; dataset: number; modelset: number };
       capabilityMap: { workspace: number; dataset: number; modelset: number };
+      region?: Region;
     }>(),
     {
       fileMap: void 0,
       capabilityMap: void 0,
+      region: void 0,
     },
   );
 
@@ -312,7 +315,7 @@
       '$2',
       state.type === 'all' ? 'workspace|modelset|dataset' : state.type,
     );
-    const data = await new Vector().getVector(store.getters.Region().ClusterName, {
+    const data = await new Vector().getVector(props.region.clusterName, {
       query: query,
       noprocessing: true,
     });
@@ -331,7 +334,7 @@
       '$2',
       state.type === 'all' ? 'workspace|modelset|dataset' : state.type,
     );
-    const data = await new Vector().getVector(store.getters.Region().ClusterName, {
+    const data = await new Vector().getVector(props.region.clusterName, {
       query: query,
       noprocessing: true,
     });
@@ -350,7 +353,7 @@
       '$2',
       state.type === 'all' ? 'workspace|modelset|dataset' : state.type,
     );
-    const data = await new Vector().getVector(store.getters.Region().ClusterName, {
+    const data = await new Vector().getVector(props.region.clusterName, {
       query: query,
       noprocessing: true,
     });
@@ -369,7 +372,7 @@
       '$2',
       state.type === 'all' ? 'workspace|modelset|dataset' : state.type,
     );
-    const data = await new Vector().getVector(store.getters.Region().ClusterName, {
+    const data = await new Vector().getVector(props.region.clusterName, {
       query: query,
       noprocessing: true,
     });
@@ -388,7 +391,7 @@
       '$2',
       state.type === 'all' ? 'workspace|modelset|dataset' : state.type,
     );
-    const data = await new Vector().getVector(store.getters.Region().ClusterName, {
+    const data = await new Vector().getVector(props.region.clusterName, {
       query: query,
       noprocessing: true,
     });

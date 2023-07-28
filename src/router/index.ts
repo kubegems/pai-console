@@ -18,9 +18,9 @@
 
 import { useGlobalI18n } from '@kubegems/extension/i18n';
 import { useRouter } from '@kubegems/extension/router';
+import config from '@kubegems/libs/constants/global';
 import { platform } from '@kubegems/platform/router';
 
-import config from '../config.json';
 import { global } from './global';
 import { pai } from './pai';
 

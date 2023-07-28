@@ -28,9 +28,8 @@
 <script lang="ts" setup>
   import { useVuetify } from '@kubegems/extension/proxy';
   import { useStore } from '@kubegems/extension/store';
+  import config from '@kubegems/libs/constants/global';
   import { nextTick, onMounted, provide, ref } from 'vue';
-
-  import config from './config.json';
 
   const store = useStore();
 

@@ -78,10 +78,10 @@
   import { Version } from '@kubegems/api/typed/version';
   import { useGlobalI18n } from '@kubegems/extension/i18n';
   import { useRouter } from '@kubegems/extension/proxy';
+  import config from '@kubegems/libs/constants/global';
   import moment from 'moment';
   import { reactive, ref } from 'vue';
 
-  import config from '../../../config.json';
   import { useI18n } from '../i18n';
 
   const i18nLocal = useI18n();

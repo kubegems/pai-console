@@ -20,7 +20,7 @@
   <div>
     <v-row>
       <v-col cols="3">
-        <SetCard :capability-map="capabilityMap" :file-map="fileMap" :total-map="totalMap" />
+        <SetCard :capability-map="capabilityMap" :file-map="fileMap" :region="region" :total-map="totalMap" />
       </v-col>
       <v-col cols="3">
         <v-row>
@@ -42,6 +42,7 @@
           <v-col class="pt-0" cols="6">
             <ResourceCard
               icon="mdi-cpu-64-bit"
+              :region="region"
               title="CPU"
               :total="totalResource.cpu"
               type="cpu"
@@ -51,6 +52,7 @@
           <v-col class="pt-0" cols="6">
             <ResourceCard
               icon="mdi-nas"
+              :region="region"
               :title="i18n.t('resource.memory').toString()"
               :total="totalResource.memory"
               type="memory"
@@ -60,6 +62,7 @@
           <v-col class="pt-0" cols="6">
             <ResourceCard
               icon="mdi-expansion-card"
+              :region="region"
               title="GPU"
               :total="totalResource.gpu"
               type="gpu"
@@ -69,6 +72,7 @@
           <v-col class="pt-0" cols="6">
             <ResourceCard
               icon="mdi-file-tree"
+              :region="region"
               :summary="jobSummary"
               :title="i18n.t('resource.job').toString()"
               :total="totalResource.job"
@@ -92,13 +96,23 @@
     PAI_SET_FILES_PROMQL,
   } from '@kubegems/libs/constants/prometheus';
   import { sizeOfCpu, sizeOfStorage } from '@kubegems/libs/utils/helpers';
-  import { onMounted, ref } from 'vue';
+  import { ref, watch } from 'vue';
 
+  import { Region } from '../../../../api/region';
   import { Tenant } from '../../../../api/tenant';
   import { useI18n } from '../../i18n';
   import FileCard from './FileCard.vue';
   import ResourceCard from './ResourceCard.vue';
   import SetCard from './SetCard.vue';
+
+  const props = withDefaults(
+    defineProps<{
+      region?: Region;
+    }>(),
+    {
+      region: void 0,
+    },
+  );
 
   const store = useStore();
   const i18n = useGlobalI18n();
@@ -119,7 +133,7 @@
   const jobSummary = ref<any>({});
   const getResource = async (): Promise<void> => {
     const resource = await new Tenant({
-      region: store.getters.Region().RegionName,
+      region: props.region.name,
       tenant: store.getters.Tenant().TenantName,
     }).getResource();
 
@@ -137,8 +151,8 @@
       job: parseInt(resource?.job?.total) || 0,
     };
     jobSummary.value = {
-      training: resource['job.modeling'] || { total: '0', used: '0' },
-      modeling: resource['job.training'] || { total: '0', used: '0' },
+      training: resource['job.training'] || { total: '0', used: '0' },
+      modeling: resource['job.modeling'] || { total: '0', used: '0' },
       inference: resource['job.inference'] || { total: '0', used: '0' },
     };
   };
@@ -150,7 +164,7 @@
   });
   const getSetCount = async (): Promise<void> => {
     const query = PAI_SET_COUNT_PROMQL.replaceAll('$1', store.getters.Tenant().TenantName);
-    const data = await new Vector().getVector(store.getters.Region().ClusterName, { query: query, noprocessing: true });
+    const data = await new Vector().getVector(props.region.clusterName, { query: query, noprocessing: true });
     data.forEach((d) => {
       if (d.metric?.storageset_kind) totalMap.value[d.metric?.storageset_kind] = d.value[1];
     });
@@ -163,7 +177,7 @@
   });
   const getFile = async (): Promise<void> => {
     const query = PAI_SET_FILES_PROMQL.replaceAll('$1', store.getters.Tenant().TenantName);
-    const data = await new Vector().getVector(store.getters.Region().ClusterName, { query: query, noprocessing: true });
+    const data = await new Vector().getVector(props.region.clusterName, { query: query, noprocessing: true });
     data.forEach((d) => {
       if (d.metric?.storageset_kind) fileMap.value[d.metric?.storageset_kind] = d.value[1];
     });
@@ -176,16 +190,22 @@
   });
   const getCapability = async (): Promise<void> => {
     const query = PAI_SET_CAPABILITY_PROMQL.replaceAll('$1', store.getters.Tenant().TenantName);
-    const data = await new Vector().getVector(store.getters.Region().ClusterName, { query: query, noprocessing: true });
+    const data = await new Vector().getVector(props.region.clusterName, { query: query, noprocessing: true });
     data.forEach((d) => {
       if (d.metric?.storageset_kind) capabilityMap.value[d.metric?.storageset_kind] = d.value[1];
     });
   };
 
-  onMounted(() => {
-    getResource();
-    getSetCount();
-    getFile();
-    getCapability();
-  });
+  watch(
+    () => props.region,
+    (newValue) => {
+      if (newValue) {
+        getResource();
+        getSetCount();
+        getFile();
+        getCapability();
+      }
+    },
+    { immediate: true, deep: true },
+  );
 </script>

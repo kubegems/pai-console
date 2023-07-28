@@ -15,9 +15,8 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
+import config from '@kubegems/libs/constants/global';
 import { colorRgbArray, deepCopy } from '@kubegems/libs/utils/helpers';
-
-import config from './config.json';
 
 const chartlineBaseColor = colorRgbArray(config.theme.THEME_COLOR.success);
 const styleCover =

@@ -19,7 +19,9 @@
   <v-container fluid>
     <BaseBreadcrumb>
       <template #extend>
-        <RegionSelect v-model="region" />
+        <v-flex class="kubegems__full-right">
+          <RegionSelect v-model="region" />
+        </v-flex>
       </template>
     </BaseBreadcrumb>
 
@@ -89,6 +91,11 @@
     () => region.value,
     (newValue) => {
       if (newValue) {
+        resource.value = {
+          cpu: 0,
+          memory: 0,
+          gpu: 0,
+        };
         getResource();
       }
     },

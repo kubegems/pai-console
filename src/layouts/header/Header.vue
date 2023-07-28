@@ -50,8 +50,8 @@
 <script lang="ts" setup>
   import { useVuetify } from '@kubegems/extension/proxy';
   import { useStore } from '@kubegems/extension/store';
+  import config from '@kubegems/libs/constants/global';
 
-  import config from '../../config.json';
   import User from './User.vue';
 
   withDefaults(

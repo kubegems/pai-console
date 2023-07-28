@@ -42,10 +42,10 @@
 
 <script lang="ts" setup>
   import { useQuery } from '@kubegems/extension/router';
+  import config from '@kubegems/libs/constants/global';
   import { reactive, watch } from 'vue';
 
   import { AIRegistry } from '../../../api/model';
-  import config from '../../../config.json';
   import { useI18n } from '../i18n';
 
   const i18nLocal = useI18n();

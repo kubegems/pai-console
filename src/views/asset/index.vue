@@ -21,7 +21,12 @@
     <v-container class="pa-0" fluid>
       <v-card flat>
         <v-card-title class="px-0">
-          <BaseFilter1 :default="{ items: [], text: i18nLocal.t('filter.spec'), value: 'search' }" :filters="filters" />
+          <BaseFilter1
+            :default="{ items: [], text: i18nLocal.t('filter.spec'), value: 'search' }"
+            :filters="filters"
+            :reload="false"
+            @filter="customFilter"
+          />
           <v-spacer />
           <v-menu left>
             <template #activator="{ on }">
@@ -56,8 +61,6 @@
         <v-card-text class="px-0">
           <v-data-table
             class="kubegems__table-row-pointer"
-            disable-filtering
-            disable-sort
             :headers="headers"
             hide-default-footer
             item-key="name"
@@ -69,19 +72,19 @@
             @item-selected="selected"
             @toggle-select-all="toggleSelectAll"
           >
-            <template #item.cpu="{ item }"> {{ getSkuInfo(item, 'cpu').resourceQuantity }} vCPU </template>
-            <template #item.cpuMode="{ item }">
+            <template #item.cpu="{ item }"> {{ item.cpu }} vCPU </template>
+            <!-- <template #item.cpuMode="{ item }">
               {{ getSkuInfo(item, 'cpu').name.replaceAll('-', ' ') }}
-            </template>
+            </template> -->
             <template #item.memory="{ item }">
               {{ getSkuInfo(item, 'memory').resourceQuantity || '-' }}
             </template>
-            <template #item.gpuMode="{ item }">
+            <!-- <template #item.gpuMode="{ item }">
               {{ getSkuInfo(item, 'gpu').name.replaceAll('-', ' ') }} × {{ getSkuInfo(item, 'gpu').resourceQuantity }}
             </template>
             <template #item.flops="{ item }">
               {{ item.config.flops }}
-            </template>
+            </template> -->
             <template #item.enabled="{ item }">
               <span v-if="item.enabled">
                 <v-icon color="primary" small> mdi-cart </v-icon>
@@ -131,6 +134,7 @@
           <BasePagination
             v-if="pagination.pageCount >= 1"
             v-model="pagination.page"
+            :front-page="true"
             :page-count="pagination.pageCount"
             :size="pagination.size"
             @changepage="pageChange"
@@ -146,11 +150,11 @@
 </template>
 
 <script lang="ts" setup>
-  import { convertResponse2Pagination } from '@kubegems/api/utils';
+  import { convertResponse2List } from '@kubegems/api/utils';
   import { useGlobalI18n } from '@kubegems/extension/i18n';
   import { useQuery } from '@kubegems/extension/router';
   import { useStore } from '@kubegems/extension/store';
-  import { deepCopy } from '@kubegems/libs/utils/helpers';
+  import { deepCopy, sizeOfStorage } from '@kubegems/libs/utils/helpers';
   import { reactive, ref, watch } from 'vue';
 
   import { Instance, SkuResource } from '../../api/instance';
@@ -182,36 +186,115 @@
     items: [],
     search: '',
   });
+  const itemsCopy = ref([]);
 
   const getInstanceList = async (params: KubePaginationRequest = pagination): Promise<void> => {
+    if (!query.value.region || !query.value.catalog) return;
     const data = await new Instance({
       region: query.value.region,
     }).getInstanceList({
-      page: params.page,
-      size: params.size,
+      page: 1,
+      size: 500,
       search: params.search,
       'resource-name': query.value.catalog?.toLocaleLowerCase(),
     });
-    pagination = Object.assign(pagination, convertResponse2Pagination(data));
+    const _data = convertResponse2List(data);
+    const dd = _data.map((d) => {
+      const cpu = getSkuInfo(d, 'cpu').resourceQuantity;
+      const cpuMode = getSkuInfo(d, 'cpu').name.replaceAll('-', ' ');
+      if (
+        !cpuFilter.value.items.some((c) => {
+          return c.value === cpuMode;
+        })
+      )
+        cpuFilter.value.items.push({ text: cpuMode, value: cpuMode, parent: 'cpu' });
+      const gpuMode = getSkuInfo(d, 'gpu').name.replaceAll('-', ' ') + ' × ' + getSkuInfo(d, 'gpu').resourceQuantity;
+      const _gpuWithoutCount = getSkuInfo(d, 'gpu').name.replaceAll('-', ' ');
+      if (
+        !gpuFilter.value.items.some((c) => {
+          return c.value === _gpuWithoutCount;
+        })
+      )
+        gpuFilter.value.items.push({ text: _gpuWithoutCount, value: _gpuWithoutCount, parent: 'gpu' });
+      const memory = sizeOfStorage(getSkuInfo(d, 'memory').resourceQuantity || '0');
+      const price = d.config.price;
+      const flops = d.config.flops;
+      return new Instance({
+        ...d,
+        cpu,
+        cpuMode,
+        gpuMode,
+        memory,
+        price,
+        flops,
+      });
+    });
+    pagination.items = dd;
+    itemsCopy.value = dd;
+    pagination.pageCount = Math.ceil(dd.length / pagination.size);
   };
 
-  const filters = [{ text: i18nLocal.t('filter.spec'), value: 'search', items: [] }];
+  const customFilter = () => {
+    let items = itemsCopy.value;
+    if (query.value.search) {
+      items = items.filter((item) => {
+        return item.name && item.name.toLocaleLowerCase().indexOf(query.value.search.toLocaleLowerCase()) > -1;
+      });
+    }
+    if (query.value.cpu) {
+      items = items.filter((item) => {
+        return item.cpuMode && item.cpuMode.toLocaleLowerCase().indexOf(query.value.cpu.toLocaleLowerCase()) > -1;
+      });
+    }
+    if (query.value.gpu) {
+      items = items.filter((item) => {
+        return item.gpuMode && item.gpuMode.toLocaleLowerCase().indexOf(query.value.gpu.toLocaleLowerCase()) > -1;
+      });
+    }
+    if (query.value.status) {
+      items = items.filter((item) => {
+        return item.enabled === (query.value.status === 'online');
+      });
+    }
+    pagination.items = items;
+    pagination.pageCount = Math.ceil(pagination.items.length / pagination.size);
+  };
+
+  const cpuFilter = ref({ text: i18nLocal.t('filter.cpu'), value: 'cpu', items: [] });
+  const gpuFilter = ref({ text: i18nLocal.t('filter.gpu'), value: 'gpu', items: [] });
+  const enabledFilter = ref({
+    text: i18nLocal.t('filter.status'),
+    value: 'status',
+    items: [
+      {
+        text: i18nLocal.t('operate.online'),
+        value: 'online',
+        parent: 'status',
+      },
+      {
+        text: i18nLocal.t('operate.offline'),
+        value: 'offline',
+        parent: 'status',
+      },
+    ],
+  });
+  const filters = ref([
+    { text: i18nLocal.t('filter.spec'), value: 'search', items: [] },
+    cpuFilter.value,
+    gpuFilter.value,
+    enabledFilter.value,
+  ]);
 
   watch(
-    () => query,
-    async (newValue) => {
-      if (!newValue.value.region && !newValue.value.catalog) return;
-      if (newValue.value.search) {
-        pagination.search = newValue.value.search;
-      } else {
-        pagination.search = '';
-      }
+    () => query.value,
+    async (newValue, oldValue) => {
+      if (newValue?.region === oldValue?.region && newValue?.catalog === oldValue?.catalog) return;
       pagination.page = 1;
       getInstanceList();
     },
     {
-      immediate: true,
       deep: true,
+      immediate: true,
     },
   );
 

@@ -159,6 +159,7 @@
   import { convertResponse2Pagination } from '@kubegems/api/utils';
   import { useGlobalI18n } from '@kubegems/extension/i18n';
   import { useStore } from '@kubegems/extension/store';
+  import config from '@kubegems/libs/constants/global';
   import { beautifyFloatNum, beautifyStorageUnit } from '@kubegems/libs/utils/helpers';
   import _ from 'lodash';
   import moment from 'moment';
@@ -166,7 +167,6 @@
 
   import { SetBase } from '../../api/base';
   import { Output } from '../../api/output';
-  import config from '../../config.json';
   import { usePreCheck } from '../../hooks/precheck';
   import ViewSet from '../components/ViewSet.vue';
   import OutputForm from './components/OutputForm.vue';

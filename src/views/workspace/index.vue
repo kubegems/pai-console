@@ -158,12 +158,12 @@
   import { useGlobalI18n } from '@kubegems/extension/i18n';
   import { useQuery } from '@kubegems/extension/router';
   import { useStore } from '@kubegems/extension/store';
+  import config from '@kubegems/libs/constants/global';
   import _ from 'lodash';
   import moment from 'moment';
   import { ComputedRef, computed, reactive, ref, watch } from 'vue';
 
   import { Workspace } from '../../api/workspace';
-  import config from '../../config.json';
   import { usePreCheck, useQueueCheck } from '../../hooks/precheck';
   import WorkspaceForm from './components/WorkspaceForm.vue';
   import { useI18n } from './i18n';

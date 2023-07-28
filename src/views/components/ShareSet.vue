@@ -48,6 +48,7 @@
 <script lang="ts" setup>
   import { convertResponse2Pagination } from '@kubegems/api/utils';
   import { useStore } from '@kubegems/extension/store';
+  import config from '@kubegems/libs/constants/global';
   import { beautifyFloatNum, beautifyStorageUnit } from '@kubegems/libs/utils/helpers';
   import _ from 'lodash';
   import { ComputedRef, computed, reactive, ref } from 'vue';
@@ -55,7 +56,6 @@
   import { SetBase } from '../../api/base';
   import { Dataset } from '../../api/dataset';
   import { Modelset } from '../../api/modelset';
-  import config from '../../config.json';
   import SetCard from './SetCard.vue';
 
   const store = useStore();

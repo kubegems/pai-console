@@ -1,6 +1,6 @@
 {
   "name": "@kubegems/pai",
-  "version": "1.24.0",
+  "version": "1.0.0-beta1",
   "description": "pai ui for kubegems",
   "main": "main.ts",
   "scripts": {

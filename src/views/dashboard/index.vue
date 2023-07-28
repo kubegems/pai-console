@@ -20,13 +20,19 @@
     <BaseBreadcrumb>
       <template #extend>
         <v-flex class="kubegems__full-right">
-          <span>{{ i18n.t('resource.tenant') }} : {{ store.getters.Tenant().TenantName }}</span>
+          <div class="float-left tenant__tip mr-4">
+            {{ i18n.t('resource.tenant') }} : {{ store.getters.Tenant().TenantName }}
+          </div>
+          <div class="float-right">
+            <RegionSelect v-model="region" />
+          </div>
+          <div class="kubegems__clear-float" />
         </v-flex>
       </template>
     </BaseBreadcrumb>
 
     <template v-if="useQueueCheck()">
-      <ResourceViewer />
+      <ResourceViewer :region="region" />
 
       <Intro />
     </template>
@@ -38,11 +44,22 @@
 <script lang="ts" setup>
   import { useGlobalI18n } from '@kubegems/extension/i18n';
   import { useStore } from '@kubegems/extension/store';
+  import { ref } from 'vue';
 
+  import { Region } from '../../api/region';
   import { useQueueCheck } from '../../hooks/precheck';
+  import RegionSelect from '../components/RegionSelect.vue';
   import Intro from './components/Intro.vue';
   import ResourceViewer from './components/ResourceViewer/index.vue';
 
   const store = useStore();
   const i18n = useGlobalI18n();
+
+  const region = ref<Region>(void 0);
 </script>
+
+<style lang="scss" scoped>
+  .tenant__tip {
+    line-height: 36px;
+  }
+</style>

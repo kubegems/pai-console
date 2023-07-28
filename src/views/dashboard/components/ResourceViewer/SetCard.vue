@@ -47,13 +47,14 @@
       </div>
     </v-card-text>
 
-    <FilePanel ref="panel" :capability-map="capabilityMap" :file-map="fileMap" />
+    <FilePanel ref="panel" :capability-map="capabilityMap" :file-map="fileMap" :region="region" />
   </v-card>
 </template>
 
 <script lang="ts" setup>
   import { ref } from 'vue';
 
+  import { Region } from '../../../../api/region';
   import { useI18n } from '../../i18n';
   import FilePanel from './FilePanel.vue';
 
@@ -62,11 +63,13 @@
       totalMap: { workspace: number; dataset: number; modelset: number };
       fileMap: { workspace: number; dataset: number; modelset: number };
       capabilityMap: { workspace: number; dataset: number; modelset: number };
+      region?: Region;
     }>(),
     {
       totalMap: void 0,
       fileMap: void 0,
       capabilityMap: void 0,
+      region: void 0,
     },
   );
 

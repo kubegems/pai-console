@@ -106,12 +106,12 @@
   import { useGlobalI18n } from '@kubegems/extension/i18n';
   import { useParams, useQuery, useRouter } from '@kubegems/extension/router';
   import { useStore } from '@kubegems/extension/store';
+  import config from '@kubegems/libs/constants/global';
   import _ from 'lodash';
   import moment from 'moment';
   import { ComputedRef, computed, reactive, ref, watch } from 'vue';
 
   import { AIBase } from '../../../../api/model';
-  import config from '../../../../config.json';
   import { useI18n } from '../../i18n';
 
   const props = withDefaults(

@@ -353,7 +353,10 @@
   };
 
   const getLastTriggerTime = (item: Job): string => {
-    const [history] = item.status?.history || [];
+    let [history] = item.status?.history || [];
+    if (item.status.state.phase === 'Completed') {
+      history = item.status.state;
+    }
     if (history) {
       return history.startTimestamp ? moment(history.startTimestamp, 'YYYY-MM-DDTHH:mm:ssZ').format('lll') : void 0;
     }
@@ -361,7 +364,10 @@
   };
 
   const getLastDurationTime = (item: Job): string => {
-    const [history] = item.status?.history || [];
+    let [history] = item.status?.history || [];
+    if (item.status.state.phase === 'Completed') {
+      history = item.status.state;
+    }
     if (history) {
       const s = new Date(history.startTimestamp || new Date());
       const e = item.status.state.phase === 'Running' ? new Date() : new Date(history.finishTimestamp || new Date());

@@ -32,10 +32,13 @@
     "spec": "spec"
   },
   "filter": {
-    "spec": "スペック"
+    "spec": "名前",
+    "cpu": "CPU",
+    "gpu": "GPU",
+    "status": "州"
   },
   "table": {
-    "instance": "spec",
+    "instance": "名前",
     "cpu": "vCPU",
     "cpu_mode": "processor_model",
     "gpu": "GPU_count",

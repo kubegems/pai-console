@@ -51,9 +51,9 @@
 <script lang="ts" setup>
   import { useParams, useQuery, useRouter } from '@kubegems/extension/router';
   import { useStore } from '@kubegems/extension/store';
+  import config from '@kubegems/libs/constants/global';
   import { onMounted, ref } from 'vue';
 
-  import config from '../../../config.json';
   import { useI18n } from '../i18n';
 
   const router = useRouter();
@@ -66,7 +66,7 @@
     {
       text: 'ModelX 模型 Hub',
       value: 'modelx',
-      desc: 'KubeGems PAI提供',
+      desc: 'AIGems提供',
       icon: 'kubegems',
       color: store.state.ThemeColor || config.theme.THEME_COLOR.primary,
     },

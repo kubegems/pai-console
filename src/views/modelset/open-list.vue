@@ -19,12 +19,13 @@
   <v-container fluid>
     <BaseBreadcrumb>
       <template #extend>
-        <RegionSelect v-model="region" class="mr-16" />
         <v-flex class="kubegems__full-right">
-          <v-btn class="primary--text" small text @click="returnManagePage">
+          <RegionSelect v-model="region" class="float-left" />
+          <v-btn class="primary--text float-right mt-1" small text @click="returnManagePage">
             <v-icon left small>mdi-reply</v-icon>
             {{ i18n.t('operate.return') }}
           </v-btn>
+          <div class="kubegems__clear-float" />
         </v-flex>
       </template>
     </BaseBreadcrumb>
@@ -84,11 +85,11 @@
   import { useGlobalI18n } from '@kubegems/extension/i18n';
   import { useParams, useQuery, useRouter } from '@kubegems/extension/router';
   import { useStore } from '@kubegems/extension/store';
+  import config from '@kubegems/libs/constants/global';
   import _ from 'lodash';
   import { ComputedRef, computed, reactive, ref, watch } from 'vue';
 
   import { Modelset } from '../../api/modelset';
-  import config from '../../config.json';
   import RegionSelect from '../components/RegionSelect.vue';
   import SetCard from '../components/SetCard.vue';
   import ViewSet from '../components/ViewSet.vue';

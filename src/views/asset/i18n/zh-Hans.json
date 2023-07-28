@@ -32,10 +32,13 @@
     "spec": "规格"
   },
   "filter": {
-    "spec": "规格"
+    "spec": "名称",
+    "cpu": "CPU",
+    "gpu": "GPU",
+    "status": "状态"
   },
   "table": {
-    "instance": "规格",
+    "instance": "名称",
     "cpu": "vCPU",
     "cpu_mode": "处理器型号",
     "gpu": "GPU数",

@@ -15,12 +15,11 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-
+import config from '@kubegems/libs/constants/global';
 import Vue from 'vue';
 import Vuetify from 'vuetify';
 
 import '../scss/vuetify/overrides.scss';
-import config from '../config.json';
 
 Vue.use(Vuetify);
 

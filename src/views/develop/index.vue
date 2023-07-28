@@ -230,13 +230,13 @@
   import { useGlobalI18n } from '@kubegems/extension/i18n';
   import { useParams, useQuery, useRouter } from '@kubegems/extension/router';
   import { useStore } from '@kubegems/extension/store';
+  import config from '@kubegems/libs/constants/global';
   import { POD_STATUS_COLOR } from '@kubegems/libs/constants/resource';
   import _ from 'lodash';
   import moment from 'moment';
   import { ComputedRef, computed, reactive, ref, watch } from 'vue';
 
   import { Job } from '../../api/job';
-  import config from '../../config.json';
   import { usePreCheck, useQueueCheck } from '../../hooks/precheck';
   import TaskStatusTip from '../task/components/TaskStatusTip.vue';
   import DevelopForm from './components/DevelopForm/index.vue';

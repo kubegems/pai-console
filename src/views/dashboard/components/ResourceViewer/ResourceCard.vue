@@ -38,21 +38,21 @@
         <template v-else>
           <div class="pr-8 py-2">
             <h6 class="text-subtitle-2">
-              {{ i18nLocal.t('tip.training') }}
-            </h6>
-            <span class="font-weight-medium">
-              {{ summary && summary.training ? summary.training.used : 0 }}/{{
-                summary && summary.training ? summary.training.total : 0
-              }}
-            </span>
-          </div>
-          <div class="pr-8 py-2">
-            <h6 class="text-subtitle-2">
               {{ i18nLocal.t('tip.modeling') }}
             </h6>
             <span class="font-weight-medium">
               {{ summary && summary.modeling ? summary.modeling.used : 0 }}/{{
                 summary && summary.modeling ? summary.modeling.total : 0
+              }}
+            </span>
+          </div>
+          <div class="pr-8 py-2">
+            <h6 class="text-subtitle-2">
+              {{ i18nLocal.t('tip.training') }}
+            </h6>
+            <span class="font-weight-medium">
+              {{ summary && summary.training ? summary.training.used : 0 }}/{{
+                summary && summary.training ? summary.training.total : 0
               }}
             </span>
           </div>
@@ -95,7 +95,7 @@
       />
     </div>
 
-    <ResourcePanel ref="panel" />
+    <ResourcePanel ref="panel" :region="region" />
   </v-card>
 </template>
 
@@ -109,8 +109,9 @@
     PAI_JOB_USAGE_MEMORY_PROMQL,
   } from '@kubegems/libs/constants/prometheus';
   import moment from 'moment';
-  import { computed, onMounted, ref } from 'vue';
+  import { computed, ref, watch } from 'vue';
 
+  import { Region } from '../../../../api/region';
   import { useI18n } from '../../i18n';
   import ResourcePanel from './ResourcePanel.vue';
 
@@ -122,6 +123,7 @@
       icon: string;
       type: string;
       summary?: { [key: string]: any };
+      region?: Region;
     }>(),
     {
       title: '',
@@ -130,6 +132,7 @@
       icon: '',
       type: '',
       summary: void 0,
+      region: void 0,
     },
   );
 
@@ -199,7 +202,7 @@
     } else {
       return;
     }
-    const data = await new Matrix().getMatrix(store.getters.Region().ClusterName, {
+    const data = await new Matrix().getMatrix(props.region.clusterName, {
       query: query,
       noprocessing: true,
       start: moment().utc().add(-1, 'days').format(),
@@ -212,9 +215,13 @@
     chartValues.value = data;
   };
 
-  onMounted(() => {
-    getMetrics();
-  });
+  watch(
+    () => props.region,
+    (newValue) => {
+      if (newValue) getMetrics();
+    },
+    { immediate: true, deep: true },
+  );
 </script>
 
 <style lang="scss" scoped>

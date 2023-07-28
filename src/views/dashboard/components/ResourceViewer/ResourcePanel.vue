@@ -111,8 +111,18 @@
   import moment from 'moment';
   import { ComputedRef, computed, reactive, ref } from 'vue';
 
+  import { Region } from '../../../../api/region';
   import { JobResource, Tenant } from '../../../../api/tenant';
   import { useI18n } from '../../i18n';
+
+  const props = withDefaults(
+    defineProps<{
+      region?: Region;
+    }>(),
+    {
+      region: void 0,
+    },
+  );
 
   const i18nLocal = useI18n();
   const store = useStore();
@@ -194,7 +204,7 @@
   const jobItems = ref<JobResource[]>([]);
   const getJobList = async (): Promise<void> => {
     const data = await new Tenant({
-      region: store.getters.Region().RegionName,
+      region: props.region.name,
       tenant: store.getters.Tenant().TenantName,
     }).getResourceDetail(state.type, { page: 1, size: 1000 });
     jobItems.value = [];
@@ -276,7 +286,7 @@
         })
         .join('|'),
     );
-    return await new Vector().getVector(store.getters.Region().ClusterName, { query: query, noprocessing: true });
+    return await new Vector().getVector(props.region.clusterName, { query: query, noprocessing: true });
   };
   const podCPUAVGUsage = async (): Promise<Vector[]> => {
     const query = POD_AVG_CPU_USAGE_DURATION_PROMQL.replaceAll(
@@ -287,7 +297,7 @@
         })
         .join('|'),
     );
-    return await new Vector().getVector(store.getters.Region().ClusterName, { query: query, noprocessing: true });
+    return await new Vector().getVector(props.region.clusterName, { query: query, noprocessing: true });
   };
 
   const podMemoryMAXUsage = async (): Promise<Vector[]> => {
@@ -299,7 +309,7 @@
         })
         .join('|'),
     );
-    return await new Vector().getVector(store.getters.Region().ClusterName, { query: query, noprocessing: true });
+    return await new Vector().getVector(props.region.clusterName, { query: query, noprocessing: true });
   };
   const podMemoryAVGUsage = async (): Promise<Vector[]> => {
     const query = POD_AVG_MEMORY_USAGE_DURATION_PROMQL.replaceAll(
@@ -310,7 +320,7 @@
         })
         .join('|'),
     );
-    return await new Vector().getVector(store.getters.Region().ClusterName, { query: query, noprocessing: true });
+    return await new Vector().getVector(props.region.clusterName, { query: query, noprocessing: true });
   };
 
   const podGPUMAXUsage = async (): Promise<Vector[]> => {
@@ -322,7 +332,7 @@
         })
         .join('|'),
     );
-    return await new Vector().getVector(store.getters.Region().ClusterName, { query: query, noprocessing: true });
+    return await new Vector().getVector(props.region.clusterName, { query: query, noprocessing: true });
   };
   const podGPUMemoryMAXUsage = async (): Promise<Vector[]> => {
     const query = NVIDIA_MEMORY_MAX_DURATION_PROMQL.replaceAll(
@@ -333,7 +343,7 @@
         })
         .join('|'),
     );
-    return await new Vector().getVector(store.getters.Region().ClusterName, { query: query, noprocessing: true });
+    return await new Vector().getVector(props.region.clusterName, { query: query, noprocessing: true });
   };
 
   const dispose = () => {

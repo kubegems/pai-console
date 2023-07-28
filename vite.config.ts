@@ -61,6 +61,12 @@ export default defineConfig({
         rewrite: (path) => path.replace(/^\/api\/v1\/pai/, '/v1'),
         ws: true,
       },
+      '/api/v1/hub': {
+        target: 'http://10.12.32.21:8082',
+        changeOrigin: true,
+        rewrite: (path) => path.replace(/^\/api\/v1\/hub/, '/v1'),
+        ws: true,
+      },
       '/api/v1': {
         target: 'http://local.kubegems.io:30939',
         changeOrigin: true,

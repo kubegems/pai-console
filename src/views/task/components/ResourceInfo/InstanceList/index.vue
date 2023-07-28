@@ -99,12 +99,12 @@
   import ContainerLog from '@kubegems/components/logicComponents/ContainerLog.vue';
   import EventTip from '@kubegems/components/logicComponents/EventTip.vue';
   import Terminal from '@kubegems/components/logicComponents/Terminal/index.vue';
+  import config from '@kubegems/libs/constants/global';
   import { POD_STATUS_COLOR } from '@kubegems/libs/constants/resource';
   import moment from 'moment';
   import { ref, watch } from 'vue';
 
   import { Job } from '../../../../../api/job';
-  import config from '../../../../../config.json';
   import { useI18n } from '../../../i18n';
   import RemoteShell from './RemoteShell.vue';
 

@@ -135,12 +135,12 @@
   import { useGlobalI18n } from '@kubegems/extension/i18n';
   import { useParams, useRouter } from '@kubegems/extension/router';
   import { useStore } from '@kubegems/extension/store';
+  import config from '@kubegems/libs/constants/global';
   import moment from 'moment';
   import { onMounted, ref } from 'vue';
   import VueI18n from 'vue-i18n';
 
   import { AIRegistry } from '../../api/model';
-  import config from '../../config.json';
   import RegistryForm from './components/RegistryForm/index.vue';
   import { useI18n } from './i18n';
 

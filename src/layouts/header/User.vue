@@ -134,10 +134,10 @@
   import { useGlobalI18n } from '@kubegems/extension/i18n';
   import { useRouter } from '@kubegems/extension/proxy';
   import { useStore } from '@kubegems/extension/store';
+  import config from '@kubegems/libs/constants/global';
   import { VENDOR } from '@kubegems/libs/constants/platform';
   import { reactive, ref } from 'vue';
 
-  import config from '../../config.json';
   import About from './components/About.vue';
   import TenantSelect from './components/TenantSelect.vue';
 

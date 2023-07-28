@@ -57,11 +57,11 @@
 
 <script lang="ts" setup>
   import { useQuery } from '@kubegems/extension/router';
+  import config from '@kubegems/libs/constants/global';
   import moment from 'moment';
   import VueI18n from 'vue-i18n';
 
   import { AIRegistry } from '../../../api/model';
-  import config from '../../../config.json';
   import { useI18n } from '../i18n';
 
   withDefaults(

@@ -19,7 +19,9 @@
   <v-container fluid>
     <BaseBreadcrumb>
       <template #extend>
-        <RegionSelect v-model="region" />
+        <v-flex class="kubegems__full-right">
+          <RegionSelect v-model="region" />
+        </v-flex>
       </template>
     </BaseBreadcrumb>
     <v-card>

@@ -173,6 +173,7 @@
   import { Vector } from '@kubegems/api/typed/prometheus';
   import { useGlobalI18n } from '@kubegems/extension/i18n';
   import { useParams, useQuery } from '@kubegems/extension/router';
+  import config from '@kubegems/libs/constants/global';
   import {
     NODE_ALL_CPU_USAGE_PROMQL,
     NODE_ALL_MEMORY_USAGE_PROMQL,
@@ -182,7 +183,6 @@
   import { onMounted, reactive, ref } from 'vue';
 
   import { NodeSummary, Region } from '../../api/region';
-  import config from '../../config.json';
   import LabelNode from './components/LabelNode.vue';
   import NodeMonitor from './components/NodeMonitor.vue';
   import { useI18n } from './i18n';

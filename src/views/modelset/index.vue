@@ -226,6 +226,7 @@
   import { useGlobalI18n } from '@kubegems/extension/i18n';
   import { useQuery } from '@kubegems/extension/router';
   import { useStore } from '@kubegems/extension/store';
+  import config from '@kubegems/libs/constants/global';
   import { PAI_MODALSET_CATALOG_KEY } from '@kubegems/libs/constants/label';
   import { beautifyFloatNum, beautifyStorageUnit } from '@kubegems/libs/utils/helpers';
   import { stringifySelector } from '@kubegems/libs/utils/k8s_selector';
@@ -235,7 +236,6 @@
 
   import { SetBase } from '../../api/base';
   import { Modelset } from '../../api/modelset';
-  import config from '../../config.json';
   import { usePreCheck, useQueueCheck } from '../../hooks/precheck';
   import ShareSet from '../components/ShareSet.vue';
   import ViewSet from '../components/ViewSet.vue';

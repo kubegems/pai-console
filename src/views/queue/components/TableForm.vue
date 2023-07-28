@@ -213,6 +213,7 @@
     { text: '', value: 'action', align: 'center', width: 20 },
   ];
 
+  let defaultWeight = ref(0);
   let pagination: Pagination<Queue> = reactive<Pagination<Queue>>({
     page: 1,
     size: 1000,
@@ -257,6 +258,7 @@
     (newValue) => {
       if (newValue) {
         if (!usePreCheck()) return;
+        defaultWeight.value = 0;
         getQueueList();
       }
     },
@@ -289,7 +291,6 @@
       }
     }
   };
-  let defaultWeight = ref(0);
   const updateWeight = (item: Queue) => {
     item._weight = item.weight;
     item.edit = true;

@@ -15,7 +15,7 @@
 -->
 
 <template>
-  <v-flex class="kubegems__full-right">
+  <v-flex>
     <v-sheet class="text-body-2 text--darken-1 d-flex align-center mx-1">
       <span class="text-body-2 mt-0 mr-1">{{ i18nLocal.t('tip.region') }}</span>
       <v-menu

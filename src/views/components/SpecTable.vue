@@ -20,7 +20,6 @@
     v-model="selected"
     class="px-4 pt-4 rounded table"
     dense
-    disable-sort
     :footer-props="{
       'items-per-page-options': [10, 20],
       'items-per-page-text': i18nLocal.t('tip.per_page'),
@@ -33,6 +32,7 @@
     :no-results-text="i18n.t('data.no_data')"
     show-select
     single-select
+    :sort-by="['gpuMode']"
     @item-selected="instanceSelected"
   >
     <template #top>
@@ -66,10 +66,10 @@
         <v-chip class="lighten-1" color="orange" label x-small>{{ i18nLocal.t('tip.soldout') }}</v-chip>
       </div>
     </template>
-    <template #item.cpu="{ item }"> {{ getSkuInfo(item, 'cpu').resourceQuantity }} vCPU </template>
-    <template #item.cpuMode="{ item }">
+    <template #item.cpu="{ item }"> {{ item.cpu }} vCPU </template>
+    <!-- <template #item.cpuMode="{ item }">
       {{ getSkuInfo(item, 'cpu').name ? getSkuInfo(item, 'cpu').name.replaceAll('-', ' ') : '-' }}
-    </template>
+    </template> -->
     <template #item.memory="{ item }">
       {{ getSkuInfo(item, 'memory').resourceQuantity || '-' }}
     </template>
@@ -84,6 +84,7 @@
 
 <script lang="ts" setup>
   import { useGlobalI18n } from '@kubegems/extension/i18n';
+  import { sizeOfStorage } from '@kubegems/libs/utils/helpers';
   import { ComputedRef, computed, onMounted, onUnmounted, ref, watch } from 'vue';
 
   import { Instance, SkuResource } from '../../api/instance';
@@ -151,7 +152,22 @@
     data.sort((a, b) => {
       return (a.name as any) - (b.name as any);
     });
-    instanceItems.value = data;
+    const _data = data.map((d) => {
+      const cpu = getSkuInfo(d, 'cpu').resourceQuantity;
+      const memory = sizeOfStorage(getSkuInfo(d, 'memory').resourceQuantity || '0');
+      const gpuMode = getSkuInfo(d, 'gpu').resourceQuantity;
+      const cpuMode = getSkuInfo(d, 'cpu')?.name?.replaceAll('-', ' ') || '-';
+      const price = d.config.price;
+      return {
+        ...d,
+        cpu,
+        memory,
+        gpuMode,
+        cpuMode,
+        price,
+      };
+    });
+    instanceItems.value = _data;
 
     const instance = instanceItems.value.find((item) => item.name === props.value);
     selected.value = [instance];

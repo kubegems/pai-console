@@ -32,10 +32,13 @@
     "spec": "spec"
   },
   "filter": {
-    "spec": "spec"
+    "spec": "Name",
+    "cpu": "CPU",
+    "gpu": "GPU",
+    "status": "Status"
   },
   "table": {
-    "instance": "spec",
+    "instance": "name",
     "cpu": "vCPU",
     "cpu_mode": "processor_model",
     "gpu": "GPU_count",

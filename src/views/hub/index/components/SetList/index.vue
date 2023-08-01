@@ -120,7 +120,12 @@
           </template>
         </template>
         <template #item.tags="{ item }">
-          <BaseCollapseChips id="m_tag" :chips="item.metadata ? item.metadata.tags : []" icon="mdi-label" single-line />
+          <BaseCollapseChips
+            id="m_tag"
+            :chips="item.metadata ? item.metadata.tags || [] : []"
+            icon="mdi-label"
+            single-line
+          />
           <v-btn class="float-right" color="orange" icon @click="tagModel(item)">
             <v-icon small>mdi-circle-edit-outline</v-icon>
           </v-btn>
@@ -444,8 +449,8 @@
         for (const index in selectedRepositoryList.value) {
           const model = selectedRepositoryList.value[index];
           try {
-            if (model.visibility === 'public') model.visibility = 'private';
-            else model.visibility = 'public';
+            if (online) model.visibility = 'public';
+            else model.visibility = 'private';
             await new HubRepository(model).updateRepository(routeParams.value.name);
             store.commit('SET_CONFIRM_STATUS', {
               key: model.name,

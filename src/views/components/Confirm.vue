@@ -30,7 +30,7 @@
                     {{ item.name }}
                   </div>
                 </v-col>
-                <v-col v-if="job.config.kind === 'training'" cols="6">
+                <v-col v-if="job.config.kind === 'training' || job.config.kind === 'inference'" cols="6">
                   <div class="text-body-2">
                     {{ i18nLocal.t('tip.replicas') }}:
                     {{ item.replicas }}
@@ -50,7 +50,7 @@
                     {{ getSkuInfo(instanceMap[item.name], 'gpu').resourceQuantity }} {{ i18nLocal.t('tip.core') }}
                   </div>
                 </v-col>
-                <v-col v-if="job.config.kind === 'training'" cols="12">
+                <v-col v-if="job.config.kind === 'training' || job.config.kind === 'inference'" cols="12">
                   <div class="text-body-2">
                     {{ i18nLocal.t('tip.command') }}:
                     {{ item.command.join(' ') }}

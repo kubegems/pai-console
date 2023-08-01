@@ -235,6 +235,7 @@
 
   const getQueueList = async (): Promise<void> => {
     const data = await new Queue({ region: props.region.name }).getQueueList();
+    defaultWeight.value = 0;
     pagination.items = data.map((d) => {
       defaultWeight.value += d.weight;
       return new Queue({

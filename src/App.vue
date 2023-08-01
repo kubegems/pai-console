@@ -17,7 +17,7 @@
 -->
 
 <template>
-  <v-app id="kubegems" :class="`${!vuetify.breakpoint.smAndDown ? 'full-sidebar' : 'mini-sidebar'}`">
+  <v-app id="opengems" :class="`${!vuetify.breakpoint.smAndDown ? 'full-sidebar' : 'mini-sidebar'}`">
     <router-view v-if="isReloadAlive" />
     <BaseProgress :progress="config.layout.PLATFORM" />
     <BaseSnackBar />

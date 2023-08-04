@@ -35,7 +35,7 @@
       </v-flex>
     </template>
     <template #content>
-      <v-card flat :max-height="height" :style="{ overflow: 'auto' }">
+      <v-card flat :style="{ overflow: 'auto', maxHeight: `calc((100vh - 64px) / ${store.state.Scale} - 1px)` }">
         <v-card-text :class="`clear-zoom-${store.state.Scale.toString().replaceAll('.', '-')}`">
           <v-row>
             <v-col cols="6">
@@ -148,7 +148,7 @@
     NODE_NETWORK_OUT_PROMQL,
   } from '@kubegems/libs/constants/prometheus';
   import moment from 'moment';
-  import { ComputedRef, computed, onUnmounted, reactive, ref } from 'vue';
+  import { onUnmounted, reactive, ref } from 'vue';
 
   import { NodeSummary, Region } from '../../../api/region';
   import { useI18n } from '../i18n';
@@ -164,10 +164,6 @@
       cluster: void 0,
     },
   );
-
-  const height: ComputedRef<number> = computed(() => {
-    return (window.innerHeight - 64) / store.state.Scale - 1;
-  });
 
   const state = reactive({
     panel: false,

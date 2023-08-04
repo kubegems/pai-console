@@ -20,7 +20,11 @@
     <BaseRegionHeader />
     <BaseBreadcrumb />
 
-    <div id="output__set" class="card" :style="{ height: `${height}px`, overflowY: 'auto' }">
+    <div
+      id="output__set"
+      class="card"
+      :style="{ height: `calc((100vh - 202px) / ${store.state.Scale})`, overflowY: 'auto' }"
+    >
       <v-row v-scroll:#output__set="_.debounce(scrolled, 50)" class="mt-0">
         <v-col v-for="(item, index) in pagination.items" :key="index" class="pt-0" cols="3">
           <v-hover #default="{ hover }">
@@ -163,7 +167,7 @@
   import { beautifyFloatNum, beautifyStorageUnit } from '@kubegems/libs/utils/helpers';
   import _ from 'lodash';
   import moment from 'moment';
-  import { ComputedRef, computed, onMounted, reactive, ref } from 'vue';
+  import { onMounted, reactive, ref } from 'vue';
 
   import { SetBase } from '../../api/base';
   import { Output } from '../../api/output';
@@ -175,10 +179,6 @@
   const i18nLocal = useI18n();
   const i18n = useGlobalI18n();
   const store = useStore();
-
-  const height: ComputedRef<number> = computed(() => {
-    return parseInt(((window.innerHeight - 202) / store.state.Scale).toString());
-  });
 
   let pagination: Pagination<Output> = reactive<Pagination<Output>>({
     page: 1,

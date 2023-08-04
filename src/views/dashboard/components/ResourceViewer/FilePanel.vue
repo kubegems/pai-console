@@ -22,7 +22,14 @@
       <span class="ml-3 text-subtitle-2 white--text" />
     </template>
     <template #content>
-      <v-card flat :max-height="height" :style="{ overflowY: 'auto', overflowX: 'hidden' }">
+      <v-card
+        flat
+        :style="{
+          overflowY: 'auto',
+          overflowX: 'hidden',
+          maxHeight: `calc((100vh - 64px) / ${store.state.Scale} - 1px)`,
+        }"
+      >
         <v-row class="px-3 mt-0">
           <v-col cols="4">
             <v-card class="primary" elevation="0">
@@ -232,7 +239,7 @@
     PAI_SET_TOP_FILES_PROMQL,
   } from '@kubegems/libs/constants/prometheus';
   import { beautifyFloatNum, beautifyStorageUnit } from '@kubegems/libs/utils/helpers';
-  import { ComputedRef, computed, reactive, ref } from 'vue';
+  import { computed, reactive, ref } from 'vue';
 
   import { Region } from '../../../../api/region';
   import { useI18n } from '../../i18n';
@@ -257,10 +264,6 @@
     panel: false,
     type: '',
     files: 0,
-  });
-
-  const height: ComputedRef<number> = computed(() => {
-    return (window.innerHeight - 64) / store.state.Scale - 1;
   });
 
   const color = computed(() => {

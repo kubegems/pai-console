@@ -16,7 +16,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
 -->
 <template>
-  <div :style="{ height: `${height}px`, overflowY: 'auto' }">
+  <div :style="{ height: `calc((100vh - 148px) / ${store.state.Scale})`, overflowY: 'auto' }">
     <v-card v-if="item && item.recommentContent" :class="{ 'mb-3': true, 'mt-3': noVersion }" color="success" dark flat>
       <v-card-title>
         <span class="text-body-1 font-weight-medium">{{ i18nLocal.t('tip.platform_recomment') }}</span>
@@ -117,7 +117,7 @@
   import { useParams, useQuery } from '@kubegems/extension/router';
   import { useStore } from '@kubegems/extension/store';
   import { MODEL_FRAMEWORK } from '@kubegems/libs/constants/resource';
-  import { ComputedRef, computed, ref, watch } from 'vue';
+  import { ref, watch } from 'vue';
 
   import { AIBase } from '../../../../api/model';
   import { useI18n } from '../../i18n';
@@ -139,10 +139,6 @@
   const store = useStore();
   const query = useQuery();
   const params = useParams();
-
-  const height: ComputedRef<number> = computed(() => {
-    return parseInt(((window.innerHeight - 148) / store.state.Scale).toString());
-  });
 
   const hasLogo = (tag: string): boolean => {
     return MODEL_FRAMEWORK.some((i) => {

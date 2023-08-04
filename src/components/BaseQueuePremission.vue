@@ -16,7 +16,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
 -->
 <template>
-  <v-card :height="height">
+  <v-card :style="{ height: `calc((100vh - 148px) / ${store.state.Scale})` }">
     <v-card-text class="text-center text-h6 primary--text">
       <div class="kubegems__full-center">
         {{ i18n.t('tip.missing_queue') }}
@@ -28,12 +28,7 @@
 <script lang="ts" setup>
   import { useGlobalI18n } from '@kubegems/extension/i18n';
   import { useStore } from '@kubegems/extension/store';
-  import { computed } from 'vue';
 
   const i18n = useGlobalI18n();
   const store = useStore();
-
-  const height = computed(() => {
-    return parseInt(((window.innerHeight - 200) / store.state.Scale).toString());
-  });
 </script>

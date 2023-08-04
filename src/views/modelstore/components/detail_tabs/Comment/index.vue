@@ -16,7 +16,11 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
 -->
 <template>
-  <div id="model__comment" class="comment" :style="{ height: `${height}px`, overflowY: 'auto' }">
+  <div
+    id="model__comment"
+    class="comment"
+    :style="{ height: `calc((100vh - 202px) / ${store.state.Scale})`, overflowY: 'auto' }"
+  >
     <div v-scroll:#model__comment="_.debounce(scrolled, 50)">
       <v-card v-for="(item, index) in pagination.items" :key="index" class="mt-3" flat>
         <v-card-text class="pa-0">
@@ -190,7 +194,7 @@
   import config from '@kubegems/libs/constants/global';
   import _ from 'lodash';
   import moment from 'moment';
-  import { ComputedRef, computed, onMounted, reactive, ref } from 'vue';
+  import { onMounted, reactive, ref } from 'vue';
 
   import { AIBaseComment } from '../../../../../api/model';
   import { useI18n } from '../../../i18n';
@@ -201,10 +205,6 @@
   const store = useStore();
   const query = useQuery();
   const params = useParams();
-
-  const height: ComputedRef<number> = computed(() => {
-    return parseInt(((window.innerHeight - 202) / store.state.Scale).toString());
-  });
 
   let pagination: Pagination<AIBaseComment> = reactive<Pagination<AIBaseComment>>({
     page: 1,

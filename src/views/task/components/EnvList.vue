@@ -16,7 +16,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
 -->
 <template>
-  <v-card :max-height="height" :style="{ overflowY: 'auto' }">
+  <v-card :style="{ overflowY: 'auto', maxHeight: `calc((100vh - 264px) / ${store.state.Scale})` }">
     <v-simple-table class="mx-2 pa-2 pb-3">
       <template #default>
         <thead>
@@ -58,10 +58,6 @@
   const i18nLocal = useI18n();
   const store = useStore();
   const envItems = ref<Env[]>([]);
-
-  const height = computed(() => {
-    return (window.innerHeight - 264) / store.state.Scale;
-  });
 
   const multi: ComputedRef<boolean> = computed(() => {
     return props.job?.config?.roles?.length > 1;

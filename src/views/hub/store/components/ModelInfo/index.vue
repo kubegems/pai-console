@@ -16,7 +16,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
 -->
 <template>
-  <div :style="{ height: `${height}px`, overflowY: 'auto' }">
+  <div :style="{ height: `calc(100vh - 148px) / ${store.state.Scale}`, overflowY: 'auto' }">
     <v-card
       v-if="item.annotations && item.annotations['recommendation-comment']"
       :class="{ 'mb-3': true, 'mt-3': noVersion }"
@@ -154,7 +154,7 @@
   import { useParams, useQuery } from '@kubegems/extension/router';
   import { useStore } from '@kubegems/extension/store';
   import { MODEL_FRAMEWORK } from '@kubegems/libs/constants/resource';
-  import { ComputedRef, computed, onMounted, ref, watch } from 'vue';
+  import { onMounted, ref, watch } from 'vue';
 
   import { HubRepository, HubRepositoryManifest } from '../../../../../api/hub';
   import { useI18n } from '../../i18n';
@@ -176,10 +176,6 @@
   const store = useStore();
   const query = useQuery();
   const params = useParams();
-
-  const height: ComputedRef<number> = computed(() => {
-    return parseInt(((window.innerHeight - 148) / store.state.Scale).toString());
-  });
 
   const hasLogo = (tag: string): boolean => {
     return MODEL_FRAMEWORK.some((i) => {

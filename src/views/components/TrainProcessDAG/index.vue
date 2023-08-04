@@ -27,7 +27,10 @@
         :left-data="setTree"
         only-both-tree
         :render-content="renderContent"
-        :style="{ height: `${height}px`, minHeight: `${height}px` }"
+        :style="{
+          height: `calc(100px - ${230 * store.state.Scale}px - 13px)`,
+          minHeight: `calc(100px - ${230 * store.state.Scale}px - 13px)`,
+        }"
       />
     </v-card-text>
 
@@ -41,7 +44,7 @@
   import { PAI_DATASET_CATALOG_KEY, PAI_MODALSET_CATALOG_KEY } from '@kubegems/libs/constants/label';
   import { POD_STATUS_COLOR } from '@kubegems/libs/constants/resource';
   import { beautifyFloatNum, beautifyStorageUnit, deepCopy } from '@kubegems/libs/utils/helpers';
-  import { computed, onUnmounted, ref, watch } from 'vue';
+  import { onUnmounted, ref, watch } from 'vue';
   import { VueOkrTree } from 'vue-okr-tree';
 
   import 'vue-okr-tree/dist/vue-okr-tree.css';
@@ -64,10 +67,6 @@
 
   const store = useStore();
   const i18nLocal = useI18n();
-
-  const height = computed(() => {
-    return window.innerHeight - parseInt((230 * store.state.Scale).toString()) - 13;
-  });
 
   const setTree = ref([]);
   const outputTree = ref([]);

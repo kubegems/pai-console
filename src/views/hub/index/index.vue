@@ -17,7 +17,11 @@
   <v-container fluid>
     <BaseBreadcrumb />
 
-    <div id="hub__project" class="card" :style="{ height: `${height}px`, overflowY: 'auto', overflowX: 'hidden' }">
+    <div
+      id="hub__project"
+      class="card"
+      :style="{ height: `calc((100vh - 260px) / ${store.state.Scale})`, overflowY: 'auto', overflowX: 'hidden' }"
+    >
       <v-row v-scroll:#hub__project="_.debounce(scrolled, 50)" class="mt-0">
         <v-col v-for="(item, index) in items" :key="index" class="pt-0" cols="3">
           <v-hover #default="{ hover }">
@@ -162,7 +166,7 @@
   import config from '@kubegems/libs/constants/global';
   import _ from 'lodash';
   import moment from 'moment';
-  import { ComputedRef, computed, onMounted, reactive, ref } from 'vue';
+  import { onMounted, reactive, ref } from 'vue';
 
   import { AIHunPaginationRequest, HubProject } from '../../../api/hub';
   import ProjectForm from './components/ProjectForm.vue';
@@ -173,10 +177,6 @@
   const store = useStore();
   const router = useRouter();
   const routeParams = useParams();
-
-  const height: ComputedRef<number> = computed(() => {
-    return parseInt(((window.innerHeight - 260) / store.state.Scale).toString());
-  });
 
   const project = ref(null);
   const addProject = (): void => {

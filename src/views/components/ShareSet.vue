@@ -30,7 +30,11 @@
         </v-card-text>
       </v-card>
 
-      <div id="open__set" class="mx-3" :style="{ height: `${height}px`, overflowY: 'auto', overflowX: 'hidden' }">
+      <div
+        id="open__set"
+        class="mx-3"
+        :style="{ height: `calc((100vh - 128px) / ${store.state.Scale})`, overflowY: 'auto', overflowX: 'hidden' }"
+      >
         <v-row v-scroll:#open__set="_.debounce(scrolled, 50)" class="mt-0">
           <v-col v-for="(item, index) in pagination.items" :key="index" class="pt-0" cols="6">
             <SetCard :item="item" :kind="state.kind" @viewSet="viewSet" />
@@ -51,7 +55,7 @@
   import config from '@kubegems/libs/constants/global';
   import { beautifyFloatNum, beautifyStorageUnit } from '@kubegems/libs/utils/helpers';
   import _ from 'lodash';
-  import { ComputedRef, computed, reactive, ref } from 'vue';
+  import { computed, reactive, ref } from 'vue';
 
   import { SetBase } from '../../api/base';
   import { Dataset } from '../../api/dataset';
@@ -65,10 +69,6 @@
     title: '',
     kind: '',
     loading: false,
-  });
-
-  const height: ComputedRef<number> = computed(() => {
-    return (window.innerHeight - 128) / store.state.Scale;
   });
 
   const tab = ref(0);

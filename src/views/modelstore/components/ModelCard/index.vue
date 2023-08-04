@@ -16,7 +16,11 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
 -->
 <template>
-  <div id="model__store" class="card" :style="{ height: `${height}px`, overflowY: 'auto', overflowX: 'hidden' }">
+  <div
+    id="model__store"
+    class="card"
+    :style="{ height: `calc((100vh - 210px) / ${store.state.Scale})`, overflowY: 'auto', overflowX: 'hidden' }"
+  >
     <v-row v-scroll:#model__store="_.debounce(scrolled, 50)" class="mt-0">
       <v-col v-for="(item, index) in pagination.items" :key="index" class="pt-0" cols="3">
         <v-hover #default="{ hover }">
@@ -109,7 +113,7 @@
   import config from '@kubegems/libs/constants/global';
   import _ from 'lodash';
   import moment from 'moment';
-  import { ComputedRef, computed, reactive, ref, watch } from 'vue';
+  import { reactive, ref, watch } from 'vue';
 
   import { AIBase } from '../../../../api/model';
   import { useI18n } from '../../i18n';
@@ -135,10 +139,6 @@
   const router = useRouter();
   const query = useQuery();
   const routeParams = useParams();
-
-  const height: ComputedRef<number> = computed(() => {
-    return parseInt(((window.innerHeight - 210) / store.state.Scale).toString());
-  });
 
   let pagination: Pagination<AIBase> = reactive<Pagination<AIBase>>({
     page: 1,

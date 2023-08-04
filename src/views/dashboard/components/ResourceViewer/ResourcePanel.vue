@@ -22,7 +22,14 @@
       <span class="ml-3 text-subtitle-2 white--text" />
     </template>
     <template #content>
-      <v-card flat :max-height="height" :style="{ overflowY: 'auto', overflowX: 'hidden' }">
+      <v-card
+        flat
+        :style="{
+          overflowY: 'auto',
+          overflowX: 'hidden',
+          maxHeight: `calc((100vh - 64px) / ${store.state.Scale} - 1px)`,
+        }"
+      >
         <div class="ma-4 text-body-1">
           <div>{{ i18nLocal.t('tip.tenant_max_resource') }}: {{ used }} / {{ total }}</div>
         </div>
@@ -109,7 +116,7 @@
   import { POD_STATUS_COLOR } from '@kubegems/libs/constants/resource';
   import { beautifyCpuUnit, beautifyStorageUnit, sizeOfCpu, sizeOfStorage } from '@kubegems/libs/utils/helpers';
   import moment from 'moment';
-  import { ComputedRef, computed, reactive, ref } from 'vue';
+  import { computed, reactive, ref } from 'vue';
 
   import { Region } from '../../../../api/region';
   import { JobResource, Tenant } from '../../../../api/tenant';
@@ -132,10 +139,6 @@
     type: '',
     used: '',
     total: 0,
-  });
-
-  const height: ComputedRef<number> = computed(() => {
-    return (window.innerHeight - 64) / store.state.Scale - 1;
   });
 
   const tab = ref(0);

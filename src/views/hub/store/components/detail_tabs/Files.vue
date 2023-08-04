@@ -16,7 +16,10 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
 -->
 <template>
-  <div class="mt-3 white rounded pa-4" :style="{ height: `${height}px`, overflowY: 'auto' }">
+  <div
+    class="mt-3 white rounded pa-4"
+    :style="{ height: `calc(100vh - 214px) / ${store.state.Scale}`, overflowY: 'auto' }"
+  >
     <template v-if="fileItems.length > 0">
       <div v-for="(item, index) in fileItems" :key="index" class="file text-subtitle-2 kubegems__text">
         <div class="float-left file__item">
@@ -34,7 +37,7 @@
   import { useGlobalI18n } from '@kubegems/extension/i18n';
   import { useQuery } from '@kubegems/extension/router';
   import { useStore } from '@kubegems/extension/store';
-  import { ComputedRef, computed, ref, watch } from 'vue';
+  import { ref, watch } from 'vue';
 
   import { HubRepository, HubRepositoryFile } from '../../../../../api/hub';
 
@@ -50,10 +53,6 @@
   const i18n = useGlobalI18n();
   const query = useQuery();
   const store = useStore();
-
-  const height: ComputedRef<number> = computed(() => {
-    return parseInt(((window.innerHeight - 214) / store.state.Scale).toString());
-  });
 
   const fileItems = ref<HubRepositoryFile[]>([]);
   const getFiles = async (): Promise<void> => {

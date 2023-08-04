@@ -43,7 +43,10 @@
       </v-card-text>
     </v-card>
 
-    <div id="open__dataset" :style="{ height: `${height}px`, overflowY: 'auto', overflowX: 'hidden' }">
+    <div
+      id="open__dataset"
+      :style="{ height: `calc((100vh - 260px) / ${store.state.Scale})`, overflowY: 'auto', overflowX: 'hidden' }"
+    >
       <v-row v-scroll:#open__dataset="_.debounce(scrolled, 50)" class="mt-0">
         <v-col v-for="(item, index) in pagination.items" :key="index" class="pt-0" cols="3">
           <SetCard apply-for="management" :item="item" kind="dataset" @refreshCache="refreshCache" @viewSet="viewSet" />
@@ -81,7 +84,7 @@
   import { useStore } from '@kubegems/extension/store';
   import config from '@kubegems/libs/constants/global';
   import _ from 'lodash';
-  import { ComputedRef, computed, reactive, ref, watch } from 'vue';
+  import { reactive, ref, watch } from 'vue';
 
   import { Dataset } from '../../api/dataset';
   import RegionSelect from '../components/RegionSelect.vue';
@@ -97,10 +100,6 @@
 
   const state = reactive({
     loading: false,
-  });
-
-  const height: ComputedRef<number> = computed(() => {
-    return parseInt(((window.innerHeight - 260) / store.state.Scale).toString());
   });
 
   const tab = ref(0);

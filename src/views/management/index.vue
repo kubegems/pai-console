@@ -51,7 +51,7 @@
           </v-row>
         </v-col>
         <v-col cols="4">
-          <v-card :min-height="height">
+          <v-card :style="{ minHeight: `calc((100vh - 152px) / ${store.state.Scale})` }">
             <v-card-text>
               <div class="text-subtitle-1">说明</div>
               <v-list>
@@ -80,15 +80,11 @@
 <script lang="ts" setup>
   import { useParams, useRouter } from '@kubegems/extension/router';
   import { useStore } from '@kubegems/extension/store';
-  import { computed, ref } from 'vue';
+  import { ref } from 'vue';
 
   const router = useRouter();
   const routeParams = useParams();
   const store = useStore();
-
-  const height = computed(() => {
-    return (window.innerHeight - 152) / store.state.Scale;
-  });
 
   const manageItems = ref([
     { text: 'Index 服务管理', value: 'index', desc: 'Index 服务管理', icon: 'mdi:sort-alphabetical-descending' },

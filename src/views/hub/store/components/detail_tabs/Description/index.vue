@@ -16,7 +16,10 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
 -->
 <template>
-  <div class="white rounded mt-3 pa-4" :style="{ height: `${height}px`, overflowY: 'auto' }">
+  <div
+    class="white rounded mt-3 pa-4"
+    :style="{ height: `calc(100vh - 214px) / ${store.state.Scale}`, overflowY: 'auto' }"
+  >
     <Markdown v-if="content" :content="content" />
     <div v-else class="text-center text-body-2 mt-12 kubegems__text">{{ i18n.t('data.no_data') }}</div>
   </div>
@@ -26,17 +29,13 @@
   import { useGlobalI18n } from '@kubegems/extension/i18n';
   import { useQuery } from '@kubegems/extension/router';
   import { useStore } from '@kubegems/extension/store';
-  import { ComputedRef, computed, ref, watch } from 'vue';
+  import { ref, watch } from 'vue';
 
   import Markdown from './Markdown.vue';
 
   const i18n = useGlobalI18n();
   const store = useStore();
   const query = useQuery();
-
-  const height: ComputedRef<number> = computed(() => {
-    return parseInt(((window.innerHeight - 214) / store.state.Scale).toString());
-  });
 
   const content = ref<string>('');
   const getRepository = async (): Promise<void> => {

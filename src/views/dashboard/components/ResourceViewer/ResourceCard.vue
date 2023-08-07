@@ -17,7 +17,7 @@
 -->
 
 <template>
-  <v-card class="white" elevation="0">
+  <v-card class="white" elevation="0" height="200px">
     <div class="d-flex align-center px-4 pt-3">
       <v-icon color="primary" size="30">{{ icon }}</v-icon>
       <div class="mx-4">

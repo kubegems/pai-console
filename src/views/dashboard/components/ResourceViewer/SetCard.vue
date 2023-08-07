@@ -17,7 +17,7 @@
 -->
 
 <template>
-  <v-card class="overflow-hidden" elevation="0">
+  <v-card class="overflow-hidden" elevation="0" height="412px">
     <v-card-text class="pb-1">
       <div class="d-flex align-center">
         <h2 class="text-h6 text-h6 mb-1 primary--text">{{ i18nLocal.t('tip.data') }}</h2>

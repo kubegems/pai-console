@@ -17,7 +17,7 @@
 -->
 
 <template>
-  <v-card elevation="0">
+  <v-card elevation="0" height="200px">
     <v-card-text>
       <v-row>
         <v-col cols="7">

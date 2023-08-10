@@ -38,7 +38,8 @@
     "im": "建模",
     "inference": "推理",
     "training": "訓練",
-    "now_weight": "當前權重"
+    "now_weight": "當前權重",
+    "no_limit": "無限制"
   },
   "operate": {
     "auto_generate": "自動生成權重",

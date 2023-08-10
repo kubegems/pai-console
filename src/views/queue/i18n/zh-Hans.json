@@ -41,7 +41,8 @@
     "inference": "推理",
     "training": "训练",
     "now_weight": "当前权重",
-    "total": "总{0}"
+    "total": "总{0}",
+    "no_limit": "无限制"
   },
   "operate": {
     "auto_generate": "自动生成权重",

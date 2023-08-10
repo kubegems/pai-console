@@ -38,7 +38,8 @@
     "im": "モデリング",
     "inference": "推論",
     "training": "訓練",
-    "now_weight": "現在の体重"
+    "now_weight": "現在の体重",
+    "no_limit": "無制限"
   },
   "operate": {
     "auto_generate": "自動的にウェイトを生成する",

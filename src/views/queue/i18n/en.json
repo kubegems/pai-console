@@ -38,7 +38,8 @@
     "im": "Modeling",
     "inference": "Inference",
     "training": "Training",
-    "now_weight": "Current weight"
+    "now_weight": "Current weight",
+    "no_limit": "Unlimited"
   },
   "operate": {
     "auto_generate": "Automatically generate weights",

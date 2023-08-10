@@ -112,8 +112,8 @@
   const init = async (): Promise<void> => {
     const data = await new Version().getVersion({ noprocessing: true });
     version.value = Object.assign(data, {
-      version: import.meta.env.VUE_APP_RELEASE,
-      date: import.meta.env.VUE_APP_DATE ? moment(import.meta.env.VUE_APP_DATE).format('lll') : '',
+      version: (import.meta as any).env.VUE_APP_RELEASE,
+      date: (import.meta as any).env.VUE_APP_DATE ? moment((import.meta as any).env.VUE_APP_DATE).format('lll') : '',
       timezone: `${Intl.DateTimeFormat().resolvedOptions().timeZone} UTC+${0 - new Date().getTimezoneOffset() / 60}`,
     });
   };

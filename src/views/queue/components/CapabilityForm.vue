@@ -26,8 +26,10 @@
     <template #content>
       <v-form ref="form" v-model="state.valid" lazy-validation @submit.prevent>
         <BaseSubTitle :title="i18n.t('form.definition', [i18nLocal.t('tip.max_resource')])" />
+
         <v-card-text class="pa-2">
-          <v-row>
+          <v-switch v-model="noLimit" color="primary" hide-details :label="i18nLocal.t('tip.no_limit')" />
+          <v-row v-if="!noLimit">
             <v-col cols="12">
               <v-text-field
                 v-model.trim="obj.capability.cpu"
@@ -121,7 +123,10 @@
   };
   const init = async (item: Queue): Promise<void> => {
     const data = await new Queue(item).getQueue();
-    if (!data.capability) data.capability = { cpu: void 0, memory: void 0, 'nvidia.com/gpu': void 0 };
+    if (!data.capability) {
+      noLimit.value = true;
+      data.capability = { cpu: void 0, memory: void 0, 'nvidia.com/gpu': void 0 };
+    }
     obj.value = new Queue(data);
   };
   defineExpose({
@@ -129,10 +134,19 @@
     init,
   });
 
+  const noLimit = ref(false);
   const form = ref(null);
   const emit = defineEmits(['refresh']);
   const confirm = async (): Promise<void> => {
     if (form.value.validate(true)) {
+      if (
+        (obj.value.capability.cpu === '0' &&
+          obj.value.capability.memory === '0' &&
+          obj.value.capability['nvidia.com/gpu'] === '0') ||
+        noLimit.value
+      ) {
+        delete obj.value.capability;
+      }
       await new Queue(obj.value).updateQueue();
       reset();
       emit('refresh');
@@ -143,5 +157,6 @@
     state.dialog = false;
     form.value.resetValidation();
     obj.value = new Queue();
+    noLimit.value = false;
   };
 </script>

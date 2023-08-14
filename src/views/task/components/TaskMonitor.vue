@@ -306,7 +306,6 @@
       });
     }
     pod.value = podItems.value?.[0];
-    datetimeChanged();
   };
 
   watch(
@@ -324,7 +323,9 @@
 
   let timeinterval = ref(void 0);
   const loadMetrics = () => {
-    if (timeinterval) clearInterval(timeinterval);
+    if (timeinterval) {
+      clearInterval(timeinterval);
+    }
     loadData();
     timeinterval.value = setInterval(() => {
       params.start = moment(params.start).utc().add(30, 'seconds').format();
@@ -338,6 +339,8 @@
   });
 
   const jobChanged = () => {
+    params.start = moment(date.value[0]).utc().format();
+    params.end = moment(date.value[1]).utc().format();
     loadMetrics();
   };
 

@@ -84,6 +84,7 @@
 
 <script lang="ts" setup>
   import { useGlobalI18n } from '@kubegems/extension/i18n';
+  import { useStore } from '@kubegems/extension/store';
   import { sizeOfStorage } from '@kubegems/libs/utils/helpers';
   import { ComputedRef, computed, onMounted, onUnmounted, ref, watch } from 'vue';
 
@@ -104,6 +105,7 @@
 
   const i18nLocal = useI18n();
   const i18n = useGlobalI18n();
+  const store = useStore();
 
   const typed = ref(void 0);
   // const typedItems = [
@@ -148,7 +150,9 @@
     });
   });
   const getInstanceList = async () => {
-    const data = await new Instance({ region: props.job.region }).getInstanceInfoList();
+    const data = await new Instance({
+      region: props.job.region || store.getters.Region().RegionName,
+    }).getInstanceInfoList();
     data.sort((a, b) => {
       return (a.name as any) - (b.name as any);
     });

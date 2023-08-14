@@ -90,7 +90,7 @@
 
   import { Instance } from '../../api/instance';
   import { Job } from '../../api/job';
-  import TrainProcessDAG from '../components/TrainProcessDAG/index.vue';
+  // import TrainProcessDAG from '../components/TrainProcessDAG/index.vue';
   import BasicInfo from '../task/components/BasicInfo.vue';
   import EnvList from '../task/components/EnvList.vue';
   import ResourceInfo from '../task/components/ResourceInfo/index.vue';
@@ -108,7 +108,7 @@
   const tab = ref(0);
   const tabItems = [
     { text: i18nLocal.t('tab.task_info'), value: ResourceInfo, tab: 'info' },
-    { text: i18nLocal.t('tab.train_process'), value: TrainProcessDAG, tab: 'process' },
+    // { text: i18nLocal.t('tab.train_process'), value: TrainProcessDAG, tab: 'process' },
     { text: i18nLocal.t('tab.env'), value: EnvList, tab: 'env' },
     { text: i18nLocal.t('tab.volume'), value: VolumeList, tab: 'volume' },
     { text: i18nLocal.t('tab.task_monitor'), value: TaskMonitor, tab: 'monitor' },

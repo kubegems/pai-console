@@ -96,6 +96,7 @@
 
   const reset = (): void => {
     form.value.resetValidation();
+    obj.value = new Job();
   };
 
   defineExpose({

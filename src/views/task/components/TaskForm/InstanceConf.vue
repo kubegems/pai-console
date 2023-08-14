@@ -52,7 +52,7 @@
         </v-col>
         <v-col cols="6">
           <v-text-field
-            v-model="obj.config.roles[tab].replicas"
+            v-model.number="obj.config.roles[tab].replicas"
             :label="i18nLocal.t('tip.replicas')"
             required
             :rules="roleItemsRules[tab].replicas"

@@ -17,7 +17,7 @@
   <v-card flat>
     <v-card-title class="text-h6 primary--text">
       <div>
-        <img v-if="item" class="float-left" height="40" src="/gemsos.svg" />
+        <img v-if="item" class="float-left" height="40" src="/opengems.svg" />
         <h4 class="float-left text-h6 ml-2 primary--text">
           {{ item ? item.name : '' }}
         </h4>

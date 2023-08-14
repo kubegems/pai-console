@@ -46,7 +46,7 @@
   import { reactive } from 'vue';
 
   const state = reactive({
-    imgSrc: '/gemsos.svg',
+    imgSrc: '/opengems.svg',
     tip: 'Model Hub',
   });
 </script>

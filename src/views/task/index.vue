@@ -106,10 +106,11 @@
           {{ getTaskType(item.config.roles) }}
         </template>
         <template #item.spec="{ item }">
-          <BaseCollapseChips :chips="getSpecs(item.config.roles) || {}" icon="mdi-label-variant" single-line />
+          <BaseCollapseChips all :chips="getSpecs(item.config.roles) || {}" icon="mdi-label-variant" single-line />
         </template>
         <template #item.gpu="{ item }">
           <BaseCollapseChips
+            all
             :chips="getGpus(item.config.roles) || {}"
             force-show
             icon="mdi-expansion-card"

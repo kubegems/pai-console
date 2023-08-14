@@ -28,8 +28,8 @@
         only-both-tree
         :render-content="renderContent"
         :style="{
-          height: `calc(100px - ${230 * store.state.Scale}px - 13px)`,
-          minHeight: `calc(100px - ${230 * store.state.Scale}px - 13px)`,
+          height: `calc(100vh - ${230 * store.state.Scale}px - 13px)`,
+          minHeight: `calc(100vh - ${230 * store.state.Scale}px - 13px)`,
         }"
       />
     </v-card-text>

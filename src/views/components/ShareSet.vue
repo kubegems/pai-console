@@ -37,7 +37,7 @@
       >
         <v-row v-scroll:#open__set="_.debounce(scrolled, 50)" class="mt-0">
           <v-col v-for="(item, index) in pagination.items" :key="index" class="pt-0" cols="6">
-            <SetCard :item="item" :kind="state.kind" @viewSet="viewSet" />
+            <SetCard :key="item.key || `set_${index}`" :item="item" :kind="state.kind" @viewSet="viewSet" />
           </v-col>
         </v-row>
 
@@ -53,7 +53,7 @@
   import { convertResponse2Pagination } from '@kubegems/api/utils';
   import { useStore } from '@kubegems/extension/store';
   import config from '@kubegems/libs/constants/global';
-  import { beautifyFloatNum, beautifyStorageUnit } from '@kubegems/libs/utils/helpers';
+  import { beautifyFloatNum, beautifyStorageUnit, randomString } from '@kubegems/libs/utils/helpers';
   import _ from 'lodash';
   import { computed, reactive, ref } from 'vue';
 
@@ -130,6 +130,7 @@
     pagination.items.forEach((p) => {
       p.status.size = beautifyStorageUnit(parseFloat(metrics.size[p.status.bucket] || '0'));
       p.status.count = beautifyFloatNum(parseInt(metrics.count[p.status.bucket] || '0'), 0);
+      p.key = randomString(6);
     });
     pagination.items = pagination.items.slice();
   };

@@ -66,7 +66,7 @@
     {
       text: 'ModelX 模型 Hub',
       value: 'modelx',
-      desc: 'AIGems提供',
+      desc: 'ModelX提供',
       icon: 'kubegems',
       color: store.state.ThemeColor || config.theme.THEME_COLOR.primary,
     },

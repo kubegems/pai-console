@@ -130,7 +130,7 @@
         <template #item.port="{ item }">
           <v-chip v-for="(port, index) in getAddresses(item)" :key="index" color="primary" small>
             {{ port.name }}｜{{ port.port }}
-            <v-btn color="white" icon small @click="toAddress(item)">
+            <v-btn color="white" icon small @click="toAddress(port)">
               <v-icon right small>mdi-open-in-new</v-icon>
             </v-btn>
           </v-chip>

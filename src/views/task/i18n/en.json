@@ -35,7 +35,9 @@
     "visual_status": "status",
     "visual_url": "access address",
     "visual_log": "log dir",
-    "update_at": "update time"
+    "update_at": "update time",
+    "visual_instance": "Visualization instance",
+    "logdir": "log directory"
   },
   "resource": {
     "task": "training_task",
@@ -173,6 +175,8 @@
     "start_c": "start{0}",
     "multi": "Distributed training",
     "single": "Single training",
-    "view": "view"
+    "view": "view",
+    "visual": "Visualization",
+    "add_visual": "Add one TensorBoard"
   }
 }

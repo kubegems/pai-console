@@ -256,6 +256,7 @@
   } from '@kubegems/libs/constants/prometheus';
   import moment from 'moment';
   import { ComputedRef, computed, onUnmounted, reactive, ref, watch } from 'vue';
+  import { useRequest } from 'vue-request';
 
   import { Job } from '../../../api/job';
   import { useI18n } from '../i18n';
@@ -321,30 +322,25 @@
     },
   );
 
-  let timeinterval = ref(void 0);
-  const loadMetrics = () => {
-    if (timeinterval) {
-      clearInterval(timeinterval);
-    }
-    loadData();
-    timeinterval.value = setInterval(() => {
-      params.start = moment(params.start).utc().add(30, 'seconds').format();
-      params.end = moment(params.end).utc().add(30, 'seconds').format();
-      loadData();
-    }, 1000 * 30);
-  };
-
   onUnmounted(() => {
-    if (timeinterval.value) clearInterval(timeinterval.value);
+    if (_cancel) _cancel();
   });
 
-  const jobChanged = () => {
+  type cancelHandle = () => void;
+  let _cancel: cancelHandle = void 0;
+  const jobChanged = async (): Promise<void> => {
     params.start = moment(date.value[0]).utc().format();
     params.end = moment(date.value[1]).utc().format();
-    loadMetrics();
+    if (_cancel) _cancel();
+    const { cancel } = useRequest(loadData, {
+      pollingInterval: 1000 * 30,
+    });
+    _cancel = cancel;
   };
 
-  const loadData = () => {
+  const loadData = async (): Promise<void> => {
+    params.start = moment(params.start).utc().add(30, 'seconds').format();
+    params.end = moment(params.end).utc().add(30, 'seconds').format();
     podCPUUsage();
     podMemoryUsage();
     podNetworkIn();
@@ -559,7 +555,7 @@
     if (date.value?.length === 2) {
       params.start = moment(date.value[0]).utc().format();
       params.end = moment(date.value[1]).utc().format();
-      loadMetrics();
+      loadData();
     }
   };
 </script>

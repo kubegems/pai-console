@@ -62,15 +62,40 @@
           <v-col v-for="(item, index) in pagination.items" :key="index" class="pt-0" cols="3">
             <v-hover #default="{ hover }">
               <v-card class="mx-auto pa-3" :elevation="hover ? 5 : 0" flat height="100%">
+                <template v-if="item.public">
+                  <v-flex
+                    v-for="(item, key) in [
+                      { t: 100, r: 20 },
+                      { t: 150, r: 50 },
+                      { t: 100, r: 80 },
+                      { t: 150, r: 110 },
+                      { t: 100, r: 140 },
+                      { t: 150, r: 170 },
+                      { t: 100, r: 200 },
+                      { t: 150, r: 230 },
+                      { t: 100, r: 260 },
+                    ]"
+                    :key="key"
+                    class="watermark"
+                    :style="{ top: `${item.t}px`, right: `${item.r}px` }"
+                  >
+                    {{ i18nLocal.t('operate.open') }}
+                  </v-flex>
+                </template>
                 <v-menu left>
                   <template #activator="{ on }">
-                    <v-btn class="float-right" icon>
+                    <v-btn :class="{ 'float-right': true }" icon>
                       <v-icon color="primary" small v-on="on"> mdi-cog </v-icon>
                     </v-btn>
                   </template>
                   <v-card>
                     <v-card-text class="pa-2">
-                      <v-flex>
+                      <v-flex v-if="item.public">
+                        <v-btn color="error" small text @click="privateModel(item)">
+                          {{ i18nLocal.t('operate.private') }}
+                        </v-btn>
+                      </v-flex>
+                      <v-flex v-else>
                         <v-btn color="primary" small text @click="publishModel(item)">
                           {{ i18nLocal.t('operate.publish') }}
                         </v-btn>
@@ -93,7 +118,7 @@
                     </v-card-text>
                   </v-card>
                 </v-menu>
-                <div class="text-h6 primary--text">
+                <div class="text-h6 primary--text float-left card__first-title">
                   <v-menu
                     v-if="item.name.length > 30"
                     bottom
@@ -104,7 +129,7 @@
                     right
                   >
                     <template #activator="{ on }">
-                      <div class="float-left card__name" v-on="on">
+                      <div class="card__name" v-on="on">
                         {{ item.name }}
                       </div>
                     </template>
@@ -112,11 +137,11 @@
                       <v-card-text class="pa-3 text-body-2"> {{ item.name }} </v-card-text>
                     </v-card>
                   </v-menu>
-                  <div v-else class="float-left card__name">
+                  <div v-else class="card__name">
                     {{ item.name }}
                   </div>
-                  <div class="kubegems__clear-float" />
                 </div>
+                <div class="kubegems__clear-float" />
                 <div class="mb-2 text-caption">
                   {{ moment(item.updatedAt).format('YYYY-MM-DD HH:mm:ss') }} By {{ item.creator }}
                 </div>
@@ -386,6 +411,24 @@
     });
   };
 
+  const privateModel = (item: Modelset): void => {
+    store.commit('SET_CONFIRM', {
+      title: i18nLocal.t('operate.private_c', [i18nLocal.t('resource.model')]),
+      content: {
+        text: `${i18nLocal.t('operate.private_c', [i18nLocal.t('resource.model')])} ${item.name}`,
+        type: 'confirm',
+      },
+      param: { item },
+      doFunc: async (param) => {
+        if (param.item.name.length > 0) {
+          param.item.public = false;
+          await new Modelset(param.item).updateModelset();
+          getModelsetList();
+        }
+      },
+    });
+  };
+
   const viewer = ref(null);
   const viewSet = (item: Modelset): void => {
     viewer.value.open();
@@ -438,6 +481,10 @@
       width: 90%;
     }
 
+    &__first-title {
+      width: 80%;
+    }
+
     &__title {
       word-break: break-word;
       white-space: break-spaces;
@@ -488,5 +535,14 @@
       color: rgba(0, 0, 0, 0.6);
       line-height: 22px;
     }
+  }
+  .watermark {
+    position: absolute;
+    color: grey;
+    opacity: 0.2;
+    font-size: 1.2rem;
+    rotate: -35deg;
+    font-weight: 400;
+    text-shadow: 0 0 3px #444444;
   }
 </style>

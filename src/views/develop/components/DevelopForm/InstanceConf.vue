@@ -157,6 +157,8 @@
   };
   const passwordChange = (): void => {
     const envName = image.value.labels?.framework === 'jupyterlab' ? 'JUPYTER_TOKEN' : 'PASSWORD';
+    obj.value.annotations['pai.kubegems.io/im-type'] =
+      image.value.labels?.framework === 'jupyterlab' ? 'jupyter' : 'code-server';
     const index = obj.value.config.roles[0].env.findIndex((d) => {
       return d.name === envName;
     });

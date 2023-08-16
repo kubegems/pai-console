@@ -44,7 +44,8 @@
   "operate": {
     "auto_generate": "自動的にウェイトを生成する",
     "update_reclaimable": "更新キューの戻りステータス",
-    "save_weight": "ウェイトを保存する"
+    "save_weight": "ウェイトを保存する",
+    "save": "保存"
   },
   "ruler": {
     "cpu_format_rule": "フォーマットエラー（例：1m,1）",

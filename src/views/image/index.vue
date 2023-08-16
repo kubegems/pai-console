@@ -106,6 +106,9 @@
             <template #item.processor="{ item }">
               {{ item.labels ? item.labels.processor : '-' }}
             </template>
+            <template #item.cuda="{ item }">
+              {{ item.labels ? item.labels.cuda : '-' }}
+            </template>
             <template #item.action="{ item, index }">
               <v-flex :id="`r-image${index}`" />
               <v-menu :attach="`#r-image${index}`" left>
@@ -176,9 +179,10 @@
     const items = [
       { text: i18nLocal.t('table.name'), value: 'name', align: 'start' },
       { text: i18nLocal.t('table.framework'), value: 'framework', align: 'start' },
+      { text: i18nLocal.t('table.cuda'), value: 'cuda', align: 'start' },
       { text: i18nLocal.t('table.for'), value: 'for', align: 'start' },
       { text: i18nLocal.t('table.version'), value: 'version', align: 'start' },
-      { text: i18nLocal.t('table.description'), value: 'description', align: 'start', width: 350 },
+      { text: i18nLocal.t('table.description'), value: 'description', align: 'start', width: 250 },
       { text: i18nLocal.t('table.os'), value: 'os', align: 'start' },
       { text: i18nLocal.t('table.processor'), value: 'processor', align: 'start' },
       { text: i18nLocal.t('table.address'), value: 'image', align: 'start' },
@@ -274,7 +278,7 @@
 <style lang="scss" scoped>
   .table {
     &__icon {
-      line-height: 30px;
+      line-height: 28px;
     }
   }
 </style>

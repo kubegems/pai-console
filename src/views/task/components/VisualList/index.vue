@@ -16,90 +16,117 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
 -->
 <template>
-  <v-card :style="{ overflowY: 'auto', maxHeight: `calc((100vh - 264px) / ${store.state.Scale})` }">
-    <v-simple-table class="mx-2 pa-2 pb-3">
-      <template #default>
-        <thead>
-          <tr>
-            <th class="text-left">{{ i18nLocal.t('table.visual_name') }}</th>
-            <th class="text-left">{{ i18nLocal.t('table.visual_log') }}</th>
-            <th class="text-left">{{ i18nLocal.t('table.visual_status') }}</th>
-            <th class="text-left">{{ i18nLocal.t('table.visual_url') }}</th>
-            <th class="text-left">{{ i18nLocal.t('table.update_at') }}</th>
-            <th width="50px" />
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="(item, index) in visualConfigItems" :key="index">
-            <td>{{ item.name }} </td>
-            <td>{{ item.tensorboard.logdir }} </td>
-            <td>
-              <BaseStatus
-                v-if="item.status.reason === 'ready'"
-                :bg-color="POD_STATUS_COLOR['Running']"
-                :status="item.status.reason || 'Unknown'"
-              />
-              <VisualStatusTip v-else :visual="item">
-                <template #trigger>
-                  <BaseStatus
-                    :bg-color="POD_STATUS_COLOR['Pending']"
-                    flashing
-                    :status="item.status.reason || 'Unknown'"
-                  />
-                </template>
-              </VisualStatusTip>
-            </td>
-            <td>
-              {{ item.status.host }}
-              <v-btn color="primary" icon small @click="toBoard(item)">
-                <v-icon small>mdi-open-in-new</v-icon>
-              </v-btn>
-            </td>
-            <td>{{ moment(item.updatedAt, 'YYYY-MM-DDTHH:mm:ssZ').format('lll') }}</td>
-            <td>
-              <v-flex :id="`r-visual${index}`" />
-              <v-menu :attach="`#r-visual${index}`" left top>
-                <template #activator="{ on }">
-                  <v-btn icon>
-                    <v-icon color="primary" small v-on="on"> mdi-dots-vertical </v-icon>
-                  </v-btn>
-                </template>
-                <v-card>
-                  <v-card-text class="pa-2">
-                    <v-flex>
-                      <v-btn color="primary" small text @click="updateVisualConfig(item)">
-                        {{ i18n.t('operate.edit') }}
-                      </v-btn>
-                    </v-flex>
-                    <v-flex>
-                      <v-btn color="error" small text @click="removeVisualConfig(item)">
-                        {{ i18n.t('operate.delete') }}
-                      </v-btn>
-                    </v-flex>
-                  </v-card-text>
-                </v-card>
-              </v-menu>
-            </td>
-          </tr>
-        </tbody>
-      </template>
-    </v-simple-table>
+  <div>
+    <v-card
+      v-if="visualConfigItems.length > 0"
+      :style="{ overflowY: 'auto', maxHeight: `calc((100vh - 352px) / ${store.state.Scale})` }"
+    >
+      <v-simple-table class="mx-2 pa-2 pb-3">
+        <template #default>
+          <thead>
+            <tr>
+              <th class="text-left">{{ i18nLocal.t('table.visual_name') }}</th>
+              <th class="text-left">{{ i18nLocal.t('table.visual_log') }}</th>
+              <th class="text-left">{{ i18nLocal.t('table.visual_status') }}</th>
+              <th class="text-left">{{ i18nLocal.t('table.visual_url') }}</th>
+              <th class="text-left">{{ i18nLocal.t('table.update_at') }}</th>
+              <th width="50px" />
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="(item, index) in visualConfigItems" :key="index">
+              <td>{{ item.name }} </td>
+              <td>{{ item.tensorboard.logdir }} </td>
+              <td>
+                <BaseStatus
+                  v-if="item.status.reason === 'ready'"
+                  :bg-color="POD_STATUS_COLOR['Running']"
+                  :status="item.status.reason || 'Unknown'"
+                />
+                <VisualStatusTip v-else :visual="item">
+                  <template #trigger>
+                    <BaseStatus
+                      :bg-color="POD_STATUS_COLOR['Pending']"
+                      flashing
+                      :status="item.status.reason || 'Unknown'"
+                    />
+                  </template>
+                </VisualStatusTip>
+              </td>
+              <td>
+                {{ item.status.host }}
+                <v-btn color="primary" icon small @click="toBoard(item)">
+                  <v-icon small>mdi-open-in-new</v-icon>
+                </v-btn>
+              </td>
+              <td>{{ moment(item.updatedAt, 'YYYY-MM-DDTHH:mm:ssZ').format('lll') }}</td>
+              <td>
+                <v-flex :id="`r-visual${index}`" />
+                <v-menu :attach="`#r-visual${index}`" left top>
+                  <template #activator="{ on }">
+                    <v-btn icon>
+                      <v-icon color="primary" small v-on="on"> mdi-dots-vertical </v-icon>
+                    </v-btn>
+                  </template>
+                  <v-card>
+                    <v-card-text class="pa-2">
+                      <v-flex>
+                        <v-btn color="primary" small text @click="updateVisualConfig(item)">
+                          {{ i18n.t('operate.edit') }}
+                        </v-btn>
+                      </v-flex>
+                      <v-flex>
+                        <v-btn color="error" small text @click="removeVisualConfig(item)">
+                          {{ i18n.t('operate.delete') }}
+                        </v-btn>
+                      </v-flex>
+                    </v-card-text>
+                  </v-card>
+                </v-menu>
+              </td>
+            </tr>
+          </tbody>
+        </template>
+      </v-simple-table>
+    </v-card>
+
+    <v-hover #default="{ hover }">
+      <v-card
+        :class="{ 'kubegems__full-height': true, kubegems__pointer: true, 'mt-3': visualConfigItems.length > 0 }"
+        :elevation="hover ? 5 : 0"
+        flat
+        min-height="40"
+        @click="addVisualConfig"
+      >
+        <v-card-text class="pa-0 kubegems__full-height">
+          <v-list-item class="kubegems__full-height" three-line>
+            <v-list-item-content>
+              <div block class="text-h6 primary--text text-center">
+                <v-icon class="mt-n1" color="primary">mdi-plus-box</v-icon>
+                {{ i18nLocal.t('operate.add_visual') }}
+              </div>
+            </v-list-item-content>
+          </v-list-item>
+        </v-card-text>
+      </v-card>
+    </v-hover>
 
     <VisualConfigForm ref="visualForm" @refresh="getVisualConfigList" />
-  </v-card>
+  </div>
 </template>
 
 <script lang="ts" setup>
   import { useGlobalI18n } from '@kubegems/extension/i18n';
   import { useStore } from '@kubegems/extension/store';
   import { POD_STATUS_COLOR } from '@kubegems/libs/constants/resource';
+  import { sleep } from '@kubegems/libs/utils/helpers';
   import moment from 'moment';
   import { ref, watch } from 'vue';
 
   import { Job } from '../../../../api/job';
   import { VisualConfig } from '../../../../api/visualconfig';
-  import VisualConfigForm from '../../../components/TrainProcessDAG/VisualConfig.vue';
   import { useI18n } from '../../i18n';
+  import VisualConfigForm from './VisualConfigForm.vue';
   import VisualStatusTip from './VisualStatusTip.vue';
 
   const props = withDefaults(
@@ -122,20 +149,24 @@
       tenant: store.getters.Tenant().TenantName,
       region: store.getters.Region().RegionName,
     }).getVisualConfig();
-    if (data) visualConfigItems.value = [data];
+    if (data && data?.name) visualConfigItems.value = [data];
   };
 
-  const toBoard = (item: VisualConfig) => {
+  const toBoard = (item: VisualConfig): void => {
     window.open(item.status.host);
   };
 
   const visualForm = ref(null);
-  const updateVisualConfig = (item: VisualConfig) => {
+  const updateVisualConfig = (item: VisualConfig): void => {
     visualForm.value.init(item);
-    visualForm.value.open();
+    visualForm.value.open(props.job);
   };
 
-  const removeVisualConfig = (item: VisualConfig) => {
+  const addVisualConfig = (): void => {
+    visualForm.value.open(props.job);
+  };
+
+  const removeVisualConfig = (item: VisualConfig): void => {
     store.commit('SET_CONFIRM', {
       title: i18n.t('operate.delete_c', [i18nLocal.t('tip.visual_instance')]),
       content: {
@@ -151,6 +182,7 @@
             tenant: store.getters.Tenant().TenantName,
             region: store.getters.Region().RegionName,
           }).deleteVisualConfig();
+          await sleep(500);
           getVisualConfigList();
         }
       },
@@ -160,7 +192,7 @@
   watch(
     () => props.job,
     (newValue) => {
-      if (newValue) {
+      if (newValue && newValue.name) {
         getVisualConfigList();
       }
     },

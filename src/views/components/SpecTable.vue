@@ -86,7 +86,7 @@
   import { useGlobalI18n } from '@kubegems/extension/i18n';
   import { useStore } from '@kubegems/extension/store';
   import { sizeOfStorage } from '@kubegems/libs/utils/helpers';
-  import { ComputedRef, computed, onMounted, onUnmounted, ref, watch } from 'vue';
+  import { ComputedRef, computed, onMounted, ref, watch } from 'vue';
 
   import { Instance, SkuResource } from '../../api/instance';
   import { Job } from '../../api/job';
@@ -175,7 +175,6 @@
 
     const instance = instanceItems.value.find((item) => item.name === props.value);
     selected.value = [instance];
-    disabledColor();
   };
 
   watch(
@@ -212,18 +211,6 @@
     if (gpu === '-') return gpu;
     return `${gpu}  × ${getSkuInfo(item, 'gpu').resourceQuantity}`;
   };
-
-  const timeout = ref(void 0);
-  const disabledColor = () => {
-    timeout.value = setInterval(() => {
-      document.querySelectorAll('.v-simple-checkbox--disabled')?.forEach((item) => {
-        (item.parentNode.parentNode as any).style.color = 'grey';
-      });
-    }, 200);
-  };
-  onUnmounted(() => {
-    if (timeout.value) clearInterval(timeout.value);
-  });
 
   onMounted(() => {
     getInstanceList();

@@ -71,7 +71,7 @@
   import { useGlobalI18n } from '@kubegems/extension/i18n';
   import { required } from '@kubegems/extension/ruler';
   import { useStore } from '@kubegems/extension/store';
-  import { sizeOfCpu, sizeOfStorage } from '@kubegems/libs/utils/helpers';
+  import { deepCopy, sizeOfCpu, sizeOfStorage } from '@kubegems/libs/utils/helpers';
   import { reactive, ref } from 'vue';
 
   import { Queue } from '../../../api/queue';
@@ -122,7 +122,7 @@
     state.dialog = true;
   };
   const init = async (item: Queue): Promise<void> => {
-    const data = await new Queue(item).getQueue();
+    const data = deepCopy(item);
     if (!data.capability) {
       noLimit.value = true;
       data.capability = { cpu: void 0, memory: void 0, 'nvidia.com/gpu': void 0 };
@@ -147,9 +147,8 @@
       ) {
         delete obj.value.capability;
       }
-      await new Queue(obj.value).updateQueue();
+      emit('refresh', obj.value);
       reset();
-      emit('refresh');
     }
   };
 

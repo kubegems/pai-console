@@ -44,7 +44,8 @@
   "operate": {
     "auto_generate": "Automatically generate weights",
     "update_reclaimable": "Update queue return status",
-    "save_weight": "Save weights"
+    "save_weight": "Save data",
+    "save": "Save"
   },
   "ruler": {
     "cpu_format_rule": "Format error (example: 1m,1)",

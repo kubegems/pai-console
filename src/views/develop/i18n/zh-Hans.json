@@ -1,13 +1,18 @@
 {
   "resource": {
-    "instance": "实例"
+    "instance": "实例",
+    "im": "建模实例"
   },
   "table": {
     "name": "实例名称",
     "address": "访问地址",
     "creator": "创建者",
     "create_at": "创建时间",
-    "status": "状态"
+    "status": "状态",
+    "spec": "规格",
+    "gpu": "GPU型号",
+    "last_startup_at": "上次启动时间",
+    "duration": "持续时间"
   },
   "tip": {
     "basic": "基本信息",

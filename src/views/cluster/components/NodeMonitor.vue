@@ -149,6 +149,7 @@
   } from '@kubegems/libs/constants/prometheus';
   import moment from 'moment';
   import { onUnmounted, reactive, ref } from 'vue';
+  import { useRequest } from 'vue-request';
 
   import { NodeSummary, Region } from '../../../api/region';
   import { useI18n } from '../i18n';
@@ -187,7 +188,6 @@
   const dispose = () => {
     node.value = new NodeSummary();
     state.panel = false;
-    if (timeinterval.value) clearInterval(timeinterval.value);
   };
 
   const params = { start: '', end: '' };
@@ -198,21 +198,23 @@
     loadMetrics();
   };
 
-  const timeinterval = ref(null);
-  const loadMetrics = (): void => {
-    if (timeinterval.value) clearInterval(timeinterval.value);
-    loadData();
-    timeinterval.value = setInterval(() => {
-      params.start = moment(params.start).utc().add(30, 'seconds').format();
-      params.end = moment(params.end).utc().add(30, 'seconds').format();
-      loadData();
-    }, 1000 * 30);
-  };
   onUnmounted(() => {
-    if (timeinterval.value) clearInterval(timeinterval.value);
+    if (_cancel) _cancel();
   });
 
-  const loadData = (): void => {
+  type cancelHandle = () => void;
+  let _cancel: cancelHandle = void 0;
+  const loadMetrics = async (): Promise<void> => {
+    if (_cancel) _cancel();
+    const { cancel } = useRequest(loadData, {
+      pollingInterval: 1000 * 30,
+    });
+    _cancel = cancel;
+  };
+
+  const loadData = async (): Promise<void> => {
+    params.start = moment(params.start).utc().add(30, 'seconds').format();
+    params.end = moment(params.end).utc().add(30, 'seconds').format();
     nodeLoadRange();
     nodeCPUUsage();
     nodeMemoryUsage();

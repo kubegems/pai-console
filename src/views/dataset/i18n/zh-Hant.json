@@ -7,7 +7,9 @@
     "view_c": "瀏覽{0}",
     "open": "公開",
     "open_c": "公開{0}",
-    "recache_c": "重新緩存{0}"
+    "recache_c": "重新緩存{0}",
+    "private": "私有化",
+    "private_c": "私有化{0}"
   },
   "tab": {
     "text": "文字",

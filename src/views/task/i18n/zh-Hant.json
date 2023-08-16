@@ -35,7 +35,9 @@
     "visual_status": "狀態",
     "visual_url": "訪問地址",
     "visual_log": "日誌路徑",
-    "update_at": "更新時間"
+    "update_at": "更新時間",
+    "visual_instance": "可視化實例",
+    "logdir": "日誌目錄"
   },
   "resource": {
     "task": "訓練任務",
@@ -172,6 +174,8 @@
     "start_c": "啟動{0}",
     "multi": "分佈式訓練",
     "single": "單機訓練",
-    "view": "瀏覽"
+    "view": "瀏覽",
+    "visual": "可視化",
+    "add_visual": "添加一个TensorBoard"
   }
 }

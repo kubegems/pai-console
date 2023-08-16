@@ -24,7 +24,7 @@
     left
     min-width="1160px"
     nudge-right="12"
-    nudge-top="400"
+    nudge-top="500"
     offset-y
     origin="top center"
     transition="scale-transition"
@@ -419,9 +419,13 @@
     const data = await new Image({
       tenant: store.getters.Tenant().TenantName,
     }).getPublicImageList();
-    publicImageItems.value = data.map((d) => {
-      return _itemHandler(d, true);
-    });
+    publicImageItems.value = data
+      .map((d) => {
+        return _itemHandler(d, true);
+      })
+      .filter((d) => {
+        return d?.labels?.for === props.for;
+      });
   };
 
   onMounted(() => {
@@ -497,6 +501,6 @@
   }
 
   .image__table .v-data-table__wrapper {
-    max-height: 350px;
+    max-height: 300px;
   }
 </style>

@@ -6,7 +6,9 @@
     "publish": "publish",
     "open": "public",
     "open_c": "public{0}",
-    "recache_c": "re-cache {0}"
+    "recache_c": "re-cache {0}",
+    "private": "privatization",
+    "private_c": "privatization {0}"
   },
   "resource": {
     "model": "model set"

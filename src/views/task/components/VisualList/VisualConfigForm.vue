@@ -29,6 +29,23 @@
         <v-card-text class="pa-2">
           <v-row>
             <v-col cols="12">
+              <v-autocomplete
+                v-model="mountVolume"
+                color="primary"
+                hide-selected
+                :items="mountItems"
+                :label="i18nLocal.t('tip.volume')"
+                :no-data-text="i18n.t('data.no_data')"
+                @change="mountVolumeChanged"
+              >
+                <template #selection="{ item }">
+                  <v-chip color="primary" small>
+                    {{ item.text }}
+                  </v-chip>
+                </template>
+              </v-autocomplete>
+            </v-col>
+            <v-col cols="12">
               <v-text-field
                 v-model.trim="obj.tensorboard.logdir"
                 :label="i18nLocal.t('tip.logdir')"
@@ -54,10 +71,9 @@
   import { useStore } from '@kubegems/extension/store';
   import { reactive, ref } from 'vue';
 
-  import { SetBase } from '../../../api/base';
-  import { Job } from '../../../api/job';
-  import { VisualConfig } from '../../../api/visualconfig';
-  import { useI18n } from '../i18n';
+  import { Job } from '../../../../api/job';
+  import { VisualConfig } from '../../../../api/visualconfig';
+  import { useI18n } from '../../i18n';
 
   const i18n = useGlobalI18n();
   const i18nLocal = useI18n();
@@ -74,14 +90,10 @@
     logdir: [required],
   };
 
-  const open = async (set?: SetBase, job?: Job): Promise<void> => {
+  const open = async (job?: Job): Promise<void> => {
+    await getMountList(job);
     if (!state.edit) {
       obj.value.job = job.name;
-      obj.value.name = job.name;
-      obj.value.pvc = {
-        name: set.fullName,
-        mountPath: set.targetPath,
-      };
     }
     state.dialog = true;
   };
@@ -92,6 +104,7 @@
       tenant: store.getters.Tenant().TenantName,
       region: store.getters.Region().RegionName,
     }).getVisualConfig();
+    mountVolume.value = obj.value.name;
   };
   defineExpose({
     open,
@@ -119,5 +132,33 @@
     form.value.resetValidation();
     state.edit = false;
     obj.value = new VisualConfig();
+    mountVolume.value = '';
+  };
+
+  const mountItems = ref([]);
+  const getMountList = async (job: Job): Promise<void> => {
+    const data = await new Job(job).getMountListInJob();
+    const [role] = data.roles;
+    if (role && role.mounts) {
+      mountItems.value = role.mounts.map((item) => ({
+        text: item.fullName,
+        value: item.name,
+        obj: item,
+      }));
+    }
+  };
+
+  const mountVolume = ref<string>('');
+  const mountVolumeChanged = (): void => {
+    const _item = mountItems.value.find((m) => {
+      return m.value === mountVolume.value;
+    });
+    if (_item) {
+      obj.value.name = _item.obj.name;
+      obj.value.pvc = {
+        name: _item.obj.fullName,
+        mountPath: _item.obj.targetPath,
+      };
+    }
   };
 </script>

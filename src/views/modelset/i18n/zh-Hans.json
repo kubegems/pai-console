@@ -6,7 +6,9 @@
     "publish": "发布",
     "open": "公开",
     "open_c": "公开{0}",
-    "recache_c": "重新缓存{0}"
+    "recache_c": "重新缓存{0}",
+    "private": "私有化",
+    "private_c": "私有化{0}"
   },
   "resource": {
     "model": "模型集"

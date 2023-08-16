@@ -41,7 +41,7 @@
           <v-row>
             <v-col cols="6">
               <v-text-field
-                v-model="obj.name"
+                v-model.trim="obj.name"
                 :label="i18nLocal.t('tip.image_name')"
                 :readonly="state.edit"
                 required
@@ -52,7 +52,7 @@
           <v-row>
             <v-col cols="12">
               <v-textarea
-                v-model="obj.description"
+                v-model.trim="obj.description"
                 auto-grow
                 :label="i18nLocal.t('tip.image_desc')"
                 required
@@ -61,7 +61,7 @@
             </v-col>
             <v-col cols="12">
               <v-text-field
-                v-model="obj.image"
+                v-model.trim="obj.image"
                 :label="i18nLocal.t('tip.image_address')"
                 required
                 :rules="objRules.image"
@@ -74,7 +74,7 @@
           <v-row>
             <v-col cols="6">
               <v-autocomplete
-                v-model="obj.labels.for"
+                v-model.trim="obj.labels.for"
                 color="primary"
                 hide-selected
                 :items="forItems"
@@ -91,7 +91,7 @@
             </v-col>
             <v-col cols="6">
               <v-autocomplete
-                v-model="obj.labels.processor"
+                v-model.trim="obj.labels.processor"
                 color="primary"
                 hide-selected
                 :items="processorItems"
@@ -106,13 +106,31 @@
               </v-autocomplete>
             </v-col>
             <v-col cols="6">
-              <v-text-field v-model="obj.labels.framework" :label="i18nLocal.t('tip.framework')" required />
+              <v-autocomplete
+                v-model.trim="obj.labels.framework"
+                color="primary"
+                hide-selected
+                :items="frameworkItems"
+                :label="i18nLocal.t('tip.framework')"
+                :no-data-text="i18n.t('data.no_data')"
+                :search-input.sync="frameworkText"
+                @keydown.enter="createFramework"
+              >
+                <template #selection="{ item }">
+                  <v-chip color="primary" small>
+                    {{ item.text }}
+                  </v-chip>
+                </template>
+              </v-autocomplete>
             </v-col>
             <v-col cols="6">
-              <v-text-field v-model="obj.labels.python" :label="i18nLocal.t('tip.python')" required />
+              <v-text-field v-model.trim="obj.labels.python" :label="i18nLocal.t('tip.python')" required />
             </v-col>
             <v-col cols="6">
-              <v-text-field v-model="obj.labels.os" :label="i18nLocal.t('tip.os')" required />
+              <v-text-field v-model.trim="obj.labels.os" :label="i18nLocal.t('tip.os')" required />
+            </v-col>
+            <v-col cols="6">
+              <v-text-field v-model.trim="obj.labels.cuda" :label="i18nLocal.t('tip.cuda')" required />
             </v-col>
           </v-row>
         </v-card-text>
@@ -193,6 +211,14 @@
       obj.value = await new Image(item).getImage();
     }
     if (!obj.value.labels) obj.value.labels = {};
+    if (
+      obj.value.labels['framework'] &&
+      !frameworkItems.value.some((f) => {
+        return f.value === obj.value.labels['framework'];
+      })
+    ) {
+      frameworkItems.value.push({ text: obj.value.labels['framework'], value: obj.value.labels['framework'] });
+    }
   };
   defineExpose({
     open,
@@ -224,5 +250,20 @@
 
   const changeOverlayState = (_overlay): void => {
     state.overlay = _overlay;
+  };
+
+  const frameworkText = ref('');
+  const frameworkItems = ref([
+    { text: 'code-server', value: 'code-server' },
+    { text: 'jupyter', value: 'jupyter' },
+    { text: 'pytorch', value: 'pytorch' },
+    { text: 'torch', value: 'ttorch' },
+    { text: 'tensorflow', value: 'tensorflow' },
+  ]);
+  const createFramework = () => {
+    if (frameworkItems.value.find((f) => f.value === frameworkText.value.trim())) return;
+    frameworkItems.value.push({ text: frameworkText.value.trim(), value: frameworkText.value.trim() });
+    obj.value.labels['framework'] = frameworkText.value.trim();
+    frameworkText.value = '';
   };
 </script>

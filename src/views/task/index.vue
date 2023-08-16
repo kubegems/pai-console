@@ -198,7 +198,8 @@
   import { POD_STATUS_COLOR } from '@kubegems/libs/constants/resource';
   import { deepCopy, formatDuring } from '@kubegems/libs/utils/helpers';
   import moment from 'moment';
-  import { reactive, ref, watch } from 'vue';
+  import { onUnmounted, reactive, ref, watch } from 'vue';
+  import { useRequest } from 'vue-request';
 
   import { Instance } from '../../api/instance';
   import { Job, Role } from '../../api/job';
@@ -235,11 +236,12 @@
     items: [],
     search: '',
     phase: '',
+    noprocessing: false,
   });
 
   const filterCreator = ref(false);
   const filterCreatorChanged = (): void => {
-    getTaskList({ page: 1, size: 10 });
+    getTaskList({ page: 1, size: 10, noprocessing: false });
   };
 
   const getTaskList = async (params: KubePaginationRequest = pagination): Promise<void> => {
@@ -253,6 +255,7 @@
       kind: 'training',
       phase: params.phase || '',
       creator: filterCreator.value ? store.state.User.Username : '',
+      noprocessing: params.noprocessing,
     });
     pagination = Object.assign(pagination, convertResponse2Pagination(data));
 
@@ -274,6 +277,8 @@
   ];
 
   const query = useQuery();
+  type cancelHandle = () => void;
+  let _cancel: cancelHandle = void 0;
   watch(
     () => query,
     async (newValue) => {
@@ -289,24 +294,37 @@
         pagination.phase = '';
       }
       if (!usePreCheck() || !useQueueCheck()) return;
-      getTaskList();
+      if (_cancel) _cancel();
+      const { cancel } = useRequest(getTaskList, {
+        pollingInterval: 1000 * 30,
+        onSuccess: () => {
+          pagination.noprocessing = true;
+        },
+      });
+      _cancel = cancel;
     },
     {
       deep: true,
       immediate: true,
     },
   );
+  onUnmounted(() => {
+    if (_cancel) _cancel();
+  });
 
   const refresh = () => {
     if (!usePreCheck() || !useQueueCheck()) return;
+    pagination.noprocessing = false;
     getTaskList();
   };
 
   const pageChange = (page: number): void => {
+    pagination.noprocessing = false;
     pagination.page = page;
   };
 
   const sizeChange = (size: number): void => {
+    pagination.noprocessing = false;
     pagination.page = 1;
     pagination.size = size;
   };

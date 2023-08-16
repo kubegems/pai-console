@@ -1,13 +1,18 @@
 {
   "resource": {
-    "instance": "instance"
+    "instance": "instance",
+    "im": "instance"
   },
   "table": {
     "name": "instance name",
     "address": "access address",
     "creator": "creator",
     "create_at": "creation_time",
-    "status": "status"
+    "status": "status",
+    "gpu": "GPU model",
+    "spec": "spec",
+    "last_startup_at": "last startup time",
+    "duration": "task duration"
   },
   "tip": {
     "basic": "Basic Info",

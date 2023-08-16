@@ -74,8 +74,8 @@
           >
             {{ i18nLocal.t('operate.auto_generate') }}
           </v-btn>
-          <v-btn color="primary" depressed small @click="saveWeight">
-            {{ i18nLocal.t('operate.save_weight') }}
+          <v-btn color="primary" depressed small @click="save">
+            {{ i18nLocal.t('operate.save') }}
           </v-btn>
           <template v-if="weightType !== 'custom'">
             <div class="text-body-2 mx-2">{{ i18nLocal.t('tip.now_weight') }}</div>
@@ -108,7 +108,7 @@
       </template>
       <template #item.reclaimable="{ item }">
         <span>
-          <v-switch v-model="item.reclaimable" hide-details @change="reclaimableChanged(item)" />
+          <v-switch v-model="item.reclaimable" hide-details />
         </span>
       </template>
       <template #item.weight="{ item }">
@@ -164,7 +164,7 @@
       </template>
     </v-data-table>
 
-    <CapabilityForm ref="capability" :resource="resource" @refresh="getQueueList" />
+    <CapabilityForm ref="capability" :resource="resource" @refresh="updateCapabilityItem" />
     <QueueForm ref="queue" :region="region" @refresh="getQueueList" />
   </v-card>
 </template>
@@ -311,7 +311,7 @@
     item._weight = '';
     item.edit = false;
   };
-  const saveWeight = (): void => {
+  const save = (): void => {
     store.commit('SET_CONFIRM', {
       title: i18nLocal.t('operate.save_weight'),
       content: {
@@ -382,18 +382,13 @@
     capability.value.open();
   };
 
-  const reclaimableChanged = (item: Queue) => {
-    store.commit('SET_CONFIRM', {
-      title: i18nLocal.t('operate.update_reclaimable'),
-      content: {
-        text: `${i18nLocal.t('operate.update_reclaimable')} ${item.name}`,
-        type: 'confirm',
-      },
-      param: { item },
-      doFunc: async (param) => {
-        await new Queue(param.item).updateQueue();
-      },
+  const updateCapabilityItem = (item: Queue) => {
+    const index = pagination.items.findIndex((i) => {
+      return i.name === item.name;
     });
+    if (index > -1) {
+      pagination.items[index].capability = item.capability;
+    }
   };
 
   const getPredictResource = (item: Queue): string[] => {
@@ -427,7 +422,12 @@
       doFunc: async (param) => {
         if (param.item.name.length > 0) {
           await new Queue(param.item).deleteQueue();
-          getQueueList();
+          const index = pagination.items.findIndex((i) => {
+            return i.name === param.item.name;
+          });
+          if (index > -1) {
+            pagination.items.splice(index, 1);
+          }
         }
       },
     });

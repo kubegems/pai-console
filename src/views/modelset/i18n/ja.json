@@ -6,7 +6,9 @@
     "publish": "公開",
     "open": "公開",
     "open_c": "public{0}",
-    "recache_c": "再キャッシュ{0}"
+    "recache_c": "再キャッシュ{0}",
+    "private": "民営化",
+    "private_c": "民営化{0}"
   },
   "resource": {
     "model": "モデルセット"

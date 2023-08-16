@@ -35,7 +35,6 @@
     </v-card-text>
 
     <ViewSet ref="viewer" />
-    <VisualConfigForm ref="visual" @refresh="getVisualConfig" />
   </v-card>
 </template>
 
@@ -44,17 +43,15 @@
   import { PAI_DATASET_CATALOG_KEY, PAI_MODALSET_CATALOG_KEY } from '@kubegems/libs/constants/label';
   import { POD_STATUS_COLOR } from '@kubegems/libs/constants/resource';
   import { beautifyFloatNum, beautifyStorageUnit, deepCopy } from '@kubegems/libs/utils/helpers';
-  import { onUnmounted, ref, watch } from 'vue';
+  import { ref, watch } from 'vue';
   import { VueOkrTree } from 'vue-okr-tree';
 
   import 'vue-okr-tree/dist/vue-okr-tree.css';
 
   import { SetBase } from '../../../api/base';
   import { Job } from '../../../api/job';
-  import { VisualConfig } from '../../../api/visualconfig';
   import { useI18n } from '../i18n';
   import ViewSet from '../ViewSet.vue';
-  import VisualConfigForm from './VisualConfig.vue';
 
   const props = withDefaults(
     defineProps<{
@@ -214,42 +211,6 @@
                 >
                   <span class="v-btn__content">{i18nLocal.t('operate.view')}</span>
                 </button>
-                {item.kind === 'output' && !visualConfig.value ? (
-                  <button
-                    type="button"
-                    class="v-btn v-btn--text theme--light v-size--small primary--text px-1"
-                    onClick={(e) => {
-                      addVisualConfig(item, e);
-                    }}
-                  >
-                    <span class="v-btn__content">{i18nLocal.t('operate.visual')}</span>
-                  </button>
-                ) : item.kind === 'output' && visualConfig.value?.status?.reason !== 'ready' ? (
-                  <span class="message">
-                    <span>
-                      <div class="v-menu__content manuable__content__active messagetip">
-                        <div class="v-card v-sheet theme--light text-center">
-                          <div class="v-card__text pa-2">{visualConfig.value?.status?.reason}</div>
-                        </div>
-                      </div>
-                      <v-icon class="mx-0-5 icon-font kubegems__waiting-circle-flashing reason" color="warning">
-                        mdi-autorenew
-                      </v-icon>
-                    </span>
-                  </span>
-                ) : item.kind === 'output' ? (
-                  <button
-                    type="button"
-                    class="v-btn v-btn--text theme--light v-size--small primary--text px-1"
-                    onClick={() => {
-                      toVisualConfig();
-                    }}
-                  >
-                    <span class="v-btn__content">{i18nLocal.t('operate.visual')}</span>
-                  </button>
-                ) : (
-                  ''
-                )}
               </v-list-item-subtitle>
             </v-card-actions>
           ) : ['output'].indexOf(item.kind) > -1 ? (
@@ -314,30 +275,6 @@
     viewer.value.init(item, i18nLocal.t(`tip.${item.kind}`) + ' ' + item.name);
   };
 
-  const visual = ref(null);
-  const addVisualConfig = (item: SetBase, e: Event): void => {
-    visual.value.open(item, props.job, e);
-  };
-
-  const toVisualConfig = (): void => {
-    window.open(visualConfig.value.status.host || '');
-  };
-
-  const visualConfig = ref<VisualConfig>(void 0);
-  const getVisualConfig = async () => {
-    visualConfig.value = await new VisualConfig({
-      name: props.job?.name,
-      tenant: store.getters.Tenant().TenantName,
-      region: store.getters.Region().RegionName,
-    }).getVisualConfig({ noprocessing: true });
-    if (visualConfig.value?.status?.reason === 'ready') {
-      clearInterval(interval.value);
-    }
-  };
-  onUnmounted(() => {
-    clearInterval(interval.value);
-  });
-  const interval = ref(void 0);
   watch(
     () => props.job,
     (newValue) => {
@@ -355,12 +292,6 @@
         outputTree.value = [];
         outputTree.value = outputTree.value.concat(deepCopy(node));
         getMountList();
-        if (newValue.config.kind === 'training') {
-          getVisualConfig();
-          interval.value = setInterval(() => {
-            getVisualConfig();
-          }, 30 * 1000);
-        }
       }
     },
     {

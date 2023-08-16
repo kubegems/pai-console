@@ -47,7 +47,8 @@
   "operate": {
     "auto_generate": "自动生成权重",
     "update_reclaimable": "更新队列归还状态",
-    "save_weight": "保存权重"
+    "save_weight": "保存数据",
+    "save": "保存"
   },
   "ruler": {
     "cpu_format_rule": "格式错误(示例:1m,1)",

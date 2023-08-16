@@ -7,7 +7,9 @@
     "view_c": "view {0}",
     "open": "public",
     "open_c": "public{0}",
-    "recache_c": "Recache {0}"
+    "recache_c": "Recache {0}",
+    "private": "privatization",
+    "private_c": "privatization {0}"
   },
   "tab": {
     "text": "text",

@@ -35,7 +35,9 @@
     "visual_status": "州",
     "visual_url": "住所",
     "visual_log": "ログパス",
-    "update_at": "更新時間"
+    "update_at": "更新時間",
+    "visual_instance": "可視化例",
+    "logdir": "ログディレクトリ"
   },
   "resource": {
     "task": "training_task",
@@ -173,6 +175,8 @@
     "start_c": "start{0}",
     "multi": "分散トレーニング",
     "single": "単一トレーニング",
-    "view": "view"
+    "view": "view",
+    "visual": "可視化",
+    "add_visual": "ビジュアライゼーションを追加する"
   }
 }

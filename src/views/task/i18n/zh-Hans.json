@@ -155,7 +155,8 @@
     "start_time": "开始时间",
     "end_time": "结束时间",
     "duration": "运行时间",
-    "visual_instance": "可视化实例"
+    "visual_instance": "可视化实例",
+    "logdir": "日志目录"
   },
   "tab": {
     "task_info": "任务信息",
@@ -173,6 +174,8 @@
     "start_c": "启动{0}",
     "multi": "分布式训练",
     "single": "单机训练",
-    "view": "浏览"
+    "view": "浏览",
+    "visual": "可视化",
+    "add_visual": "创建一个TensorBoard"
   }
 }

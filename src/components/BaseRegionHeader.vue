@@ -153,10 +153,9 @@
       store.commit('SET_QUEUE', data.enabled);
       await router.replace({
         params: { region: store.state.pai.RegionStore[state.region]?.name || '' },
-        query: { ...query.value, namespace: null, page: '1' },
+        query: { ...query.value, page: '1' },
       });
       await store.dispatch('UPDATE_REGION_DATA');
-      store.dispatch('UPDATE_QUEUE_DATA');
       reload();
     }
   };

@@ -109,6 +109,7 @@ export class Job extends Base implements Operator {
     Object.assign(this, job);
   }
 
+  annotations: { [key: string]: string } = {};
   config: Config = new Config();
   region: string;
   tenant: string;

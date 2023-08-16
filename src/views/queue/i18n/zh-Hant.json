@@ -44,7 +44,8 @@
   "operate": {
     "auto_generate": "自動生成權重",
     "update_reclaimable": "更新隊列歸還狀態",
-    "save_weight": "保存權重"
+    "save_weight": "保存数据",
+    "save": "保存"
   },
   "ruler": {
     "cpu_format_rule": "格式錯誤（示例:1m,1）",

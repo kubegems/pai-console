@@ -12,7 +12,8 @@
     "gpu": "GPU model",
     "spec": "spec",
     "last_startup_at": "last startup time",
-    "duration": "task duration"
+    "duration": "task duration",
+    "update_at": "update time"
   },
   "tip": {
     "basic": "Basic Info",

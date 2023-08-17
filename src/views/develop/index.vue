@@ -78,7 +78,7 @@
         @toggle-select-all="toggleSelectAll"
       >
         <template #item.name="{ item }">
-          <div class="float-left">
+          <div class="float-left table__div">
             <BaseLogo
               class="mr-2"
               :color="store.state.ThemeColor"
@@ -86,13 +86,16 @@
               :icon-name="getIcon(item)"
               :ml="0"
               :mt="1"
-              :width="20"
+              :width="30"
             />
           </div>
-          <div class="float-left table__icon">
-            <a class="text-subtitle-2" @click.stop="toDevelopJobDetail(item)">
-              {{ item.name }}
-            </a>
+          <div class="float-left">
+            <div>
+              <a class="text-subtitle-2" @click.stop="toDevelopJobDetail(item)">
+                {{ item.name }}
+              </a>
+            </div>
+            <div class="text-caption kubegems__text"> {{ item.description || '-' }} </div>
           </div>
           <div class="kubegems__clear-float" />
         </template>
@@ -148,6 +151,9 @@
               <v-icon right small>mdi-open-in-new</v-icon>
             </v-btn>
           </v-chip>
+        </template>
+        <template #item.updateAt="{ item }">
+          {{ moment(item.updatedAt, 'YYYY-MM-DDTHH:mm:ssZ').format('lll') }}
         </template>
         <template #item.action="{ item, index }">
           <v-flex :id="`r-task${index}`" />
@@ -233,10 +239,9 @@
     { text: i18nLocal.t('table.spec'), value: 'spec', align: 'start' },
     { text: i18nLocal.t('table.gpu'), value: 'gpu', align: 'start' },
     { text: i18nLocal.t('table.status'), value: 'status', align: 'start' },
-    { text: i18nLocal.t('table.creator'), value: 'creator', align: 'start' },
-    // { text: i18nLocal.t('table.last_startup_at'), value: 'lastStartupAt', align: 'start' },
-    // { text: i18nLocal.t('table.duration'), value: 'duration', align: 'start' },
     { text: i18nLocal.t('table.address'), value: 'address', align: 'start' },
+    { text: i18nLocal.t('table.creator'), value: 'creator', align: 'start' },
+    { text: i18nLocal.t('table.update_at'), value: 'updateAt', align: 'start' },
     { text: '', value: 'action', align: 'center', width: 20 },
   ];
 
@@ -363,15 +368,22 @@
   };
 
   const getGpus = (roles: Role[]): { text: string; value: string }[] => {
-    return roles.map((r) => {
+    let gpus = [];
+    roles.forEach((r) => {
       const sku = r.skuDetails?.resources?.find((res) => {
         return res.resourceName.indexOf('gpu') > -1;
       });
-      return {
-        value: sku?.name?.replaceAll('-', ' '),
-        text: sku?.resourceQuantity ? `${sku.resourceQuantity} ${i18nLocal.t('tip.core')}` : '-',
-      };
+      gpus = gpus.concat(
+        Array.from({ length: r.replicas }, () => {
+          return {
+            value: sku?.name?.replaceAll('-', ' '),
+            text: sku?.resourceQuantity ? `${sku.resourceQuantity} ${i18nLocal.t('tip.core')}` : '-',
+          };
+        }),
+      );
     });
+
+    return gpus;
   };
 
   const getSpecs = (roles: Role[]): string[] => {
@@ -537,8 +549,8 @@
 
 <style lang="scss" scoped>
   .table {
-    &__icon {
-      line-height: 28px;
+    &__div {
+      margin-top: 2px;
     }
   }
 </style>

@@ -43,7 +43,8 @@
     "image_conf": "image_configuration",
     "memory": "メモリー",
     "gpu_memory": "video_memory",
-    "needGpu": "GPU"
+    "needGpu": "GPU",
+    "public_modelset": "パブリックコレクション"
   },
   "ruler": {
     "gt_zero": "フォーマットエラー（正の数）",

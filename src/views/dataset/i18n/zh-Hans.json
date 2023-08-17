@@ -32,7 +32,8 @@
     "opensource_desc": "引用来自第三方的公开数据集",
     "dataset_capacity": "数据集容量",
     "share_dataset": "共享数据集",
-    "view_my": "我的数据集"
+    "view_my": "我的数据集",
+    "public_dataset": "公开数据集"
   },
   "ruler": {
     "gt_zero": "格式错误(正数)",

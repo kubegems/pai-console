@@ -78,9 +78,12 @@
         @toggle-select-all="toggleSelectAll"
       >
         <template #item.name="{ item }">
-          <a class="text-subtitle-2" @click.stop="toInferenceDetail(item)">
-            {{ item.name }}
-          </a>
+          <div>
+            <a class="text-subtitle-2" @click.stop="toInferenceDetail(item)">
+              {{ item.name }}
+            </a>
+          </div>
+          <div class="text-caption kubegems__text"> {{ item.description || '-' }} </div>
         </template>
         <template #item.status="{ item, index }">
           <BaseStatus
@@ -113,27 +116,16 @@
             single-line
           />
         </template>
-        <template #item.lastStartupAt="{ item, index }">
-          <History :job="item" :top="pagination.size - index <= 5 || (pagination.items.length <= 5 && index >= 1)">
-            <template #trigger>
-              {{ getLastTriggerTime(item) || moment(item.createdAt, 'YYYY-MM-DDTHH:mm:ssZ').format('lll') }}
-            </template>
-          </History>
-        </template>
-        <template #item.duration="{ item, index }">
-          <Duration :job="item" :top="pagination.size - index <= 5 || (pagination.items.length <= 5 && index >= 1)">
-            <template #trigger>
-              {{ getLastDurationTime(item) || '0' }}
-            </template>
-          </Duration>
-        </template>
-        <template #item.port="{ item }">
+        <template #item.address="{ item }">
           <v-chip v-for="(port, index) in getAddresses(item)" :key="index" color="primary" small>
-            {{ port.name }}｜{{ port.port }}
+            {{ port && port.access && port.access.host ? port.access.host : '' }}
             <v-btn color="white" icon small @click="toAddress(port)">
               <v-icon right small>mdi-open-in-new</v-icon>
             </v-btn>
           </v-chip>
+        </template>
+        <template #item.updateAt="{ item }">
+          {{ moment(item.updatedAt, 'YYYY-MM-DDTHH:mm:ssZ').format('lll') }}
         </template>
         <template #item.action="{ item, index }">
           <v-flex :id="`r-task${index}`" />
@@ -194,7 +186,7 @@
   import { useParams, useQuery, useRouter } from '@kubegems/extension/router';
   import { useStore } from '@kubegems/extension/store';
   import { POD_STATUS_COLOR } from '@kubegems/libs/constants/resource';
-  import { deepCopy, formatDuring } from '@kubegems/libs/utils/helpers';
+  import { deepCopy } from '@kubegems/libs/utils/helpers';
   import moment from 'moment';
   import { onUnmounted, reactive, ref, watch } from 'vue';
   import { useRequest } from 'vue-request';
@@ -202,8 +194,6 @@
   import { Instance } from '../../api/instance';
   import { Job, Port, Role } from '../../api/job';
   import { usePreCheck, useQueueCheck } from '../../hooks/precheck';
-  import Duration from '../task/components/Duration.vue';
-  import History from '../task/components/History.vue';
   import TaskStatusTip from '../task/components/TaskStatusTip.vue';
   import InferenceFrom from './components/InferenceForm/index.vue';
   import { useI18n } from './i18n';
@@ -219,10 +209,9 @@
     { text: i18nLocal.t('table.spec'), value: 'spec', align: 'start' },
     { text: i18nLocal.t('table.gpu'), value: 'gpu', align: 'start' },
     { text: i18nLocal.t('table.status'), value: 'status', align: 'start' },
+    { text: i18nLocal.t('table.address'), value: 'address', align: 'start' },
     { text: i18nLocal.t('table.creator'), value: 'creator', align: 'start' },
-    { text: i18nLocal.t('table.last_startup_at'), value: 'lastStartupAt', align: 'start' },
-    { text: i18nLocal.t('table.duration'), value: 'duration', align: 'start' },
-    { text: i18nLocal.t('table.port'), value: 'port', align: 'start' },
+    { text: i18nLocal.t('table.update_at'), value: 'updateAt', align: 'start' },
     { text: '', value: 'action', align: 'center', width: 20 },
   ];
 
@@ -349,45 +338,28 @@
   };
 
   const getGpus = (roles: Role[]): { text: string; value: string }[] => {
-    return roles.map((r) => {
+    let gpus = [];
+    roles.forEach((r) => {
       const sku = r.skuDetails?.resources?.find((res) => {
         return res.resourceName.indexOf('gpu') > -1;
       });
-      return {
-        value: sku?.name?.replaceAll('-', ' '),
-        text: sku?.resourceQuantity ? `${sku.resourceQuantity} ${i18nLocal.t('tip.core')}` : '-',
-      };
+      gpus = gpus.concat(
+        Array.from({ length: r.replicas }, () => {
+          return {
+            value: sku?.name?.replaceAll('-', ' '),
+            text: sku?.resourceQuantity ? `${sku.resourceQuantity} ${i18nLocal.t('tip.core')}` : '-',
+          };
+        }),
+      );
     });
+
+    return gpus;
   };
 
   const getSpecs = (roles: Role[]): string[] => {
     return roles.map((r) => {
       return r.sku;
     });
-  };
-
-  const getLastTriggerTime = (item: Job): string => {
-    let [history] = item.status?.history || [];
-    if (item.status.state.phase === 'Completed') {
-      history = item.status.state;
-    }
-    if (history) {
-      return history.startTimestamp ? moment(history.startTimestamp, 'YYYY-MM-DDTHH:mm:ssZ').format('lll') : void 0;
-    }
-    return void 0;
-  };
-
-  const getLastDurationTime = (item: Job): string => {
-    let [history] = item.status?.history || [];
-    if (item.status.state.phase === 'Completed') {
-      history = item.status.state;
-    }
-    if (history) {
-      const s = new Date(history.startTimestamp || new Date());
-      const e = item.status.state.phase === 'Running' ? new Date() : new Date(history.finishTimestamp || new Date());
-      return formatDuring((e as any) - (s as any));
-    }
-    return '0';
   };
 
   const task = ref(null);

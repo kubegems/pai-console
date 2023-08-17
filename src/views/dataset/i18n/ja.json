@@ -32,7 +32,8 @@
     "opensource_desc": "サードパーティの公開データセットへの参照",
     "dataset_capacity": "データセットの容量",
     "shared_dataset": "共有データセット",
-    "view_my": "私のデータセット"
+    "view_my": "私のデータセット",
+    "public_dataset": "公開データセット"
   },
   "ruler": {
     "gt_zero": "書式エラー（正の数）",

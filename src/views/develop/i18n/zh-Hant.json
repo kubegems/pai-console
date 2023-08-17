@@ -12,7 +12,8 @@
     "gpu": "GPU型號",
     "last_startup_at": "上次啟動時間",
     "duration": "任務持續時間",
-    "spec": "規格"
+    "spec": "規格",
+    "update_at": "更新時間"
   },
   "tip": {
     "basic": "基本資訊",

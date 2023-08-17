@@ -36,7 +36,8 @@
     "visual_url": "access address",
     "visual_log": "log dir",
     "update_at": "update time",
-    "port": "port"
+    "port": "port",
+    "address": "access address"
   },
   "resource": {
     "task": "Inference",

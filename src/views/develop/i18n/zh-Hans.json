@@ -12,7 +12,8 @@
     "spec": "规格",
     "gpu": "GPU型号",
     "last_startup_at": "上次启动时间",
-    "duration": "持续时间"
+    "duration": "持续时间",
+    "update_at": "更新时间"
   },
   "tip": {
     "basic": "基本信息",

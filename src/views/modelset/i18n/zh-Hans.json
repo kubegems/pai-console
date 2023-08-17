@@ -43,7 +43,8 @@
     "image_conf": "镜像配置",
     "memory": "内存",
     "gpu_memory": "显存",
-    "needGpu": "GPU"
+    "needGpu": "GPU",
+    "public_modelset": "公开模型集"
   },
   "ruler": {
     "gt_zero": "格式错误(正数)",

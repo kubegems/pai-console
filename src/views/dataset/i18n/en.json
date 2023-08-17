@@ -32,7 +32,8 @@
     "opensource_desc": "Reference to a public dataset from a third party",
     "dataset_capacity": "The capacity of the dataset",
     "shared_dataset": "Shared dataset",
-    "view_my": "My dataset"
+    "view_my": "My dataset",
+    "public_dataset": "Public dataset"
   },
   "ruler": {
     "gt_zero": "Format error (positive number)",

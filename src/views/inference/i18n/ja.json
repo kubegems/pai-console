@@ -36,7 +36,8 @@
     "visual_url": "住所",
     "visual_log": "ログパス",
     "update_at": "更新時間",
-    "port": "ポート"
+    "port": "ポート",
+    "address": "アクセスアドレス"
   },
   "resource": {
     "task": "training_task",

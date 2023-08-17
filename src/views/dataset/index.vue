@@ -66,20 +66,20 @@
                   <v-flex
                     v-for="(item, key) in [
                       { t: 100, r: 20 },
-                      { t: 150, r: 50 },
+                      { t: 160, r: 50 },
                       { t: 100, r: 80 },
-                      { t: 150, r: 110 },
+                      { t: 160, r: 110 },
                       { t: 100, r: 140 },
-                      { t: 150, r: 170 },
+                      { t: 160, r: 170 },
                       { t: 100, r: 200 },
-                      { t: 150, r: 230 },
+                      { t: 160, r: 230 },
                       { t: 100, r: 260 },
                     ]"
                     :key="key"
                     class="watermark"
                     :style="{ top: `${item.t}px`, right: `${item.r}px` }"
                   >
-                    {{ i18nLocal.t('operate.open') }}
+                    {{ i18nLocal.t('tip.public_dataset') }}
                   </v-flex>
                 </template>
                 <v-menu left>
@@ -526,10 +526,10 @@
   .watermark {
     position: absolute;
     color: grey;
-    opacity: 0.2;
-    font-size: 1.2rem;
+    opacity: 0.5;
+    font-size: 1rem;
     rotate: -35deg;
-    font-weight: 400;
-    text-shadow: 0 0 3px #444444;
+    font-weight: 300;
+    text-shadow: 0 0 2px #444444;
   }
 </style>

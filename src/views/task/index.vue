@@ -78,9 +78,12 @@
         @toggle-select-all="toggleSelectAll"
       >
         <template #item.name="{ item }">
-          <a class="text-subtitle-2" @click.stop="toTaskDetail(item)">
-            {{ item.name }}
-          </a>
+          <div>
+            <a class="text-subtitle-2" @click.stop="toTaskDetail(item)">
+              {{ item.name }}
+            </a>
+          </div>
+          <div class="text-caption kubegems__text"> {{ item.description || '-' }} </div>
         </template>
         <template #item.status="{ item, index }">
           <BaseStatus
@@ -354,15 +357,22 @@
   };
 
   const getGpus = (roles: Role[]): { text: string; value: string }[] => {
-    return roles.map((r) => {
+    let gpus = [];
+    roles.forEach((r) => {
       const sku = r.skuDetails?.resources?.find((res) => {
         return res.resourceName.indexOf('gpu') > -1;
       });
-      return {
-        value: sku?.name?.replaceAll('-', ' '),
-        text: sku?.resourceQuantity ? `${sku.resourceQuantity} ${i18nLocal.t('tip.core')}` : '-',
-      };
+      gpus = gpus.concat(
+        Array.from({ length: r.replicas }, () => {
+          return {
+            value: sku?.name?.replaceAll('-', ' '),
+            text: sku?.resourceQuantity ? `${sku.resourceQuantity} ${i18nLocal.t('tip.core')}` : '-',
+          };
+        }),
+      );
     });
+
+    return gpus;
   };
 
   const getSpecs = (roles: Role[]): string[] => {

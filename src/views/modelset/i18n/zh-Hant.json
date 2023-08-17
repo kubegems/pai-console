@@ -43,7 +43,8 @@
     "image_conf": "鏡像配寘",
     "memory": "記憶體",
     "gpu_memory": "顯存",
-    "needGpu": "GPU"
+    "needGpu": "GPU",
+    "public_modelset": "公開模型集"
   },
   "ruler": {
     "gt_zero": "格式錯誤（正數）",

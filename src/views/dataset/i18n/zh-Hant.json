@@ -32,7 +32,8 @@
     "opensource_desc": "引用來自協力廠商的公開數据集",
     "dataset_capacity": "數据集容量",
     "share_dataset": "共亯數据集",
-    "view_my": "我的數据集"
+    "view_my": "我的數据集",
+    "public_dataset": "公開數據集"
   },
   "ruler": {
     "gt_zero": "格式錯誤（正數）",

@@ -52,6 +52,13 @@
     "compute": "worker node",
     "controller": "controller node",
     "no_role": "no role",
-    "role": "node role"
+    "role": "node role",
+    "rdma_enable": "RDMA enabled",
+    "attach_name": "RDMA name",
+    "cidr": " RDMA CIDR",
+    "device_name": "RDMA device name"
+  },
+  "ruler": {
+    "cidr": "Format error (does not conform to cidr)"
   }
 }

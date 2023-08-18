@@ -156,7 +156,8 @@
     "end_time": "结束时间",
     "duration": "运行时间",
     "visual_instance": "可视化实例",
-    "logdir": "日志目录"
+    "logdir": "日志目录",
+    "enable_rdma": "启用RDMA"
   },
   "tab": {
     "task_info": "任务信息",

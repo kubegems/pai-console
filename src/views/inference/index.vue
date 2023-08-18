@@ -186,7 +186,7 @@
   import { useParams, useQuery, useRouter } from '@kubegems/extension/router';
   import { useStore } from '@kubegems/extension/store';
   import { POD_STATUS_COLOR } from '@kubegems/libs/constants/resource';
-  import { deepCopy } from '@kubegems/libs/utils/helpers';
+  import { deepCopy, sleep } from '@kubegems/libs/utils/helpers';
   import moment from 'moment';
   import { onUnmounted, reactive, ref, watch } from 'vue';
   import { useRequest } from 'vue-request';
@@ -419,6 +419,7 @@
       doFunc: async (param) => {
         if (param.item.name.length > 0) {
           await new Job(param.item).deleteJob();
+          await sleep(500);
           getInferenceList();
         }
       },

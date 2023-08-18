@@ -96,13 +96,13 @@
                         </v-btn>
                       </v-flex>
                       <v-flex v-else>
-                        <v-btn color="primary" small text @click="publishModel(item)">
-                          {{ i18nLocal.t('operate.publish') }}
+                        <v-btn color="primary" small text @click="openModelset(item)">
+                          {{ i18nLocal.t('operate.open') }}
                         </v-btn>
                       </v-flex>
                       <v-flex>
-                        <v-btn color="primary" small text @click="openModelset(item)">
-                          {{ i18nLocal.t('operate.open') }}
+                        <v-btn color="primary" small text @click="publishModel(item)">
+                          {{ i18nLocal.t('operate.publish') }}
                         </v-btn>
                       </v-flex>
                       <v-flex>

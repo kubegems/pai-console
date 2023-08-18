@@ -157,7 +157,8 @@
     "start_time": "開始時間",
     "end_time": "終了時間",
     "duration": "営業時間",
-    "visual_instance": "可視化例"
+    "visual_instance": "可視化例",
+    "enable_rdma": "RDMA を有効にする"
   },
   "tab": {
     "task_info": "タスク情報",

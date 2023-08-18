@@ -157,7 +157,8 @@
     "start_time": "Start time",
     "end_time": "End time",
     "duration": "Duration",
-    "visual_instance": "Instnace"
+    "visual_instance": "Instnace",
+    "enable_rdma": "RDMA Enabled"
   },
   "tab": {
     "task_info": "Task Information",

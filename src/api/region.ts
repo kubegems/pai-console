@@ -76,6 +76,10 @@ export class Region extends Base implements TenantInRegion {
   gpuCount = 0;
   kubernetesVersion: string;
   nodes: NodeSummary[];
+
+  rdmaNetworkAttachmentName?: string;
+  rdmaNetworkCIDR?: string;
+  rdmaNetworkDeviceName?: string;
   [others: string]: any;
 
   public async getRegionList(params: KubeRequest = {}): Promise<Region[]> {

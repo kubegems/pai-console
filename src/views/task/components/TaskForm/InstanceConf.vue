@@ -36,6 +36,12 @@
       <v-btn v-if="mode === 1" class="ml-2" color="primary" depressed icon small @click="copyFromJob">
         <v-icon>mdi-plus-circle</v-icon>
       </v-btn>
+
+      <v-spacer />
+
+      <div v-if="mode === 1" class="float-right mr-2">
+        <v-switch v-model="obj.config.rdmaEnabled" hide-details :label="i18nLocal.t('tip.enable_rdma')" small />
+      </div>
     </v-tabs>
     <v-divider class="mx-2" />
 
@@ -247,6 +253,7 @@
       roleItemsRules.value = [roleItemsRules.value[0]];
       obj.value.config.roles = [obj.value.config.roles[0]];
       obj.value.config.roles[0].name = 'job';
+      obj.value.config.rdmaEnabled = false;
     }
     tabItems.value[0].text = obj.value.config.roles[0].name;
   };

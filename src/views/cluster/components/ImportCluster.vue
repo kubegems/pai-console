@@ -64,6 +64,38 @@
                 :rules="objRules.description"
               />
             </v-col>
+            <v-col cols="12">
+              <v-switch
+                v-model="rdmaEnabeld"
+                hide-details
+                :label="i18nLocal.t('tip.rdma_enable')"
+                @change="rdmaEnabeldChanged"
+              />
+            </v-col>
+            <template v-if="rdmaEnabeld">
+              <v-col cols="12">
+                <v-text-field
+                  v-model.trim="obj.rdmaNetworkAttachmentName"
+                  :label="i18nLocal.t('tip.attach_name')"
+                  required
+                />
+              </v-col>
+              <v-col cols="12">
+                <v-text-field
+                  v-model.trim="obj.rdmaNetworkCIDR"
+                  :label="i18nLocal.t('tip.cidr')"
+                  required
+                  :rules="objRules.cidr"
+                />
+              </v-col>
+              <v-col cols="12">
+                <v-text-field
+                  v-model.trim="obj.rdmaNetworkDeviceName"
+                  :label="i18nLocal.t('tip.device_name')"
+                  required
+                />
+              </v-col>
+            </template>
           </v-row>
         </v-card-text>
       </v-form>
@@ -102,6 +134,14 @@
     name: [required, name],
     description: [],
     clusterName: [required],
+    cidr: [
+      (v) =>
+        !v ||
+        !!new RegExp(
+          '^((\\d|[1-9]\\d|1\\d\\d|2([0-4]\\d|5[0-5]))\\.){3}((\\d|[1-9]\\d|1\\d\\d|2([0-4]\\d|5[0-5]))\\/){1}(\\d|[1-3]\\d)$',
+        ).test(v) ||
+        i18nLocal.t('ruler.cidr').toString(),
+    ],
   };
 
   const clusterItems = ref<{ text: string; value: string }[]>([]);
@@ -115,6 +155,10 @@
   const init = async (item: Region): Promise<void> => {
     state.edit = true;
     obj.value = await new Region(item).getRegion();
+    rdmaEnabeld.value =
+      Boolean(obj.value.rdmaNetworkAttachmentName) &&
+      Boolean(obj.value.rdmaNetworkCIDR) &&
+      Boolean(obj.value.rdmaNetworkDeviceName);
   };
   defineExpose({
     open,
@@ -136,5 +180,15 @@
     form.value.resetValidation();
     state.edit = false;
     obj.value = new Region();
+    rdmaEnabeld.value = false;
+  };
+
+  const rdmaEnabeld = ref(false);
+  const rdmaEnabeldChanged = () => {
+    if (!rdmaEnabeld.value) {
+      obj.value.rdmaNetworkAttachmentName = '';
+      obj.value.rdmaNetworkCIDR = '';
+      obj.value.rdmaNetworkDeviceName = '';
+    }
   };
 </script>

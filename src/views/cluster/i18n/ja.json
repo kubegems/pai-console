@@ -52,6 +52,13 @@
     "compute": "作業ノード",
     "controller": "制御ノード",
     "no_role": "ノードにラベルを付けない",
-    "role": "ノードの役割"
+    "role": "ノードの役割",
+    "rdma_enable": "RDMA を有効にする",
+    "attach_name": "RDMA名",
+    "cidr": " RDMA CIDR",
+    "device_name": "RDMAデバイス名"
+  },
+  "ruler": {
+    "cidr": "フォーマットエラー（cidrに準拠していない）"
   }
 }

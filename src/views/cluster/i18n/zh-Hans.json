@@ -52,6 +52,13 @@
     "compute": "工作节点",
     "controller": "控制节点",
     "no_role": "不标记节点",
-    "role": "节点角色"
+    "role": "节点角色",
+    "rdma_enable": "启用RDMA",
+    "attach_name": "RDMA名称",
+    "cidr": " RDMA CIDR",
+    "device_name": "RDMA设备名称"
+  },
+  "ruler": {
+    "cidr": "格式错误(不符合cidr)"
   }
 }

@@ -32,6 +32,7 @@ export class Config {
   ttl?: string = '0';
   kind = 'training';
   preempt?: boolean = false;
+  rdmaEnabled?: boolean = false;
 }
 
 export class RoleStatus {

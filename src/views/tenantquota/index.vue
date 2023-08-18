@@ -99,6 +99,6 @@
         getResource();
       }
     },
-    { deep: true, immidiate: true },
+    { deep: true, immediate: true },
   );
 </script>

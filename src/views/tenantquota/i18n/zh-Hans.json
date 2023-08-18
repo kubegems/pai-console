@@ -9,7 +9,11 @@
     "reclaimable": "归还",
     "capability": "最大额度",
     "predict_resource": "预计资源",
-    "type": "类型"
+    "type": "类型",
+    "cpu": "CPU",
+    "gpu": "GPU",
+    "memory": "内存",
+    "storage": "存储"
   },
   "filter": {
     "name": "名称"
@@ -42,7 +46,9 @@
     "training": "训练",
     "now_weight": "当前权重",
     "total": "总{0}",
-    "no_limit": "无限制"
+    "no_limit": "无限制",
+    "storage": "存储",
+    "tenant_resource": "租户资源"
   },
   "operate": {
     "auto_generate": "自动生成权重",

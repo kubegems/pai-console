@@ -337,17 +337,17 @@ export const paiAdmin: RouteConfig[] = [
         },
       },
       {
-        path: `${prefix}/queue`,
-        name: `${adminPrefix}-pai-queue`,
-        component: () => import('./src/views/queue/index.vue'),
+        path: `${prefix}/tenantresource`,
+        name: `${adminPrefix}-pai-quota`,
+        component: () => import('./src/views/tenantquota/index.vue'),
         meta: {
           requireAuth: true,
-          title: 'routerbar.pai.queue',
+          title: 'routerbar.pai.quota',
           admin: true,
           icon: 'mdi-human-queue',
           show: true,
           rootName: 'admin-pai',
-          tip: 'pai_queue',
+          tip: 'pai_quota',
         },
       },
       {

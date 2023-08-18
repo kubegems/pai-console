@@ -131,9 +131,9 @@
       obj.value.config.roles[0].name = 'service';
       obj.value.config.kind = 'inference';
       if (state.edit) {
-        obj.value.config.roles.forEach((r, index) => [
-          (r.volumeMountSets = r.volumeMountSets.concat(state.otherVolumeMount[index])),
-        ]);
+        obj.value.config.roles.forEach((r, index) => {
+          r.volumeMountSets = r.volumeMountSets.concat(state.otherVolumeMount[index]);
+        });
         await new Job(obj.value).updateJob();
       } else {
         await new Job(obj.value).addJob();

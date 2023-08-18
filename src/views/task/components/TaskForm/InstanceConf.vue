@@ -170,6 +170,23 @@
   const tab = ref(0);
   const tabItems = ref([{ text: 'master', value: 'master' }]);
 
+  const mode = ref(0);
+  const switchMode = async () => {
+    if (mode.value === 0) {
+      mode.value = 1;
+      obj.value.config.roles[0].name = 'master';
+    } else {
+      mode.value = 0;
+      tab.value = 0;
+      tabItems.value = [tabItems.value[0]];
+      roleItemsRules.value = [roleItemsRules.value[0]];
+      obj.value.config.roles = [obj.value.config.roles[0]];
+      obj.value.config.roles[0].name = 'job';
+      obj.value.config.rdmaEnabled = false;
+    }
+    tabItems.value[0].text = obj.value.config.roles[0].name;
+  };
+
   const obj = ref(props.job);
   const roleRule = {
     name: [required],
@@ -189,6 +206,9 @@
         roleItemsRules.value = obj.value.config.roles.map(() => {
           return roleRule;
         });
+
+        if (newValue > 1) mode.value = 1;
+        else mode.value = 0;
       }
     },
     {
@@ -240,23 +260,6 @@
     validate,
     reset,
   });
-
-  const mode = ref(0);
-  const switchMode = async () => {
-    if (mode.value === 0) {
-      mode.value = 1;
-      obj.value.config.roles[0].name = 'master';
-    } else {
-      mode.value = 0;
-      tab.value = 0;
-      tabItems.value = [tabItems.value[0]];
-      roleItemsRules.value = [roleItemsRules.value[0]];
-      obj.value.config.roles = [obj.value.config.roles[0]];
-      obj.value.config.roles[0].name = 'job';
-      obj.value.config.rdmaEnabled = false;
-    }
-    tabItems.value[0].text = obj.value.config.roles[0].name;
-  };
 
   const copyFromJob = (): void => {
     obj.value.config.roles.push(new Role(deepCopy(obj.value.config.roles[0])));

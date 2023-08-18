@@ -87,3 +87,57 @@ export class Tenant extends Base {
     return data;
   }
 }
+
+export class TenantResource extends Base {
+  constructor(tenant?: { [key: string]: any }) {
+    super();
+    Object.assign(this, tenant);
+  }
+
+  region: string;
+  annotations: { [key: string]: string };
+  labels: { [key: string]: string };
+  status: {
+    message: string;
+    state: {
+      status: { [key: string]: string };
+    };
+    [others: string]: any;
+  };
+  spec: {
+    resources: {
+      limits: { [key: string]: string };
+      requests: { [key: string]: string };
+    };
+    [others: string]: any;
+  };
+  [others: string]: any;
+
+  public async getTenantResourceList(params: KubeRequest = {}): Promise<TenantResource[]> {
+    const data: { [key: string]: any } = await axios(`pai/regions/${this.region}/tenants`, {
+      params: params,
+    });
+    return data as TenantResource[];
+  }
+
+  public async getTenantResource(params: KubeRequest = {}): Promise<TenantResource> {
+    const data: { [key: string]: any } = await axios(`pai/regions/${this.region}/tenants/${this.name}`, {
+      params: params,
+    });
+    return data as TenantResource;
+  }
+
+  public async addTenantResource(): Promise<TenantResource> {
+    const data: { [key: string]: any } = await axios.post(`pai/regions/${this.region}/tenants`, this);
+    return data as TenantResource;
+  }
+
+  public async updateTenantResource(): Promise<TenantResource> {
+    const data: { [key: string]: any } = await axios.put(`pai/regions/${this.region}/tenants/${this.name}`, this);
+    return data as TenantResource;
+  }
+
+  public async deleteTenantResource(): Promise<void> {
+    await axios.delete(`pai/regions/${this.region}/tenants/${this.name}`);
+  }
+}

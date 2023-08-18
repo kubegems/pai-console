@@ -39,7 +39,9 @@
     "inference": "Inference",
     "training": "Training",
     "now_weight": "Current weight",
-    "no_limit": "Unlimited"
+    "no_limit": "Unlimited",
+    "storage": "Storage",
+    "tenant_resource": "Tenant Resource"
   },
   "operate": {
     "auto_generate": "Automatically generate weights",

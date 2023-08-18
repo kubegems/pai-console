@@ -18,21 +18,38 @@
 <template>
   <BaseDialog
     v-model="state.dialog"
-    icon="mdi-window-maximize"
-    :title="i18nLocal.t('table.capability')"
+    icon="mdi-all-inclusive"
+    :title="i18nLocal.t('tip.tenant_resource')"
     :width="500"
     @reset="reset"
   >
     <template #content>
       <v-form ref="form" v-model="state.valid" lazy-validation @submit.prevent>
-        <BaseSubTitle :title="i18n.t('form.definition', [i18nLocal.t('tip.max_resource')])" />
+        <BaseSubTitle :title="i18n.t('form.definition', [i18nLocal.t('tip.tenant_resource')])" />
 
         <v-card-text class="pa-2">
-          <v-switch v-model="noLimit" color="primary" hide-details :label="i18nLocal.t('tip.no_limit')" />
-          <v-row v-if="!noLimit">
+          <v-row>
+            <v-col cols="12">
+              <v-autocomplete
+                v-model="obj.name"
+                color="primary"
+                hide-selected
+                :items="tenantItems"
+                :label="i18n.t('resource.tenant')"
+                :no-data-text="i18n.t('data.no_data')"
+                :readonly="state.edit"
+                :rules="objRules.name"
+              >
+                <template #selection="{ item }">
+                  <v-chip color="primary" small>
+                    {{ item.text }}
+                  </v-chip>
+                </template>
+              </v-autocomplete>
+            </v-col>
             <v-col cols="12">
               <v-text-field
-                v-model.trim="obj.capability.cpu"
+                v-model.trim="obj.spec.resources.limits.cpu"
                 :label="i18nLocal.t('tip.cpu')"
                 required
                 :rules="objRules.cpu"
@@ -40,7 +57,7 @@
             </v-col>
             <v-col cols="12">
               <v-text-field
-                v-model.trim="obj.capability.memory"
+                v-model.trim="obj.spec.resources.limits.memory"
                 :label="i18nLocal.t('tip.memory')"
                 required
                 :rules="objRules.memory"
@@ -48,11 +65,19 @@
             </v-col>
             <v-col cols="12">
               <v-text-field
-                v-model.trim="obj.capability['nvidia.com/gpu']"
+                v-model.trim="obj.spec.resources.limits['nvidia.com/gpu']"
                 :label="i18nLocal.t('tip.gpu')"
                 required
                 :rules="objRules.gpu"
                 type="number"
+              />
+            </v-col>
+            <v-col cols="12">
+              <v-text-field
+                v-model.trim="obj.spec.resources.limits.storage"
+                :label="i18nLocal.t('tip.storage')"
+                required
+                :rules="objRules.storage"
               />
             </v-col>
           </v-row>
@@ -74,7 +99,7 @@
   import { deepCopy, sizeOfCpu, sizeOfStorage } from '@kubegems/libs/utils/helpers';
   import { reactive, ref } from 'vue';
 
-  import { Queue } from '../../../api/queue';
+  import { TenantResource } from '../../../api/tenant';
   import { useI18n } from '../i18n';
 
   const props = withDefaults(
@@ -93,18 +118,26 @@
   const state = reactive({
     dialog: false,
     valid: false,
+    edit: false,
   });
 
-  const obj = ref<Queue>(
-    new Queue({
-      capability: {
-        cpu: void 0,
-        memory: void 0,
-        'nvidia.com/gpu': void 0,
+  const obj = ref<TenantResource>(
+    new TenantResource({
+      name: '',
+      spec: {
+        resources: {
+          limits: {
+            cpu: void 0,
+            memory: void 0,
+            'nvidia.com/gpu': void 0,
+            storage: void 0,
+          },
+        },
       },
     }),
   );
   const objRules = {
+    name: [required],
     cpu: [
       required,
       (v) => !!new RegExp('^\\d+[m]?$').test(v) || i18nLocal.t('ruler.cpu_format_rule'),
@@ -116,46 +149,60 @@
       (v) => sizeOfStorage(v) <= props.resource.memory || i18nLocal.t('ruler.memory_max_rule'),
     ],
     gpu: [required, (v) => v <= props.resource.gpu || i18nLocal.t('ruler.gpu_max_rule')],
+    storage: [required, (v) => !!new RegExp('(^\\d+[M|G]i$)|(^0$)').test(v) || i18nLocal.t('ruler.memory_format_rule')],
   };
 
+  const tenantItems = ref([]);
   const open = async (): Promise<void> => {
+    tenantItems.value = store.state.TenantStore.map((t) => {
+      return { text: t.TenantName, value: t.TenantName };
+    });
     state.dialog = true;
   };
-  const init = async (item: Queue): Promise<void> => {
+  const init = async (item: TenantResource): Promise<void> => {
+    state.edit = true;
     const data = deepCopy(item);
-    if (!data.capability) {
-      noLimit.value = true;
-      data.capability = { cpu: void 0, memory: void 0, 'nvidia.com/gpu': void 0 };
+    if (!data.spec.resources.limits) {
+      data.spec.resources.limits = { cpu: void 0, memory: void 0, 'nvidia.com/gpu': void 0, storage: void 0 };
     }
-    obj.value = new Queue(data);
+    obj.value = new TenantResource(data);
   };
   defineExpose({
     open,
     init,
   });
 
-  const noLimit = ref(false);
   const form = ref(null);
   const emit = defineEmits(['refresh']);
   const confirm = async (): Promise<void> => {
     if (form.value.validate(true)) {
-      if (
-        (obj.value.capability.cpu === '0' &&
-          obj.value.capability.memory === '0' &&
-          obj.value.capability['nvidia.com/gpu'] === '0') ||
-        noLimit.value
-      ) {
-        delete obj.value.capability;
+      obj.value.region = store.getters.Region().RegionName;
+      if (state.edit) {
+        await new TenantResource(obj.value).updateTenantResource();
+      } else {
+        await new TenantResource(obj.value).addTenantResource();
       }
-      emit('refresh', obj.value);
       reset();
+      emit('refresh');
     }
   };
 
   const reset = (): void => {
     state.dialog = false;
+    state.edit = false;
     form.value.resetValidation();
-    obj.value = new Queue();
-    noLimit.value = false;
+    obj.value = new TenantResource({
+      name: '',
+      spec: {
+        resources: {
+          limits: {
+            cpu: void 0,
+            memory: void 0,
+            'nvidia.com/gpu': void 0,
+            storage: void 0,
+          },
+        },
+      },
+    });
   };
 </script>

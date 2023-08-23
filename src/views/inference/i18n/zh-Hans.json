@@ -43,7 +43,8 @@
   },
   "filter": {
     "name": "名称",
-    "status": "状态"
+    "status": "状态",
+    "creator": "创建者"
   },
   "tip": {
     "basic": "基本信息",

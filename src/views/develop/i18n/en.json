@@ -61,7 +61,8 @@
   },
   "filter": {
     "name": "name",
-    "status": "status"
+    "status": "status",
+    "creator": "creator"
   },
   "operate": {
     "stop": "pause",

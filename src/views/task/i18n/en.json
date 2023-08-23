@@ -45,7 +45,8 @@
   },
   "filter": {
     "name": "name",
-    "status": "status"
+    "status": "status",
+    "creator": "creator"
   },
   "tip": {
     "basic": "Basic Info",

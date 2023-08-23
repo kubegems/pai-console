@@ -181,14 +181,15 @@
 </template>
 
 <script lang="ts" setup>
-  import { convertResponse2Pagination } from '@kubegems/api/utils';
+  import { Tenant } from '@kubegems/api/typed/tenant';
+  import { convertResponse2List, convertResponse2Pagination } from '@kubegems/api/utils';
   import { useGlobalI18n } from '@kubegems/extension/i18n';
   import { useParams, useQuery, useRouter } from '@kubegems/extension/router';
   import { useStore } from '@kubegems/extension/store';
   import { POD_STATUS_COLOR } from '@kubegems/libs/constants/resource';
   import { deepCopy, sleep } from '@kubegems/libs/utils/helpers';
   import moment from 'moment';
-  import { onUnmounted, reactive, ref, watch } from 'vue';
+  import { onMounted, onUnmounted, reactive, ref, watch } from 'vue';
   import { useRequest } from 'vue-request';
 
   import { Instance } from '../../api/instance';
@@ -222,6 +223,7 @@
     items: [],
     search: '',
     phase: '',
+    creator: '',
     noprocessing: false,
   });
 
@@ -240,7 +242,7 @@
       search: params.search || '',
       kind: 'inference',
       phase: params.phase || '',
-      creator: filterCreator.value ? store.state.User.Username : '',
+      creator: filterCreator.value ? store.state.User.Username : params.creator || '',
       noprocessing: params.noprocessing,
     });
     pagination = Object.assign(pagination, convertResponse2Pagination(data));
@@ -248,7 +250,7 @@
     pagination.items = pagination.items.slice();
   };
 
-  const filters = [
+  const filters = ref([
     { text: i18nLocal.t('filter.name'), value: 'search', items: [] },
     {
       text: i18nLocal.t('filter.status'),
@@ -260,7 +262,8 @@
         { text: 'Completed', value: 'Completed', parent: 'phase' },
       ],
     },
-  ];
+    { text: i18nLocal.t('filter.creator'), value: 'creator', items: [] },
+  ]);
 
   const query = useQuery();
   type cancelHandle = () => void;
@@ -279,6 +282,11 @@
       } else {
         pagination.phase = '';
       }
+      if (newValue.value.creator) {
+        pagination.creator = newValue.value.creator;
+      } else {
+        pagination.creator = '';
+      }
       if (!usePreCheck() || !useQueueCheck()) return;
       if (_cancel) _cancel();
       const { cancel } = useRequest(getInferenceList, {
@@ -296,6 +304,21 @@
   );
   onUnmounted(() => {
     if (_cancel) _cancel();
+  });
+
+  const getTenantUser = async () => {
+    const data = await new Tenant({ ID: store.getters.Tenant().ID }).getUserList({
+      page: 1,
+      size: 1000,
+      noprocessing: true,
+    });
+    const userItems = convertResponse2List(data).map((u) => {
+      return { text: u.Username, value: u.Username, parent: 'creator' };
+    });
+    filters.value[2].items = userItems;
+  };
+  onMounted(() => {
+    getTenantUser();
   });
 
   const refresh = () => {

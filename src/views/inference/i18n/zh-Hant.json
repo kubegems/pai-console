@@ -42,7 +42,8 @@
   },
   "filter": {
     "name": "名稱",
-    "status": "狀態"
+    "status": "狀態",
+    "creator": "創建者"
   },
   "tip": {
     "basic": "基本資訊",

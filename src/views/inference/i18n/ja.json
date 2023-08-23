@@ -45,7 +45,8 @@
   },
   "filter": {
     "name": "名前",
-    "status": "ステータス"
+    "status": "ステータス",
+    "creator": "作成者"
   },
   "tip": {
     "basic": "基本情報",

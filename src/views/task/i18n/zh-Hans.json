@@ -157,7 +157,8 @@
     "duration": "运行时间",
     "visual_instance": "可视化实例",
     "logdir": "日志目录",
-    "enable_rdma": "启用RDMA"
+    "enable_rdma": "启用RDMA",
+    "working_dir": "当前工作目录"
   },
   "tab": {
     "task_info": "任务信息",

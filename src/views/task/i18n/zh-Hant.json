@@ -157,7 +157,8 @@
     "end_time": "結束時間",
     "duration": "運行時間",
     "visual_instance": "可視化實例",
-    "enable_rdma": "啟用RDMA"
+    "enable_rdma": "啟用RDMA",
+    "working_dir": "當前工作目錄"
   },
   "tab": {
     "task_info": "任務資訊",

@@ -114,6 +114,14 @@
             :rules="roleItemsRules[tab].shmSize"
           />
         </v-col>
+        <v-col cols="6">
+          <v-text-field
+            v-model="obj.config.roles[tab].workingDir"
+            :label="i18nLocal.t('tip.working_dir')"
+            required
+            :rules="roleItemsRules[tab].workingDir"
+          />
+        </v-col>
       </v-row>
     </v-card-text>
   </v-form>
@@ -193,6 +201,7 @@
     replicas: [required],
     framework: [required],
     shmSize: [(v) => !!new RegExp('(^\\d+[K|M|G|T]i$)|(^0$)').test(v) || i18nLocal.t('tip.storage_rule')],
+    workingDir: [],
   };
   const roleItemsRules = ref([roleRule]);
 

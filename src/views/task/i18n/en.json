@@ -158,7 +158,8 @@
     "end_time": "End time",
     "duration": "Duration",
     "visual_instance": "Instnace",
-    "enable_rdma": "RDMA Enabled"
+    "enable_rdma": "RDMA Enabled",
+    "working_dir": "Current working directory"
   },
   "tab": {
     "task_info": "Task Information",

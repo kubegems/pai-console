@@ -63,6 +63,10 @@
             :no-data-text="i18n.t('data.no_data')"
             :page.sync="pagination.page"
           >
+            <template #item.name="{ item }">
+              <div class="primary--text text-subtitle-2 font-weight-medium">{{ item.name }}</div>
+              <div class="text-caption kubegems__text">{{ item.description || '-' }}</div>
+            </template>
             <template #item.for="{ item }">
               {{ i18nLocal.t(`tip.${item.labels ? item.labels.for : 'generic'}`) }}
             </template>
@@ -182,7 +186,6 @@
       { text: i18nLocal.t('table.cuda'), value: 'cuda', align: 'start' },
       { text: i18nLocal.t('table.for'), value: 'for', align: 'start' },
       { text: i18nLocal.t('table.version'), value: 'version', align: 'start' },
-      { text: i18nLocal.t('table.description'), value: 'description', align: 'start', width: 250 },
       { text: i18nLocal.t('table.os'), value: 'os', align: 'start' },
       { text: i18nLocal.t('table.processor'), value: 'processor', align: 'start' },
       { text: i18nLocal.t('table.address'), value: 'image', align: 'start' },

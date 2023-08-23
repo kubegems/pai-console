@@ -96,6 +96,7 @@ export class Role {
   skuDetails: any = {};
   shmSize = '0';
   volumeMountSets: MountSet[] = [];
+  workingDir = '';
   [others: string]: any;
 }
 

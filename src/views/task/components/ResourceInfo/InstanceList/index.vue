@@ -162,7 +162,7 @@
       containers: pod.status.containerStatuses,
     };
     terminal.value.init(container, item, 'shell', false, true);
-    terminal.value.open();
+    terminal.value.open('pai');
   };
 
   const containerLog = ref(null);

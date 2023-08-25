@@ -416,16 +416,12 @@
   };
 
   const getLastDurationTime = (item: Job): string => {
-    let [history] = item.status?.history || [];
-    if (item.status.state.phase === 'Completed') {
-      history = item.status.state;
-    }
-    if (history) {
-      const s = new Date(history.startTimestamp || new Date());
-      const e = item.status.state.phase === 'Running' ? new Date() : new Date(history.finishTimestamp || new Date());
+    if (item.status.state.phase === 'Running') {
+      const s = new Date(item.status.state.runningTimestamp || item.status.state.startTimestamp);
+      const e = new Date();
       return formatDuring((e as any) - (s as any));
     }
-    return '0';
+    return '--';
   };
 
   const task = ref(null);

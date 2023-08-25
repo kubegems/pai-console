@@ -32,7 +32,7 @@
     <template #activator="on">
       <v-row class="mt-0">
         <v-col v-for="(cate, i) in Object.keys(icon)" :key="i" class="pt-0" cols="3">
-          <div class="mb-1">{{ i18nLocal.t(`tip.${cate}`) }}</div>
+          <div class="mb-1 text-center">{{ i18nLocal.t(`tip.${cate}`) }}</div>
           <template v-for="(item, index) in obj.filter((o) => o.kind === cate) || []">
             <v-col v-if="item.name" :key="index" class="pt-0 px-0">
               <v-hover #default="{ hover }">
@@ -163,7 +163,12 @@
             <div class="mb-1 mx-1">
               <v-text-field v-model="search" class="pt-0 my-2" hide-details prepend-inner-icon="mdi-magnify">
                 <template #append>
-                  <v-switch v-model="state.viewPublicData" class="filter__label__switch" hide-details>
+                  <v-switch
+                    v-model="state.viewPublicData"
+                    class="filter__label__switch"
+                    hide-details
+                    @change="kind = 0"
+                  >
                     <template #label>
                       <div class="text-body-2 mt-n3">{{ i18nLocal.t('tip.view_public_data') }}</div>
                     </template>
@@ -353,7 +358,7 @@
   const emit = defineEmits(['input', 'change', 'overlay']);
   const open = (): void => {
     state.menu = true;
-    setItems.value.forEach((item) => {
+    setItemsCopyed.value.forEach((item) => {
       const _selected = props.value.find(
         (s) => `${s.kind}-${s.source || s.tenant}-${s.name}` === `${item.type}-${item.tenant}-${item.name}`,
       );
@@ -413,6 +418,7 @@
     state.menu = false;
     selected.value = [];
     kind.value = 0;
+    state.viewPublicData = false;
     emit('overlay', false);
   };
 
@@ -490,6 +496,20 @@
   };
 
   const search = ref(void 0);
+  const setItemsCopyed: ComputedRef<SetBase[]> = computed(() => {
+    let items = _.uniqWith(
+      datasetItems.value
+        .concat(modelsetItems.value)
+        .concat(codesetItems.value)
+        .concat(workspaceSetItems.value)
+        .concat(publicDatasetItems.value)
+        .concat(publicModelsetItems.value),
+      (a, b) => {
+        return a.name === b.name && a.tenant === b.tenant && a.type === b.type;
+      },
+    );
+    return items;
+  });
   const setItems: ComputedRef<SetBase[]> = computed(() => {
     let items = _.uniqWith(
       datasetItems.value
@@ -506,7 +526,7 @@
     if (kind.value > -1) {
       items = items.filter((item) => item.type === kindItems.value[kind.value].value);
     }
-    if (source.value > -1) {
+    if (source.value > -1 && state.viewPublicData) {
       items = items.filter((item) => {
         if (sourceItems.value[source.value].value === 'platform') {
           return item.tenant !== 'modelx' && item.tenant !== 'huggingface';
@@ -735,5 +755,9 @@
 
   .mount__table .v-data-table__wrapper {
     max-height: 350px;
+  }
+
+  .mount__table .v-data-table__selected {
+    font-weight: 500;
   }
 </style>

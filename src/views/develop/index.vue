@@ -130,20 +130,6 @@
             single-line
           />
         </template>
-        <template #item.lastStartupAt="{ item, index }">
-          <History :job="item" :top="pagination.size - index <= 5 || (pagination.items.length <= 5 && index >= 1)">
-            <template #trigger>
-              {{ getLastTriggerTime(item) || moment(item.createdAt, 'YYYY-MM-DDTHH:mm:ssZ').format('lll') }}
-            </template>
-          </History>
-        </template>
-        <template #item.duration="{ item, index }">
-          <Duration :job="item" :top="pagination.size - index <= 5 || (pagination.items.length <= 5 && index >= 1)">
-            <template #trigger>
-              {{ getLastDurationTime(item) || '0' }}
-            </template>
-          </Duration>
-        </template>
         <template #item.address="{ item }">
           <v-chip v-for="(port, index) in getAddresses(item)" :key="index" color="primary" small>
             {{ port && port.access && port.access.host ? port.access.host : '' }}
@@ -215,7 +201,7 @@
   import { useParams, useQuery, useRouter } from '@kubegems/extension/router';
   import { useStore } from '@kubegems/extension/store';
   import { POD_STATUS_COLOR } from '@kubegems/libs/constants/resource';
-  import { deepCopy, formatDuring, sleep } from '@kubegems/libs/utils/helpers';
+  import { deepCopy, sleep } from '@kubegems/libs/utils/helpers';
   import moment from 'moment';
   import { onMounted, onUnmounted, reactive, ref, watch } from 'vue';
   import { useRequest } from 'vue-request';
@@ -223,8 +209,6 @@
   import { Instance } from '../../api/instance';
   import { Job, Port, Role } from '../../api/job';
   import { usePreCheck, useQueueCheck } from '../../hooks/precheck';
-  import Duration from '../task/components/Duration.vue';
-  import History from '../task/components/History.vue';
   import TaskStatusTip from '../task/components/TaskStatusTip.vue';
   import DevelopForm from './components/DevelopForm/index.vue';
   import { useI18n } from './i18n';
@@ -413,30 +397,6 @@
     return roles.map((r) => {
       return r.sku;
     });
-  };
-
-  const getLastTriggerTime = (item: Job): string => {
-    let [history] = item.status?.history || [];
-    if (item.status.state.phase === 'Completed') {
-      history = item.status.state;
-    }
-    if (history) {
-      return history.startTimestamp ? moment(history.startTimestamp, 'YYYY-MM-DDTHH:mm:ssZ').format('lll') : void 0;
-    }
-    return void 0;
-  };
-
-  const getLastDurationTime = (item: Job): string => {
-    let [history] = item.status?.history || [];
-    if (item.status.state.phase === 'Completed') {
-      history = item.status.state;
-    }
-    if (history) {
-      const s = new Date(history.startTimestamp || new Date());
-      const e = item.status.state.phase === 'Running' ? new Date() : new Date(history.finishTimestamp || new Date());
-      return formatDuring((e as any) - (s as any));
-    }
-    return '0';
   };
 
   const task = ref(null);

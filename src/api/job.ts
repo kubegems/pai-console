@@ -120,6 +120,8 @@ export class Job extends Base implements Operator {
     state: {
       lastTransitionTime?: Date;
       phase: string;
+      runningTimestamp?: Date;
+      startTimestamp?: Date;
     };
     message: string;
     roles: RoleStatus[];

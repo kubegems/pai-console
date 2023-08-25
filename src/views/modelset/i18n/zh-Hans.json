@@ -48,7 +48,8 @@
   },
   "ruler": {
     "gt_zero": "格式错误(正数)",
-    "abs_path": "格式错误(绝对路径)"
+    "abs_path": "格式错误(绝对路径)",
+    "capacity_rule": "格式错误(例：10Gi/10Mi/10Ti)"
   },
   "tab": {
     "other": "其他",

@@ -14,7 +14,8 @@
     "view_my": "我的工作空间"
   },
   "ruler": {
-    "gt_zero": "格式错误(正数)"
+    "gt_zero": "格式错误(正数)",
+    "capacity_rule": "格式错误(例：10Gi/10Mi/10Ti)"
   },
   "operate": {
     "view_c": "浏览{0}"

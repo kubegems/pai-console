@@ -48,7 +48,8 @@
   },
   "ruler": {
     "gt_zero": "Format error (positive number)",
-    "abs_path": "Format error (absolute path)"
+    "abs_path": "Format error (absolute path)",
+    "capacity_rule": "Format error (Example: 10Gi/10Mi/10Ti)"
   },
   "tab": {
     "other": "Other",

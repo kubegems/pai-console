@@ -77,6 +77,14 @@
             @keyup="inputTargetPath"
           />
         </v-col>
+        <v-col cols="6">
+          <v-text-field
+            v-model.trim="obj.config.capacity"
+            :label="i18nLocal.t('tip.dataset_capacity')"
+            required
+            :rules="objRules.capacity"
+          />
+        </v-col>
       </v-row>
     </v-card-text>
   </v-form>
@@ -138,6 +146,7 @@
     description: [],
     dataType: [required],
     targetPath: [required, (v) => new RegExp('^/').test(v) || i18nLocal.t('ruler.abs_path')],
+    capacity: [required, (v) => !!new RegExp('(^\\d+[M|G]i$)|(^0$)').test(v) || i18nLocal.t('ruler.capacity_rule')],
   };
 
   watch(

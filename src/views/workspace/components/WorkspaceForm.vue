@@ -58,23 +58,16 @@
                 :rules="objRules.targetPath"
               />
             </v-col>
-          </v-row>
-        </v-card-text>
-        <!-- <BaseSubTitle :title="i18nLocal.t('tip.workspace_conf')" />
-        <v-card-text class="pa-2">
-          <v-row>
             <v-col cols="6">
               <v-text-field
-                v-model="capacity"
+                v-model.trim="obj.config.capacity"
                 :label="i18nLocal.t('tip.workspace_capacity')"
                 required
                 :rules="objRules.capacity"
-                suffix="Gi"
-                type="number"
               />
             </v-col>
           </v-row>
-        </v-card-text> -->
+        </v-card-text>
       </v-form>
     </template>
     <template #action>
@@ -105,13 +98,12 @@
     edit: false,
   });
 
-  // const capacity = ref(0);
   const obj = ref<Workspace>(new Workspace());
   const objRules = {
     name: [required, name],
     description: [],
-    // capacity: [required, (v) => parseFloat(v) > 0 || i18nLocal.t('ruler.gt_zero')],
     targetPath: [required, (v) => new RegExp('^/').test(v) || i18nLocal.t('ruler.abs_path')],
+    capacity: [required, (v) => !!new RegExp('(^\\d+[M|G]i$)|(^0$)').test(v) || i18nLocal.t('ruler.capacity_rule')],
   };
 
   const targetPath = ref('/datas/workspaces');
@@ -122,7 +114,6 @@
   const init = async (item: Workspace): Promise<void> => {
     state.edit = true;
     obj.value = await new Workspace(item).getWorkspace();
-    // capacity.value = parseFloat(obj.value.config.capacity.replace('Gi', ''));
     targetPath.value = obj.value.annotations?.[PAI_SET_MOUNT_PATH_KEY];
   };
   defineExpose({
@@ -136,7 +127,6 @@
     if (form.value.validate(true)) {
       obj.value.tenant = store.getters.Tenant().TenantName;
       obj.value.region = store.getters.Region().RegionName;
-      // obj.value.config.capacity = `${capacity.value}Gi`;
       obj.value.annotations = Object.assign(obj.value.annotations || {}, {
         [PAI_SET_MOUNT_PATH_KEY]: targetPath.value,
       });
@@ -155,7 +145,6 @@
     state.edit = false;
     form.value.resetValidation();
     obj.value = new Workspace();
-    // capacity.value = 0;
     targetPath.value = '/datas/workspaces';
   };
 </script>

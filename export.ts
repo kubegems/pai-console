@@ -16,7 +16,7 @@
 
 import { RouteConfig } from 'vue-router';
 
-const prefix = 'regions/:region?';
+const prefix = 'regions/:region?/tenant/:tenant?';
 const adminPrefix = 'admin';
 
 export const paiAdmin: RouteConfig[] = [
@@ -507,7 +507,7 @@ export const paiAdmin: RouteConfig[] = [
   },
 ];
 
-const workspacePrefix = 'regions/:region?';
+const workspacePrefix = 'regions/:region?/tenant/:tenant?';
 export const paiWorkspace: RouteConfig[] = [
   // overview
   {

@@ -36,6 +36,25 @@
             <v-col v-if="item.name" :key="index" class="pt-0" cols="4">
               <v-hover #default="{ hover }">
                 <v-card class="move volume volume__pos" :elevation="hover ? 2 : 0" flat v-on="on">
+                  <template v-if="item.public">
+                    <v-flex
+                      v-for="(it, key) in [
+                        { t: 30, r: 20 },
+                        { t: 30, r: 55 },
+                        { t: 30, r: 90 },
+                        { t: 30, r: 125 },
+                        { t: 30, r: 160 },
+                        { t: 30, r: 195 },
+                        { t: 30, r: 230 },
+                        { t: 30, r: 265 },
+                      ]"
+                      :key="key"
+                      class="watermark"
+                      :style="{ top: `${it.t}px`, right: `${it.r}px` }"
+                    >
+                      {{ i18nLocal.t(`tip.public_${item.kind}`) }}
+                    </v-flex>
+                  </template>
                   <v-list-item three-line>
                     <v-list-item-content>
                       <v-list-item-title class="text-body-2 move">
@@ -112,7 +131,7 @@
               </v-chip-group>
 
               <div class="float-left mr-2 filter__label text-body-2">{{ i18nLocal.t('tip.set_source') }}</div>
-              <v-chip-group v-model="source" borderless color="primary">
+              <v-chip-group v-model="source" borderless color="primary" mandatory>
                 <v-chip v-for="(item, index) in sourceItems" :key="index" label small>
                   <!-- <v-icon color="primary" small>{{ item.icon }}</v-icon> -->
                   {{ item.text }}
@@ -199,7 +218,7 @@
             </template>
             <v-form v-else class="pb-1" @submit.prevent>
               <v-text-field
-                v-model="item._targetPath"
+                v-model.trim="item._targetPath"
                 dense
                 hide-details
                 :placeholder="i18nLocal.t('tip.mount')"
@@ -282,7 +301,7 @@
     state.menu = true;
     setItems.value.forEach((item) => {
       const _selected = props.value.find(
-        (s) => `${s.kind}-${s.source}-${s.name}` === `${item.type}-${item.tenant}-${item.name}`,
+        (s) => `${s.kind}-${s.source || s.tenant}-${s.name}` === `${item.type}-${item.tenant}-${item.name}`,
       );
       if (_selected) {
         if (
@@ -351,7 +370,7 @@
     { text: i18nLocal.t('tip.workspaceset'), value: 'workspace' },
   ];
 
-  const source = ref(void 0);
+  const source = ref(0);
   const sourceItems = computed(() => {
     return [
       { text: i18nLocal.t('tip.platform'), value: 'platform' },
@@ -364,10 +383,10 @@
   const headers = [
     { text: i18nLocal.t('table.name'), value: 'name', cellClass: 'set_mount' },
     { text: i18nLocal.t('table.description'), value: 'description' },
-    { text: i18nLocal.t('table.source'), value: 'source' },
-    { text: i18nLocal.t('table.public_set'), value: 'public' },
+    // { text: i18nLocal.t('table.source'), value: 'source' },
+    // { text: i18nLocal.t('table.public_set'), value: 'public' },
     { text: i18nLocal.t('table.created_at'), value: 'createdAt' },
-    { text: i18nLocal.t('table.target_mount'), value: 'targetPath', width: 300 },
+    { text: i18nLocal.t('table.target_mount'), value: 'targetPath', width: 400 },
   ];
   const obj = ref<MountSet[]>([]);
 
@@ -381,7 +400,7 @@
     }
     item.targetPath = item._targetPath;
     const _item = selected.value.find(
-      (s) => `${item.kind}-${item.tenant}-${item.name}` === `${s.kind}-${s.source}-${s.name}`,
+      (s) => `${item.kind}-${item.tenant}-${item.name}` === `${s.kind}-${s.source || s.tenant}-${s.name}`,
     );
     if (_item) {
       _item.targetPath = item._targetPath;
@@ -443,7 +462,9 @@
   };
 
   const _itemHandler = (d: SetBase, type: string): SetBase => {
-    const _selected = props.value.find((s) => `${s.kind}-${s.source}-${s.name}` === `${type}-${d.tenant}-${d.name}`);
+    const _selected = props.value.find(
+      (s) => `${s.kind}-${s.source || s.tenant}-${s.name}` === `${type}-${d.tenant}-${d.name}`,
+    );
     const item = {
       ...d,
       type: type,
@@ -618,6 +639,16 @@
     &__icon {
       line-height: 28px;
     }
+  }
+
+  .watermark {
+    position: absolute;
+    color: grey;
+    opacity: 0.5;
+    font-size: 0.7rem;
+    rotate: -35deg;
+    font-weight: 300;
+    text-shadow: 0 0 2px #444444;
   }
 </style>
 

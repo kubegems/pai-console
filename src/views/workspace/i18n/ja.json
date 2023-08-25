@@ -14,7 +14,8 @@
     "view_my": "私のワークスペース"
   },
   "ruler": {
-    "gt_zero": "フォーマットエラー（正の数）"
+    "gt_zero": "フォーマットエラー（正の数）",
+    "capacity_rule": "間違った形式 (例: 10Gi/10Mi/10Ti)"
   },
   "operate": {
     "view_c": "view {0}"

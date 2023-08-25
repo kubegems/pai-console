@@ -14,7 +14,8 @@
     "view_my": "My workspace"
   },
   "ruler": {
-    "gt_zero": "Format error (positive number)"
+    "gt_zero": "Format error (positive number)",
+    "capacity_rule": "Format error (Example: 10Gi/10Mi/10Ti)"
   },
   "operate": {
     "view_c": "view {0}"

@@ -92,8 +92,8 @@
     "published_at": "发布于",
     "huggingface_conf": "Hugging Face配置",
     "uri": "URI(多个地址以分号分割)",
-    "public_dataset": "共享数据集",
-    "public_modelset": "共享模型集",
+    "public_dataset": "公开数据集",
+    "public_modelset": "公开模型集",
     "platform": "平台",
     "region": "区域",
     "logdir": "日志目录"

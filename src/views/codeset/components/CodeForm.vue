@@ -58,6 +58,14 @@
                 :rules="objRules.targetPath"
               />
             </v-col>
+            <v-col cols="6">
+              <v-text-field
+                v-model.trim="obj.config.capacity"
+                :label="i18nLocal.t('tip.code_capacity')"
+                required
+                :rules="objRules.capacity"
+              />
+            </v-col>
           </v-row>
         </v-card-text>
         <BaseSubTitle :title="i18nLocal.t('tip.git_conf')" />
@@ -136,7 +144,6 @@
     needAuth: false,
   });
 
-  // const capacity = ref<number>(void 0);
   const obj = ref<Codeset>(new Codeset());
   const objRules = {
     name: [required, name],
@@ -146,6 +153,7 @@
     password: [required],
     targetPath: [required, (v) => new RegExp('^/').test(v) || i18nLocal.t('ruler.abs_path')],
     branch: [],
+    capacity: [required, (v) => !!new RegExp('(^\\d+[M|G]i$)|(^0$)').test(v) || i18nLocal.t('ruler.capacity_rule')],
   };
 
   const targetPath = ref('/datas/code');
@@ -157,7 +165,6 @@
     form.value.resetValidation();
     state.needAuth = false;
     targetPath.value = '/datas/code';
-    // capacity.value = 0;
   };
 
   const open = (): void => {
@@ -168,7 +175,6 @@
     const data = await new Codeset(item).getCodeset();
     obj.value = data;
     targetPath.value = obj.value.annotations?.[PAI_SET_MOUNT_PATH_KEY];
-    // capacity.value = parseFloat(obj.value.config.capacity.replace('Gi', ''));
     state.needAuth = Boolean(obj.value.config.username) && Boolean(obj.value.config.password);
   };
   defineExpose({
@@ -185,7 +191,6 @@
       obj.value.annotations = Object.assign(obj.value.annotations || {}, {
         [PAI_SET_MOUNT_PATH_KEY]: targetPath.value,
       });
-      // obj.value.config.capacity = `${capacity.value}Gi`;
       if (state.edit) {
         await new Codeset(obj.value).updateCodeset();
       } else {

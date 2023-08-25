@@ -25,7 +25,8 @@
   },
   "ruler": {
     "gt_zero": "書式エラー（正の数）",
-    "abs_path": "書式エラー（絶対パス）"
+    "abs_path": "書式エラー（絶対パス）",
+    "capacity_rule": "間違った形式 (例: 10Gi/10Mi/10Ti)"
   },
   "filter": {
     "name": "名前"

@@ -81,13 +81,24 @@
                 </v-list-item>
 
                 <v-card-actions class="px-0">
+                  <v-list-item-subtitle class="text-body-2 text--lighten-4 card__desc card__desc__wd">
+                    <v-icon color="orange" small>mdi-chart-donut</v-icon>
+                    Size: {{ item.status.size || 0 }}
+                    <span class="mx-2" />
+                  </v-list-item-subtitle>
+                  <v-list-item-subtitle class="text-body-2 text--lighten-4 card__desc card__desc__wd">
+                    <v-icon color="orange" small>mdi-bucket</v-icon>
+                    Objects: {{ item.status.count || 0 }}
+                    <span class="mx-2" />
+                  </v-list-item-subtitle>
                   <v-spacer />
                   <v-spacer />
-                  <!-- <v-list-item-subtitle class="text-body-2 text--lighten-4 card__desc text-end">
-                  <v-btn color="primary" small text @click="viewSet(item)">
-                    {{ i18nLocal.t('operate.view_c', [i18nLocal.t('resource.workspace')]) }}
-                  </v-btn>
-                </v-list-item-subtitle> -->
+                  <v-spacer />
+                  <v-list-item-subtitle class="text-body-2 text--lighten-4 card__desc text-end">
+                    <v-btn class="px-1" color="primary" small text @click="viewSet(item)">
+                      {{ i18nLocal.t('operate.view_c', [i18nLocal.t('resource.workspace')]) }}
+                    </v-btn>
+                  </v-list-item-subtitle>
                 </v-card-actions>
               </v-card>
             </v-hover>
@@ -154,6 +165,7 @@
     <BaseQueuePremission v-else />
 
     <WorkspaceForm ref="workspaceset" @refresh="getWorkspacesetList({ page: 1, size: 20 })" />
+    <ViewSet ref="viewer" />
   </v-container>
 </template>
 
@@ -163,12 +175,15 @@
   import { useQuery } from '@kubegems/extension/router';
   import { useStore } from '@kubegems/extension/store';
   import config from '@kubegems/libs/constants/global';
+  import { beautifyFloatNum, beautifyStorageUnit } from '@kubegems/libs/utils/helpers';
   import _ from 'lodash';
   import moment from 'moment';
   import { reactive, ref, watch } from 'vue';
 
+  import { SetBase } from '../../api/base';
   import { Workspace } from '../../api/workspace';
   import { usePreCheck, useQueueCheck } from '../../hooks/precheck';
+  import ViewSet from '../components/ViewSet.vue';
   import WorkspaceForm from './components/WorkspaceForm.vue';
   import { useI18n } from './i18n';
 
@@ -206,6 +221,18 @@
     } else {
       pagination = Object.assign(pagination, convertResponse2Pagination(data));
     }
+
+    const metrics = await new SetBase().getSetBucketMetrics(
+      pagination.items.map((p) => {
+        return p.status.bucket;
+      }),
+      { noprocessing: true },
+    );
+    pagination.items.forEach((p) => {
+      p.status.size = beautifyStorageUnit(parseFloat(metrics.size[p.status.bucket] || '0'));
+      p.status.count = beautifyFloatNum(parseInt(metrics.count[p.status.bucket] || '0'), 0);
+    });
+    pagination.items = pagination.items.slice();
   };
 
   const filters = [{ text: i18nLocal.t('filter.name'), value: 'search', items: [] }];
@@ -278,6 +305,12 @@
       top: 0,
       behavior: 'smooth',
     });
+  };
+
+  const viewer = ref(null);
+  const viewSet = (item: Workspace): void => {
+    viewer.value.open();
+    viewer.value.init(item, `${i18nLocal.t('resource.workspace')} ${item.name}`);
   };
 </script>
 

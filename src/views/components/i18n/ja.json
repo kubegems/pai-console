@@ -95,7 +95,11 @@
     "public_dataset": "共有データセット",
     "public_modelset": "shared_modelset",
     "platform": "プラットフォーム",
-    "logdir": "ログディレクトリ"
+    "logdir": "ログディレクトリ",
+    "data": "データ",
+    "all": "すべてのデータ",
+    "select": "選択したデータ",
+    "view_public_data": "公開データを表示する"
   },
   "table": {
     "instance_spec": "instance_spec",

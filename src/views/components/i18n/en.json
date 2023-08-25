@@ -95,7 +95,11 @@
     "public_dataset": "Shared Dataset",
     "public_modelset": "shared_modelset",
     "platform": "platform",
-    "logdir": "Log directory"
+    "logdir": "Log directory",
+    "data": "Data",
+    "all": "All",
+    "select": "Selected",
+    "view_public_data": "View Public Data"
   },
   "table": {
     "instance_spec": "instance_spec",

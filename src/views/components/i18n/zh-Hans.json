@@ -96,7 +96,12 @@
     "public_modelset": "公开模型集",
     "platform": "平台",
     "region": "区域",
-    "logdir": "日志目录"
+    "logdir": "日志目录",
+
+    "data": "数据",
+    "all": "所有数据",
+    "select": "已选数据",
+    "view_public_data": "查看公开数据"
   },
   "table": {
     "instance_spec": "实例规格",

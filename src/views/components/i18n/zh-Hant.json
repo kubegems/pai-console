@@ -91,7 +91,11 @@
     "public_dataset": "共亯數据集",
     "public_modelset": "共亯模型集",
     "platform": "平臺",
-    "logdir": "日誌目錄"
+    "logdir": "日誌目錄",
+    "data": "數據",
+    "all": "所有數據",
+    "select": "已選數據",
+    "view_public_data": "查看公開數據"
   },
   "table": {
     "instance_spec": "實例規格",

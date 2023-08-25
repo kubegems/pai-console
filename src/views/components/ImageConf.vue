@@ -31,7 +31,7 @@
   >
     <template #activator="on">
       <v-row class="mt-0">
-        <v-col v-if="value" class="pt-0" cols="4">
+        <v-col v-if="value" class="pt-0" cols="6">
           <v-hover #default="{ hover }">
             <v-card class="kubegems__pointer image image__pos" :elevation="hover ? 2 : 0" flat v-on="on">
               <v-list-item three-line>

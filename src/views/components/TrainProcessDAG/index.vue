@@ -179,7 +179,7 @@
             <v-list-item-content class="dag_card__content">{item.description}</v-list-item-content>
           </v-list-item>
 
-          {['dataset', 'modelset', 'output'].indexOf(item.kind) > -1 ? (
+          {['dataset', 'modelset', 'output', 'workspace'].indexOf(item.kind) > -1 ? (
             <v-card-actions class="px-0">
               <v-list-item-subtitle
                 class="text-body-2 text--lighten-4 dag_card__desc dag_card__desc__wd text-left"

@@ -31,12 +31,13 @@
   >
     <template #activator="on">
       <v-row class="mt-0">
-        <draggable v-model="obj" class="row ma-0" @end="draggableEnd">
-          <template v-for="(item, index) in obj">
-            <v-col v-if="item.name" :key="index" class="pt-0" cols="4">
+        <v-col v-for="(cate, i) in Object.keys(icon)" :key="i" class="pt-0" cols="3">
+          <div class="mb-1">{{ i18nLocal.t(`tip.${cate}`) }}</div>
+          <template v-for="(item, index) in obj.filter((o) => o.kind === cate) || []">
+            <v-col v-if="item.name" :key="index" class="pt-0 px-0">
               <v-hover #default="{ hover }">
-                <v-card class="move volume volume__pos" :elevation="hover ? 2 : 0" flat v-on="on">
-                  <template v-if="item.public">
+                <v-card class="volume volume__pos" :elevation="hover ? 2 : 0" flat v-on="on">
+                  <template v-if="item.source !== store.getters.Tenant().TenantName">
                     <v-flex
                       v-for="(it, key) in [
                         { t: 30, r: 20 },
@@ -58,8 +59,56 @@
                   <v-list-item three-line>
                     <v-list-item-content>
                       <v-list-item-title class="text-body-2 move">
-                        <v-icon color="primary" left>{{ icon[item.kind] }}</v-icon>
-                        {{ item.name }}
+                        <v-menu
+                          v-if="item.name.length > 19"
+                          :close-delay="200"
+                          max-width="300"
+                          min-width="80"
+                          nudge-right="25px"
+                          nudge-top="-5px"
+                          open-on-hover
+                          top
+                        >
+                          <template #activator="{ on }">
+                            <div v-on="on">
+                              <div class="float-left">
+                                <BaseLogo
+                                  v-if="item.source !== store.getters.Tenant().TenantName"
+                                  class="mr-2"
+                                  :color="store.state.ThemeColor"
+                                  default-logo="kubegems"
+                                  :icon-name="item.source"
+                                  :ml="0"
+                                  :mt="1"
+                                  :width="20"
+                                />
+                                <v-icon v-else color="primary" left>{{ icon[item.kind] }}</v-icon>
+                              </div>
+                              <div class="float-left watermark__name"> {{ item.name }} </div>
+                              <div class="kubegems__clear-float" />
+                            </div>
+                          </template>
+                          <v-card>
+                            <v-card-text class="pa-3 text-caption"> {{ item.name }} </v-card-text>
+                          </v-card>
+                        </v-menu>
+                        <div v-else class="watermark__name">
+                          <div class="float-left">
+                            <BaseLogo
+                              v-if="item.source !== store.getters.Tenant().TenantName"
+                              class="mr-2"
+                              :color="store.state.ThemeColor"
+                              default-logo="kubegems"
+                              :icon-name="item.source"
+                              :ml="0"
+                              :mt="1"
+                              :width="20"
+                            />
+                            <v-icon v-else color="primary" left>{{ icon[item.kind] }}</v-icon>
+                          </div>
+                          <div class="float-left watermark__name"> {{ item.name }} </div>
+                          <div class="kubegems__clear-float" />
+                        </div>
                       </v-list-item-title>
                       <v-list-item-subtitle>
                         <span class="text-body-2"> {{ item.targetPath }} </span>
@@ -74,7 +123,7 @@
               </v-hover>
             </v-col>
           </template>
-        </draggable>
+        </v-col>
       </v-row>
       <v-flex class="grey lighten-4 rounded mt-3">
         <v-list-item two-line>
@@ -114,9 +163,9 @@
             <div class="mb-1 mx-1">
               <v-text-field v-model="search" class="pt-0 my-2" hide-details prepend-inner-icon="mdi-magnify">
                 <template #append>
-                  <v-switch v-model="state.viewSelectData" class="filter__label__switch" hide-details>
+                  <v-switch v-model="state.viewPublicData" class="filter__label__switch" hide-details>
                     <template #label>
-                      <div class="text-body-2 mt-n3">{{ i18nLocal.t('tip.view_select') }}</div>
+                      <div class="text-body-2 mt-n3">{{ i18nLocal.t('tip.view_public_data') }}</div>
                     </template>
                   </v-switch>
                 </template>
@@ -130,9 +179,19 @@
                 </v-chip>
               </v-chip-group>
 
-              <div class="float-left mr-2 filter__label text-body-2">{{ i18nLocal.t('tip.set_source') }}</div>
-              <v-chip-group v-model="source" borderless color="primary" mandatory>
-                <v-chip v-for="(item, index) in sourceItems" :key="index" label small>
+              <template v-if="state.viewPublicData">
+                <div class="float-left mr-2 filter__label text-body-2">{{ i18nLocal.t('tip.set_source') }}</div>
+                <v-chip-group v-model="source" borderless color="primary">
+                  <v-chip v-for="(item, index) in sourceItems" :key="index" label small>
+                    <!-- <v-icon color="primary" small>{{ item.icon }}</v-icon> -->
+                    {{ item.text }}
+                  </v-chip>
+                </v-chip-group>
+              </template>
+
+              <div class="float-left mr-2 filter__label text-body-2">{{ i18nLocal.t('tip.data') }}</div>
+              <v-chip-group v-model="select" borderless color="primary" mandatory>
+                <v-chip v-for="(item, index) in selectItems" :key="index" label small>
                   <!-- <v-icon color="primary" small>{{ item.icon }}</v-icon> -->
                   {{ item.text }}
                 </v-chip>
@@ -205,10 +264,6 @@
               {{ item.name }}
             </div>
           </template>
-          <template #item.public="{ item }">
-            <v-icon v-if="item.public" color="primary" small>mdi-check-circle</v-icon>
-            <v-icon v-else color="error" small>mdi-minus-circle</v-icon>
-          </template>
           <template #item.targetPath="{ item }">
             <template v-if="!item.edit">
               {{ item.targetPath || '--' }}
@@ -260,7 +315,6 @@
   import _ from 'lodash';
   import moment from 'moment';
   import { ComputedRef, computed, onMounted, reactive, ref, watch } from 'vue';
-  import draggable from 'vuedraggable';
 
   import { SetBase } from '../../api/base';
   import { Codeset } from '../../api/codeset';
@@ -286,13 +340,13 @@
   const state = reactive({
     menu: false,
     valid: false,
-    viewSelectData: false,
+    viewPublicData: false,
   });
 
   const icon = {
     modelset: 'mdi-package-variant',
-    codeset: 'mdi-code-json',
     dataset: 'mdi-database',
+    codeset: 'mdi-code-json',
     workspace: 'mdi-home',
   };
 
@@ -363,14 +417,23 @@
   };
 
   const kind = ref(0);
-  const kindItems = [
-    { text: i18nLocal.t('tip.dataset'), value: 'dataset' },
-    { text: i18nLocal.t('tip.modelset'), value: 'modelset' },
-    { text: i18nLocal.t('tip.codeset'), value: 'codeset' },
-    { text: i18nLocal.t('tip.workspaceset'), value: 'workspace' },
-  ];
+  const kindItems = computed(() => {
+    if (state.viewPublicData) {
+      return [
+        { text: i18nLocal.t('tip.public_dataset'), value: 'dataset' },
+        { text: i18nLocal.t('tip.public_modelset'), value: 'modelset' },
+      ];
+    } else {
+      return [
+        { text: i18nLocal.t('tip.dataset'), value: 'dataset' },
+        { text: i18nLocal.t('tip.modelset'), value: 'modelset' },
+        { text: i18nLocal.t('tip.codeset'), value: 'codeset' },
+        { text: i18nLocal.t('tip.workspaceset'), value: 'workspace' },
+      ];
+    }
+  });
 
-  const source = ref(0);
+  const source = ref(void 0);
   const sourceItems = computed(() => {
     return [
       { text: i18nLocal.t('tip.platform'), value: 'platform' },
@@ -379,15 +442,25 @@
     ];
   });
 
-  const selected = ref([]);
-  const headers = [
-    { text: i18nLocal.t('table.name'), value: 'name', cellClass: 'set_mount' },
-    { text: i18nLocal.t('table.description'), value: 'description' },
-    // { text: i18nLocal.t('table.source'), value: 'source' },
-    // { text: i18nLocal.t('table.public_set'), value: 'public' },
-    { text: i18nLocal.t('table.created_at'), value: 'createdAt' },
-    { text: i18nLocal.t('table.target_mount'), value: 'targetPath', width: 400 },
+  const select = ref(false);
+  const selectItems = [
+    { text: i18nLocal.t('tip.all'), value: false },
+    { text: i18nLocal.t('tip.select'), value: true },
   ];
+
+  const selected = ref([]);
+  const headers = computed(() => {
+    const items = [
+      { text: i18nLocal.t('table.name'), value: 'name', cellClass: 'set_mount' },
+      { text: i18nLocal.t('table.description'), value: 'description' },
+      { text: i18nLocal.t('table.created_at'), value: 'createdAt' },
+      { text: i18nLocal.t('table.target_mount'), value: 'targetPath', width: 400 },
+    ];
+    if (state.viewPublicData) {
+      items.splice(2, 0, { text: i18nLocal.t('table.source'), value: 'source' });
+    }
+    return items;
+  });
   const obj = ref<MountSet[]>([]);
 
   const addTargetMount = (item: SetBase): void => {
@@ -431,7 +504,7 @@
     );
 
     if (kind.value > -1) {
-      items = items.filter((item) => item.type === kindItems[kind.value].value);
+      items = items.filter((item) => item.type === kindItems.value[kind.value].value);
     }
     if (source.value > -1) {
       items = items.filter((item) => {
@@ -442,12 +515,14 @@
         }
       });
     }
-    if (state.viewSelectData) {
+    if (select.value) {
       items = items.filter((item) => selected.value.some((s) => s.id === item.id));
     }
     if (search.value) {
       items = items.filter((item) => item.name.indexOf(search.value) > -1);
     }
+
+    items = items.filter((item) => item.public === state.viewPublicData);
 
     return items.sort((a, b) => {
       return Date.parse(b.createdAt.toString()) - Date.parse(a.createdAt.toString());
@@ -562,17 +637,6 @@
       immediate: true,
     },
   );
-
-  const draggableEnd = (e) => {
-    const copyObj = deepCopy(obj.value);
-    const oldItem = copyObj[e.oldIndex];
-    const newItem = copyObj[e.newIndex];
-    copyObj[e.oldIndex] = new MountSet(oldItem);
-    copyObj[e.newIndex] = new MountSet(newItem);
-    obj.value = copyObj;
-    emit('input', obj.value);
-    emit('change', obj.value);
-  };
 </script>
 
 <style lang="scss" scoped>
@@ -649,6 +713,14 @@
     rotate: -35deg;
     font-weight: 300;
     text-shadow: 0 0 2px #444444;
+
+    &__name {
+      max-width: 190px;
+      text-overflow: ellipsis;
+      overflow: hidden;
+      white-space: pre;
+      line-height: 28px;
+    }
   }
 </style>
 
@@ -663,9 +735,5 @@
 
   .mount__table .v-data-table__wrapper {
     max-height: 350px;
-  }
-
-  .move {
-    cursor: move;
   }
 </style>

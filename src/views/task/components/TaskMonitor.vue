@@ -53,7 +53,7 @@
               label="pod"
               :metrics="memory"
               :title="i18nLocal.t('tip.pod_memory')"
-              unit="B"
+              unit="MB"
               zoom
               @refresh="podMemoryUsage"
             />

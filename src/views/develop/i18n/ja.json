@@ -57,7 +57,11 @@
     "cpu": "CPU",
     "memory": "メモリー",
     "nvidia_com_gpu": "GPU",
-    "view_my": "私のモデリング"
+    "view_my": "私のモデリング",
+    "shmSize": "shared_memory",
+    "advanced": "詳細設定",
+    "working_dir": "現在の作業ディレクトリ",
+    "enabled": "有効"
   },
   "filter": {
     "name": "名前",

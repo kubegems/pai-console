@@ -57,7 +57,11 @@
     "cpu": "CPU",
     "memory": "memory",
     "nvidia_com_gpu": "GPU",
-    "view_my": "my modeling"
+    "view_my": "my modeling",
+    "shmSize": "shared memory",
+    "advanced": "Advanced Configuration",
+    "working_dir": "Current working directory",
+    "enabled": "Enabled"
   },
   "filter": {
     "name": "name",

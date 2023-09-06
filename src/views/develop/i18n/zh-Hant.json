@@ -57,7 +57,11 @@
     "cpu": "CPU",
     "memory": "記憶體",
     "nvidia_com_gpu": "GPU",
-    "view_my": "我的建模"
+    "view_my": "我的建模",
+    "shmSize": "共用記憶體",
+    "advanced": "高級配寘",
+    "working_dir": "當前工作目錄",
+    "enabled": "啟用"
   },
   "filter": {
     "name": "名稱",

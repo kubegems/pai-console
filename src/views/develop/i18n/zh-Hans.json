@@ -57,7 +57,11 @@
     "cpu": "CPU",
     "memory": "内存",
     "nvidia_com_gpu": "GPU",
-    "view_my": "我的建模"
+    "view_my": "我的建模",
+    "shmSize": "共享内存",
+    "working_dir": "当前工作目录",
+    "advanced": "高级配置",
+    "enabled": "启用"
   },
   "filter": {
     "name": "名称",

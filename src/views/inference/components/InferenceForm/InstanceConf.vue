@@ -75,6 +75,30 @@
         </v-col>
       </v-row>
     </v-card-text>
+
+    <BaseSubTitle :title="i18nLocal.t('tip.advanced')" />
+    <v-card-text class="pa-2">
+      <v-switch v-model="state.advanced" class="float-left" hide-details :label="i18nLocal.t('tip.enabled')" />
+      <div class="kubegems__clear-float" />
+      <v-row v-if="state.advanced" class="mt-0">
+        <v-col cols="6">
+          <v-text-field
+            v-model="obj.config.roles[0].shmSize"
+            :label="i18nLocal.t('tip.shmSize')"
+            required
+            :rules="roleRule.shmSize"
+          />
+        </v-col>
+        <v-col cols="6">
+          <v-text-field
+            v-model="obj.config.roles[0].workingDir"
+            :label="i18nLocal.t('tip.working_dir')"
+            required
+            :rules="roleRule.workingDir"
+          />
+        </v-col>
+      </v-row>
+    </v-card-text>
   </v-form>
 </template>
 
@@ -111,6 +135,7 @@
     (newValue) => {
       if (props.edit && newValue.name) {
         obj.value = newValue;
+        state.advanced = Boolean(obj.value.config.roles?.[0]?.shmSize || obj.value.config.roles?.[0]?.workingDir);
       }
     },
     { deep: true },
@@ -119,6 +144,7 @@
   const state = reactive({
     valid: false,
     overlay: false,
+    advanced: false,
   });
 
   const changeOverlayState = (_overlay): void => {
@@ -128,6 +154,8 @@
   const obj = ref(props.job);
   const roleRule = {
     replicas: [required],
+    shmSize: [(v) => !!new RegExp('(^\\d+[K|M|G|T]i$)|(^0$)').test(v) || i18nLocal.t('tip.storage_rule')],
+    workingDir: [],
   };
 
   const form = ref<any>(null);
@@ -160,6 +188,7 @@
 
   const reset = (): void => {
     form.value.resetValidation();
+    state.advanced = false;
   };
 
   defineExpose({

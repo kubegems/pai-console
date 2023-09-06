@@ -27,7 +27,7 @@
       </template>
     </BaseSubTitle>
 
-    <v-tabs v-model="tab" class="px-2 rounded-t mt-2 mb-3" height="28">
+    <v-tabs v-model="tab" class="px-2 rounded-t mt-2 mb-3" height="28" @change="tabChanged">
       <v-tab v-for="(item, index) in tabItems" :key="item.value">
         {{ item.text }}
         <v-icon v-if="index > 0" right small @click="removeRole(index)">mdi-close-circle</v-icon>
@@ -178,6 +178,11 @@
   const tab = ref(0);
   const tabItems = ref([{ text: 'master', value: 'master' }]);
 
+  const tabChanged = () => {
+    const role = obj.value.config.roles?.[tab.value];
+    state.advanced = Boolean(role?.shmSize || role?.workingDir);
+  };
+
   const mode = ref(0);
   const switchMode = async () => {
     if (mode.value === 0) {
@@ -218,6 +223,7 @@
 
         if (newValue > 1) mode.value = 1;
         else mode.value = 0;
+        tabChanged();
       }
     },
     {
@@ -263,6 +269,7 @@
 
   const reset = (): void => {
     form.value.resetValidation();
+    state.advanced = false;
   };
 
   defineExpose({

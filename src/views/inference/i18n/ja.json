@@ -159,7 +159,8 @@
     "end_time": "終了時間",
     "duration": "営業時間",
     "visual_instance": "可視化例",
-    "port_conf": "ポート設定"
+    "port_conf": "ポート設定",
+    "working_dir": "現在の作業ディレクトリ"
   },
   "tab": {
     "task_info": "タスク情報",

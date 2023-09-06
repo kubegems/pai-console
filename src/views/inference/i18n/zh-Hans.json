@@ -157,7 +157,8 @@
     "end_time": "结束时间",
     "duration": "运行时间",
     "visual_instance": "可视化实例",
-    "port_conf": "端口配置"
+    "port_conf": "端口配置",
+    "working_dir": "当前工作目录"
   },
   "tab": {
     "task_info": "任务信息",

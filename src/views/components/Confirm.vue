@@ -36,6 +36,12 @@
                     {{ item.replicas }}
                   </div>
                 </v-col>
+                <v-col cols="12">
+                  <div class="text-body-2">
+                    {{ i18nLocal.t('tip.typed') }}:
+                    {{ item.sku }}
+                  </div>
+                </v-col>
                 <v-col cols="6">
                   <div class="text-body-2">
                     CPU:
@@ -48,6 +54,12 @@
                     GPU:
                     {{ getSkuInfo(instanceMap[item.name], 'gpu').name }}
                     {{ getSkuInfo(instanceMap[item.name], 'gpu').resourceQuantity }} {{ i18nLocal.t('tip.core') }}
+                  </div>
+                </v-col>
+                <v-col cols="12">
+                  <div class="text-body-2">
+                    {{ i18nLocal.t('tip.image') }}:
+                    {{ item.image }}
                   </div>
                 </v-col>
                 <v-col v-if="job.config.kind === 'training' || job.config.kind === 'inference'" cols="12">

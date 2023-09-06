@@ -159,7 +159,8 @@
     "end_time": "End time",
     "duration": "Duration",
     "visual_instance": "Instnace",
-    "port_conf": "Port config"
+    "port_conf": "Port config",
+    "working_dir": "Current working directory"
   },
   "tab": {
     "task_info": "Task Information",

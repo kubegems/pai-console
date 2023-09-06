@@ -117,6 +117,8 @@
 
   const removeCommand = (): void => {
     commandStr.value = '';
+    emit('input', []);
+    emit('change', []);
   };
 
   const updateCommand = (): void => {

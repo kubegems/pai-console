@@ -87,11 +87,9 @@
   const store = useStore();
 
   const manageItems = ref([
-    { text: 'Index 服务管理', value: 'index', desc: 'Index 服务管理', icon: 'mdi:sort-alphabetical-descending' },
     { text: '开源数据集管理', value: 'dataset', desc: '开源数据集管理', icon: 'mdi:database' },
     { text: '开源模型集管理', value: 'modelset', desc: '开源模型集管理', icon: 'mdi:cube' },
     { text: '开源镜像管理', value: 'image', desc: '开源镜像管理', icon: 'mdi:box-shadow' },
-    { text: 'ModelX 算法仓', value: 'modelx', desc: 'ModelX 算法仓', icon: 'kubegems' },
   ]);
 
   const enterManagePage = (item: any) => {

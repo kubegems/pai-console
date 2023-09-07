@@ -160,7 +160,9 @@
     "duration": "Duration",
     "visual_instance": "Instnace",
     "enable_rdma": "RDMA Enabled",
-    "working_dir": "Current working directory"
+    "working_dir": "Current working directory",
+    "probe": "Probe",
+    "restart_count": "Restart count"
   },
   "tab": {
     "task_info": "Task Information",

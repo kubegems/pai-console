@@ -162,7 +162,7 @@
   import { useGlobalI18n } from '@kubegems/extension/i18n';
   import { useQuery } from '@kubegems/extension/router';
   import { useStore } from '@kubegems/extension/store';
-  import { computed, onMounted, reactive, ref } from 'vue';
+  import { ComputedRef, computed, onMounted, reactive, ref } from 'vue';
 
   import { Image } from '../../api/image';
   import { usePreCheck, useQueueCheck } from '../../hooks/precheck';
@@ -179,7 +179,7 @@
     { text: i18nLocal.t('resource.opensource'), value: 'opensource' },
   ];
 
-  const headers = computed(() => {
+  const headers: ComputedRef<any[]> = computed(() => {
     const items = [
       { text: i18nLocal.t('table.name'), value: 'name', align: 'start' },
       { text: i18nLocal.t('table.framework'), value: 'framework', align: 'start' },

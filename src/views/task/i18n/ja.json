@@ -160,7 +160,9 @@
     "duration": "営業時間",
     "visual_instance": "可視化例",
     "enable_rdma": "RDMA を有効にする",
-    "working_dir": "現在の作業ディレクトリ"
+    "working_dir": "現在の作業ディレクトリ",
+    "probe": "プロフィール",
+    "restart_count": "再起動"
   },
   "tab": {
     "task_info": "タスク情報",

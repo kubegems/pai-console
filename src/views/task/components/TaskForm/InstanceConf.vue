@@ -180,7 +180,7 @@
 
   const tabChanged = () => {
     const role = obj.value.config.roles?.[tab.value];
-    state.advanced = Boolean(role?.shmSize || role?.workingDir);
+    state.advanced = Boolean(parseFloat(role?.shmSize) || role?.workingDir);
   };
 
   const mode = ref(0);

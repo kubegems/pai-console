@@ -17,75 +17,79 @@
 -->
 <template>
   <div>
-    <v-simple-table class="mx-2 pa-2 pb-3">
-      <template #default>
-        <thead>
-          <tr>
-            <th class="text-left">{{ i18nLocal.t('table.instance_id') }}</th>
-            <!-- <th class="text-left"> {{ i18nLocal.t('table.instance_spec') }} </th> -->
-            <th class="text-left"> {{ i18nLocal.t('table.instance_status') }} </th>
-            <th class="text-left"> {{ i18nLocal.t('table.restart') }} </th>
-            <th class="text-left">{{ i18nLocal.t('table.age') }}</th>
-            <th class="text-left">{{ i18nLocal.t('table.instance_ip') }}</th>
-            <th class="text-left"> {{ i18nLocal.t('table.host_ip') }} </th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="(item, index) in podItems" :key="index">
-            <td>
-              {{ item.metadata.name }}
+    <v-data-table
+      class="mx-4 pb-4 kubegems__table-row-pointer"
+      :headers="headers"
+      hide-default-footer
+      item-key="metadata.uid"
+      :items="podItems"
+      :items-per-page="20"
+      :no-data-text="i18n.t('data.no_data')"
+      :page="1"
+      show-expand
+      single-expand
+      @click:row="onRowClick"
+    >
+      <template #item.instanceId="{ item }">
+        {{ item.metadata.name }}
 
-              <v-btn color="primary" icon small @click="openContainerLog(item)">
-                <v-icon color="primary" small>mdi-file-document</v-icon>
-              </v-btn>
-              <v-btn color="primary" icon small @click="openTerminal(item)">
-                <v-icon color="primary" small>mdi-console</v-icon>
-              </v-btn>
-            </td>
-            <!-- <td /> -->
-            <td>
-              <EventTip for="pai" :item="item" kind="Pod">
-                <template #trigger>
-                  <span
-                    :class="`v-avatar mr-2 ${
-                      ['ContainerCreating', 'Pending', 'Terminating', 'PodInitializing'].indexOf(usePodStatus(item)) >
-                      -1
-                        ? 'kubegems__waiting-flashing'
-                        : ''
-                    }`"
-                    :style="{
-                      height: '10px',
-                      minWidth: '10px',
-                      width: '10px',
-                      marginTop: '-2px',
-                      backgroundColor: `${
-                        POD_STATUS_COLOR[usePodStatus(item)] || config.theme.THEME_COLOR_EXTEND.error
-                      }`,
-                    }"
-                  />
-                  <span>
-                    {{ usePodStatus(item) }}
-                  </span>
-                  <span>
-                    ({{
-                      item.status && item.status.containerStatuses
-                        ? item.status.containerStatuses.filter((c) => {
-                            return c.ready;
-                          }).length
-                        : 0
-                    }}/{{ item.spec.containers.length }})
-                  </span>
-                </template>
-              </EventTip>
-            </td>
-            <td>{{ getRestart(item.status.containerStatuses) }}</td>
-            <td>{{ item.status.startTime ? moment(item.status.startTime, 'YYYY-MM-DDTHH:mm:ssZ').fromNow() : '' }}</td>
-            <td>{{ item.status.podIP }}</td>
-            <td>{{ item.status.hostIP }}</td>
-          </tr>
-        </tbody>
+        <v-btn color="primary" icon small @click="openContainerLog(item)">
+          <v-icon color="primary" small>mdi-file-document</v-icon>
+        </v-btn>
+        <v-btn color="primary" icon small @click="openTerminal(item)">
+          <v-icon color="primary" small>mdi-console</v-icon>
+        </v-btn>
       </template>
-    </v-simple-table>
+      <template #item.instanceStatus="{ item }">
+        <EventTip for="pai" :item="item" kind="Pod">
+          <template #trigger>
+            <span
+              :class="`v-avatar mr-2 ${
+                ['ContainerCreating', 'Pending', 'Terminating', 'PodInitializing'].indexOf(usePodStatus(item)) > -1
+                  ? 'kubegems__waiting-flashing'
+                  : ''
+              }`"
+              :style="{
+                height: '10px',
+                minWidth: '10px',
+                width: '10px',
+                marginTop: '-2px',
+                backgroundColor: `${POD_STATUS_COLOR[usePodStatus(item)] || config.theme.THEME_COLOR_EXTEND.error}`,
+              }"
+            />
+            <span>
+              {{ usePodStatus(item) }}
+            </span>
+            <span>
+              ({{
+                item.status && item.status.containerStatuses
+                  ? item.status.containerStatuses.filter((c) => {
+                      return c.ready;
+                    }).length
+                  : 0
+              }}/{{ item.spec.containers.length }})
+            </span>
+          </template>
+        </EventTip>
+      </template>
+      <template #item.restart="{ item }">
+        {{ getRestart(item.status.containerStatuses) }}
+      </template>
+      <template #item.age="{ item }">
+        {{ item.status.startTime ? moment(item.status.startTime, 'YYYY-MM-DDTHH:mm:ssZ').fromNow() : '' }}
+      </template>
+      <template #item.instanceIp="{ item }">
+        {{ item.status.podIP }}
+      </template>
+      <template #item.hostIp="{ item }">
+        {{ item.status.hostIP }}
+      </template>
+      <template #expanded-item="{ headers, item }">
+        <td class="my-2 pa-2" :colspan="headers.length">
+          <ContainerItem :pod="item" />
+        </td>
+      </template>
+    </v-data-table>
 
     <RemoteShell ref="shell" @openWebShell="openWebShell" />
     <Terminal ref="terminal" :config="config" />
@@ -99,6 +103,7 @@
   import ContainerLog from '@kubegems/components/logicComponents/ContainerLog.vue';
   import EventTip from '@kubegems/components/logicComponents/EventTip.vue';
   import Terminal from '@kubegems/components/logicComponents/Terminal/index.vue';
+  import { useGlobalI18n } from '@kubegems/extension/i18n';
   import config from '@kubegems/libs/constants/global';
   import { POD_STATUS_COLOR } from '@kubegems/libs/constants/resource';
   import moment from 'moment';
@@ -106,6 +111,7 @@
 
   import { Job } from '../../../../../api/job';
   import { useI18n } from '../../../i18n';
+  import ContainerItem from './ContainerItem.vue';
   import RemoteShell from './RemoteShell.vue';
 
   const props = withDefaults(
@@ -118,6 +124,21 @@
   );
 
   const i18nLocal = useI18n();
+  const i18n = useGlobalI18n();
+
+  const headers = [
+    { text: i18nLocal.t('table.instance_id'), value: 'instanceId', align: 'start' },
+    { text: i18nLocal.t('table.instance_status'), value: 'instanceStatus', align: 'start' },
+    { text: i18nLocal.t('table.restart'), value: 'restart', align: 'start' },
+    { text: i18nLocal.t('table.age'), value: 'age', align: 'start' },
+    { text: i18nLocal.t('table.instance_ip'), value: 'instanceIp', align: 'start' },
+    { text: i18nLocal.t('table.host_ip'), value: 'hostIp', align: 'start' },
+    { text: '', value: 'data-table-expand' },
+  ];
+
+  const onRowClick = (item, { expand, isExpanded }) => {
+    expand(!isExpanded);
+  };
 
   const podItems = ref<Pod[]>([]);
   const getPodList = async (): Promise<void> => {

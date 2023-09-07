@@ -143,7 +143,9 @@
     (newValue) => {
       if (props.edit && newValue.name) {
         obj.value = newValue;
-        state.advanced = Boolean(obj.value.config.roles?.[0]?.shmSize || obj.value.config.roles?.[0]?.workingDir);
+        state.advanced = Boolean(
+          parseFloat(obj.value.config.roles?.[0]?.shmSize) || obj.value.config.roles?.[0]?.workingDir,
+        );
       }
     },
     { deep: true },

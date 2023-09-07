@@ -159,7 +159,9 @@
     "visual_instance": "可视化实例",
     "logdir": "日志目录",
     "enable_rdma": "启用RDMA",
-    "working_dir": "当前工作目录"
+    "working_dir": "当前工作目录",
+    "probe": "探针",
+    "restart_count": "重启次数"
   },
   "tab": {
     "task_info": "任务信息",

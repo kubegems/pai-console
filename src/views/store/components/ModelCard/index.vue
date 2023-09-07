@@ -19,38 +19,34 @@
   <div
     id="model__store"
     class="card"
-    :style="{ height: `calc((100vh - 210px) / ${store.state.Scale})`, overflowY: 'auto', overflowX: 'hidden' }"
+    :style="{ height: `calc((100vh - ${offsetY}) / ${store.state.Scale})`, overflowY: 'auto', overflowX: 'hidden' }"
   >
     <v-row v-scroll:#model__store="_.debounce(scrolled, 50)" class="mt-0">
-      <v-col v-for="(item, index) in pagination.items" :key="index" class="pt-0" cols="3">
+      <v-col v-for="(item, index) in items" :key="index" class="pt-0" cols="3">
         <v-hover #default="{ hover }">
           <v-card class="mx-auto card__pos" :elevation="hover ? 5 : 0" flat height="100%">
-            <v-list-item class="mb-5" three-line>
+            <v-list-item class="mb-7" three-line>
               <v-list-item-avatar size="80" tile>
-                <BaseLogo default-logo="model" :icon-name="registry" :ml="0" :width="60" />
+                <BaseLogo default-logo="model" :icon-name="query.registry || project" :ml="0" :width="60" />
               </v-list-item-avatar>
               <v-list-item-content>
                 <v-list-item-title class="text-subtitle-1 mb-3 card__title">
-                  <a @click="toModelDetail(item)">{{ item.name }}</a>
-                  <v-icon v-if="item.recomment >= 80" color="error">mdi-fire</v-icon>
+                  <a @click="toDetail(item)">{{ item.name }}</a>
+                  <v-icon v-if="item.annotations && item.annotations['recommendation-score'] >= 80" color="error">
+                    mdi-fire
+                  </v-icon>
                 </v-list-item-title>
 
                 <v-list-item-subtitle class="text-body-2 text--lighten-4 card__desc">
-                  {{ i18n.t('resource.type') }} : {{ item.task }}
+                  {{ i18n.t('resource.type') }} :
+                  {{ item.metadata && item.metadata.task ? item.metadata.task.join(',') : '' }}
+                </v-list-item-subtitle>
+                <v-list-item-subtitle class="text-body-2 text--lighten-4 card__desc">
+                  License : {{ item.metadata && item.metadata.license ? item.metadata.license.join(',') : '' }}
                 </v-list-item-subtitle>
                 <v-list-item-subtitle class="text-body-2 text--lighten-4 card__desc">
                   {{ i18nLocal.t('tip.last_update_at') }} :
-                  {{ item.lastModified ? moment(item.lastModified).format('lll') : i18n.t('data.unknown') }}
-                </v-list-item-subtitle>
-                <v-list-item-subtitle
-                  v-if="item.downloads > -1 || item.likes > -1"
-                  class="text-body-2 text--lighten-4 card__desc"
-                >
-                  <v-icon v-if="item.downloads > -1" color="grey" small>mdi-download</v-icon>
-                  {{ beautifyFloatNum(item.downloads) }}
-                  <span class="mx-2" />
-                  <v-icon v-if="item.likes > -1" color="orange" small>mdi-heart</v-icon>
-                  {{ beautifyFloatNum(item.likes || 0, 0) }}
+                  {{ item.modified ? moment(item.modified).format('lll') : i18n.t('data.unknown') }}
                 </v-list-item-subtitle>
               </v-list-item-content>
             </v-list-item>
@@ -67,13 +63,16 @@
                 />
               </div>
               <v-spacer />
-              <v-btn color="primary" small text @click="toModelDetail(item)"> {{ i18n.t('operate.detail') }} </v-btn>
+              <v-btn color="primary" small text @click="toDetail(item)"> {{ i18n.t('operate.detail') }} </v-btn>
+              <v-btn color="primary" small text @click="cacheModel(item)">
+                {{ i18nLocal.t('operate.cache') }}
+              </v-btn>
             </v-card-actions>
 
-            <template v-if="!recommend">
-              <v-flex v-if="item.recommentContent" class="card__watermark-bg" />
+            <template v-if="item.annotations && item.annotations['recommendation-score']">
+              <v-flex v-if="item.annotations['recommendation-score']" class="card__watermark-bg" />
               <v-flex
-                v-if="item.recommentContent"
+                v-if="item.annotations['recommendation-score']"
                 :class="`${store.state.Locale === 'en' ? 'card__watermark-en' : 'card__watermark'} font-weight-medium`"
               >
                 {{ i18nLocal.t('tip.recommend') }}
@@ -102,34 +101,35 @@
     >
       <v-icon>mdi-chevron-double-up</v-icon>
     </v-btn>
+
+    <Cache ref="cache" />
   </div>
 </template>
 
 <script lang="ts" setup>
-  import { convertResponse2Pagination } from '@kubegems/api/utils';
   import { useGlobalI18n } from '@kubegems/extension/i18n';
   import { useParams, useQuery, useRouter } from '@kubegems/extension/router';
   import { useStore } from '@kubegems/extension/store';
   import config from '@kubegems/libs/constants/global';
+  import { stringifySelector } from '@kubegems/libs/utils/k8s_selector';
   import _ from 'lodash';
   import moment from 'moment';
   import { reactive, ref, watch } from 'vue';
 
-  import { AIBase } from '../../../../api/model';
+  import { AIHunPaginationRequest, HubRepository } from '../../../../api/hub';
   import { useI18n } from '../../i18n';
+  import Cache from './Cache.vue';
 
   const props = withDefaults(
     defineProps<{
-      registry?: string;
-      online?: boolean;
-      recommend?: boolean;
       kind?: string;
+      project?: string;
+      offsetY?: string;
     }>(),
     {
-      registry: undefined,
-      online: true,
-      recommend: false,
-      kind: 'models',
+      kind: 'model',
+      project: 'modelx',
+      offsetY: '144px',
     },
   );
 
@@ -140,40 +140,56 @@
   const query = useQuery();
   const routeParams = useParams();
 
-  let pagination: Pagination<AIBase> = reactive<Pagination<AIBase>>({
-    page: 1,
-    size: 28,
-    pageCount: 0,
-    items: [],
+  let pagination: AIHunPaginationRequest = reactive<AIHunPaginationRequest>({
+    limit: 28,
+    continue: '',
   });
+  const items = ref<HubRepository[]>([]);
 
-  const getSetStoreList = async (search: { [key: string]: string } = {}, append = false): Promise<void> => {
-    let queryParams = { ...query.value, ...search };
-    if (append) {
-      queryParams = { ...queryParams, noprocessing: 'true' };
-    }
-    const _data = await new AIBase().getSetList(props.registry, props.kind, {
-      ...queryParams,
-      page: pagination.page,
-      size: pagination.size,
-      recomment: props.recommend,
+  const getIndexList = async (search: { [key: string]: string } = {}, append = false): Promise<void> => {
+    const selector = stringifySelector({
+      matchExpressions: [
+        {
+          key: 'kind',
+          operator: 'in',
+          values: [props.kind],
+        },
+      ].concat(
+        ['task', 'tags', 'license']
+          .map((key) => {
+            if (query.value[key])
+              return {
+                key: key,
+                operator: 'in',
+                values: [query.value[key]],
+              };
+          })
+          .filter((f) => Boolean(f)),
+      ),
     });
-    const data = convertResponse2Pagination(_data);
+    if (append && !pagination.continue) return;
+    let queryParams: any = { ...query.value, selector: selector, ...pagination, ...search };
+    if (append) {
+      queryParams = { ...queryParams, noprocessing: true };
+    }
+    const _data = await new HubRepository().getRepositoryList(query.value.registry || props.project, queryParams);
 
     if (append) {
-      pagination.items = pagination.items.concat(data.items);
+      items.value = items.value.concat(_data.items);
     } else {
-      pagination = Object.assign(pagination, data);
+      items.value = _data.items;
     }
-    router.replace({ query: { ...query.value, ...search } });
+    pagination.continue = _data.continue as string;
+    router.replace({ query: { ...query.value, selector: selector, ...search } });
   };
 
   const search = (s: string): void => {
-    getSetStoreList({ search: s, page: '1' });
+    getIndexList({ search: s, continue: '' });
   };
 
   const filter = (filter: { [key: string]: string }): void => {
-    getSetStoreList({ ...filter, page: '1' });
+    router.replace({ query: { ...query.value, ...filter } });
+    getIndexList({ ...filter, continue: '' });
   };
 
   defineExpose({
@@ -181,33 +197,21 @@
     filter,
   });
 
-  const toModelDetail = (item: AIBase) => {
+  const toDetail = (item: HubIndex) => {
+    const project = query.value.registry || props.project;
+    const repository = item.name;
     router.push({
       name: 'pai-model-detail',
       params: {
         ...routeParams.value,
-        registry: props.registry,
         name: item.name,
+        registry: project,
       },
       query: {
-        registry: props.registry,
-        online: props.online.toString(),
-        from: props.recommend ? 'catalog' : 'list',
-        kind: props.kind,
+        project: project,
+        repository: repository,
       },
     });
-  };
-
-  const beautifyFloatNum = (num: number, decimal = 1): string => {
-    let result = num;
-    const units = ['', 'K', 'M'];
-    for (const index in units) {
-      if (Math.abs(result) < 1000.0) {
-        return `${result.toFixed(decimal)} ${units[index]}`;
-      }
-      result /= 1000.0;
-    }
-    return `${result.toFixed(decimal)} Yi`;
   };
 
   const offsetTop = ref<number>(0);
@@ -216,46 +220,48 @@
   });
   const scrolled = async (e): Promise<void> => {
     offsetTop.value = e.target.scrollTop;
-    if (e.target.scrollTop + document.getElementById('model__store').clientHeight >= e.target.scrollHeight - 1) {
-      pagination.page += 1;
-      if (pagination.pageCount < pagination.page) return;
+    if (e.target.scrollTop + document?.getElementById('model__store')?.clientHeight >= e.target.scrollHeight - 1) {
+      if (!pagination.continue) return;
       state.loading = true;
-      await getSetStoreList({}, true);
+      await getIndexList({}, true);
       state.loading = false;
     }
   };
 
   const goToTop = () => {
     const container = document.getElementById('model__store');
-    container.scrollTo({
+    container?.scrollTo({
       top: 0,
       behavior: 'smooth',
     });
   };
 
   watch(
-    () => props.registry,
+    () => props.project,
     async (newValue) => {
       if (!newValue) return;
-      pagination.items = [];
-      pagination.pageCount = 0;
-      pagination.page = 1;
-      getSetStoreList();
+      pagination.continue = '';
+      items.value = [];
+      getIndexList();
     },
-    { immediate: true, deep: true },
+    { deep: true, immediate: true },
   );
 
   watch(
     () => props.kind,
     async (newValue) => {
       if (!newValue) return;
-      pagination.items = [];
-      pagination.pageCount = 0;
-      pagination.page = 1;
-      getSetStoreList();
+      pagination.continue = '';
+      getIndexList();
     },
     { deep: true },
   );
+
+  const cache = ref(null);
+  const cacheModel = (item: AIBase): void => {
+    cache.value.init(item, props.kind);
+    cache.value.open();
+  };
 </script>
 
 <style lang="scss" scoped>

@@ -19,10 +19,10 @@
   <div
     id="model__comment"
     class="comment"
-    :style="{ height: `calc((100vh - 202px) / ${store.state.Scale})`, overflowY: 'auto' }"
+    :style="{ height: `calc(100vh - 202px) / ${store.state.Scale}`, overflowY: 'auto' }"
   >
     <div v-scroll:#model__comment="_.debounce(scrolled, 50)">
-      <v-card v-for="(item, index) in pagination.items" :key="index" class="mt-3" flat>
+      <v-card v-for="(item, index) in items" :key="index" class="mt-3" flat>
         <v-card-text class="pa-0">
           <v-flex class="kubegems__top-right mt-2">
             <v-menu left>
@@ -39,7 +39,7 @@
                     </v-btn>
                   </v-flex>
                   <v-flex>
-                    <v-btn color="primary" small text @click="replyCommnet(item, item.id)">
+                    <v-btn color="primary" small text @click="replyCommnet(item, item.name)">
                       {{ i18nLocal.t('operate.reply') }}
                     </v-btn>
                   </v-flex>
@@ -60,7 +60,7 @@
                 </v-avatar>
                 <span class="text-subtitle-1 mx-2 font-weight-medium">{{ item.username }}</span>
                 <span class="text-muted text-caption kubegems__text">
-                  {{ moment(item.creationTime, 'YYYY-MM-DDTHH:mm:ssZ').fromNow() }}
+                  {{ moment(item.created, 'YYYY-MM-DDTHH:mm:ssZ').fromNow() }}
                   {{ i18nLocal.t('operate.publish_comment') }}
                 </span>
               </div>
@@ -105,12 +105,12 @@
                         </v-btn>
                       </v-flex>
                       <v-flex>
-                        <v-btn color="primary" small text @click="replyCommnet(reply, item.id)">
+                        <v-btn color="primary" small text @click="replyCommnet(reply, item.name)">
                           {{ i18nLocal.t('operate.reply') }}
                         </v-btn>
                       </v-flex>
                       <v-flex v-if="store.state.User.Username === item.username">
-                        <v-btn color="error" small text @click="removeComment(reply, true, item.id)">
+                        <v-btn color="error" small text @click="removeComment(reply, true, item.name)">
                           {{ i18n.t('operate.delete') }}
                         </v-btn>
                       </v-flex>
@@ -120,23 +120,23 @@
               </v-flex>
               <div class="ma-2">
                 <v-avatar color="primary" size="24">
-                  <span class="white--text text-body-1">{{
-                    reply.username ? reply.username[0].toUpperCase() : ''
-                  }}</span>
+                  <span class="white--text text-body-1">
+                    {{ reply.username ? reply.username[0].toUpperCase() : '' }}
+                  </span>
                 </v-avatar>
                 <span class="text-subtitle-2 mx-2 font-weight-medium kubegems__text">{{ reply.username }}</span>
                 <span class="text-muted text-caption kubegems__text">
-                  {{ moment(reply.creationTime, 'YYYY-MM-DDTHH:mm:ssZ').fromNow() }}
+                  {{ moment(reply.created, 'YYYY-MM-DDTHH:mm:ssZ').fromNow() }}
                   {{ i18nLocal.t('operate.publish_reply') }}
                 </span>
               </div>
               <div
-                v-if="reply.replyTo && reply.replyTo.id !== reply.replyTo.rootID"
+                v-if="reply.replyTo && item.name !== reply.replyTo.name"
                 class="comment__reply__content grey lighten-4 rounded mx-4 px-3 kubegems__text"
               >
                 <div>
                   {{ reply.replyTo.username }} {{ i18nLocal.t('tip.published_at') }}
-                  {{ moment(reply.replyTo.creationTime).format('lll') }}
+                  {{ moment(reply.replyTo.created).format('lll') }}
                 </div>
                 “{{ reply.replyTo.content }}”
               </div>
@@ -187,16 +187,15 @@
 </template>
 
 <script lang="ts" setup>
-  import { convertResponse2List, convertResponse2Pagination } from '@kubegems/api/utils';
   import { useGlobalI18n } from '@kubegems/extension/i18n';
-  import { useParams, useQuery } from '@kubegems/extension/router';
+  import { useQuery } from '@kubegems/extension/router';
   import { useStore } from '@kubegems/extension/store';
   import config from '@kubegems/libs/constants/global';
   import _ from 'lodash';
   import moment from 'moment';
   import { onMounted, reactive, ref } from 'vue';
 
-  import { AIBaseComment } from '../../../../../api/model';
+  import { AIHunPaginationRequest, HubRepositoryComment, HubRepositoryDiscussion } from '../../../../../api/hub';
   import { useI18n } from '../../../i18n';
   import Reply from './Reply.vue';
 
@@ -204,111 +203,117 @@
   const i18nLocal = useI18n();
   const store = useStore();
   const query = useQuery();
-  const params = useParams();
 
-  let pagination: Pagination<AIBaseComment> = reactive<Pagination<AIBaseComment>>({
-    page: 1,
-    size: 10,
-    pageCount: 0,
-    items: [],
+  let pagination: AIHunPaginationRequest = reactive<AIHunPaginationRequest>({
+    limit: 10,
+    continue: '',
   });
+  const items = ref<HubRepositoryDiscussion[]>([]);
 
-  const expandIndex = ref<number>(undefined);
+  const expandIndex = ref<number>(-1);
   const getModelCommentList = async (): Promise<void> => {
-    const _data = await new AIBaseComment().getCommentList(query.value.registry, query.value.kind, params.value.name, {
-      withRepliesCount: true,
-      page: pagination.page,
-      size: pagination.size,
+    const _data = await new HubRepositoryDiscussion().getDiscussionList(query.value.project, query.value.repository, {
+      noprocessing: true,
+      ...pagination,
     });
-    const data = convertResponse2Pagination(_data);
-    data.items = data.items.map((d, index) => {
-      return new AIBaseComment({
+    _data.items = _data.items.map((d, index) => {
+      return new HubRepositoryDiscussion({
         ...d,
         expand: expandIndex.value === index,
       });
     });
-    if (pagination.page === 1) {
-      pagination = Object.assign(pagination, data);
+    if (!pagination.continue && items.value.length <= pagination.limit) {
+      items.value = _data.items;
       goToTop();
     } else {
-      pagination.items = pagination.items.concat(data.items);
+      items.value = items.value.concat(_data.items);
     }
   };
 
-  const replyItems = ref<AIBaseComment[]>([]);
-  const getModelReplyList = async (commentid): Promise<void> => {
-    const data = await new AIBaseComment().getCommentList(query.value.registry, query.value.kind, params.value.name, {
-      reply: commentid,
-      size: 1000,
-      noprocessing: true,
-      page: 1,
-    });
-    replyItems.value = convertResponse2List<AIBaseComment>(data);
+  const replyItems = ref<HubRepositoryComment[]>([]);
+  const getModelReplyList = async (disscussion: string): Promise<void> => {
+    const data = await new HubRepositoryComment().getCommentList(
+      query.value.project,
+      query.value.repository,
+      disscussion,
+      {
+        noprocessing: true,
+      },
+    );
+    replyItems.value = data.items;
   };
 
-  const showReply = async (item: AIBaseComment, index: number): Promise<void> => {
-    const comment = pagination.items[index];
-    if (comment.expand) {
-      comment.expand = false;
+  const showReply = async (item: HubRepositoryDiscussion, index: number): Promise<void> => {
+    const discussion = items.value[index];
+    if (discussion.expand) {
+      discussion.expand = false;
       expandIndex.value = -1;
     } else {
-      await getModelReplyList(item.id);
-      comment.expand = true;
+      await getModelReplyList(item.name);
+      discussion.expand = true;
       expandIndex.value = index;
     }
-    pagination.items = pagination.items.map((c, i) => {
-      return new AIBaseComment({
+    items.value = items.value.map((c, i) => {
+      return new HubRepositoryDiscussion({
         ...c,
-        expand: i === index && comment.expand,
+        expand: i === index && discussion.expand,
       });
     });
   };
 
-  const reply = ref(null);
+  const reply = ref<any>(null);
   const addComment = (): void => {
     reply.value.open(i18n.t('operate.add_c', [i18nLocal.t('tip.comment')]));
   };
 
-  const replyCommnet = (item: AIBaseComment, rootId: string): void => {
+  const replyCommnet = (item: HubRepositoryComment | HubRepositoryDiscussion, discussion = ''): void => {
     const data = {
-      replyTo: {
-        id: item.id,
-        username: item.username,
-        content: item.content,
-        creationTime: item.creationTime,
-        rootID: rootId,
-      },
+      content: '',
+      name: '',
+      replyTo: item,
     };
-    reply.value.init(data, true);
+    reply.value.init(data, true, discussion);
     reply.value.open(i18nLocal.t('operate.reply_c', [i18nLocal.t('tip.comment')]));
   };
 
   const emit = defineEmits(['refresh']);
-  const refresh = (reply: boolean, commentid: number): void => {
+  const refresh = (reply: boolean, comment: string): void => {
     if (reply) {
-      getModelReplyList(commentid);
+      getModelReplyList(comment);
     }
-    pagination.page = 1;
+    pagination.continue = '';
     getModelCommentList();
     emit('refresh');
   };
 
-  const editCommnet = (item: AIBaseComment, rep = false): void => {
-    reply.value.init(item, rep);
+  const editCommnet = (item: HubRepositoryComment | HubRepositoryDiscussion, rep = false): void => {
+    reply.value.init(item, rep, item.replyTo?.name);
     reply.value.open(i18n.t('operate.edit_c', [i18nLocal.t('tip.comment')]));
   };
 
-  const removeComment = (item: AIBaseComment, reply = false, commentid: string = undefined): void => {
+  const removeComment = (
+    item: HubRepositoryComment | HubRepositoryDiscussion,
+    reply = false,
+    discussion = '',
+  ): void => {
     store.commit('SET_CONFIRM', {
       title: i18n.t('operate.delete_c', [i18nLocal.t('tip.comment')]),
       content: {
         text: i18n.t('operate.delete_c', [i18nLocal.t('tip.comment')]),
         type: 'confirm',
       },
-      param: { item, reply, commentid },
+      param: { item, reply, discussion },
       doFunc: async (param) => {
-        await new AIBaseComment(param.item).deleteComment(query.value.registry, query.value.kind, params.value.name);
-        refresh(param.reply, param.commentid);
+        if (reply) {
+          await new HubRepositoryComment(param.item).deleteComment(
+            query.value.project,
+            query.value.repository,
+            param.discussion,
+          );
+        } else {
+          await new HubRepositoryDiscussion(param.item).deleteDiscussion(query.value.project, query.value.repository);
+        }
+        refresh(param.reply, param.discussion);
       },
     });
   };
@@ -317,9 +322,8 @@
   const loading = ref<boolean>(false);
   const scrolled = (e): void => {
     offsetTop.value = e.target.scrollTop;
-    if (e.target.scrollTop + document.getElementById('model__comment').clientHeight >= e.target.scrollHeight - 1) {
-      pagination.page += 1;
-      if (pagination.pageCount < pagination.page) return;
+    if (e.target.scrollTop + document?.getElementById('model__comment')?.clientHeight >= e.target.scrollHeight - 1) {
+      if (!pagination.continue) return;
       loading.value = true;
       getModelCommentList();
       loading.value = false;
@@ -328,7 +332,7 @@
 
   const goToTop = (): void => {
     const container = document.getElementById('model__comment');
-    container.scrollTo({
+    container?.scrollTo({
       top: 0,
       behavior: 'smooth',
     });

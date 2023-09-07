@@ -18,10 +18,10 @@
 <template>
   <div
     class="white rounded mt-3 pa-4"
-    :style="{ height: `calc((100vh - 214px) / ${store.state.Scale})`, overflowY: 'auto' }"
+    :style="{ height: `calc(100vh - 214px) / ${store.state.Scale}`, overflowY: 'auto' }"
   >
     <Markdown v-if="content" :content="content" />
-    <div v-else class="text-center text-body-2 mt-12 kubegems__text">{{ i18n.t('data.no_data') }}</div>
+    <div v-else class="text-center text-body-2 my-6 kubegems__text">{{ i18n.t('data.no_data') }}</div>
   </div>
 </template>
 
@@ -31,38 +31,30 @@
   import { useStore } from '@kubegems/extension/store';
   import { ref, watch } from 'vue';
 
-  import { AIBase } from '../../../../../api/model';
   import Markdown from './Markdown.vue';
-
-  const props = withDefaults(
-    defineProps<{
-      item?: AIBase;
-    }>(),
-    {
-      item: undefined,
-    },
-  );
 
   const i18n = useGlobalI18n();
   const store = useStore();
   const query = useQuery();
 
   const content = ref<string>('');
-  const getSetContent = async (): Promise<void> => {
-    const data = await new AIBase({ source: props.item.source, name: props.item.name }).getSetContent(
-      query.value.kind,
-      props.item.v,
+  const getRepository = async (): Promise<void> => {
+    let xhr = new XMLHttpRequest();
+    xhr.open(
+      'get',
+      `${window.location.origin}/api/v1/pai-hub/projects/${query.value.project}/repositories/${query.value.repository}/manifests/${query.value.manifest}/files/README.md`,
     );
-    content.value = data.intro || '';
+    xhr.send();
+    xhr.onload = function () {
+      content.value = xhr.responseText || '';
+    };
   };
 
   watch(
-    () => props.item,
-    async (newValue) => {
-      if (newValue && newValue.source && newValue.name && newValue.v) {
-        getSetContent();
-      }
+    () => query.value.manifest,
+    (newValue) => {
+      if (newValue) getRepository();
     },
-    { immediate: true, deep: true },
+    { deep: true, immediate: true },
   );
 </script>

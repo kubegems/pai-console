@@ -100,7 +100,8 @@
     "status_error": "模型实例状态异常",
     "enabled_probe": "启用探针",
     "modelset": "模型集",
-    "dataset": "数据集"
+    "dataset": "数据集",
+    "region": "区域"
   },
   "tab": {
     "description": "介绍",
@@ -134,12 +135,19 @@
     "publish_reply": "发表回复",
     "reply_c": "回复{0}",
     "view_deploy_status": "查看部署状态",
-    "experience": "预览"
+    "experience": "预览",
+    "cache": "缓存"
   },
   "form": {
     "cpu_rule": "格式错误(示例:1m,1)",
     "memory_rule": "格式错误(示例:1Mi,1Gi)",
     "gte_0_rule": "格式错误(>=0)",
     "limit_max_rule": "超出最大限制"
+  },
+  "resource": {
+    "models": "模型",
+    "datasets": "数据集",
+    "model": "模型",
+    "dataset": "数据集"
   }
 }

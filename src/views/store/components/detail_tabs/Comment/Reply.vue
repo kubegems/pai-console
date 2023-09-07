@@ -30,22 +30,22 @@
 
 <script lang="ts" setup>
   import { useGlobalI18n } from '@kubegems/extension/i18n';
-  import { useParams, useQuery } from '@kubegems/extension/router';
+  import { useQuery } from '@kubegems/extension/router';
   import { useStore } from '@kubegems/extension/store';
   import { reactive, ref } from 'vue';
 
-  import { AIBaseComment } from '../../../../../api/model';
+  import { HubRepositoryComment, HubRepositoryDiscussion } from '../../../../../api/hub';
   import CommentBaseForm from './CommentBaseForm.vue';
 
   const i18n = useGlobalI18n();
   const store = useStore();
   const query = useQuery();
-  const params = useParams();
 
   const state = reactive({
     dialog: false,
     title: '',
     reply: false,
+    discussion: '',
   });
 
   const open = (title: string): void => {
@@ -53,10 +53,11 @@
     state.title = title;
   };
 
-  const comment = ref<AIBaseComment>(undefined);
-  const init = (item: AIBaseComment, reply: boolean): void => {
+  const comment = ref<HubRepositoryComment>(new HubRepositoryComment());
+  const init = (item: HubRepositoryComment, reply: boolean, discussion: string): void => {
     state.reply = reply;
     comment.value = item;
+    state.discussion = discussion;
   };
 
   defineExpose({
@@ -65,17 +66,34 @@
   });
 
   const emit = defineEmits(['refresh']);
-  const form = ref(null);
+  const form = ref<any>(null);
   const confirm = async (): Promise<void> => {
     if (form.value.validate()) {
       const data = form.value.getData();
-      if (data.id) {
-        await new AIBaseComment(data).updateComment(query.value.registry, query.value.kind, params.value.name);
+      data.username = store.state.User.Username;
+      if (data.name) {
+        if (state.reply) {
+          await new HubRepositoryComment(data).updateComment(
+            query.value.project,
+            query.value.repository,
+            state.discussion,
+          );
+        } else {
+          await new HubRepositoryDiscussion(data).updateDiscussion(query.value.project, query.value.repository);
+        }
       } else {
-        await new AIBaseComment(data).addComment(query.value.registry, query.value.kind, params.value.name);
+        if (state.reply) {
+          await new HubRepositoryComment(data).addComment(
+            query.value.project,
+            query.value.repository,
+            state.discussion,
+          );
+        } else {
+          await new HubRepositoryDiscussion(data).addDiscussion(query.value.project, query.value.repository);
+        }
       }
+      emit('refresh', state.reply, state.discussion);
       reset();
-      emit('refresh', state.reply, data?.replyTo?.rootID);
     }
   };
 
@@ -83,5 +101,6 @@
     state.dialog = false;
     form.value.reset();
     state.reply = false;
+    state.discussion = '';
   };
 </script>

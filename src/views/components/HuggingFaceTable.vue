@@ -122,13 +122,13 @@
 </template>
 
 <script lang="ts" setup>
-  import { convertResponse2Pagination } from '@kubegems/api/utils';
   import { useGlobalI18n } from '@kubegems/extension/i18n';
   import { useStore } from '@kubegems/extension/store';
+  import { stringifySelector } from '@kubegems/libs/utils/k8s_selector';
   import moment from 'moment';
   import { onMounted, reactive, ref } from 'vue';
 
-  import { AIBase } from '../../api/model';
+  import { HubRepository, AIHubPaginationResponse } from '../../api/hub';
   import { useI18n } from './i18n';
 
   const i18n = useGlobalI18n();
@@ -157,7 +157,7 @@
     if (props.value) {
       const index = pagination.items.findIndex((item) => item.name === props.value);
       if (index === -1) {
-        const _item = new AIBase({ name: props.value });
+        const _item = new HubRepository({ name: props.value });
         selected.value = [_item];
         pagination.items.splice(0, 0, _item);
       } else {
@@ -196,7 +196,7 @@
     { text: i18nLocal.t('table.last_update_at'), value: 'lastModified' },
   ];
 
-  let pagination: Pagination<AIBase> = reactive<Pagination<AIBase>>({
+  let pagination: Pagination<HubRepository> = reactive<Pagination<HubRepository>>({
     page: 1,
     size: 1000,
     pageCount: 0,
@@ -205,12 +205,20 @@
   });
   const getHuggingItems = async (params: KubePaginationRequest = pagination): Promise<void> => {
     const p = { page: params.page, size: params.size, search: params.search || '' };
-    const data: KubePaginationResponse<AIBase[]> = await new AIBase().getSetList(
-      'huggingface',
-      props.kind === 'modelset' ? 'models' : 'datasets',
-      p,
-    );
-    pagination = Object.assign(pagination, convertResponse2Pagination<AIBase>(data));
+    const selector = stringifySelector({
+      matchExpressions: [
+        {
+          key: 'kind',
+          operator: 'in',
+          values: [props.kind],
+        },
+      ],
+    });
+    const data: AIHubPaginationResponse<HubRepository> = await new HubRepository().getRepositoryList('huggingface', {
+      ...p,
+      selector: selector,
+    });
+    pagination.items = data.items;
   };
 
   onMounted(() => {

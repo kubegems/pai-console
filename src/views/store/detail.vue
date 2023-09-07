@@ -17,19 +17,9 @@
 -->
 <template>
   <v-container fluid>
-    <Breadcrumb sync-status @setOnline="setOnline">
-      <template #extend>
-        <v-flex class="kubegems__full-right">
-          <v-btn class="primary--text" small text @click="returnModel">
-            <v-icon left small>mdi-reply</v-icon>
-            {{ i18n.t('operate.return') }}
-          </v-btn>
-        </v-flex>
-      </template>
-    </Breadcrumb>
     <v-row class="mt-0">
       <v-col class="pt-0" cols="3">
-        <ModelInfo :item="aiModel" @refresh="refresh" @selcetVersion="selcetVersion" />
+        <ModelInfo :item="repository" @refresh="refresh" @selcetVersion="selcetVersion" />
       </v-col>
       <v-col class="pt-0" cols="9">
         <v-card flat>
@@ -38,10 +28,21 @@
               <v-tab v-for="item in tabItems" :key="item.tab">
                 {{ item.text }}
               </v-tab>
+              <v-flex class="kubegems__full-right">
+                <v-btn class="primary--text" small text @click="returnIndex">
+                  <v-icon left small>mdi-reply</v-icon>
+                  {{ i18n.t('operate.return') }}
+                </v-btn>
+              </v-flex>
             </v-tabs>
           </v-card-text>
         </v-card>
-        <component :is="tabItems[state.tab].value" :ref="tabItems[state.tab].tab" :item="aiModel" @refresh="refresh" />
+        <component
+          :is="tabItems[state.tab].value"
+          :ref="tabItems[state.tab].tab"
+          :item="repository"
+          @refresh="refresh"
+        />
       </v-col>
     </v-row>
   </v-container>
@@ -51,10 +52,9 @@
   import { useGlobalI18n } from '@kubegems/extension/i18n';
   import { useRouter } from '@kubegems/extension/proxy';
   import { useParams, useQuery } from '@kubegems/extension/router';
-  import { nextTick, onMounted, reactive, ref, watch } from 'vue';
+  import { onMounted, reactive, ref, watch } from 'vue';
 
-  import { AIBase } from '../../api/model';
-  import Breadcrumb from './components/Breadcrumb.vue';
+  import { HubRepository } from '../../api/hub';
   import Comment from './components/detail_tabs/Comment/index.vue';
   import Description from './components/detail_tabs/Description/index.vue';
   import Files from './components/detail_tabs/Files.vue';
@@ -62,10 +62,10 @@
   import { useI18n } from './i18n';
 
   const i18nLocal = useI18n();
-  const i18n = useGlobalI18n();
   const router = useRouter();
   const query = useQuery();
   const routeParams = useParams();
+  const i18n = useGlobalI18n();
 
   const tabMap = {
     description: 0,
@@ -82,7 +82,6 @@
 
   const state = reactive({
     tab: tabMap[query.value.tab] || 0,
-    online: true,
   });
   watch(
     () => state.tab,
@@ -94,40 +93,21 @@
     },
   );
 
-  const aiModel = ref<AIBase>(undefined);
-  const getModelDetail = async (): Promise<void> => {
-    const data = await new AIBase({ name: routeParams.value.name }).getSet(query.value.registry, query.value.kind);
-    const ratingData = await new AIBase({
-      source: query.value.registry,
-      name: routeParams.value.name,
-    }).getSetRateInfo(query.value.kind);
-    aiModel.value = new AIBase({ ...data, rating: { ...ratingData } });
+  const repository = ref<HubRepository>(void 0);
+  const getRepositoryDetail = async (): Promise<void> => {
+    const data = await new HubRepository({ name: query.value.repository }).getRepository(query.value.project);
+    const ratingData = await new HubRepository({
+      name: query.value.repository,
+    }).getRate(query.value.project);
+    repository.value = new HubRepository({ ...data, rating: { ...ratingData } });
   };
 
   onMounted(() => {
-    nextTick(() => {
-      getModelDetail();
-    });
+    getRepositoryDetail();
   });
 
   const refresh = (): void => {
-    getModelDetail();
-  };
-
-  const returnModel = (): void => {
-    if (query.value.from === 'list') {
-      router.push({
-        name: 'pai-model-list',
-        params: { ...routeParams.value, registry: query.value.registry },
-        query: { registry: query.value.registry },
-      });
-    } else {
-      router.push({
-        name: 'pai-catalog',
-        params: { ...routeParams.value, registry: query.value.registry },
-        query: { registry: query.value.registry },
-      });
-    }
+    getRepositoryDetail();
   };
 
   const version = ref<string>('');
@@ -135,15 +115,22 @@
     version.value = ver;
   };
   watch(
-    () => version,
+    () => version.value,
     (newValue) => {
       if (!newValue) return;
-      aiModel.value = { ...aiModel.value, v: newValue };
+      router.replace({
+        params: { ...routeParams.value },
+        query: { ...query.value, manifest: newValue },
+      });
     },
     { immediate: true, deep: true },
   );
 
-  const setOnline = (online: boolean): void => {
-    state.online = online;
+  const returnIndex = (): void => {
+    router.push({
+      name: 'pai-model-list',
+      params: { ...routeParams.value, registry: query.value.project },
+      query: { registry: query.value.project },
+    });
   };
 </script>

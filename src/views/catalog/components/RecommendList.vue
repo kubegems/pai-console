@@ -29,14 +29,14 @@
       </v-card-text>
     </v-card>
 
-    <ModelCard :kind="tabItems[tab].value" :online="online" recommend :registry="registry" />
+    <ModelCard :kind="tabItems[tab].value" offset-y="412px" :online="online" :project="registry" recommend />
   </div>
 </template>
 
 <script lang="ts" setup>
   import { ref } from 'vue';
 
-  import ModelCard from '../../modelstore/components/ModelCard/index.vue';
+  import ModelCard from '../../store/components/ModelCard/index.vue';
   import { useI18n } from '../i18n';
 
   withDefaults(

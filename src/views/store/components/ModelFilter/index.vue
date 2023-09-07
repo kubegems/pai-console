@@ -18,14 +18,9 @@
 <template>
   <v-card>
     <v-card-text class="pa-0 pl-2 pb-2">
-      <BaseSubTitle class="pt-2 mb-1" :divider="false" :title="i18nLocal.t('tip.ai_model')">
-        <template #action>
-          <span class="text-body-2 kubegems__text mr-2"> {{ i18nLocal.t('tip.model_count') }} : {{ modelCount }} </span>
-        </template>
-      </BaseSubTitle>
       <v-text-field
         v-model="search"
-        class="mr-4 my-2 ml-2"
+        class="mr-4 my-2 ml-2 pt-3 field"
         flat
         hide-details
         :label="i18nLocal.t('filter.model_name')"
@@ -34,13 +29,13 @@
         @keyup.enter="seareched"
       />
       <div class="mt-4">
-        <FilterItems :tags="condition.tasks || []" title="Task" @search="filtered" />
+        <FilterItems :tags="condition.task || []" title="Task" @search="filtered" />
       </div>
       <div class="mt-4">
-        <FilterItems :tags="condition.frameworks || []" title="Framework" @search="filtered" />
+        <FilterItems :tags="condition.tags || []" title="Tags" @search="filtered" />
       </div>
       <div class="mt-4">
-        <FilterItems :tags="condition.licenses || []" title="License" @search="filtered" />
+        <FilterItems :tags="condition.license || []" title="License" @search="filtered" />
       </div>
     </v-card-text>
   </v-card>
@@ -48,24 +43,11 @@
 
 <script lang="ts" setup>
   import { useQuery } from '@kubegems/extension/router';
-  import { onMounted, ref, watch } from 'vue';
+  import { onMounted, ref } from 'vue';
 
-  import { AIRegistry } from '../../../../api/model';
+  import { HubIndex } from '../../../../api/hub';
   import { useI18n } from '../../i18n';
   import FilterItems from './FilterItems.vue';
-
-  const props = withDefaults(
-    defineProps<{
-      modelCount?: number;
-      registry?: string;
-      kind?: string;
-    }>(),
-    {
-      modelCount: 0,
-      registry: undefined,
-      kind: 'models',
-    },
-  );
 
   const i18nLocal = useI18n();
   const query = useQuery();
@@ -80,35 +62,20 @@
     emit('filter', filter);
   };
 
-  const condition = ref<{ frameworks: string[]; licenses: string[]; tags: string[]; tasks: string[] }>({
-    frameworks: [],
-    licenses: [],
-    tags: [],
-    tasks: [],
-  });
-  const getModelStoreFilterCondition = async () => {
-    condition.value = await new AIRegistry({ name: props.registry }).getSelector(props.kind);
+  const condition = ref<{ [key: string]: string[] }>({});
+  const getSelectorFilterCondition = async () => {
+    condition.value = await new HubIndex().getHubIndexSelector();
   };
-
-  watch(
-    () => props.registry,
-    async (newValue) => {
-      if (!newValue) return;
-      getModelStoreFilterCondition();
-    },
-    { immediate: true, deep: true },
-  );
-
-  watch(
-    () => props.kind,
-    async (newValue) => {
-      if (!newValue) return;
-      getModelStoreFilterCondition();
-    },
-    { deep: true },
-  );
 
   onMounted(() => {
     search.value = query.value.search || '';
+    getSelectorFilterCondition();
   });
 </script>
+
+<style>
+  .field .v-input__slot {
+    background-color: #efefef !important;
+    min-height: 42px !important;
+  }
+</style>

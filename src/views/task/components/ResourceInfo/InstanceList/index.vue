@@ -89,6 +89,25 @@
           <ContainerItem :pod="item" />
         </td>
       </template>
+      <template #[`item.action`]="{ item }">
+        <v-flex :id="`r${item.metadata.resourceVersion}`" />
+        <v-menu :attach="`#r${item.metadata.resourceVersion}`" left>
+          <template #activator="{ on }">
+            <v-btn icon>
+              <v-icon color="primary" small v-on="on"> mdi-dots-vertical </v-icon>
+            </v-btn>
+          </template>
+          <v-card>
+            <v-card-text class="pa-2">
+              <v-flex>
+                <v-btn color="error" small text @click.stop="removePod(item)">
+                  {{ i18n.t('operate.delete') }}
+                </v-btn>
+              </v-flex>
+            </v-card-text>
+          </v-card>
+        </v-menu>
+      </template>
     </v-data-table>
 
     <RemoteShell ref="shell" @openWebShell="openWebShell" />
@@ -104,6 +123,7 @@
   import EventTip from '@kubegems/components/logicComponents/EventTip.vue';
   import Terminal from '@kubegems/components/logicComponents/Terminal/index.vue';
   import { useGlobalI18n } from '@kubegems/extension/i18n';
+  import { useStore } from '@kubegems/extension/store';
   import config from '@kubegems/libs/constants/global';
   import { POD_STATUS_COLOR } from '@kubegems/libs/constants/resource';
   import moment from 'moment';
@@ -125,6 +145,7 @@
 
   const i18nLocal = useI18n();
   const i18n = useGlobalI18n();
+  const store = useStore();
 
   const headers = [
     { text: i18nLocal.t('table.instance_id'), value: 'instanceId', align: 'start' },
@@ -133,6 +154,7 @@
     { text: i18nLocal.t('table.age'), value: 'age', align: 'start' },
     { text: i18nLocal.t('table.instance_ip'), value: 'instanceIp', align: 'start' },
     { text: i18nLocal.t('table.host_ip'), value: 'hostIp', align: 'start' },
+    { text: '', value: 'action', align: 'center', width: 20, sortable: false },
     { text: '', value: 'data-table-expand' },
   ];
 
@@ -202,5 +224,25 @@
     };
     containerLog.value.init(container, item, false, true);
     containerLog.value.open();
+  };
+
+  const removePod = (item: Pod) => {
+    store.commit('SET_CONFIRM', {
+      title: i18n.t('operate.delete_c', [i18n.t('resource.pod')]),
+      content: {
+        text: `${i18n.t('operate.delete_c', [i18n.t('resource.pod')])} ${item.metadata.name}`,
+        type: 'delete',
+        name: item.metadata.name,
+      },
+      param: { item },
+      doFunc: async (param) => {
+        if (param.item.metadata.name.length > 0) {
+          await new Pod({
+            metadata: { name: param.item.metadata.name, namespace: param.item.metadata.namespace },
+          }).deletePod(store.getters.Region().ClusterName);
+          getPodList();
+        }
+      },
+    });
   };
 </script>

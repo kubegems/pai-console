@@ -18,18 +18,18 @@
 <template>
   <div
     class="mt-3 white rounded pa-4"
-    :style="{ height: `calc((100vh - 214px) / ${store.state.Scale})`, overflowY: 'auto' }"
+    :style="{ height: `calc(100vh - 214px) / ${store.state.Scale}`, overflowY: 'auto' }"
   >
     <template v-if="fileItems.length > 0">
       <div v-for="(item, index) in fileItems" :key="index" class="file text-subtitle-2 kubegems__text">
         <div class="float-left file__item">
           <v-icon color="primary">mdi-file</v-icon>
-          {{ item.filename }}
+          {{ item.name }}
         </div>
         <div class="kubegems__clear-float" />
       </div>
     </template>
-    <div v-else class="text-center text-body-2 mt-12 kubegems__text">{{ i18n.t('data.no_data') }}</div>
+    <div v-else class="text-center text-body-2 my-6 kubegems__text">{{ i18n.t('data.no_data') }}</div>
   </div>
 </template>
 
@@ -39,11 +39,11 @@
   import { useStore } from '@kubegems/extension/store';
   import { ref, watch } from 'vue';
 
-  import { AIBase } from '../../../../api/model';
+  import { HubRepository, HubRepositoryFile } from '../../../../api/hub';
 
   const props = withDefaults(
     defineProps<{
-      item?: AIBase;
+      item?: HubRepository;
     }>(),
     {
       item: undefined,
@@ -54,21 +54,23 @@
   const query = useQuery();
   const store = useStore();
 
-  const fileItems = ref<{ filename: string; content: string }[]>([]);
-  const getSetContent = async (): Promise<void> => {
-    if (!props.item.v) return;
-    const data = await new AIBase({ source: props.item.source, name: props.item.name }).getSetContent(
-      query.value.kind,
-      props.item.v,
+  const fileItems = ref<HubRepositoryFile[]>([]);
+  const getFiles = async (): Promise<void> => {
+    if (!query.value.manifest) return;
+    const data = await new HubRepositoryFile().getFileList(
+      query.value.project,
+      query.value.repository,
+      query.value.manifest,
+      { noprocessing: true },
     );
-    fileItems.value = data.files || [];
+    fileItems.value = data || [];
   };
 
   watch(
     () => props.item,
     async (newValue) => {
       if (!newValue) return;
-      getSetContent();
+      getFiles();
     },
     { immediate: true, deep: true },
   );

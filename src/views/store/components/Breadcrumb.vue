@@ -23,15 +23,11 @@
         <v-card class="custom-shaodow pa-0" flat height="64">
           <v-card-text class="breadcrumb__flex">
             <div class="text-subtitle-2 kubegems__text font-weight-medium breadcrumb__font">
-              <img height="32" :src="state.imgSrc" />
+              <img class="float-left" height="32" :src="state.imgSrc" />
+              <div class="float-left breadcrumb__logo">ModelHub</div>
+              <div class="kubegems__clear-float" />
             </div>
-            <v-icon v-if="state.tip !== undefined" class="breadcrumb__bg mr-1" right small> mdi-help-rhombus </v-icon>
-            <div
-              v-if="state.tip !== undefined"
-              class="text-overline breadcrumb__bg breadcrumb__tip font-weight-regular"
-            >
-              {{ state.tip }}
-            </div>
+
             <slot name="extend" />
           </v-card-text>
         </v-card>
@@ -41,48 +37,12 @@
 </template>
 
 <script lang="ts" setup>
-  import { useQuery } from '@kubegems/extension/router';
-  import config from '@kubegems/libs/constants/global';
-  import { reactive, watch } from 'vue';
-
-  import { AIRegistry } from '../../../api/model';
-  import { useI18n } from '../i18n';
-
-  const i18nLocal = useI18n();
-  const query = useQuery();
+  import { reactive } from 'vue';
 
   const state = reactive({
-    imgSrc: '',
-    tip: '',
+    imgSrc: '/gemsos.svg',
+    tip: 'Model Hub',
   });
-
-  const emit = defineEmits(['updateModelCount', 'setOnline']);
-  const getRegistry = async (): Promise<void> => {
-    const data = await new AIRegistry({ name: query.value.registry }).getRegistry({
-      noprocessing: true,
-      count: true,
-    });
-    emit('updateModelCount', data.modelsCount || 0);
-    emit('setOnline', data.online);
-  };
-
-  watch(
-    () => query.value.registry,
-    async (newValue) => {
-      switch (newValue) {
-        case 'huggingface':
-          state.imgSrc = '/icon/hugging-face.svg';
-          state.tip = i18nLocal.t('tip.huggingface').toString();
-          break;
-        default:
-          state.imgSrc = config.layout.LOGO_PRIMARY;
-          state.tip = i18nLocal.t('tip.kubegems').toString();
-          break;
-      }
-      getRegistry();
-    },
-    { immediate: true, deep: true },
-  );
 </script>
 
 <style lang="scss" scoped>
@@ -116,6 +76,14 @@
 
     &__status {
       line-height: 32px;
+    }
+
+    &__logo {
+      line-height: 32px;
+      font-family: 'kubegems-sample';
+      color: #1e88e5;
+      font-size: 18px;
+      margin-left: 4px;
     }
   }
 </style>

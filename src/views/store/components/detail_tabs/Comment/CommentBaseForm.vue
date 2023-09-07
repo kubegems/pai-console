@@ -51,12 +51,12 @@
   import { deepCopy } from '@kubegems/libs/utils/helpers';
   import { reactive, ref, watch } from 'vue';
 
-  import { AIBaseComment } from '../../../../../api/model';
+  import { HubRepositoryComment } from '../../../../../api/hub';
   import { useI18n } from '../../../i18n';
 
   const props = withDefaults(
     defineProps<{
-      item?: AIBaseComment;
+      item?: HubRepositoryComment;
       reply?: boolean;
     }>(),
     {
@@ -72,12 +72,10 @@
     valid: false,
   });
 
-  const obj = ref<AIBaseComment>(
-    new AIBaseComment({
+  const obj = ref<HubRepositoryComment>(
+    new HubRepositoryComment({
       rating: 0,
       content: '',
-      postID: '',
-      replyID: '',
     }),
   );
   const objRules = {
@@ -85,15 +83,15 @@
     content: [required],
   };
 
-  const form = ref(null);
-  const setData = (data: AIBaseComment): void => {
+  const form = ref<any>(null);
+  const setData = (data: HubRepositoryComment): void => {
     obj.value = deepCopy(data);
     if (form.value) {
       form.value.resetValidation();
     }
   };
 
-  const getData = (): AIBaseComment => {
+  const getData = (): HubRepositoryComment => {
     return obj.value;
   };
 
@@ -103,11 +101,9 @@
 
   const reset = (): void => {
     form.value.resetValidation();
-    obj.value = new AIBaseComment({
+    obj.value = new HubRepositoryComment({
       rating: 0,
       content: '',
-      postID: '',
-      replyID: '',
     });
   };
 

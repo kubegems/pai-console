@@ -109,16 +109,28 @@
           {{ getTaskType(item.config.roles) }}
         </template>
         <template #item.spec="{ item }">
-          <BaseCollapseChips all :chips="getSpecs(item.config.roles) || {}" icon="mdi-label-variant" single-line />
+          <div v-for="(role, index) in item.config.roles" :key="index">
+            <div class="float-left"> <SpecChip :count="role.replicas" icon="mdi-label-variant" :text="role.sku" /></div>
+            <div v-if="item.config.roles.length > 1" class="float-left spec__chip">for {{ role.name }}</div>
+            <div class="kubegems__clear-float" />
+          </div>
         </template>
         <template #item.gpu="{ item }">
-          <BaseCollapseChips
-            all
-            :chips="getGpus(item.config.roles) || {}"
-            force-show
-            icon="mdi-expansion-card"
-            single-line
-          />
+          <div v-for="(role, index) in item.config.roles" :key="index">
+            <div class="float-left spec__chip">
+              <SpecChip
+                v-if="getGpu(role) !== '-'"
+                :count="role.replicas"
+                icon="mdi-label-variant"
+                :text="getGpu(role)"
+              />
+              <span v-else>--</span>
+            </div>
+            <div v-if="item.config.roles.length > 1 && getGpu(role) !== '-'" class="float-left spec__chip">
+              for {{ role.name }}
+            </div>
+            <div class="kubegems__clear-float" />
+          </div>
         </template>
         <template #item.lastStartupAt="{ item, index }">
           <History :job="item" :top="pagination.size - index <= 5 || (pagination.items.length <= 5 && index >= 1)">
@@ -208,6 +220,7 @@
   import { Instance } from '../../api/instance';
   import { Job, Role } from '../../api/job';
   import { usePreCheck, useQueueCheck } from '../../hooks/precheck';
+  import SpecChip from '../components/SpecChip.vue';
   import ChangePriority from './components/ChangePriority.vue';
   import Duration from './components/Duration.vue';
   import History from './components/History.vue';
@@ -379,29 +392,12 @@
     return i18nLocal.t('tip.single_n_multi_g').toString();
   };
 
-  const getGpus = (roles: Role[]): { text: string; value: string }[] => {
-    let gpus = [];
-    roles.forEach((r) => {
-      const sku = r.skuDetails?.resources?.find((res) => {
-        return res.resourceName.indexOf('gpu') > -1;
-      });
-      gpus = gpus.concat(
-        Array.from({ length: r.replicas }, () => {
-          return {
-            value: sku?.name?.replaceAll('-', ' '),
-            text: sku?.resourceQuantity ? `${sku.resourceQuantity} ${i18nLocal.t('tip.core')}` : '-',
-          };
-        }),
-      );
+  const getGpu = (role: Role): string => {
+    const sku = role.skuDetails?.resources?.find((res) => {
+      return res.resourceName.indexOf('gpu') > -1;
     });
-
-    return gpus;
-  };
-
-  const getSpecs = (roles: Role[]): string[] => {
-    return roles.map((r) => {
-      return r.sku;
-    });
+    if (sku) return sku?.resourceQuantity ? `${sku.name} ${sku.resourceQuantity} ${i18nLocal.t('tip.core')}` : '-';
+    return '-';
   };
 
   const getLastTriggerTime = (item: Job): string => {
@@ -553,3 +549,9 @@
     });
   };
 </script>
+
+<style lang="scss" scoped>
+  .spec__chip {
+    line-height: 30px;
+  }
+</style>

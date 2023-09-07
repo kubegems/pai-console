@@ -145,11 +145,14 @@
     ],
     memory: [
       required,
-      (v) => !!new RegExp('(^\\d+[M|G]i$)|(^0$)').test(v) || i18nLocal.t('ruler.memory_format_rule'),
+      (v) => !!new RegExp('(^\\d+[M|G|T]i$)|(^0$)').test(v) || i18nLocal.t('ruler.memory_format_rule'),
       (v) => sizeOfStorage(v) <= props.resource.memory || i18nLocal.t('ruler.memory_max_rule'),
     ],
     gpu: [required, (v) => v <= props.resource.gpu || i18nLocal.t('ruler.gpu_max_rule')],
-    storage: [required, (v) => !!new RegExp('(^\\d+[M|G]i$)|(^0$)').test(v) || i18nLocal.t('ruler.memory_format_rule')],
+    storage: [
+      required,
+      (v) => !!new RegExp('(^\\d+[M|G|T]i$)|(^0$)').test(v) || i18nLocal.t('ruler.memory_format_rule'),
+    ],
   };
 
   const tenantItems = ref([]);

@@ -510,7 +510,7 @@ export const paiWorkspace: RouteConfig[] = [
       {
         path: `${workspacePrefix}/catalog/:registry`,
         name: 'pai-model-list',
-        component: () => import('./src/views/modelstore/index.vue'),
+        component: () => import('./src/views/store/index.vue'),
         meta: {
           requireAuth: true,
           title: 'routerbar.pai.catalog',
@@ -524,7 +524,7 @@ export const paiWorkspace: RouteConfig[] = [
       {
         path: `${workspacePrefix}/catalog/:registry/model/:name`,
         name: 'pai-model-detail',
-        component: () => import('./src/views/modelstore/detail.vue'),
+        component: () => import('./src/views/store/detail.vue'),
         meta: {
           requireAuth: true,
           title: 'routerbar.pai.catalog',

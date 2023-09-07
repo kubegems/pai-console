@@ -106,7 +106,7 @@
   const search = ref<string>('');
   const tagsCopy = ref<string[]>([]);
   const orderedTags = ref<string[]>([]);
-  const tagIndex = ref<number>(undefined);
+  const tagIndex = ref<number>(-1);
   const tagHide = ref('');
   const orderIndex = ['pytorch', 'tensorflow', 'transformers', 'onnx'];
 

@@ -16,25 +16,31 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
 -->
 <template>
-  <div :style="{ height: `calc((100vh - 148px) / ${store.state.Scale})`, overflowY: 'auto' }">
-    <v-card v-if="item && item.recommentContent" :class="{ 'mb-3': true, 'mt-3': noVersion }" color="success" dark flat>
+  <div :style="{ height: `calc(100vh - 148px) / ${store.state.Scale}`, overflowY: 'auto' }">
+    <v-card
+      v-if="item.annotations && item.annotations['recommendation-comment']"
+      :class="{ 'mb-3': true, 'mt-3': noVersion }"
+      color="success"
+      dark
+      flat
+    >
       <v-card-title>
         <span class="text-body-1 font-weight-medium">{{ i18nLocal.t('tip.platform_recomment') }}</span>
       </v-card-title>
 
       <v-card-text class="text-subtitle-2 font-weight-medium">
-        {{ `"${item ? item.recommentContent : ''}"` }}
+        {{ `"${item.annotations ? item.annotations['recommendation-comment'] : ''}"` }}
       </v-card-text>
     </v-card>
     <v-card flat>
       <v-card-text class="pt-7 px-7">
         <div class="d-flex justify-center my-3">
           <div class="text-center" :style="{ wordBreak: 'break-all' }">
-            <BaseLogo default-logo="model" :icon-name="query.registry" :width="100" />
+            <BaseLogo default-logo="model" :icon-name="query.project" :width="100" />
             <h3 class="text-h6 font-weight-medium primary--text">
               {{ params.name }}
             </h3>
-            <VersionSelect v-if="!noVersion" v-model="version" :versions="item ? item.versions : []" />
+            <VersionSelect v-if="!noVersion" v-model="version" :versions="manifestItems" />
           </div>
         </div>
         <v-divider />
@@ -69,17 +75,28 @@
               <h6 class="text-body-2 mb-2">
                 <div :class="`float-left model__rate__div__recommend mr-3 ${getMarginLeft(item)}`">
                   <div>
-                    <v-icon v-if="item && item.recomment >= 80" class="mt-n1" color="error">mdi-fire</v-icon>
-                    {{ item ? item.recomment : 0 }}
+                    <v-icon
+                      v-if="item.annotations && parseInt(item.annotations['recommendation-score'] || '0') >= 80"
+                      class="mt-n1"
+                      color="error"
+                    >
+                      mdi-fire
+                    </v-icon>
+                    {{ item.annotations ? item.annotations['recommendation-score'] : 0 }}
                   </div>
                 </div>
               </h6>
             </div>
             <div class="kubegems__clear-float" />
           </div>
-          <h5 v-if="item && item.tags && item.tags.length > 0" class="text-subtitle-1 kubegems__text">Tag</h5>
+          <h5
+            v-if="item.metadata && item.metadata.tags && item.metadata.tags.length > 0"
+            class="text-subtitle-1 kubegems__text"
+          >
+            Tag
+          </h5>
           <h6 class="text-body-2 mb-3">
-            <v-chip v-for="(tag, index) in item ? item.tags : []" :key="index" class="ma-1" small>
+            <v-chip v-for="(tag, index) in item.metadata ? item.metadata.tags : []" :key="index" class="ma-1" small>
               <v-avatar v-if="hasLogo(tag)" left>
                 <BaseLogo class="model__logo" default-logo="tag" :icon-name="tag" :ml="0" :width="18" />
               </v-avatar>
@@ -88,19 +105,39 @@
           </h6>
           <h5 class="text-subtitle-1 kubegems__text">{{ i18n.t('resource.type') }}</h5>
           <h6 class="text-body-2 mb-3">
-            {{ item ? item.source : '' }}
+            <BaseCollapseChips
+              id="m_kind"
+              :chips="item.metadata ? item.metadata.kind || [] : []"
+              icon="mdi-label"
+              single-line
+            />
           </h6>
           <h5 class="text-subtitle-1 kubegems__text">{{ i18nLocal.t('tip.library') }}</h5>
           <h6 class="text-body-2 mb-3">
-            {{ item ? item.framework : '' }}
+            <BaseCollapseChips
+              id="m_framework"
+              :chips="item.metadata ? item.metadata.framework || [] : []"
+              icon="mdi-label"
+              single-line
+            />
           </h6>
           <h5 class="text-subtitle-1 kubegems__text">{{ i18nLocal.t('tip.task_type') }}</h5>
           <h6 class="text-body-2 mb-3">
-            {{ item ? item.task : '' }}
+            <BaseCollapseChips
+              id="m_task"
+              :chips="item.metadata ? item.metadata.task || [] : []"
+              icon="mdi-label"
+              single-line
+            />
           </h6>
           <h5 class="text-subtitle-1 kubegems__text">{{ i18nLocal.t('tip.protocol') }}</h5>
           <h6 class="text-body-2 mb-3">
-            {{ item ? item.license : '' }}
+            <BaseCollapseChips
+              id="m_license"
+              :chips="item.metadata ? item.metadata.license || [] : []"
+              icon="mdi-label"
+              single-line
+            />
           </h6>
           <h5 class="text-subtitle-1 kubegems__text">{{ i18nLocal.t('tip.publish_status') }}</h5>
           <h6 class="text-body-2 mb-3">
@@ -117,19 +154,19 @@
   import { useParams, useQuery } from '@kubegems/extension/router';
   import { useStore } from '@kubegems/extension/store';
   import { MODEL_FRAMEWORK } from '@kubegems/libs/constants/resource';
-  import { ref, watch } from 'vue';
+  import { onMounted, ref, watch } from 'vue';
 
-  import { AIBase } from '../../../../api/model';
+  import { HubRepository, HubRepositoryManifest } from '../../../../api/hub';
   import { useI18n } from '../../i18n';
   import VersionSelect from './VersionSelect.vue';
 
   withDefaults(
     defineProps<{
-      item?: AIBase;
+      item?: HubRepository;
       noVersion?: boolean;
     }>(),
     {
-      item: undefined,
+      item: () => new HubRepository(),
       noVersion: false,
     },
   );
@@ -151,15 +188,29 @@
     emit('refresh');
   };
 
+  const manifestItems = ref<HubRepositoryManifest[]>([]);
+  const getManifest = async () => {
+    const _data = await new HubRepositoryManifest().getManifestList(query.value.project, query.value.repository, {
+      limit: 500,
+      continue: '',
+    });
+    manifestItems.value = _data.items;
+    if (_data.items.length > 0) emit('selcetVersion', _data.items[0].name);
+  };
+
+  onMounted(() => {
+    getManifest();
+  });
+
   defineExpose({
     refresh,
   });
 
-  const getMarginLeft = (item: AIBase): string => {
-    if (item && item.recomment >= 80) {
+  const getMarginLeft = (item: HubRepository): string => {
+    if (item.annotations && parseInt(item.annotations['recommendation-score'] || '0') >= 80) {
       return '';
     }
-    if (item && item.recomment >= 10) {
+    if (item.annotations && parseInt(item.annotations['recommendation-score'] || '0') >= 10) {
       return 'ml-5';
     }
     return 'ml-6';

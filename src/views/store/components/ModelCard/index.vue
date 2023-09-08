@@ -32,7 +32,10 @@
               <v-list-item-content>
                 <v-list-item-title class="text-subtitle-1 mb-3 card__title">
                   <a @click="toDetail(item)">{{ item.name }}</a>
-                  <v-icon v-if="item.annotations && item.annotations['recommendation-score'] >= 80" color="error">
+                  <v-icon
+                    v-if="item.annotations && parseInt(item.annotations['recommendation-score']) >= 80"
+                    color="error"
+                  >
                     mdi-fire
                   </v-icon>
                 </v-list-item-title>
@@ -197,7 +200,7 @@
     filter,
   });
 
-  const toDetail = (item: HubIndex) => {
+  const toDetail = (item: HubRepository) => {
     const project = query.value.registry || props.project;
     const repository = item.name;
     router.push({
@@ -242,7 +245,7 @@
       if (!newValue) return;
       pagination.continue = '';
       items.value = [];
-      getIndexList();
+      // getIndexList();
     },
     { deep: true, immediate: true },
   );
@@ -252,13 +255,13 @@
     async (newValue) => {
       if (!newValue) return;
       pagination.continue = '';
-      getIndexList();
+      // getIndexList();
     },
     { deep: true },
   );
 
   const cache = ref(null);
-  const cacheModel = (item: AIBase): void => {
+  const cacheModel = (item: any): void => {
     cache.value.init(item, props.kind);
     cache.value.open();
   };

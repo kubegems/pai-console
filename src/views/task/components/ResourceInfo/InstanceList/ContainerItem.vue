@@ -172,8 +172,9 @@
   const containerItems = ref([]);
   watch(
     () => props.pod,
-    (newValue) => {
-      if (newValue) {
+    (newValue, oldValue) => {
+      if (newValue?.metadata?.name !== oldValue?.metadata?.name) {
+        containerItems.value = [];
         const _containerStatusItems = deepCopy(newValue.status.containerStatuses);
         newValue.spec.containers.forEach((c) => {
           const index = _containerStatusItems.findIndex((s) => {

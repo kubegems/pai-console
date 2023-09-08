@@ -162,7 +162,8 @@
     "enable_rdma": "RDMA Enabled",
     "working_dir": "Current working directory",
     "probe": "Probe",
-    "restart_count": "Restart count"
+    "restart_count": "Restart count",
+    "no_limit": "No limit"
   },
   "tab": {
     "task_info": "Task Information",

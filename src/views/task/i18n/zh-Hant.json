@@ -161,7 +161,8 @@
     "enable_rdma": "啟用RDMA",
     "working_dir": "當前工作目錄",
     "probe": "探針",
-    "restart_count": "重啟次數"
+    "restart_count": "重啟次數",
+    "no_limit": "無限制"
   },
   "tab": {
     "task_info": "任務資訊",

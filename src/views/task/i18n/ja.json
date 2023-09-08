@@ -162,7 +162,8 @@
     "enable_rdma": "RDMA を有効にする",
     "working_dir": "現在の作業ディレクトリ",
     "probe": "プロフィール",
-    "restart_count": "再起動"
+    "restart_count": "再起動",
+    "no_limit": "無制限"
   },
   "tab": {
     "task_info": "タスク情報",

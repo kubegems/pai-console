@@ -128,7 +128,7 @@
   import moment from 'moment';
   import { onMounted, reactive, ref } from 'vue';
 
-  import { HubRepository, AIHubPaginationResponse } from '../../api/hub';
+  import { AIHubPaginationResponse, HubRepository } from '../../api/hub';
   import { useI18n } from './i18n';
 
   const i18n = useGlobalI18n();

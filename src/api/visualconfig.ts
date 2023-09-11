@@ -40,10 +40,21 @@ export class VisualConfig extends Base {
     port?: number;
     [others: string]: any;
   } = { logdir: '' };
+  portExposure: {
+    selector: { [key: string]: string };
+    ports: { name?: string; port: number }[];
+  } = { selector: void 0, ports: [] };
   labels?: { [key: string]: string } = {};
   status?: {
-    host?: string;
-    reason?: string;
+    tensorboard: {
+      host?: string;
+      reason?: string;
+    };
+    portExposure: {
+      name: string;
+      port: number;
+      url: string;
+    }[];
   };
   [others: string]: any;
 

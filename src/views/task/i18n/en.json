@@ -163,7 +163,11 @@
     "working_dir": "Current working directory",
     "probe": "Probe",
     "restart_count": "Restart count",
-    "no_limit": "No limit"
+    "no_limit": "No limit",
+    "port": "Port",
+    "error_port": "Please enter the correct port number",
+    "from_log": "Start the service through the log",
+    "from_port": "Start service through port"
   },
   "tab": {
     "task_info": "Task Information",
@@ -183,6 +187,6 @@
     "single": "Single training",
     "view": "view",
     "visual": "Visualization",
-    "add_visual": "Add one TensorBoard"
+    "add_visual": "Add one view"
   }
 }

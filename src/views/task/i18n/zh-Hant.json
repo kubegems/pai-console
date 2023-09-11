@@ -162,7 +162,11 @@
     "working_dir": "當前工作目錄",
     "probe": "探針",
     "restart_count": "重啟次數",
-    "no_limit": "無限制"
+    "no_limit": "無限制",
+    "port": "端口",
+    "error_port": "請輸入正確的端口號",
+    "from_log": "通過log啟動服務",
+    "from_port": "通過端口啟動服務"
   },
   "tab": {
     "task_info": "任務資訊",
@@ -182,6 +186,6 @@
     "single": "單機訓練",
     "view": "瀏覽",
     "visual": "可視化",
-    "add_visual": "添加一个TensorBoard"
+    "add_visual": "添加一个視圖"
   }
 }

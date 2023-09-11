@@ -180,7 +180,7 @@
   ];
 
   const headers: ComputedRef<any[]> = computed(() => {
-    const items = [
+    const items: any = [
       { text: i18nLocal.t('table.name'), value: 'name', align: 'start' },
       { text: i18nLocal.t('table.framework'), value: 'framework', align: 'start' },
       { text: i18nLocal.t('table.cuda'), value: 'cuda', align: 'start' },

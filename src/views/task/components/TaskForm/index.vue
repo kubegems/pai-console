@@ -122,6 +122,22 @@
     init,
   });
 
+  const _unique = (arr) => {
+    const newArr = [];
+    arr.forEach((item) => {
+      if (
+        newArr.findIndex((a) => {
+          return (
+            a.kind === item.kind && a.name === item.name && a.targetPath === item.targetPath && a.source === item.source
+          );
+        }) === -1
+      ) {
+        newArr.push(item);
+      }
+    });
+    return newArr;
+  };
+
   const form = ref(null);
   const emit = defineEmits(['refresh']);
   const confirm = async (): Promise<void> => {
@@ -130,7 +146,7 @@
       obj.value.config.queue = store.getters.Tenant().TenantName;
       if (state.edit) {
         obj.value.config.roles.forEach((r, index) => {
-          r.volumeMountSets = r.volumeMountSets.concat(state.otherVolumeMount[index]);
+          r.volumeMountSets = r.volumeMountSets.concat(_unique(state.otherVolumeMount[index]));
         });
         await new Job(obj.value).updateJob();
       } else {

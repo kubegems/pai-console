@@ -208,7 +208,9 @@
         })
       )
         cpuFilter.value.items.push({ text: cpuMode, value: cpuMode, parent: 'cpu' });
-      const gpuMode = getSkuInfo(d, 'gpu').name.replaceAll('-', ' ') + ' × ' + getSkuInfo(d, 'gpu').resourceQuantity;
+      const gpuMode = `${getSkuInfo(d, 'gpu').name.replaceAll('-', ' ')} × ${
+        getSkuInfo(d, 'gpu')?.resourceQuantity || ''
+      }`;
       const _gpuWithoutCount = getSkuInfo(d, 'gpu').name.replaceAll('-', ' ');
       if (
         !gpuFilter.value.items.some((c) => {

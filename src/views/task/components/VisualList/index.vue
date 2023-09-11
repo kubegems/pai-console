@@ -39,25 +39,33 @@
               <td>{{ item.tensorboard.logdir }} </td>
               <td>
                 <BaseStatus
-                  v-if="item.status.reason === 'ready'"
+                  v-if="item.status.tensorboard.reason === 'ready'"
                   :bg-color="POD_STATUS_COLOR['Running']"
-                  :status="item.status.reason || 'Unknown'"
+                  :status="item.status.tensorboard.reason || 'Unknown'"
                 />
                 <VisualStatusTip v-else :visual="item">
                   <template #trigger>
                     <BaseStatus
                       :bg-color="POD_STATUS_COLOR['Pending']"
                       flashing
-                      :status="item.status.reason || 'Unknown'"
+                      :status="item.status.tensorboard.reason || 'Unknown'"
                     />
                   </template>
                 </VisualStatusTip>
               </td>
               <td>
-                {{ item.status.host }}
-                <v-btn color="primary" icon small @click="toBoard(item)">
-                  <v-icon small>mdi-open-in-new</v-icon>
-                </v-btn>
+                <div>
+                  {{ item.status.tensorboard.host }}
+                  <v-btn color="primary" icon small @click="toBoard(item.status.tensorboard.host)">
+                    <v-icon small>mdi-open-in-new</v-icon>
+                  </v-btn>
+                </div>
+                <div v-for="(port, idx) in item.status.portExposure" :key="idx">
+                  {{ port.url }}
+                  <v-btn color="primary" icon small @click="toBoard(port.url)">
+                    <v-icon small>mdi-open-in-new</v-icon>
+                  </v-btn>
+                </div>
               </td>
               <td>{{ moment(item.updatedAt, 'YYYY-MM-DDTHH:mm:ssZ').format('lll') }}</td>
               <td>
@@ -152,8 +160,8 @@
     if (data && data?.name) visualConfigItems.value = [data];
   };
 
-  const toBoard = (item: VisualConfig): void => {
-    window.open(item.status.host);
+  const toBoard = (url: string): void => {
+    window.open(url);
   };
 
   const visualForm = ref(null);

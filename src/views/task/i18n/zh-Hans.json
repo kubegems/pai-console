@@ -162,7 +162,11 @@
     "working_dir": "当前工作目录",
     "probe": "探针",
     "restart_count": "重启次数",
-    "no_limit": "无限制"
+    "no_limit": "无限制",
+    "port": "端口",
+    "error_port": "请输入正确的端口号",
+    "from_log": "通过log启动服务",
+    "from_port": "通过端口启动服务"
   },
   "tab": {
     "task_info": "任务信息",
@@ -182,6 +186,6 @@
     "single": "单机训练",
     "view": "浏览",
     "visual": "可视化",
-    "add_visual": "创建一个TensorBoard"
+    "add_visual": "创建一个视图"
   }
 }

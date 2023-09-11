@@ -25,35 +25,109 @@
   >
     <template #content>
       <v-form ref="form" v-model="state.valid" lazy-validation @submit.prevent>
-        <BaseSubTitle :title="i18n.t('form.definition', [i18nLocal.t('operate.visual')])" />
-        <v-card-text class="pa-2">
-          <v-row>
-            <v-col cols="12">
-              <v-autocomplete
-                v-model="mountVolume"
-                color="primary"
-                hide-selected
-                :items="mountItems"
-                :label="i18nLocal.t('tip.volume')"
-                :no-data-text="i18n.t('data.no_data')"
-                @change="mountVolumeChanged"
+        <v-row class="mt-0">
+          <v-col v-for="(item, index) in dashItems" :key="index" class="pt-0" cols="6">
+            <v-hover #default="{ hover }">
+              <v-card
+                class="kubegems__pointer view view__pos"
+                :elevation="hover ? 2 : 0"
+                flat
+                @click.stop="setDashType(item.value)"
               >
-                <template #selection="{ item }">
-                  <v-chip color="primary" small>
-                    {{ item.text }}
-                  </v-chip>
+                <v-list-item three-line>
+                  <v-list-item-content>
+                    <v-list-item-title class="text-body-2 kubegems__pointer">
+                      <v-icon color="primary" left>mdi-chart-scatter-plot</v-icon>
+                      {{ item.text }}
+                    </v-list-item-title>
+                    <v-list-item-subtitle>
+                      <span class="text-body-2"> {{ item.desc }} </span>
+                    </v-list-item-subtitle>
+                  </v-list-item-content>
+                </v-list-item>
+                <template v-if="dashType === item.value">
+                  <v-flex class="view__watermark-bg" />
+                  <v-flex class="view__watermark font-weight-medium">
+                    {{ i18nLocal.t('tip.now_select') }}
+                  </v-flex>
                 </template>
-              </v-autocomplete>
-            </v-col>
-            <v-col cols="12">
-              <v-text-field
-                v-model.trim="obj.tensorboard.logdir"
-                :label="i18nLocal.t('tip.logdir')"
-                required
-                :rules="objRules.logdir"
-              />
-            </v-col>
-          </v-row>
+              </v-card>
+            </v-hover>
+          </v-col>
+        </v-row>
+        <BaseSubTitle class="mt-2" :title="i18n.t('form.definition', [i18nLocal.t('operate.visual')])" />
+        <v-card-text class="pa-2">
+          <template v-if="dashType === 'log'">
+            <v-row>
+              <v-col cols="12">
+                <v-autocomplete
+                  v-model="mountVolume"
+                  color="primary"
+                  hide-selected
+                  :items="mountItems"
+                  :label="i18nLocal.t('tip.volume')"
+                  :no-data-text="i18n.t('data.no_data')"
+                  @change="mountVolumeChanged"
+                >
+                  <template #selection="{ item }">
+                    <v-chip color="primary" small>
+                      {{ item.text }}
+                    </v-chip>
+                  </template>
+                </v-autocomplete>
+              </v-col>
+              <v-col cols="12">
+                <v-text-field
+                  v-model.trim="obj.tensorboard.logdir"
+                  :label="i18nLocal.t('tip.logdir')"
+                  required
+                  :rules="objRules.logdir"
+                />
+              </v-col>
+            </v-row>
+          </template>
+          <template v-else-if="dashType === 'port'">
+            <v-row>
+              <v-col cols="12">
+                <v-autocomplete
+                  v-model="obj.portExposure.selector"
+                  color="primary"
+                  hide-selected
+                  item-text="pai.kubegems.io/role-name"
+                  :items="roleItems"
+                  :label="i18nLocal.t('tip.job_role')"
+                  :no-data-text="i18n.t('data.no_data')"
+                  return-object
+                >
+                  <template #selection="{ item }">
+                    <v-chip color="primary" small>
+                      {{ item['pai.kubegems.io/role-name'] }}
+                    </v-chip>
+                  </template>
+                </v-autocomplete>
+              </v-col>
+              <v-col cols="12">
+                <v-autocomplete
+                  v-model="obj.portExposure.ports"
+                  color="primary"
+                  hide-selected
+                  :items="portItems"
+                  :label="i18nLocal.t('tip.port')"
+                  multiple
+                  :no-data-text="i18n.t('data.no_data')"
+                  return-object
+                  :search-input.sync="portText"
+                  @keyup.enter="createPort"
+                >
+                  <template #selection="{ item }">
+                    <v-chip color="primary" small>
+                      {{ item.text }}
+                    </v-chip>
+                  </template>
+                </v-autocomplete>
+              </v-col>
+            </v-row>
+          </template>
         </v-card-text>
       </v-form>
     </template>
@@ -85,16 +159,32 @@
     edit: false,
   });
 
+  const dashType = ref('log');
+  const dashItems = [
+    { text: 'TensorBoard', desc: i18nLocal.t('tip.from_log'), value: 'log' },
+    { text: 'Ray Dashboard', desc: i18nLocal.t('tip.from_port'), value: 'port' },
+  ];
+  const setDashType = (type: string) => {
+    dashType.value = type;
+  };
+
   const obj = ref<VisualConfig>(new VisualConfig());
   const objRules = {
     logdir: [required],
   };
 
+  const roleItems = ref([]);
   const open = async (job?: Job): Promise<void> => {
     await getMountList(job);
     if (!state.edit) {
       obj.value.job = job.name;
     }
+    job.config.roles.forEach((item) => {
+      roleItems.value.push({
+        'pai.kubegems.io/job-name': `${job.tenant}-${job.creator}-${job.config.kind}-${job.name}`,
+        'pai.kubegems.io/role-name': item.name,
+      });
+    });
     state.dialog = true;
   };
   const init = async (item: VisualConfig): Promise<void> => {
@@ -105,11 +195,42 @@
       region: store.getters.Region().RegionName,
     }).getVisualConfig();
     mountVolume.value = obj.value.name;
+    if (obj.value.portExposure.ports.length > 0) {
+      portItems.value = obj.value.portExposure.ports.map((item) => ({
+        text: item.port,
+        value: { port: item.port },
+      }));
+      dashType.value = 'port';
+    }
   };
   defineExpose({
     open,
     init,
   });
+
+  const portItems = ref([]);
+  const portText = ref('');
+  const createPort = () => {
+    if (!new RegExp('^\\d*$').test(portText.value.trim())) {
+      store.commit('SET_SNACKBAR', {
+        text: i18nLocal.t('tip.error_port'),
+        color: 'warning',
+      });
+      return;
+    }
+    if (
+      !portItems.value.some((p) => {
+        return p.value.port.toString() === portText.value.trim();
+      })
+    ) {
+      portItems.value.push({
+        text: portText.value.trim(),
+        value: { port: parseInt(portText.value.trim()) },
+      });
+      obj.value.portExposure.ports.push({ port: parseInt(portText.value.trim()) });
+      portText.value = '';
+    }
+  };
 
   const form = ref(null);
   const emit = defineEmits(['refresh']);
@@ -133,6 +254,7 @@
     state.edit = false;
     obj.value = new VisualConfig();
     mountVolume.value = '';
+    dashType.value = 'log';
   };
 
   const mountItems = ref([]);
@@ -162,3 +284,45 @@
     }
   };
 </script>
+
+<style lang="scss" scoped>
+  .view {
+    border: 2px solid var(--primary-color);
+
+    &__pos {
+      position: relative;
+      background-color: #ffffff;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    &__watermark-bg {
+      position: absolute;
+      width: 100px;
+      height: 90px;
+      transform: rotate(47deg);
+      top: -46px;
+      right: -55px;
+      background-color: var(--primary-color);
+      padding: 0;
+    }
+
+    &__watermark {
+      position: absolute;
+      top: 10px;
+      right: -3px;
+      transform: rotate(47deg);
+      text-transform: uppercase;
+      color: white;
+      font-size: 12px;
+    }
+  }
+</style>
+
+<style scoped>
+  .v-list--three-line .v-list-item,
+  .v-list-item--three-line {
+    min-height: 78px !important;
+  }
+</style>

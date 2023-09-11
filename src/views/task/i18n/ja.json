@@ -163,7 +163,11 @@
     "working_dir": "現在の作業ディレクトリ",
     "probe": "プロフィール",
     "restart_count": "再起動",
-    "no_limit": "無制限"
+    "no_limit": "無制限",
+    "port": "ポート",
+    "error_port": "正しいポート番号を入力してください",
+    "from_log": "ログからサービスを開始する",
+    "from_port": "ポートごとにサービスを開始する"
   },
   "tab": {
     "task_info": "タスク情報",
@@ -183,6 +187,6 @@
     "single": "単一トレーニング",
     "view": "view",
     "visual": "可視化",
-    "add_visual": "ビジュアライゼーションを追加する"
+    "add_visual": "ビューを作成する"
   }
 }

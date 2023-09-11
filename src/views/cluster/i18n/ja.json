@@ -20,7 +20,8 @@
     "cuda": "Cudaのバージョン"
   },
   "filter": {
-    "name": "ホスト名"
+    "name": "ホスト名",
+    "role": "ノードの役割"
   },
   "tip": {
     "cluster": "クラスタ",
@@ -56,7 +57,9 @@
     "rdma_enable": "RDMA を有効にする",
     "attach_name": "RDMA名",
     "cidr": " RDMA CIDR",
-    "device_name": "RDMAデバイス名"
+    "device_name": "RDMAデバイス名",
+    "public": "パブリックノード",
+    "data": "ストレージノード"
   },
   "ruler": {
     "cidr": "フォーマットエラー（cidrに準拠していない）"

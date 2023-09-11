@@ -135,6 +135,16 @@
           >
             mdi-alpha-c-circle
           </v-icon>
+          <v-icon
+            v-else-if="item.labels && item.labels['pai.kubegems.io/node-role'] === 'public'"
+            color="primary"
+            small
+          >
+            mdi-alpha-p-circle
+          </v-icon>
+          <v-icon v-else-if="item.labels && item.labels['pai.kubegems.io/node-role'] === 'data'" color="primary" small>
+            mdi-alpha-d-circle
+          </v-icon>
           {{ item.name }}
         </template>
         <template #item.action="{ item, index }">
@@ -224,7 +234,19 @@
     nodeLoad5();
   };
 
-  const filters = [{ text: i18nLocal.t('filter.name'), value: 'search', items: [] }];
+  const filters = [
+    { text: i18nLocal.t('filter.name'), value: 'search', items: [] },
+    {
+      text: i18nLocal.t('filter.role'),
+      value: 'role',
+      items: [
+        { text: i18nLocal.t('tip.compute'), value: 'compute', parent: 'role' },
+        { text: i18nLocal.t('tip.controller'), value: 'controller', parent: 'role' },
+        { text: i18nLocal.t('tip.public'), value: 'public', parent: 'role' },
+        { text: i18nLocal.t('tip.data'), value: 'data', parent: 'role' },
+      ],
+    },
+  ];
 
   const getColor = (percentage: number): string => {
     return percentage ? (percentage < 60 ? 'primary' : percentage < 80 ? 'warning' : 'red darken-1') : 'primary';
@@ -232,13 +254,19 @@
 
   const query = useQuery();
   const customFilter = (): void => {
-    if (query.value.search) {
-      pagination.items = itemsCopy.value.filter((item) => {
-        return item.name && item.name.toLocaleLowerCase().indexOf(query.value.search.toLocaleLowerCase()) > -1;
-      });
-    } else {
-      pagination.items = itemsCopy.value;
-    }
+    let [searchResult, roleResult] = [true, true];
+    pagination.items = itemsCopy.value.filter((item) => {
+      if (query.value.search) {
+        searchResult = item.name && item.name.toLocaleLowerCase().indexOf(query.value.search.toLocaleLowerCase()) > -1;
+      }
+      if (query.value.role) {
+        roleResult =
+          item.metadata?.labels?.['pai.kubegems.io/node-role']
+            ?.toLocaleLowerCase()
+            ?.indexOf(query.value.role.toLocaleLowerCase()) > -1;
+      }
+      return searchResult && roleResult;
+    });
   };
 
   const nodeCPUUsage = async (): Promise<void> => {

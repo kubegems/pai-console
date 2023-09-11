@@ -20,7 +20,8 @@
     "cuda": "Cuda版本"
   },
   "filter": {
-    "name": "主机名"
+    "name": "主机名",
+    "role": "节点角色"
   },
   "tip": {
     "cluster": "集群",
@@ -56,7 +57,9 @@
     "rdma_enable": "启用RDMA",
     "attach_name": "RDMA名称",
     "cidr": " RDMA CIDR",
-    "device_name": "RDMA设备名称"
+    "device_name": "RDMA设备名称",
+    "public": "公开节点",
+    "data": "存储节点"
   },
   "ruler": {
     "cidr": "格式错误(不符合cidr)"

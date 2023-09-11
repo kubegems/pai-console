@@ -20,7 +20,8 @@
     "cuda": "Cuda Version"
   },
   "filter": {
-    "name": "hostname"
+    "name": "hostname",
+    "role": "role"
   },
   "tip": {
     "cluster": "cluster",
@@ -56,7 +57,9 @@
     "rdma_enable": "RDMA enabled",
     "attach_name": "RDMA name",
     "cidr": " RDMA CIDR",
-    "device_name": "RDMA device name"
+    "device_name": "RDMA device name",
+    "public": "public node",
+    "data": "data node"
   },
   "ruler": {
     "cidr": "Format error (does not conform to cidr)"

@@ -43,6 +43,36 @@
           <v-col v-for="(item, index) in pagination.items" :key="index" class="pt-0" cols="3">
             <v-hover #default="{ hover }">
               <v-card class="mx-auto pa-3" :elevation="hover ? 5 : 0" flat height="100%">
+                <v-menu
+                  :attach="`#p${item.name.replaceAll('.', '-')}`"
+                  bottom
+                  :close-delay="200"
+                  max-width="350"
+                  min-width="80"
+                  nudge-top="-10px"
+                  open-on-hover
+                  right
+                >
+                  <template #activator="{ on }">
+                    <v-progress-linear
+                      class="card__linear kubegems__pointer"
+                      :color="item.status.color"
+                      height="8"
+                      :value="item.status.progress"
+                      v-on="on"
+                    />
+                    <div :id="`p${item.name.replaceAll('.', '-')}`" />
+                  </template>
+                  <v-card>
+                    <v-card-text class="pa-3 text-body-2">
+                      {{ i18n.t('used') }}: {{ item.status.size }} /
+                      {{ item.config && item.config.capacity ? item.config.capacity : 0 }} ({{
+                        item.status.progress ? item.status.progress.toFixed(2) : 0
+                      }}%)
+                    </v-card-text>
+                  </v-card>
+                </v-menu>
+
                 <v-menu left>
                   <template #activator="{ on }">
                     <v-btn class="float-right" icon>
@@ -175,7 +205,7 @@
   import { useQuery } from '@kubegems/extension/router';
   import { useStore } from '@kubegems/extension/store';
   import config from '@kubegems/libs/constants/global';
-  import { beautifyFloatNum, beautifyStorageUnit } from '@kubegems/libs/utils/helpers';
+  import { beautifyFloatNum, beautifyStorageUnit, sizeOfStorage } from '@kubegems/libs/utils/helpers';
   import _ from 'lodash';
   import moment from 'moment';
   import { reactive, ref, watch } from 'vue';
@@ -231,6 +261,8 @@
     pagination.items.forEach((p) => {
       p.status.size = beautifyStorageUnit(parseFloat(metrics.size[p.status.bucket] || '0'));
       p.status.count = beautifyFloatNum(parseInt(metrics.count[p.status.bucket] || '0'), 0);
+      p.status.progress = (sizeOfStorage(p.status.size) / sizeOfStorage(p?.config?.capacity || '0')) * 100;
+      p.status.color = p.status.progress > 90 ? 'error' : p.status.progress > 80 ? 'orange' : 'primary';
     });
     pagination.items = pagination.items.slice();
   };
@@ -317,6 +349,12 @@
 <style lang="scss" scoped>
   .card {
     position: relative;
+
+    &__linear {
+      position: absolute;
+      left: 0;
+      top: 0;
+    }
 
     &__title {
       word-break: break-word;

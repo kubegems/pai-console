@@ -37,7 +37,7 @@
         <v-tabs v-model="tab" class="rounded-t mx-4" height="30" @change="tabChanged">
           <v-tab v-for="item in tabItems" :key="item.value">
             {{ item.text }}
-            ({{ tabCount[item.value] }})
+            ({{ tabCount[item.value] }}<span v-if="state.type === 'memory'">Gi</span>)
           </v-tab>
         </v-tabs>
         <div v-if="tabItems[tab].value === 'modeling'" class="mx-4 text-body-2 orange--text my-2">
@@ -221,7 +221,15 @@
         if (item?.labels?.['pai.kubegems.io/job-kind'] === tabItems[tab.value].value) {
           jobItems.value.push(item);
         }
-        tabCount.value[item?.labels?.['pai.kubegems.io/job-kind']] += 1;
+        if (state.type === 'cpu') {
+          tabCount.value[item?.labels?.['pai.kubegems.io/job-kind']] += sizeOfCpu(item.resource.limit) || 0;
+        } else if (state.type === 'memory') {
+          tabCount.value[item?.labels?.['pai.kubegems.io/job-kind']] += sizeOfStorage(item.resource.limit) || 0;
+        } else if (state.type === 'gpu') {
+          tabCount.value[item?.labels?.['pai.kubegems.io/job-kind']] += parseInt(item.resource.limit) || 0;
+        } else {
+          tabCount.value[item?.labels?.['pai.kubegems.io/job-kind']] += 1;
+        }
       }
     });
     if (jobItems.value.length === 0) return;

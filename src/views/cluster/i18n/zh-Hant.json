@@ -20,7 +20,8 @@
     "cuda": "Cuda版本"
   },
   "filter": {
-    "name": "主機名"
+    "name": "主機名",
+    "role": "節點角色"
   },
   "tip": {
     "cluster": "集羣",
@@ -56,7 +57,9 @@
     "rdma_enable": "啟用RDMA",
     "attach_name": "RDMA名稱",
     "cidr": " RDMA CIDR",
-    "device_name": "RDMA設備名稱"
+    "device_name": "RDMA設備名稱",
+    "public": "公開節點",
+    "data": "存儲節點"
   },
   "ruler": {
     "cidr": "格式錯誤(不符合cidr)"

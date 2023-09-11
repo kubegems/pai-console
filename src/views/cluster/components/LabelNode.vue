@@ -92,6 +92,14 @@
       value: 'controller',
     },
     {
+      text: i18nLocal.t('tip.public'),
+      value: 'public',
+    },
+    {
+      text: i18nLocal.t('tip.data'),
+      value: 'data',
+    },
+    {
       text: i18nLocal.t('tip.no_role'),
       value: 'nil',
     },

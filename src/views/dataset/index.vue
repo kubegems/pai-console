@@ -68,7 +68,7 @@
                   :close-delay="200"
                   max-width="350"
                   min-width="80"
-                  nudge-top="-10px"
+                  nudge-top="-8px"
                   open-on-hover
                   right
                 >
@@ -76,7 +76,7 @@
                     <v-progress-linear
                       class="card__linear kubegems__pointer"
                       :color="item.status.color"
-                      height="8"
+                      height="6"
                       :value="item.status.progress"
                       v-on="on"
                     />
@@ -362,7 +362,7 @@
       p.status.size = beautifyStorageUnit(parseFloat(metrics.size[p.status.bucket] || '0'));
       p.status.count = beautifyFloatNum(parseInt(metrics.count[p.status.bucket] || '0'), 0);
       p.status.progress = (sizeOfStorage(p.status.size) / sizeOfStorage(p?.config?.capacity || '0')) * 100;
-      p.status.color = p.status.progress > 90 ? 'error' : p.status.progress > 80 ? 'orange' : 'primary';
+      p.status.color = p.status.progress > 90 ? 'error darken-1' : p.status.progress > 80 ? 'orange' : 'primary';
     });
     pagination.items = pagination.items.slice();
   };

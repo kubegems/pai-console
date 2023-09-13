@@ -18,8 +18,10 @@
 <template>
   <v-container fluid>
     <BaseRegionHeader :selectable="false" />
-    <BaseBreadcrumb />
-    <v-card>
+
+    <ResourceViewer :region="region" />
+
+    <v-card class="mt-3">
       <v-card-title class="py-4">
         <BaseFilter1
           :default="{ items: [], text: i18nLocal.t('filter.name'), value: 'search' }"
@@ -30,14 +32,18 @@
         <v-spacer />
       </v-card-title>
       <v-data-table
-        class="mx-4 pb-4"
+        class="mx-4 pb-4 kubegems__table-row-pointer"
         disable-sort
         :headers="headers"
         hide-default-footer
+        item-key="name"
         :items="pagination.items"
         :items-per-page="pagination.size"
         :no-data-text="i18n.t('data.no_data')"
         :page.sync="pagination.page"
+        show-expand
+        single-expand
+        @click:row="onRowClick"
       >
         <template #item.status="{ item }">
           <v-avatar
@@ -147,6 +153,11 @@
           </v-icon>
           {{ item.name }}
         </template>
+        <template #expanded-item="{ headers, item }">
+          <td class="my-2 pa-2" :colspan="headers.length">
+            <PodList v-if="item.show" :node="item.name" :region="region" />
+          </td>
+        </template>
         <template #item.action="{ item, index }">
           <v-flex :id="`r-cluster${index}`" />
           <v-menu :attach="`#r-cluster${index}`" left>
@@ -158,12 +169,12 @@
             <v-card>
               <v-card-text class="pa-2">
                 <v-flex>
-                  <v-btn color="primary" small text @click="showNodeMonitor(item)">
+                  <v-btn color="primary" small text @click.stop="showNodeMonitor(item)">
                     {{ i18nLocal.t('tip.node_monitor') }}
                   </v-btn>
                 </v-flex>
                 <v-flex>
-                  <v-btn color="primary" small text @click="labelNode(item)">
+                  <v-btn color="primary" small text @click.stop="labelNode(item)">
                     {{ i18nLocal.t('operate.label_compute') }}
                   </v-btn>
                 </v-flex>
@@ -195,6 +206,8 @@
   import { NodeSummary, Region } from '../../api/region';
   import LabelNode from './components/LabelNode.vue';
   import NodeMonitor from './components/NodeMonitor.vue';
+  import PodList from './components/PodList.vue';
+  import ResourceViewer from './components/ResourceViewer/index.vue';
   import { useI18n } from './i18n';
 
   const i18n = useGlobalI18n();
@@ -208,10 +221,11 @@
     { text: i18nLocal.t('table.cpu'), value: 'cpu', align: 'start' },
     { text: i18nLocal.t('table.gpu'), value: 'gpu', align: 'start' },
     { text: i18nLocal.t('table.load'), value: 'load', align: 'start' },
-    { text: i18nLocal.t('table.gpuUsed'), value: 'gpuUsed', align: 'start', width: 145 },
-    { text: i18nLocal.t('table.cpuUsed'), value: 'cpuUsed', align: 'start', width: 145 },
-    { text: i18nLocal.t('table.memoryUsed'), value: 'memoryUsed', align: 'start', width: 160 },
+    { text: i18nLocal.t('table.gpu_used'), value: 'gpuUsed', align: 'start', width: 145 },
+    { text: i18nLocal.t('table.cpu_used'), value: 'cpuUsed', align: 'start', width: 145 },
+    { text: i18nLocal.t('table.memory_used'), value: 'memoryUsed', align: 'start', width: 160 },
     { text: '', value: 'action', align: 'center', width: 20 },
+    { text: '', value: 'data-table-expand' },
   ];
 
   let pagination: Pagination<NodeSummary> = reactive<Pagination<NodeSummary>>({
@@ -358,5 +372,10 @@
   const labelNode = (item: NodeSummary) => {
     label.value.init(item, region.value);
     label.value.open();
+  };
+
+  const onRowClick = (item, { expand, isExpanded }) => {
+    item.show = !isExpanded;
+    expand(!isExpanded);
   };
 </script>

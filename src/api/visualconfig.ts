@@ -55,6 +55,7 @@ export class VisualConfig extends Base {
       port: number;
       url: string;
     }[];
+    [others: string]: any;
   };
   [others: string]: any;
 

@@ -66,6 +66,29 @@ export class NodeSummary {
   [others: string]: any;
 }
 
+export class NodePod {
+  constructor(pod?: { [key: string]: any }) {
+    Object.assign(this, pod);
+  }
+
+  annotations: { [key: string]: string };
+  createdAt: Date;
+  creator: string;
+  description: string;
+  jobName: string;
+  labels: { [key: string]: string };
+  name: string;
+  nodeName: string;
+  preemptionPolicy: string;
+  priorityClassName: string;
+  queueName: string;
+  roleName: string;
+  skuName: string;
+  tenant: string;
+  updatedAt: Date;
+  [others: string]: any;
+}
+
 export class Region extends Base implements TenantInRegion {
   constructor(region?: { [key: string]: any }) {
     super();
@@ -121,5 +144,24 @@ export class Region extends Base implements TenantInRegion {
 
   public async deleteTenantInRegion(tenant: Tenant): Promise<void> {
     await axios.delete(`pai/regions/${this.name}/tenants/${tenant.name}`);
+  }
+
+  public async getRegionSummary(params: KubeRequest = {}): Promise<{ [key: string]: any }> {
+    const data: { [key: string]: any } = await axios(`pai/regions/${this.name}/summary`, { params: params });
+    return data as { [key: string]: any };
+  }
+
+  public async getRegionSummaryByResource(resource: string, params: KubeRequest = {}): Promise<any> {
+    const data: { [key: string]: any } = await axios(`pai/regions/${this.name}/summary/${resource}`, {
+      params: params,
+    });
+    return data as any;
+  }
+
+  public async getPodListByRegionNode(node: string, params: KubeRequest = {}): Promise<NodePod[]> {
+    const data: { [key: string]: any } = await axios(`pai/regions/${this.name}/nodes/${node}/pods`, {
+      params: params,
+    });
+    return data as NodePod[];
   }
 }

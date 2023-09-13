@@ -75,7 +75,7 @@
 
     <BaseSubTitle :title="i18nLocal.t('tip.image_conf')" />
     <v-card-text class="pa-2">
-      <ImageConf v-model="obj.config.roles[tab].image" :edit="edit" @overlay="changeOverlayState" />
+      <ImageConf v-model="obj.config.roles[tab].image" :edit="edit" for="training" @overlay="changeOverlayState" />
     </v-card-text>
 
     <BaseSubTitle :title="i18nLocal.t('tip.data_conf')" />

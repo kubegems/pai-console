@@ -2,7 +2,8 @@
   "operate": {
     "import": "import",
     "import_c": "import {0}",
-    "label_compute": "label nodes"
+    "label_compute": "label nodes",
+    "detail": "Details"
   },
   "table": {
     "name": "hostname",
@@ -12,12 +13,37 @@
     "memory": "Memory information",
     "driver": "driver",
     "cpu_allocate": "CPU Allocation",
-    "gpuUsed": "GPUUs used",
-    "gpuMemoryUsed": "Video Memory Usage",
-    "cpuUsed": "CPUUsed",
-    "memoryUsed": "MemoryUsed",
+    "gpu_used": "GPUUs used",
+    "gpu_memory_used": "Video Memory Usage",
+    "cpu_used": "CPUUsed",
+    "memory_used": "MemoryUsed",
     "load": "load",
-    "cuda": "Cuda Version"
+    "cuda": "Cuda Version",
+
+    "request": "Request",
+    "limit": "Limit",
+    "job": "Task",
+    "type": "Type",
+    "desc": "Description",
+    "m1_cpu": "Max CPU(24h)",
+    "m2_cpu": "Avg CPU(24h)",
+    "m1_memory": "Max Memory(24h)",
+    "m2_memory": "Avg Memory(24h)",
+    "m1_gpu": "Max GPU(24h)",
+    "m2_gpu": "Max GPU Memory(24h)",
+    "m1_job": "Priority",
+    "m2_job": "Update Time",
+    "creator": "Creator",
+    "bucket": "Bucket",
+    "files": "Files",
+
+    "pod": "Pod",
+    "weight": "Weight",
+    "queue": "Queue",
+    "tenant": "Tenant",
+    "gpu_device": "GPU Device",
+    "sku": "SKU",
+    "priority": "Priority"
   },
   "filter": {
     "name": "hostname",
@@ -59,7 +85,31 @@
     "cidr": " RDMA CIDR",
     "device_name": "RDMA device name",
     "public": "public node",
-    "data": "data node"
+    "data": "data node",
+
+    "cpu": "CPU",
+    "memory": "memory",
+    "gpu": "GPU",
+    "job": "tasks",
+    "allocated": "Using",
+    "running": "running",
+    "training": "Training",
+    "modelling": "modelling",
+    "tenant_max_resource": "Tenant resource",
+    "inference": "Inference",
+    "modeling_alert": "All interactive modeling tasks share a resource queue and unconditionally give up resources for training tasks.",
+    "used_detail": "Usage Detail",
+    "modelset": "Modelset",
+    "dataset": "Dataset",
+    "workspace": "Workspace",
+    "all": "All Set",
+    "total": "Total",
+    "files": "Files",
+    "capability": "Capability",
+    "output": "Output",
+    "codeset": "Codeset",
+    "dashboard_data": "Data",
+    "file": "File"
   },
   "ruler": {
     "cidr": "Format error (does not conform to cidr)"

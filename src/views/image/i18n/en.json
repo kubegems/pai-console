@@ -32,10 +32,12 @@
     "open": "open source",
     "processor": "processor",
     "pai,kubegems,io/auth": "authentication",
-    "os": "operating system"
+    "os": "operating system",
+    "inference": "inference"
   },
   "ruler": {
     "image_address": "Format error (does not match image address rules)",
-    "abs_path": "Format error (absolute path)"
+    "abs_path": "Format error (absolute path)",
+    "image_name": "Format error (starts with a letter, allows letters, numbers, underlines, underscores, dots, length 50)"
   }
 }

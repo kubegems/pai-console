@@ -10,7 +10,8 @@
       </div>
     </div>
     <div class="success white--text float-left collapse__right text-caption px-2">
-      <strong> {{ text }} * {{ count }} </strong>
+      <strong v-if="count"> {{ text }} * {{ count }} </strong>
+      <strong v-else> {{ text }} </strong>
     </div>
     <div class="kubegems__clear-float" />
   </div>

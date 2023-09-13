@@ -2,7 +2,8 @@
   "operate": {
     "import": "导入",
     "import_c": "导入{0}",
-    "label_compute": "标记节点"
+    "label_compute": "标记节点",
+    "detail": "详情"
   },
   "table": {
     "name": "主机名",
@@ -12,12 +13,37 @@
     "memory": "内存信息",
     "driver": "驱动",
     "cpu_allocate": "CPU分配情况",
-    "gpuUsed": "GPU使用",
-    "gpuMemoryUsed": "显存使用",
-    "cpuUsed": "CPU使用",
-    "memoryUsed": "内存使用",
+    "gpu_used": "GPU使用",
+    "gpu_memory_used": "显存使用",
+    "cpu_used": "CPU使用",
+    "memory_used": "内存使用",
     "load": "负载",
-    "cuda": "Cuda版本"
+    "cuda": "Cuda版本",
+
+    "request": "Request",
+    "limit": "Limit",
+    "job": "任务",
+    "type": "类型",
+    "desc": "描述",
+    "m1_cpu": "Max CPU(24h)",
+    "m2_cpu": "Avg CPU(24h)",
+    "m1_memory": "Max内存(24h)",
+    "m2_memory": "Avg内存(24h)",
+    "m1_gpu": "Max算力(24h)",
+    "m2_gpu": "Max显存(24h)",
+    "m1_job": "优先级",
+    "m2_job": "更新时间",
+    "creator": "创建者",
+    "bucket": "Bucket",
+    "files": "文件数",
+
+    "pod": "Pod",
+    "weight": "权重",
+    "queue": "队列",
+    "tenant": "租户",
+    "gpu_device": "GPU设备",
+    "sku": "SKU",
+    "priority": "优先级"
   },
   "filter": {
     "name": "主机名",
@@ -59,7 +85,31 @@
     "cidr": " RDMA CIDR",
     "device_name": "RDMA设备名称",
     "public": "公开节点",
-    "data": "存储节点"
+    "data": "存储节点",
+
+    "cpu": "CPU",
+    "memory": "内存",
+    "gpu": "GPU",
+    "job": "任务",
+    "allocated": "使用中",
+    "running": "正在运行",
+    "training": "训练",
+    "modeling": "建模",
+    "tenant_max_resource": "租户资源",
+    "inference": "推理",
+    "modeling_alert": "所有交互建模任务共享一个资源队列，并无条件为训练任务让出资源。",
+    "used_detail": "使用详情",
+    "modelset": "模型集",
+    "dataset": "数据集",
+    "workspace": "工作空间",
+    "all": "所有数据",
+    "total": "总共",
+    "files": "文件",
+    "capability": "容量",
+    "output": "输出",
+    "codeset": "代码集",
+    "dashboard_data": "数据",
+    "file": "文件"
   },
   "ruler": {
     "cidr": "格式错误(不符合cidr)"

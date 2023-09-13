@@ -104,9 +104,9 @@
   const tabItems = [
     { text: i18nLocal.t('tab.basic_info'), value: ResourceInfo, tab: 'info' },
     { text: i18nLocal.t('tab.train_process'), value: TrainProcessDAG, tab: 'process' },
+    { text: i18nLocal.t('tab.task_monitor'), value: TaskMonitor, tab: 'monitor' },
     { text: i18nLocal.t('tab.env'), value: EnvList, tab: 'env' },
     { text: i18nLocal.t('tab.volume'), value: VolumeList, tab: 'volume' },
-    { text: i18nLocal.t('tab.task_monitor'), value: TaskMonitor, tab: 'monitor' },
   ];
 
   const job = ref<Job>(new Job());

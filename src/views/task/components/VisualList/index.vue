@@ -39,35 +39,36 @@
               <td>{{ item.tensorboard.logdir }} </td>
               <td>
                 <BaseStatus
-                  v-if="item.status.tensorboard.reason === 'ready'"
+                  v-if="getStatus(item) === 'ready'"
                   :bg-color="POD_STATUS_COLOR['Running']"
-                  :status="item.status.tensorboard.reason || 'Unknown'"
+                  :status="getStatus(item)"
                 />
                 <VisualStatusTip v-else :visual="item">
                   <template #trigger>
-                    <BaseStatus
-                      :bg-color="POD_STATUS_COLOR['Pending']"
-                      flashing
-                      :status="item.status.tensorboard.reason || 'Unknown'"
-                    />
+                    <BaseStatus :bg-color="POD_STATUS_COLOR['Pending']" flashing :status="getStatus(item)" />
                   </template>
                 </VisualStatusTip>
               </td>
               <td>
                 <div>
-                  {{ item.status.tensorboard.host }}
-                  <v-btn color="primary" icon small @click="toBoard(item.status.tensorboard.host)">
+                  {{ item.status.tensorboard ? item.status.tensorboard.host : item.status.host }}
+                  <v-btn
+                    color="primary"
+                    icon
+                    small
+                    @click="toBoard(item.status.tensorboard ? item.status.tensorboard.host : item.status.host)"
+                  >
                     <v-icon small>mdi-open-in-new</v-icon>
                   </v-btn>
                 </div>
-                <div v-for="(port, idx) in item.status.portExposure" :key="idx">
+                <div v-for="(port, idx) in item.status.portExposure ? item.status.portExposure : []" :key="idx">
                   {{ port.url }}
                   <v-btn color="primary" icon small @click="toBoard(port.url)">
                     <v-icon small>mdi-open-in-new</v-icon>
                   </v-btn>
                 </div>
               </td>
-              <td>{{ moment(item.updatedAt, 'YYYY-MM-DDTHH:mm:ssZ').format('lll') }}</td>
+              <td> {{ moment(item.updatedAt || item.createdAt).format('lll') }}</td>
               <td>
                 <v-flex :id="`r-visual${index}`" />
                 <v-menu :attach="`#r-visual${index}`" left top>
@@ -209,4 +210,8 @@
       immediate: true,
     },
   );
+
+  const getStatus = (item: VisualConfig): string => {
+    return item.status?.tensorboard?.reason || item.status?.reason || 'Unknown';
+  };
 </script>

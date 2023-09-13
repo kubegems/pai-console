@@ -155,7 +155,7 @@
 
 <script lang="ts" setup>
   import { useGlobalI18n } from '@kubegems/extension/i18n';
-  import { name, required } from '@kubegems/extension/ruler';
+  import { required } from '@kubegems/extension/ruler';
   import { useStore } from '@kubegems/extension/store';
   import { reactive, ref } from 'vue';
 
@@ -184,11 +184,15 @@
     { text: i18nLocal.t('tip.modeling'), value: 'modeling' },
     { text: i18nLocal.t('tip.training'), value: 'training' },
     { text: i18nLocal.t('tip.generic'), value: 'generic' },
+    { text: i18nLocal.t('tip.inference'), value: 'inference' },
   ];
 
   const obj = ref<Image>(new Image());
   const objRules = {
-    name: [required, name],
+    name: [
+      required,
+      (v) => !v || !!new RegExp('^[a-z]{1}[-a-z0-9\\._]{0,50}$').test(v) || i18nLocal.t('ruler.image_name'),
+    ],
     description: [],
     image: [
       required,

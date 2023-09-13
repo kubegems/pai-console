@@ -62,36 +62,6 @@
           <v-col v-for="(item, index) in pagination.items" :key="index" class="pt-0" cols="3">
             <v-hover #default="{ hover }">
               <v-card class="mx-auto pa-3" :elevation="hover ? 5 : 0" flat height="100%">
-                <v-menu
-                  :attach="`#p${item.name.replaceAll('.', '-')}`"
-                  bottom
-                  :close-delay="200"
-                  max-width="350"
-                  min-width="80"
-                  nudge-top="-8px"
-                  open-on-hover
-                  right
-                >
-                  <template #activator="{ on }">
-                    <v-progress-linear
-                      class="card__linear kubegems__pointer"
-                      :color="item.status.color"
-                      height="6"
-                      :value="item.status.progress"
-                      v-on="on"
-                    />
-                    <div :id="`p${item.name.replaceAll('.', '-')}`" />
-                  </template>
-                  <v-card>
-                    <v-card-text class="pa-3 text-body-2">
-                      {{ i18n.t('used') }}: {{ item.status.size }} /
-                      {{ item.config && item.config.capacity ? item.config.capacity : 0 }} ({{
-                        item.status.progress ? item.status.progress.toFixed(2) : 0
-                      }}%)
-                    </v-card-text>
-                  </v-card>
-                </v-menu>
-
                 <template v-if="item.public">
                   <v-flex
                     v-for="(item, key) in [
@@ -184,16 +154,28 @@
                 </v-list-item>
 
                 <v-card-actions class="px-0">
-                  <v-list-item-subtitle class="text-body-2 text--lighten-4 card__desc card__desc__wd">
-                    <v-icon color="orange" small>mdi-chart-donut</v-icon>
-                    Size: {{ item.status.size || 0 }}
-                    <span class="mx-2" />
-                  </v-list-item-subtitle>
-                  <v-list-item-subtitle class="text-body-2 text--lighten-4 card__desc card__desc__wd">
-                    <v-icon color="orange" small>mdi-bucket</v-icon>
-                    Objects: {{ item.status.count || 0 }}
-                    <span class="mx-2" />
-                  </v-list-item-subtitle>
+                  <v-menu :close-delay="200" max-width="350" min-width="80" open-on-hover right top>
+                    <template #activator="{ on }">
+                      <v-list-item-subtitle class="text-body-2 text--lighten-4 card__desc card__desc__wd" v-on="on">
+                        <v-icon color="orange" small>mdi-chart-donut</v-icon>
+                        Size: {{ item.status.size || 0 }}
+                        <span class="mx-2" />
+                      </v-list-item-subtitle>
+                      <v-list-item-subtitle class="text-body-2 text--lighten-4 card__desc card__desc__wd" v-on="on">
+                        <v-icon color="orange" small>mdi-bucket</v-icon>
+                        Objects: {{ item.status.count || 0 }}
+                        <span class="mx-2" />
+                      </v-list-item-subtitle>
+                    </template>
+                    <v-card>
+                      <v-card-text class="pa-3 text-body-2">
+                        {{ i18n.t('used') }}: {{ item.status.size }} /
+                        {{ item.config && item.config.capacity ? item.config.capacity : 0 }} ({{
+                          item.status.progress ? item.status.progress.toFixed(2) : 0
+                        }}%)
+                      </v-card-text>
+                    </v-card>
+                  </v-menu>
                   <v-spacer />
                   <v-spacer />
                   <v-spacer />
@@ -203,6 +185,12 @@
                     </v-btn>
                   </v-list-item-subtitle>
                 </v-card-actions>
+                <v-progress-linear
+                  class="card__linear kubegems__pointer"
+                  :color="item.status.color"
+                  height="2"
+                  :value="item.status.progress"
+                />
               </v-card>
             </v-hover>
           </v-col>
@@ -362,7 +350,7 @@
       p.status.size = beautifyStorageUnit(parseFloat(metrics.size[p.status.bucket] || '0'));
       p.status.count = beautifyFloatNum(parseInt(metrics.count[p.status.bucket] || '0'), 0);
       p.status.progress = (sizeOfStorage(p.status.size) / sizeOfStorage(p?.config?.capacity || '0')) * 100;
-      p.status.color = p.status.progress > 90 ? 'error darken-1' : p.status.progress > 80 ? 'orange' : 'primary';
+      p.status.color = p.status.progress > 90 ? 'red darken-1' : p.status.progress > 80 ? 'orange' : 'primary';
     });
     pagination.items = pagination.items.slice();
   };
@@ -494,7 +482,7 @@
     &__linear {
       position: absolute;
       left: 0;
-      top: 0;
+      bottom: 0;
     }
 
     &__name {

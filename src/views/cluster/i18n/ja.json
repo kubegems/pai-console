@@ -2,7 +2,8 @@
   "operate": {
     "import": "インポート",
     "import_c": "import {0}",
-    "label_compute": "マークノード"
+    "label_compute": "マークノード",
+    "detail": "詳細"
   },
   "table": {
     "name": "ホスト名",
@@ -12,12 +13,37 @@
     "memory": "メモリー情報",
     "driver": "ドライバー",
     "cpu_allocate": "CPU の割り当て",
-    "gpuUsed": "GPUs used（GPUの使用数）",
-    "gpuMemoryUsed": "ビデオメモリ使用量",
-    "cpuUsed": "CPUUsed",
-    "memoryUsed": "メモリー使用量",
+    "gpu_used": "GPUs used（GPUの使用数）",
+    "gpu_memory_used": "ビデオメモリ使用量",
+    "cpu_used": "CPUUsed",
+    "memory_used": "メモリー使用量",
     "load": "ロード",
-    "cuda": "Cudaのバージョン"
+    "cuda": "Cudaのバージョン",
+
+    "request": "リクエスト",
+    "limit": "リミット",
+    "job": "タスク",
+    "type": "タイプ",
+    "desc": "説明",
+    "m1_cpu": "Max CPU(24h)",
+    "m2_cpu": "Avg CPU(24h)",
+    "m1_memory": "Max Memory(24h)",
+    "m2_memory": "Avg Memory(24h)",
+    "m1_gpu": "Max GPU(24h)",
+    "m2_gpu": "Max GPU Memory(24h)",
+    "m1_job": "優先順位",
+    "m2_job": "更新時間",
+    "creator": "クリエイター",
+    "bucket": "Bucket",
+    "files": "ファイルの数",
+
+    "pod": "Pod",
+    "weight": "重み",
+    "queue": "列",
+    "tenant": "テナント",
+    "gpu_device": "GPUデバイス",
+    "sku": "SKU",
+    "priority": "優先度"
   },
   "filter": {
     "name": "ホスト名",
@@ -59,7 +85,31 @@
     "cidr": " RDMA CIDR",
     "device_name": "RDMAデバイス名",
     "public": "パブリックノード",
-    "data": "ストレージノード"
+    "data": "ストレージノード",
+
+    "cpu": "CPU",
+    "memory": "メモリー",
+    "gpu": "GPU",
+    "job": "タスク",
+    "allocated": "使用する",
+    "running": "実行中",
+    "training": "トレーニング",
+    "modelling": "モデリング",
+    "tenant_max_resource": "テナントのリソース",
+    "inference": "推論",
+    "modeling_alert": "すべての対話型モデリング タスクはリソース キューを共有し、トレーニング タスク用のリソースを無条件に放棄します。",
+    "used_detail": "利用明細",
+    "modelset": "モデルセット",
+    "dataset": "データセット",
+    "workspace": "ワークスペース",
+    "all": "すべてのデータ",
+    "total": "合計",
+    "files": "書類",
+    "capability": "容量",
+    "output": "出力",
+    "codeset": "コードセット",
+    "dashboard_data": "データ",
+    "file": "書類"
   },
   "ruler": {
     "cidr": "フォーマットエラー（cidrに準拠していない）"

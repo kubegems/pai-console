@@ -32,10 +32,12 @@
     "open": "開源",
     "processor": "處理器",
     "pai.kubegems.io/auth": "認證",
-    "os": "作業系統"
+    "os": "作業系統",
+    "inference": "推理"
   },
   "ruler": {
     "image_address": "格式錯誤（不符合鏡像地址規則）",
-    "abs_path": "格式錯誤（絕對路徑）"
+    "abs_path": "格式錯誤（絕對路徑）",
+    "image_name": "格式錯誤(以字母開頭，允許使用字母、數字、下劃線、中劃線、點，長度50)"
   }
 }

@@ -34,10 +34,12 @@
     "processor": "处理器",
     "pai.kubegems.io/auth": "认证",
     "os": "操作系统",
-    "cuda": "Cuda版本"
+    "cuda": "Cuda版本",
+    "inference": "推理"
   },
   "ruler": {
     "image_address": "格式错误(不符合镜像地址规则)",
-    "abs_path": "格式错误(绝对路径)"
+    "abs_path": "格式错误(绝对路径)",
+    "image_name": "格式错误(以字母开头，允许使用字母、数字、下划线、中划线、点，长度50)"
   }
 }

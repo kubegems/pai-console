@@ -287,9 +287,10 @@ export const paiAdmin: RouteConfig[] = [
   {
     path: ``,
     meta: {
+      header: 'routerbar.pai.h_setting',
       title: 'routerbar.pai.g_setting',
       icon: 'mdi-application',
-      show: false,
+      show: true,
     },
     redirect: { name: `${adminPrefix}-pai-cluster` },
     component: () => import('@kubegems/components/layouts/Container.vue'),

@@ -83,7 +83,8 @@
     PAI_JOB_USAGE_MEMORY_BY_POD_PROMQL,
   } from '@kubegems/libs/constants/prometheus';
   import { beautifyCpuUnit, beautifyStorageUnit } from '@kubegems/libs/utils/helpers';
-  import { reactive, watch } from 'vue';
+  import { onUnmounted, reactive, watch } from 'vue';
+  import { useRequest } from 'vue-request';
 
   import { NodePod, Region } from '../../../api/region';
   import SpecChip from '../../components/SpecChip.vue';
@@ -119,6 +120,7 @@
 
   const state = reactive({
     loading: false,
+    refresh: false,
   });
 
   const pagination = reactive<Pagination<NodePod>>({
@@ -129,13 +131,15 @@
   });
 
   const getPodList = async (): Promise<void> => {
-    state.loading = true;
-    const data = await new Region({ name: props.region.name }).getPodListByRegionNode(props.node, {
-      noprocessing: true,
-    });
-    pagination.items = data;
-    pagination.pageCount = Math.ceil(data.length / pagination.size);
-    state.loading = false;
+    if (!state.refresh) {
+      state.loading = true;
+      const data = await new Region({ name: props.region.name }).getPodListByRegionNode(props.node, {
+        noprocessing: true,
+      });
+      pagination.items = data;
+      pagination.pageCount = Math.ceil(data.length / pagination.size);
+      state.loading = false;
+    }
     podCPUUsage();
     podMemoryUsage();
     podGPUUsage();
@@ -151,6 +155,8 @@
     pagination.size = size;
   };
 
+  type cancelHandle = () => void;
+  let _cancel: cancelHandle = void 0;
   watch(
     () => props.node,
     (newValue) => {
@@ -159,11 +165,25 @@
         pagination.size = 10;
         pagination.pageCount = 0;
         pagination.items = [];
-        getPodList();
+        state.refresh = false;
+        if (_cancel) _cancel();
+        const { cancel } = useRequest(getPodList, {
+          pollingInterval: 1000 * 30,
+          onSuccess: () => {
+            state.refresh = true;
+          },
+        });
+        _cancel = cancel;
       }
     },
-    { deep: true, immediate: true },
+    {
+      deep: true,
+      immediate: true,
+    },
   );
+  onUnmounted(() => {
+    if (_cancel) _cancel();
+  });
 
   const podCPUUsage = async (): Promise<void> => {
     const podItems = pagination.items.map((item) => {

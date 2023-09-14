@@ -104,7 +104,8 @@
 <script lang="ts" setup>
   import { useGlobalI18n } from '@kubegems/extension/i18n';
   import { useStore } from '@kubegems/extension/store';
-  import { ref, watch } from 'vue';
+  import { onUnmounted, reactive, ref, watch } from 'vue';
+  import { useRequest } from 'vue-request';
 
   import { Region } from '../../../api/region';
   import { TenantResource } from '../../../api/tenant';
@@ -143,18 +144,31 @@
     { text: '', value: 'action', align: 'center', width: 20 },
   ];
 
+  const params = reactive({
+    noprocessing: false,
+  });
   const items = ref<TenantResource[]>([]);
   const getTenantResourceList = async (): Promise<void> => {
-    const data = await new TenantResource({ region: props.region.name }).getTenantResourceList();
+    const data = await new TenantResource({ region: props.region.name }).getTenantResourceList({
+      noprocessing: params.noprocessing,
+    });
     items.value = data;
   };
 
+  type cancelHandle = () => void;
+  let _cancel: cancelHandle = void 0;
   watch(
     () => props.region,
     (newValue) => {
       if (newValue) {
         if (!usePreCheck()) return;
-        getTenantResourceList();
+        const { cancel } = useRequest(getTenantResourceList, {
+          pollingInterval: 1000 * 30,
+          onSuccess: () => {
+            params.noprocessing = true;
+          },
+        });
+        _cancel = cancel;
       }
     },
     {
@@ -162,6 +176,10 @@
       immediate: true,
     },
   );
+
+  onUnmounted(() => {
+    if (_cancel) _cancel();
+  });
 
   const tenantResource = ref(null);
   const addTenantResource = (): void => {

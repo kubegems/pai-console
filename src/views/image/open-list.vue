@@ -161,7 +161,9 @@
   import { useGlobalI18n } from '@kubegems/extension/i18n';
   import { useParams, useQuery, useRouter } from '@kubegems/extension/router';
   import { useStore } from '@kubegems/extension/store';
-  import { computed, onMounted, reactive, ref } from 'vue';
+  import { sleep } from '@kubegems/libs/utils/helpers';
+  import { computed, onMounted, onUnmounted, reactive, ref } from 'vue';
+  import { useRequest } from 'vue-request';
 
   import { Image } from '../../api/image';
   import { usePreCheck } from '../../hooks/precheck';
@@ -195,10 +197,11 @@
     pageCount: 0,
     items: [],
     search: '',
+    noprocessing: false,
   });
 
   const getImageList = async (): Promise<void> => {
-    const data = await new Image().getPublicImageList();
+    const data = await new Image().getPublicImageList({ noprocessing: pagination.noprocessing });
     pagination.items = data;
     itemsCopy.value = data;
     pagination.pageCount = Math.ceil(data.length / pagination.size);
@@ -217,9 +220,21 @@
     }
   };
 
+  type cancelHandle = () => void;
+  let _cancel: cancelHandle = void 0;
   onMounted(() => {
     if (!usePreCheck()) return;
-    getImageList();
+    const { cancel } = useRequest(getImageList, {
+      pollingInterval: 1000 * 30,
+      onSuccess: () => {
+        pagination.noprocessing = true;
+      },
+    });
+    _cancel = cancel;
+  });
+
+  onUnmounted(() => {
+    if (_cancel) _cancel();
   });
 
   const pageChange = (page: number): void => {
@@ -253,6 +268,7 @@
       doFunc: async (param) => {
         if (param.item.name.length > 0) {
           await new Image(param.item).deletePublicImage();
+          await sleep(500);
           getImageList();
         }
       },

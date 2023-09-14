@@ -162,7 +162,7 @@
   const dashType = ref('log');
   const dashItems = [
     { text: 'TensorBoard', desc: i18nLocal.t('tip.from_log'), value: 'log' },
-    { text: 'Ray Dashboard', desc: i18nLocal.t('tip.from_port'), value: 'port' },
+    // { text: 'Ray Dashboard', desc: i18nLocal.t('tip.from_port'), value: 'port' },
   ];
   const setDashType = (type: string) => {
     dashType.value = type;

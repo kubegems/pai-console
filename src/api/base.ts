@@ -50,6 +50,7 @@ export class Base {
   description: string;
   name: string;
   updatedAt: Date;
+  deletedAt?: Date;
 }
 
 export class SetConfig {

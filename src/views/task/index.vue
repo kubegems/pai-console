@@ -30,7 +30,11 @@
     </BaseBreadcrumb>
     <v-card v-if="useQueueCheck()">
       <v-card-title class="py-4">
-        <BaseFilter1 :default="{ items: [], text: i18nLocal.t('filter.name'), value: 'search' }" :filters="filters" />
+        <BaseFilter1
+          :default="{ items: [], text: i18nLocal.t('filter.name'), value: 'search' }"
+          :filters="filters"
+          @loadData="loadFilterData"
+        />
         <v-switch
           v-model="filterCreator"
           class="ml-3"
@@ -87,9 +91,9 @@
         </template>
         <template #item.status="{ item, index }">
           <BaseStatus
-            v-if="item.status.state.phase === 'Running'"
-            :bg-color="POD_STATUS_COLOR[item.status.state.phase]"
-            :status="item.status.state.phase || 'Unknown'"
+            v-if="getStatus(item) === 'Running'"
+            :bg-color="POD_STATUS_COLOR[getStatus(item)]"
+            :status="getStatus(item) || 'Unknown'"
           />
           <TaskStatusTip
             v-else
@@ -98,9 +102,9 @@
           >
             <template #trigger>
               <BaseStatus
-                :bg-color="POD_STATUS_COLOR[item.status.state.phase]"
-                :flashing="['Queued', 'Pending'].indexOf(item.status.state.phase) > -1"
-                :status="item.status.state.phase || 'Unknown'"
+                :bg-color="POD_STATUS_COLOR[getStatus(item)]"
+                :flashing="['Queued', 'Pending', 'InDelete'].indexOf(getStatus(item)) > -1"
+                :status="getStatus(item) || 'Unknown'"
               />
             </template>
           </TaskStatusTip>
@@ -214,7 +218,7 @@
   import { POD_STATUS_COLOR } from '@kubegems/libs/constants/resource';
   import { deepCopy, formatDuring, sleep } from '@kubegems/libs/utils/helpers';
   import moment from 'moment';
-  import { onMounted, onUnmounted, reactive, ref, watch } from 'vue';
+  import { onUnmounted, reactive, ref, watch } from 'vue';
   import { useRequest } from 'vue-request';
 
   import { Instance } from '../../api/instance';
@@ -294,6 +298,22 @@
     },
     { text: i18nLocal.t('filter.creator'), value: 'creator', items: [] },
   ]);
+  const getTenantUser = async () => {
+    const data = await new Tenant({ ID: store.getters.Tenant().ID }).getUserList({
+      page: 1,
+      size: 1000,
+      noprocessing: true,
+    });
+    const userItems = convertResponse2List(data).map((u) => {
+      return { text: u.Username, value: u.Username, parent: 'creator' };
+    });
+    filters.value[2].items = userItems;
+  };
+  const loadFilterData = () => {
+    if (filters.value[2].items.length === 0) {
+      getTenantUser();
+    }
+  };
 
   const query = useQuery();
   type cancelHandle = () => void;
@@ -334,21 +354,6 @@
   );
   onUnmounted(() => {
     if (_cancel) _cancel();
-  });
-
-  const getTenantUser = async () => {
-    const data = await new Tenant({ ID: store.getters.Tenant().ID }).getUserList({
-      page: 1,
-      size: 1000,
-      noprocessing: true,
-    });
-    const userItems = convertResponse2List(data).map((u) => {
-      return { text: u.Username, value: u.Username, parent: 'creator' };
-    });
-    filters.value[2].items = userItems;
-  };
-  onMounted(() => {
-    getTenantUser();
   });
 
   const refresh = () => {
@@ -547,6 +552,13 @@
         getTaskList();
       },
     });
+  };
+
+  const getStatus = (item: Job): string => {
+    if (item.deletedAt) {
+      return 'InDelete';
+    }
+    return item.status.state.phase;
   };
 </script>
 

@@ -166,7 +166,8 @@
     "port": "端口",
     "error_port": "請輸入正確的端口號",
     "from_log": "通過log啟動服務",
-    "from_port": "通過端口啟動服務"
+    "from_port": "通過端口啟動服務",
+    "status": "狀態"
   },
   "tab": {
     "task_info": "任務資訊",

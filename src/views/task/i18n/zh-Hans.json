@@ -166,7 +166,8 @@
     "port": "端口",
     "error_port": "请输入正确的端口号",
     "from_log": "通过log启动服务",
-    "from_port": "通过端口启动服务"
+    "from_port": "通过端口启动服务",
+    "status": "状态"
   },
   "tab": {
     "task_info": "任务信息",

@@ -82,30 +82,32 @@
         @toggle-select-all="toggleSelectAll"
       >
         <template #item.name="{ item }">
-          <div class="float-left table__div">
-            <BaseLogo
-              class="mr-2"
-              :color="store.state.ThemeColor"
-              default-logo="none"
-              :icon-name="getIcon(item)"
-              :ml="0"
-              :mt="1"
-              :width="30"
-            />
+          <div>
+            <a class="text-subtitle-2" @click.stop="toDevelopJobDetail(item)">
+              {{ item.name }}
+            </a>
           </div>
-          <div class="float-left">
-            <div>
-              <a class="text-subtitle-2" @click.stop="toDevelopJobDetail(item)">
-                {{ item.name }}
-              </a>
+          <div class="text-caption kubegems__text">
+            <div class="float-left">
+              <BaseLogo
+                class="mr-2"
+                :color="store.state.ThemeColor"
+                default-logo="none"
+                :icon-name="getIcon(item)"
+                :ml="0"
+                :mt="1"
+                :width="15"
+              />
             </div>
-            <div class="text-caption kubegems__text"> {{ item.description || '-' }} </div>
+            <div class="float-left table__desc">
+              {{ item.description || '-' }}
+            </div>
+            <div class="kubegems__clear-float" />
           </div>
-          <div class="kubegems__clear-float" />
         </template>
         <template #item.status="{ item, index }">
           <BaseStatus
-            v-if="getStatus(item) === 'Running'"
+            v-if="['Running', 'Paused', 'Completed'].indexOf(getStatus(item)) > -1"
             :bg-color="POD_STATUS_COLOR[getStatus(item)]"
             :status="getStatus(item) || 'Unknown'"
           />
@@ -120,13 +122,25 @@
                 :flashing="['Queued', 'Pending', 'InDelete'].indexOf(getStatus(item)) > -1"
                 :status="getStatus(item) || 'Unknown'"
               />
+              <div class="text-caption status pl-5">
+                {{
+                  item.status.message && item.status.message.length > 50
+                    ? `${item.status.message.substr(0, 50)} ...`
+                    : item.status.message || ''
+                }}
+              </div>
             </template>
           </TaskStatusTip>
         </template>
         <template #item.spec="{ item }">
           <div v-for="(role, index) in item.config.roles" :key="index">
-            <div class="float-left"> <SpecChip :count="role.replicas" icon="mdi-label-variant" :text="role.sku" /></div>
-            <div v-if="item.config.roles.length > 1" class="float-left spec__chip">for {{ role.name }}</div>
+            <div class="float-left">
+              <SpecChip
+                :count="role.replicas"
+                :icon="role.name === 'master' ? 'mdi-alpha-m-circle' : 'mdi-alpha-w-circle'"
+                :text="role.sku"
+              />
+            </div>
             <div class="kubegems__clear-float" />
           </div>
         </template>
@@ -136,14 +150,11 @@
               <SpecChip
                 v-if="getGpu(role) !== '-'"
                 :count="role.replicas"
-                icon="mdi-label-variant"
+                :icon="role.name === 'master' ? 'mdi-alpha-m-circle' : 'mdi-alpha-w-circle'"
                 :text="getGpu(role)"
               />
               <span v-else>--</span>
             </div>
-            <div v-if="item.config.roles.length > 1 && getGpu(role) !== '-'" class="float-left spec__chip"
-              >for {{ role.name }}</div
-            >
             <div class="kubegems__clear-float" />
           </div>
         </template>
@@ -545,5 +556,13 @@
     &__div {
       margin-top: 2px;
     }
+
+    &__desc {
+      line-height: 24px;
+    }
+  }
+
+  .status {
+    color: grey;
   }
 </style>

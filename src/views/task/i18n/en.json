@@ -167,7 +167,8 @@
     "port": "Port",
     "error_port": "Please enter the correct port number",
     "from_log": "Start the service through the log",
-    "from_port": "Start service through port"
+    "from_port": "Start service through port",
+    "status": "status"
   },
   "tab": {
     "task_info": "Task Information",

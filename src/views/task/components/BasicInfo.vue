@@ -101,6 +101,24 @@
         <v-list-item-subtitle class="text-body-2"> {{ expired }} </v-list-item-subtitle>
       </v-list-item-content>
     </v-list-item>
+    <v-list-item two-line>
+      <v-list-item-content class="kubegems__text">
+        <v-list-item-title class="text-subtitle-2"> {{ i18nLocal.t('tip.status') }} </v-list-item-title>
+        <v-list-item-subtitle class="text-body-2">
+          <BaseStatus
+            :bg-color="POD_STATUS_COLOR[getStatus(job)]"
+            :flashing="['Queued', 'Pending', 'InDelete'].indexOf(getStatus(job)) > -1"
+            :status="getStatus(job) || 'Unknown'"
+          />
+          <div
+            v-if="['Running', 'Paused', 'Completed'].indexOf(getStatus(job)) === -1"
+            class="text-caption grey--text message"
+          >
+            {{ job.status ? job.status.message || '' : '' }}
+          </div>
+        </v-list-item-subtitle>
+      </v-list-item-content>
+    </v-list-item>
   </v-card>
 </template>
 
@@ -108,6 +126,7 @@
   import { useGlobalI18n } from '@kubegems/extension/i18n';
   import { useParams } from '@kubegems/extension/router';
   import { useStore } from '@kubegems/extension/store';
+  import { POD_STATUS_COLOR } from '@kubegems/libs/constants/resource';
   import moment from 'moment';
   import { ComputedRef, computed } from 'vue';
 
@@ -189,4 +208,17 @@
     const address = getAddress(props.job);
     if (address && address !== '-') window.open(address);
   };
+
+  const getStatus = (item: Job): string => {
+    if (item.deletedAt) {
+      return 'InDelete';
+    }
+    return item.status?.state?.phase || '';
+  };
 </script>
+
+<style lang="scss" scoped>
+  .message {
+    white-space: normal !important;
+  }
+</style>

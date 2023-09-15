@@ -91,7 +91,7 @@
         </template>
         <template #item.status="{ item, index }">
           <BaseStatus
-            v-if="getStatus(item) === 'Running'"
+            v-if="['Running', 'Paused', 'Completed'].indexOf(getStatus(item)) > -1"
             :bg-color="POD_STATUS_COLOR[getStatus(item)]"
             :status="getStatus(item) || 'Unknown'"
           />
@@ -106,6 +106,13 @@
                 :flashing="['Queued', 'Pending', 'InDelete'].indexOf(getStatus(item)) > -1"
                 :status="getStatus(item) || 'Unknown'"
               />
+              <div class="text-caption status pl-5">
+                {{
+                  item.status.message && item.status.message.length > 50
+                    ? `${item.status.message.substr(0, 50)} ...`
+                    : item.status.message || ''
+                }}
+              </div>
             </template>
           </TaskStatusTip>
         </template>
@@ -114,8 +121,13 @@
         </template>
         <template #item.spec="{ item }">
           <div v-for="(role, index) in item.config.roles" :key="index">
-            <div class="float-left"> <SpecChip :count="role.replicas" icon="mdi-label-variant" :text="role.sku" /></div>
-            <div v-if="item.config.roles.length > 1" class="float-left spec__chip">for {{ role.name }}</div>
+            <div class="float-left">
+              <SpecChip
+                :count="role.replicas"
+                :icon="role.name === 'master' ? 'mdi-alpha-m-circle' : 'mdi-alpha-w-circle'"
+                :text="role.sku"
+              />
+            </div>
             <div class="kubegems__clear-float" />
           </div>
         </template>
@@ -125,13 +137,10 @@
               <SpecChip
                 v-if="getGpu(role) !== '-'"
                 :count="role.replicas"
-                icon="mdi-label-variant"
+                :icon="role.name === 'master' ? 'mdi-alpha-m-circle' : 'mdi-alpha-w-circle'"
                 :text="getGpu(role)"
               />
               <span v-else>--</span>
-            </div>
-            <div v-if="item.config.roles.length > 1 && getGpu(role) !== '-'" class="float-left spec__chip">
-              for {{ role.name }}
             </div>
             <div class="kubegems__clear-float" />
           </div>
@@ -565,5 +574,9 @@
 <style lang="scss" scoped>
   .spec__chip {
     line-height: 30px;
+  }
+
+  .status {
+    color: grey;
   }
 </style>

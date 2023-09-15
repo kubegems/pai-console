@@ -21,7 +21,7 @@
       <thead>
         <tr>
           <th class="text-left">{{ i18nLocal.t('table.role_name') }}</th>
-          <th class="text-left">{{ i18nLocal.t('table.image') }}</th>
+          <th class="text-left" width="400px">{{ i18nLocal.t('table.image') }}</th>
           <th class="text-left"> {{ i18nLocal.t('table.replicas') }} </th>
           <th class="text-left"> {{ i18nLocal.t('table.cpu') }} </th>
           <th class="text-left"> {{ i18nLocal.t('table.memory') }} </th>

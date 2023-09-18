@@ -64,7 +64,7 @@
         <template #item.cpu="{ item }">
           <BaseCollapseChips
             :chips="item.resources.cpu ? [`${item.resources.cpu.productName} × ${item.resources.cpu.total}`] : []"
-            icon="mdi-label-variant"
+            icon="mdi-cpu-64-bit"
             single-line
           />
         </template>
@@ -221,9 +221,9 @@
     { text: i18nLocal.t('table.cpu'), value: 'cpu', align: 'start' },
     { text: i18nLocal.t('table.gpu'), value: 'gpu', align: 'start' },
     { text: i18nLocal.t('table.load'), value: 'load', align: 'start' },
-    { text: i18nLocal.t('table.gpu_used'), value: 'gpuUsed', align: 'start', width: 145 },
-    { text: i18nLocal.t('table.cpu_used'), value: 'cpuUsed', align: 'start', width: 145 },
-    { text: i18nLocal.t('table.memory_used'), value: 'memoryUsed', align: 'start', width: 160 },
+    { text: i18nLocal.t('table.gpu_used'), value: 'gpuUsed', align: 'start', width: 140 },
+    { text: i18nLocal.t('table.cpu_used'), value: 'cpuUsed', align: 'start', width: 140 },
+    { text: i18nLocal.t('table.memory_used'), value: 'memoryUsed', align: 'start', width: 155 },
     { text: '', value: 'action', align: 'center', width: 20 },
     { text: '', value: 'data-table-expand' },
   ];

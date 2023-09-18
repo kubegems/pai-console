@@ -32,12 +32,15 @@
         {{ item.name }}
       </template>
       <template #item.sku="{ item }">
-        <SpecChip :count="0" icon="mdi-label-variant" :text="item.skuName" />
+        {{ item.skuName }}
       </template>
       <template #item.priority="{ item }">
         {{ item.priorityClassName }}
       </template>
       <template #item.queue="{ item }">
+        <v-icon v-if="item.queueName === 'im'" color="primary" small>mdi-developer-board</v-icon>
+        <v-icon v-else-if="item.queueName === 'inference'" color="primary" small>mdi-head-snowflake-outline</v-icon>
+        <v-icon v-else color="primary" small>mdi-function-variant</v-icon>
         {{ item.queueName }}
       </template>
       <template #item.tenant="{ item }">
@@ -48,16 +51,68 @@
       </template>
       <template #item.cpu="{ item }">
         {{ item.cpu || '-' }}
+        <template v-if="item.cpu">
+          <v-icon v-if="item.cpuTrend === 'up'" color="error" small> mdi-trending-up </v-icon>
+          <v-icon v-else-if="item.cpuTrend === 'down'" color="success" small> mdi-trending-down </v-icon>
+          <v-icon v-else-if="item.cpuTrend === 'neutral'" color="primary" small> mdi-trending-neutral </v-icon>
+        </template>
       </template>
-      <template #item.memory="{ item }"> {{ item.memory || '-' }} </template>
+      <template #item.memory="{ item }">
+        {{ item.memory || '-' }}
+        <template v-if="item.memory">
+          <v-icon v-if="item.memoryTrend === 'up'" color="error" small> mdi-trending-up </v-icon>
+          <v-icon v-else-if="item.memoryTrend === 'down'" color="success" small> mdi-trending-down </v-icon>
+          <v-icon v-else-if="item.memoryTrend === 'neutral'" color="primary" small> mdi-trending-neutral </v-icon>
+        </template>
+      </template>
       <template #item.gpu="{ item }">
-        <div v-for="(gpu, index) in Object.values(item.gpu || [])" :key="index"> {{ gpu }}% </div>
+        <div v-for="(gpu, index) in Object.values(item.gpu || [])" :key="index">
+          <div class="table__progress">
+            <v-progress-linear
+              class="rounded font-weight-medium mt-2"
+              :color="getColor(parseFloat(gpu.toString()))"
+              height="15"
+              :value="gpu"
+            >
+              <span class="white--text"> {{ gpu }}% </span>
+            </v-progress-linear>
+          </div>
+        </div>
       </template>
       <template #item.gpuMemory="{ item }">
-        <div v-for="(gpuMemory, index) in Object.values(item.gpuMemory || [])" :key="index"> {{ gpuMemory }}% </div>
+        <div v-for="(gpuMemory, index) in Object.values(item.gpuMemory || [])" :key="index">
+          <div class="table__progress">
+            <v-progress-linear
+              class="rounded font-weight-medium mt-2"
+              :color="getColor(parseFloat(gpuMemory.toString()))"
+              height="15"
+              :value="gpuMemory"
+            >
+              <span class="white--text"> {{ gpuMemory }}% </span>
+            </v-progress-linear>
+          </div>
+        </div>
       </template>
       <template #item.gpuDevice="{ item }">
-        <div v-for="(device, index) in Object.keys(item.gpu || [])" :key="index"> {{ device }} </div>
+        <div v-for="(device, index) in Object.keys(item.gpu || [])" :key="index">
+          <div class="float-left">
+            <BaseLogo
+              class="mr-2"
+              :color="store.state.ThemeColor"
+              default-logo="none"
+              icon-name="nvidia"
+              :ml="0"
+              :mt="1"
+              :width="20"
+            />
+          </div>
+          <div class="float-left table__line"> No.</div>
+          <div class="float-left table__no">
+            <v-icon color="primary" left>{{ `mdi-numeric-${device[device.length - 1]}` }}</v-icon>
+          </div>
+
+          <div class="kubegems__clear-float" />
+        </div>
       </template>
     </v-data-table>
     <BasePagination
@@ -76,18 +131,18 @@
 <script lang="ts" setup>
   import { Vector } from '@kubegems/api/typed/prometheus';
   import { useGlobalI18n } from '@kubegems/extension/i18n';
+  import { useStore } from '@kubegems/extension/store';
   import {
     PAI_JOB_NVIDIA_GPU_BY_POD_PROMQL,
     PAI_JOB_NVIDIA_GPU_MEMORY_BY_POD_PROMQL,
     PAI_JOB_USAGE_CPU_BY_POD_PROMQL,
     PAI_JOB_USAGE_MEMORY_BY_POD_PROMQL,
   } from '@kubegems/libs/constants/prometheus';
-  import { beautifyCpuUnit, beautifyStorageUnit } from '@kubegems/libs/utils/helpers';
-  import { onUnmounted, reactive, watch } from 'vue';
+  import { beautifyCpuUnit, beautifyStorageUnit, sizeOfCpu, sizeOfStorage } from '@kubegems/libs/utils/helpers';
+  import { onUnmounted, reactive, watch, ref } from 'vue';
   import { useRequest } from 'vue-request';
 
   import { NodePod, Region } from '../../../api/region';
-  import SpecChip from '../../components/SpecChip.vue';
   import { useI18n } from '../i18n';
 
   const props = withDefaults(
@@ -103,6 +158,7 @@
 
   const i18n = useGlobalI18n();
   const i18nLocal = useI18n();
+  const store = useStore();
 
   const headers = [
     { text: i18nLocal.t('table.pod'), value: 'pod', align: 'start' },
@@ -199,7 +255,18 @@
       });
       if (index > -1) {
         const item = pagination.items[index];
-        item.cpu = beautifyCpuUnit(parseFloat(d?.value[1].toString()), 2);
+        const _now = parseFloat(parseFloat(d?.value[1].toString()).toFixed(2));
+        if (item.cpu) {
+          const _old = sizeOfCpu(item.cpu, 'n');
+          if (_now > _old) {
+            item.cpuTrend = 'up';
+          } else if (_now < _old) {
+            item.cpuTrend = 'down';
+          } else {
+            item.cpuTrend = 'neutral';
+          }
+        }
+        item.cpu = beautifyCpuUnit(_now, 2);
         pagination.items[index] = item;
       }
     });
@@ -220,8 +287,18 @@
       });
       if (index > -1) {
         const item = pagination.items[index];
-        item.memory = beautifyStorageUnit(parseFloat(d?.value[1].toString()), 2);
-
+        const _now = parseFloat(parseFloat(d?.value[1].toString()).toFixed(2));
+        if (item.memory) {
+          const _old = sizeOfStorage(item.memory, 'B');
+          if (_now > _old) {
+            item.memoryTrend = 'up';
+          } else if (_now < _old) {
+            item.memoryTrend = 'down';
+          } else {
+            item.memoryTrend = 'neutral';
+          }
+        }
+        item.memory = beautifyStorageUnit(_now, 2);
         pagination.items[index] = item;
       }
     });
@@ -275,4 +352,24 @@
     });
     pagination.items = pagination.items.slice();
   };
+
+  const getColor = (percentage: number): string => {
+    return percentage ? (percentage < 60 ? 'primary' : percentage < 80 ? 'warning' : 'red darken-1') : 'primary';
+  };
 </script>
+
+<style lang="scss" scoped>
+  .table {
+    &__line {
+      line-height: 30px;
+    }
+
+    &__no {
+      margin-top: 3px;
+    }
+
+    &__progress {
+      height: 22px;
+    }
+  }
+</style>

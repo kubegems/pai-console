@@ -20,7 +20,9 @@
   <v-card class="overflow-hidden" elevation="0" height="412px">
     <v-card-text class="pb-1">
       <div class="d-flex align-center">
-        <h2 class="text-h6 text-h6 mb-1 primary--text">{{ i18nLocal.t('tip.dashboard_data') }}</h2>
+        <h2 class="text-h6 text-h6 mb-1 primary--text">
+          {{ i18nLocal.t('tip.dashboard_data') }}({{ i18n.t('resource.cluster') }})
+        </h2>
       </div>
       <!-- lists -->
       <div v-for="(item, key) in iconMap || {}" :key="key" class="px-2">
@@ -52,6 +54,7 @@
 </template>
 
 <script lang="ts" setup>
+  import { useGlobalI18n } from '@kubegems/extension/i18n';
   import { ref } from 'vue';
 
   import { Region } from '../../../../api/region';
@@ -74,6 +77,7 @@
   );
 
   const i18nLocal = useI18n();
+  const i18n = useGlobalI18n();
 
   const panel = ref(null);
   const openPanel = (type: string, files: number) => {

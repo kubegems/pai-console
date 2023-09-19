@@ -31,7 +31,7 @@
         }"
       >
         <div class="ma-4 text-body-1">
-          <div>{{ i18nLocal.t('tip.tenant_max_resource') }}: {{ used }} / {{ total }}</div>
+          <div>{{ i18nLocal.t('tip.max_resource') }}: {{ used }} / {{ total }}</div>
         </div>
 
         <v-tabs v-model="tab" class="rounded-t mx-4" height="30" @change="tabChanged">

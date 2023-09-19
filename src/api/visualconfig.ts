@@ -34,15 +34,15 @@ export class VisualConfig extends Base {
     name: string;
   };
   tensorboard: {
-    logdir: string;
+    logdir?: string;
     image?: string;
     command?: string[];
     port?: number;
     [others: string]: any;
   } = { logdir: '' };
   portExposure: {
-    selector: { [key: string]: string };
-    ports: { name?: string; port: number }[];
+    selector?: { [key: string]: string };
+    ports?: { name?: string; port: number }[];
   } = { selector: void 0, ports: [] };
   labels?: { [key: string]: string } = {};
   status?: {

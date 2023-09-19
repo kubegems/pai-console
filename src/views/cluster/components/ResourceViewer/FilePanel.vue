@@ -89,7 +89,7 @@
                 :labels="filesByUserLabels"
                 :legend="false"
                 :metrics="filesByUserSeries"
-                :title="`租户${titleMap[state.type]}文件总数`"
+                :title="`集群下租户${titleMap[state.type]}文件总数`"
                 type="doughnut"
                 unit-type="number"
               />
@@ -117,7 +117,7 @@
                 :labels="fileCountByUserLabels"
                 :legend="false"
                 :metrics="fileCountByUserSeries"
-                :title="`租户${titleMap[state.type]}数量`"
+                :title="`集群下租户${titleMap[state.type]}数量`"
                 type="doughnut"
                 unit-type="number"
               />
@@ -145,7 +145,7 @@
                 :labels="capabilityByUserLabels"
                 :legend="false"
                 :metrics="capabilityByUserSeries"
-                :title="`租户${titleMap[state.type]}文件容量`"
+                :title="`集群下租户${titleMap[state.type]}文件容量`"
                 type="doughnut"
                 unit-type="storage"
               />
@@ -173,7 +173,7 @@
                 :labels="fileTopByUserLabels"
                 :legend="false"
                 :metrics="fileTopByUserSeries"
-                :title="`${titleMap[state.type]}文件总数Top10`"
+                :title="`集群${titleMap[state.type]}文件总数Top10`"
                 type="doughnut"
                 unit-type="number"
               />
@@ -201,7 +201,7 @@
                 :labels="capabilityTopByUserLabels"
                 :legend="false"
                 :metrics="capabilityTopByUserSeries"
-                :title="`${titleMap[state.type]}文件容量Top10`"
+                :title="`集群${titleMap[state.type]}文件容量Top10`"
                 type="doughnut"
                 unit-type="storage"
               />

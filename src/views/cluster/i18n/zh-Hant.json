@@ -95,7 +95,7 @@
     "running": "正在運行",
     "training": "訓練",
     "modeling": "建模",
-    "tenant_max_resource": "租戶資源",
+    "max_resource": "集群資源",
     "inference": "推理",
     "modeling_alert": "所有交互建模任務共享一個資源隊列，並無條件為訓練任務讓出資源。",
     "used_detail": "使用詳情",

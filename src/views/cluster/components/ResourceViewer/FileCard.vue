@@ -21,7 +21,7 @@
     <v-card-text>
       <v-row>
         <v-col cols="7">
-          <h3 class="text-h6 primary--text">{{ title }}</h3>
+          <h3 class="text-h6 primary--text">{{ title }}({{ i18n.t('resource.cluster') }})</h3>
           <div class="text-h6 font-weight-regular mt-1">{{ total }}</div>
           <div class="align-center justify-space-between mt-3">
             <FileTip :data-map="dataMap" :type="type">
@@ -62,6 +62,7 @@
 </template>
 
 <script lang="ts" setup>
+  import { useGlobalI18n } from '@kubegems/extension/i18n';
   import { useStore } from '@kubegems/extension/store';
   import { LINE_THEME_COLORS } from '@kubegems/libs/constants/chart';
   import { beautifyFloatNum, beautifyStorageUnit } from '@kubegems/libs/utils/helpers';
@@ -87,6 +88,7 @@
   );
 
   const store = useStore();
+  const i18n = useGlobalI18n();
 
   const total = computed(() => {
     let t = 0;

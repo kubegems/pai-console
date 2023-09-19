@@ -95,7 +95,7 @@
     "running": "実行中",
     "training": "トレーニング",
     "modelling": "モデリング",
-    "tenant_max_resource": "テナントのリソース",
+    "max_resource": "クラスターリソース",
     "inference": "推論",
     "modeling_alert": "すべての対話型モデリング タスクはリソース キューを共有し、トレーニング タスク用のリソースを無条件に放棄します。",
     "used_detail": "利用明細",

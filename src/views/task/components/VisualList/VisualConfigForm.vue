@@ -178,6 +178,7 @@
     await getMountList(job);
     if (!state.edit) {
       obj.value.job = job.name;
+      obj.value.name = job.name;
     }
     job.config.roles.forEach((item) => {
       roleItems.value.push({
@@ -238,6 +239,11 @@
     if (form.value.validate(true)) {
       obj.value.tenant = store.getters.Tenant().TenantName;
       obj.value.region = store.getters.Region().RegionName;
+      if (dashType.value === 'log') {
+        obj.value.portExposure = {};
+      } else if (dashType.value === 'port') {
+        obj.value.tensorboard = {};
+      }
       if (state.edit) {
         await new VisualConfig(obj.value).updateVisualConfig();
       } else {

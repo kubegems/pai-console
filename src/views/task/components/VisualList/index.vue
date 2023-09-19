@@ -36,7 +36,7 @@
           <tbody>
             <tr v-for="(item, index) in visualConfigItems" :key="index">
               <td>{{ item.name }} </td>
-              <td>{{ item.tensorboard.logdir }} </td>
+              <td>{{ item.tensorboard.logdir || '-' }} </td>
               <td>
                 <BaseStatus
                   v-if="getStatus(item) === 'ready'"
@@ -46,6 +46,13 @@
                 <VisualStatusTip v-else :visual="item">
                   <template #trigger>
                     <BaseStatus :bg-color="POD_STATUS_COLOR['Pending']" flashing :status="getStatus(item)" />
+                    <div class="text-caption status pl-5">
+                      {{
+                        item.status && item.status.reason && item.status.reason.length > 50
+                          ? `${item.status.reason.substr(0, 50)} ...`
+                          : item.status.reason || '-'
+                      }}
+                    </div>
                   </template>
                 </VisualStatusTip>
               </td>
@@ -215,3 +222,9 @@
     return item.status?.tensorboard?.reason || item.status?.reason || 'Unknown';
   };
 </script>
+
+<style lang="scss" scoped>
+  .status {
+    color: grey;
+  }
+</style>

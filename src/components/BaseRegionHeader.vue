@@ -95,7 +95,7 @@
         </v-btn>
       </v-sheet>
       <v-spacer />
-      <v-sheet>
+      <v-sheet v-if="!meta.admin">
         <span class="text-body-2 kubegems__text">
           <span class="ml-4">{{ i18n.t('resource.tenant') }} : {{ store.getters.Tenant().TenantName }}</span>
         </span>
@@ -106,7 +106,7 @@
 
 <script lang="ts" setup>
   import { useGlobalI18n } from '@kubegems/extension/i18n';
-  import { useParams, useQuery, useRouter } from '@kubegems/extension/router';
+  import { useMeta, useParams, useQuery, useRouter } from '@kubegems/extension/router';
   import { useStore } from '@kubegems/extension/store';
   import { inject, reactive } from 'vue';
 
@@ -124,6 +124,7 @@
   const i18n = useGlobalI18n();
   const store = useStore();
   const router = useRouter();
+  const meta = useMeta();
   const query = useQuery();
   type reloadHandler = () => void;
   const reload: reloadHandler = inject('reload') as reloadHandler;

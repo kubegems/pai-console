@@ -139,7 +139,7 @@
     PAI_JOB_USAGE_MEMORY_BY_POD_PROMQL,
   } from '@kubegems/libs/constants/prometheus';
   import { beautifyCpuUnit, beautifyStorageUnit, sizeOfCpu, sizeOfStorage } from '@kubegems/libs/utils/helpers';
-  import { onUnmounted, reactive, watch, ref } from 'vue';
+  import { onUnmounted, reactive, watch } from 'vue';
   import { useRequest } from 'vue-request';
 
   import { NodePod, Region } from '../../../api/region';

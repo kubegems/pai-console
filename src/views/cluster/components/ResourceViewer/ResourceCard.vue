@@ -21,7 +21,7 @@
     <div class="d-flex align-center px-4 pt-3">
       <v-icon color="primary" size="30">{{ icon }}</v-icon>
       <div class="mx-4">
-        <h4 class="text-h6 primary--text"> {{ title }} </h4>
+        <h4 class="text-h6 primary--text"> {{ title }}({{ i18n.t('resource.cluster') }}) </h4>
       </div>
       <v-btn class="detail" color="primary" small text @click="openPanel">
         {{ i18nLocal.t('operate.detail') }}
@@ -101,6 +101,7 @@
 
 <script lang="ts" setup>
   import { Matrix } from '@kubegems/api/typed/prometheus';
+  import { useGlobalI18n } from '@kubegems/extension/i18n';
   import { useStore } from '@kubegems/extension/store';
   import {
     PAI_JOB_COUNT_BY_CLUSTER_PROMQL,
@@ -138,6 +139,7 @@
 
   const i18nLocal = useI18n();
   const store = useStore();
+  const i18n = useGlobalI18n();
 
   const panel = ref(null);
   const openPanel = () => {

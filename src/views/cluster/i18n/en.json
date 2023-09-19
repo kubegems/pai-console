@@ -95,7 +95,7 @@
     "running": "running",
     "training": "Training",
     "modelling": "modelling",
-    "tenant_max_resource": "Tenant resource",
+    "max_resource": "Cluster resource",
     "inference": "Inference",
     "modeling_alert": "All interactive modeling tasks share a resource queue and unconditionally give up resources for training tasks.",
     "used_detail": "Usage Detail",

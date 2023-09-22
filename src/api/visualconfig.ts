@@ -29,32 +29,35 @@ export class VisualConfig extends Base {
   namespace: string;
   job: string;
   paused = false;
-  pvc: {
-    mountPath: string;
-    name: string;
-  };
   tensorboard: {
     logdir?: string;
     image?: string;
     command?: string[];
     port?: number;
+    pvc?: {
+      mountPath: string;
+      name: string;
+    };
     [others: string]: any;
-  } = { logdir: '' };
+  } = { logdir: '', pvc: { mountPath: '', name: '' } };
   portExposure: {
     selector?: { [key: string]: string };
     ports?: { name?: string; port: number }[];
   } = { selector: void 0, ports: [] };
   labels?: { [key: string]: string } = {};
   status?: {
+    status?: string;
+    message?: string;
     tensorboard: {
       host?: string;
-      reason?: string;
     };
     portExposure: {
-      name: string;
-      port: number;
-      url: string;
-    }[];
+      portStates: {
+        name: string;
+        port: number;
+        url: string;
+      }[];
+    };
     [others: string]: any;
   };
   [others: string]: any;

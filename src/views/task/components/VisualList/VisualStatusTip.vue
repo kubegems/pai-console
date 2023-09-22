@@ -47,7 +47,7 @@
               <v-list-item-content class="py-0">
                 <v-list-item-title> {{ i18nLocal.t('tip.error_info') }} </v-list-item-title>
                 <v-list-item-content class="text-caption kubegems__text kubegems__break-all">
-                  {{ visual ? visual.status?.reason || '-' : '-' }}
+                  {{ visual ? visual.status?.message || '-' : '-' }}
                 </v-list-item-content>
               </v-list-item-content>
             </v-list-item>

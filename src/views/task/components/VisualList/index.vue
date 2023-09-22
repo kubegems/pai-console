@@ -36,7 +36,7 @@
           <tbody>
             <tr v-for="(item, index) in visualConfigItems" :key="index">
               <td>{{ item.name }} </td>
-              <td>{{ item.tensorboard.logdir || '-' }} </td>
+              <td>{{ item.tensorboard ? item.tensorboard.logdir : '-' }} </td>
               <td>
                 <BaseStatus
                   v-if="getStatus(item) === 'ready'"
@@ -48,16 +48,16 @@
                     <BaseStatus :bg-color="POD_STATUS_COLOR['Pending']" flashing :status="getStatus(item)" />
                     <div class="text-caption status pl-5">
                       {{
-                        item.status && item.status.reason && item.status.reason.length > 50
-                          ? `${item.status.reason.substr(0, 50)} ...`
-                          : item.status.reason || '-'
+                        item.status && item.status.message && item.status.message.length > 50
+                          ? `${item.status.message.substr(0, 50)} ...`
+                          : item.status.message || '-'
                       }}
                     </div>
                   </template>
                 </VisualStatusTip>
               </td>
               <td>
-                <div>
+                <div v-if="item.status.tensorboard && item.status.tensorboard.host">
                   {{ item.status.tensorboard ? item.status.tensorboard.host : item.status.host }}
                   <v-btn
                     color="primary"
@@ -68,7 +68,10 @@
                     <v-icon small>mdi-open-in-new</v-icon>
                   </v-btn>
                 </div>
-                <div v-for="(port, idx) in item.status.portExposure ? item.status.portExposure : []" :key="idx">
+                <div
+                  v-for="(port, idx) in item.status.portExposure ? item.status.portExposure.portStates || [] : []"
+                  :key="idx"
+                >
                   {{ port.url }}
                   <v-btn color="primary" icon small @click="toBoard(port.url)">
                     <v-icon small>mdi-open-in-new</v-icon>
@@ -137,7 +140,8 @@
   import { POD_STATUS_COLOR } from '@kubegems/libs/constants/resource';
   import { sleep } from '@kubegems/libs/utils/helpers';
   import moment from 'moment';
-  import { ref, watch } from 'vue';
+  import { onUnmounted, reactive, ref, watch } from 'vue';
+  import { useRequest } from 'vue-request';
 
   import { Job } from '../../../../api/job';
   import { VisualConfig } from '../../../../api/visualconfig';
@@ -158,13 +162,16 @@
   const i18nLocal = useI18n();
   const i18n = useGlobalI18n();
 
+  const state = reactive({
+    process: true,
+  });
   const visualConfigItems = ref<VisualConfig[]>([]);
   const getVisualConfigList = async () => {
     const data = await new VisualConfig({
       name: props.job.name,
       tenant: store.getters.Tenant().TenantName,
       region: store.getters.Region().RegionName,
-    }).getVisualConfig();
+    }).getVisualConfig({ noprocessing: !state.process });
     if (data && data?.name) visualConfigItems.value = [data];
   };
 
@@ -205,11 +212,20 @@
     });
   };
 
+  type cancelHandle = () => void;
+  let _cancel: cancelHandle = void 0;
   watch(
     () => props.job,
     (newValue) => {
       if (newValue && newValue.name) {
-        getVisualConfigList();
+        if (_cancel) _cancel();
+        const { cancel } = useRequest(getVisualConfigList, {
+          pollingInterval: 1000 * 30,
+          onSuccess: () => {
+            state.process = false;
+          },
+        });
+        _cancel = cancel;
       }
     },
     {
@@ -217,9 +233,12 @@
       immediate: true,
     },
   );
+  onUnmounted(() => {
+    if (_cancel) _cancel();
+  });
 
   const getStatus = (item: VisualConfig): string => {
-    return item.status?.tensorboard?.reason || item.status?.reason || 'Unknown';
+    return item.status?.status || item.status?.status || 'Unknown';
   };
 </script>
 

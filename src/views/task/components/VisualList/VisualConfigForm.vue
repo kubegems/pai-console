@@ -162,7 +162,7 @@
   const dashType = ref('log');
   const dashItems = [
     { text: 'TensorBoard', desc: i18nLocal.t('tip.from_log'), value: 'log' },
-    // { text: 'Ray Dashboard', desc: i18nLocal.t('tip.from_port'), value: 'port' },
+    { text: 'Ray Dashboard', desc: i18nLocal.t('tip.from_port'), value: 'port' },
   ];
   const setDashType = (type: string) => {
     dashType.value = type;
@@ -199,7 +199,7 @@
     if (obj.value.portExposure.ports.length > 0) {
       portItems.value = obj.value.portExposure.ports.map((item) => ({
         text: item.port,
-        value: { port: item.port },
+        value: { name: `port-${item.port}`, port: item.port },
       }));
       dashType.value = 'port';
     }
@@ -240,9 +240,9 @@
       obj.value.tenant = store.getters.Tenant().TenantName;
       obj.value.region = store.getters.Region().RegionName;
       if (dashType.value === 'log') {
-        obj.value.portExposure = {};
+        obj.value.portExposure = null;
       } else if (dashType.value === 'port') {
-        obj.value.tensorboard = {};
+        obj.value.tensorboard = null;
       }
       if (state.edit) {
         await new VisualConfig(obj.value).updateVisualConfig();
@@ -283,7 +283,7 @@
     });
     if (_item) {
       obj.value.name = _item.obj.name;
-      obj.value.pvc = {
+      obj.value.tensorboard.pvc = {
         name: _item.obj.fullName,
         mountPath: _item.obj.targetPath,
       };

@@ -80,23 +80,18 @@
           />
         </template>
         <template #item.gpuUsed="{ item }">
-          <template v-if="item.resources['nvidia.com/gpu']">
-            {{ item.resources['nvidia.com/gpu'].used }}
-            / {{ item.resources['nvidia.com/gpu'].total }}
-            <v-progress-linear
-              class="rounded font-weight-medium"
-              :color="getColor(getGpuUsedPercentage(item))"
-              height="15"
-              :value="getGpuUsedPercentage(item)"
-            >
-              <span class="white--text"> {{ getGpuUsedPercentage(item) }}% </span>
-            </v-progress-linear>
-          </template>
-          <template v-else> - </template>
+          {{ item.gpu }} / {{ item.gpuTotal }}
+          <v-progress-linear
+            class="rounded font-weight-medium"
+            :color="getColor(item.gpuPercentage)"
+            height="15"
+            :value="item.gpuPercentage"
+          >
+            <span class="white--text"> {{ item.gpuPercentage }}% </span>
+          </v-progress-linear>
         </template>
         <template #item.cpuUsed="{ item }">
-          {{ item.cpu }}
-          / {{ item.resources.cpu ? item.resources.cpu.total : '-' }}
+          {{ item.cpu }} / {{ item.cpuTotal }}
           <v-progress-linear
             class="rounded font-weight-medium"
             :color="getColor(item.cpuPercentage)"
@@ -196,8 +191,12 @@
   import { useParams, useQuery } from '@kubegems/extension/router';
   import config from '@kubegems/libs/constants/global';
   import {
-    NODE_ALL_CPU_USAGE_PROMQL,
-    NODE_ALL_MEMORY_USAGE_PROMQL,
+    NODE_ALL_CPU_TOTAL_PROMQL,
+    NODE_ALL_CPU_USED_PROMQL,
+    NODE_ALL_GPU_TOTAL_PROMQL,
+    NODE_ALL_GPU_USED_PROMQL,
+    NODE_ALL_MEMORY_TOTAL_PROMQL,
+    NODE_ALL_MEMORY_USED_PROMQL,
     NODE_LOAD_PROMQL,
   } from '@kubegems/libs/constants/prometheus';
   import { sizeOfStorage } from '@kubegems/libs/utils/helpers';
@@ -245,6 +244,7 @@
     itemsCopy.value = region.value.nodes;
     nodeCPUUsage();
     nodeMemoryUsage();
+    nodeGPUUsage();
     nodeLoad5();
   };
 
@@ -285,7 +285,11 @@
 
   const nodeCPUUsage = async (): Promise<void> => {
     const data = await new Vector().getVector(region.value.clusterName, {
-      query: NODE_ALL_CPU_USAGE_PROMQL,
+      query: NODE_ALL_CPU_USED_PROMQL,
+      noprocessing: true,
+    });
+    const dataTotal = await new Vector().getVector(region.value.clusterName, {
+      query: NODE_ALL_CPU_TOTAL_PROMQL,
       noprocessing: true,
     });
     data.forEach((d) => {
@@ -294,10 +298,37 @@
       });
       if (index > -1) {
         const item = pagination.items[index];
-        item.cpu = item.resources.cpu?.total
-          ? ((parseFloat(d?.value[1].toString()) * parseInt(item.resources.cpu?.total)) / 100).toFixed(1)
-          : '-';
-        item.cpuPercentage = item.resources.cpu?.total ? parseFloat(d?.value[1].toString()).toFixed(1) : 0;
+        const total = dataTotal.find((t) => t.metric.node === d.metric.node);
+        item.cpu = parseFloat(d?.value[1].toString()).toFixed(1);
+        item.cpuPercentage = total
+          ? ((parseFloat(d?.value[1].toString()) / parseInt(total?.value[1].toString())) * 100).toFixed(1)
+          : 0;
+        item.cpuTotal = parseInt(total?.value[1].toString());
+        pagination.items[index] = item;
+      }
+    });
+    pagination.items = pagination.items.slice();
+  };
+
+  const nodeGPUUsage = async (): Promise<void> => {
+    const data = await new Vector().getVector(region.value.clusterName, {
+      query: NODE_ALL_GPU_TOTAL_PROMQL,
+      noprocessing: true,
+    });
+    const dataUsage = await new Vector().getVector(region.value.clusterName, {
+      query: NODE_ALL_GPU_USED_PROMQL,
+      noprocessing: true,
+    });
+    data.forEach((d) => {
+      const index = pagination.items.findIndex((node) => {
+        return d.metric.node === node.name;
+      });
+      if (index > -1) {
+        const item = pagination.items[index];
+        const usage = dataUsage.find((t) => t.metric.node === d.metric.node);
+        item.gpu = usage ? parseInt(usage?.value[1].toString()) : 0;
+        item.gpuPercentage = ((item.gpu / parseInt(d?.value[1].toString())) * 100).toFixed(1);
+        item.gpuTotal = parseInt(d?.value[1].toString());
         pagination.items[index] = item;
       }
     });
@@ -306,7 +337,11 @@
 
   const nodeMemoryUsage = async (): Promise<void> => {
     const data = await new Vector().getVector(region.value.clusterName, {
-      query: NODE_ALL_MEMORY_USAGE_PROMQL,
+      query: NODE_ALL_MEMORY_USED_PROMQL,
+      noprocessing: true,
+    });
+    const dataTotal = await new Vector().getVector(region.value.clusterName, {
+      query: NODE_ALL_MEMORY_TOTAL_PROMQL,
       noprocessing: true,
     });
     data.forEach((d) => {
@@ -315,15 +350,13 @@
       });
       if (index > -1) {
         const item = pagination.items[index];
-        item.memory = item.resources.memory?.total
-          ? (
-              (parseFloat(d?.value[1].toString()) * sizeOfStorage(item.resources.memory?.total, 'Ki')) /
-              1024 /
-              1024 /
-              100
-            ).toFixed(1)
-          : '-';
-        item.memoryPercentage = item.resources.memory?.total ? parseFloat(d?.value[1].toString()).toFixed(1) : 0;
+        const total = dataTotal.find((t) => t.metric.node === d.metric.node);
+        item.memory = parseFloat(d?.value[1].toString()).toFixed(1);
+        item.memoryPercentage = (
+          (parseFloat(d?.value[1].toString()) / parseFloat(total?.value[1].toString())) *
+          100
+        ).toFixed(1);
+        item.memoryTotal = parseFloat(total?.value[1].toString());
         pagination.items[index] = item;
       }
     });
@@ -336,9 +369,6 @@
       return 'red lighten-3';
     }
     return 'green lighten-4';
-  };
-  const getGpuUsedPercentage = (item: NodeSummary): number => {
-    return (parseInt(item.resources['nvidia.com/gpu'].used) / parseInt(item.resources['nvidia.com/gpu'].total)) * 100;
   };
   const nodeLoad5 = async (): Promise<void> => {
     const data = await new Vector().getVector(region.value.clusterName, {

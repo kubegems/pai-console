@@ -19,15 +19,17 @@
   <div>
     <v-data-table
       class="mx-4 pb-4 kubegems__table-row-pointer"
+      :custom-sort="customSort"
       :headers="headers"
       hide-default-footer
       item-key="metadata.uid"
       :items="podItems"
-      :items-per-page="20"
+      :items-per-page="1000"
       :no-data-text="i18n.t('data.no_data')"
       :page="1"
       show-expand
       single-expand
+      :sort-by="'instanceId'"
       @click:row="onRowClick"
     >
       <template #item.instanceId="{ item }">
@@ -149,11 +151,11 @@
 
   const headers = [
     { text: i18nLocal.t('table.instance_id'), value: 'instanceId', align: 'start' },
-    { text: i18nLocal.t('table.instance_status'), value: 'instanceStatus', align: 'start' },
-    { text: i18nLocal.t('table.restart'), value: 'restart', align: 'start' },
-    { text: i18nLocal.t('table.age'), value: 'age', align: 'start' },
-    { text: i18nLocal.t('table.instance_ip'), value: 'instanceIp', align: 'start' },
-    { text: i18nLocal.t('table.host_ip'), value: 'hostIp', align: 'start' },
+    { text: i18nLocal.t('table.instance_status'), value: 'instanceStatus', align: 'start', sortable: false },
+    { text: i18nLocal.t('table.restart'), value: 'restart', align: 'start', sortable: false },
+    { text: i18nLocal.t('table.age'), value: 'age', align: 'start', sortable: false },
+    { text: i18nLocal.t('table.instance_ip'), value: 'instanceIp', align: 'start', sortable: false },
+    { text: i18nLocal.t('table.host_ip'), value: 'hostIp', align: 'start', sortable: false },
     { text: '', value: 'action', align: 'center', width: 20, sortable: false },
     { text: '', value: 'data-table-expand' },
   ];
@@ -165,6 +167,17 @@
   const podItems = ref<Pod[]>([]);
   const getPodList = async (): Promise<void> => {
     podItems.value = await new Job(props.job).getPodListInJob({ noprocessing: true });
+  };
+
+  const customSort = (items, sortBy, sortDesc) => {
+    const [field] = sortBy;
+    const [desc] = sortDesc;
+    items.sort((a, b) => {
+      if (field === 'instanceId') {
+        return desc ? b.metadata.name.localeCompare(a.metadata.name) : a.metadata.name.localeCompare(b.metadata.name);
+      }
+    });
+    return items;
   };
 
   const getRestart = (containerStatuses: any[]): number => {

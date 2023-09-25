@@ -354,7 +354,7 @@
   };
 
   const getColor = (percentage: number): string => {
-    return percentage ? (percentage < 60 ? 'primary' : percentage < 80 ? 'warning' : 'red darken-1') : 'primary';
+    return percentage ? (percentage < 80 ? 'primary' : percentage < 90 ? 'warning' : 'red darken-1') : 'primary';
   };
 </script>
 

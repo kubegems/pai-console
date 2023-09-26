@@ -16,17 +16,15 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
 -->
 <template>
-  <div>
-    <v-card
-      v-if="visualConfigItems.length > 0"
-      :style="{ overflowY: 'auto', maxHeight: `calc((100vh - 352px) / ${store.state.Scale})` }"
-    >
+  <div :style="{ overflowY: 'auto', maxHeight: `calc((100vh - 352px) / ${store.state.Scale})` }">
+    <v-card v-if="visualConfigItems.length > 0">
+      <div class="pt-3 px-4 text-subtitle-2 primary--text">{{ isTensor ? 'TensorBoard' : 'Ray' }}</div>
       <v-simple-table class="mx-2 pa-2 pb-3">
         <template #default>
           <thead>
             <tr>
               <th class="text-left">{{ i18nLocal.t('table.visual_name') }}</th>
-              <th class="text-left" width="350px">{{ i18nLocal.t('table.visual_log') }}</th>
+              <th v-if="isTensor" class="text-left" width="350px">{{ i18nLocal.t('table.visual_log') }}</th>
               <th class="text-left">{{ i18nLocal.t('table.visual_status') }}</th>
               <th class="text-left">{{ i18nLocal.t('table.visual_url') }}</th>
               <th class="text-left">{{ i18nLocal.t('table.update_at') }}</th>
@@ -36,7 +34,7 @@
           <tbody>
             <tr v-for="(item, index) in visualConfigItems" :key="index">
               <td>{{ item.name }} </td>
-              <td>{{ item.tensorboard ? item.tensorboard.logdir : '-' }} </td>
+              <td v-if="isTensor">{{ item.tensorboard ? item.tensorboard.logdir : '-' }} </td>
               <td>
                 <BaseStatus
                   v-if="getStatus(item) === 'ready'"
@@ -58,24 +56,52 @@
               </td>
               <td>
                 <div v-if="item.status.tensorboard && item.status.tensorboard.host">
-                  {{ item.status.tensorboard ? item.status.tensorboard.host : item.status.host }}
-                  <v-btn
-                    color="primary"
-                    icon
-                    small
-                    @click="toBoard(item.status.tensorboard ? item.status.tensorboard.host : item.status.host)"
-                  >
-                    <v-icon small>mdi-open-in-new</v-icon>
-                  </v-btn>
+                  <div class="float-left">
+                    <BaseLogo
+                      class="mr-2"
+                      :color="store.state.ThemeColor"
+                      default-logo="none"
+                      icon-name="tensorflow"
+                      :ml="0"
+                      :mt="1"
+                      :width="20"
+                    />
+                  </div>
+                  <div class="float-left">
+                    {{ item.status.tensorboard ? item.status.tensorboard.host : item.status.host }}
+                    <v-btn
+                      color="primary"
+                      icon
+                      small
+                      @click="toBoard(item.status.tensorboard ? item.status.tensorboard.host : item.status.host)"
+                    >
+                      <v-icon small>mdi-open-in-new</v-icon>
+                    </v-btn>
+                  </div>
+                  <div class="kubegems__clear-float" />
                 </div>
                 <div
                   v-for="(port, idx) in item.status.portExposure ? item.status.portExposure.portStates || [] : []"
                   :key="idx"
                 >
-                  {{ port.url }}
-                  <v-btn color="primary" icon small @click="toBoard(port.url)">
-                    <v-icon small>mdi-open-in-new</v-icon>
-                  </v-btn>
+                  <div class="float-left">
+                    <BaseLogo
+                      class="mr-2"
+                      :color="store.state.ThemeColor"
+                      default-logo="none"
+                      icon-name="ray"
+                      :ml="0"
+                      :mt="1"
+                      :width="20"
+                    />
+                  </div>
+                  <div class="float-left">
+                    {{ port.url }}
+                    <v-btn color="primary" icon small @click="toBoard(port.url)">
+                      <v-icon small>mdi-open-in-new</v-icon>
+                    </v-btn>
+                  </div>
+                  <div class="kubegems__clear-float" />
                 </div>
               </td>
               <td> {{ moment(item.updatedAt || item.createdAt).format('lll') }}</td>
@@ -140,7 +166,7 @@
   import { POD_STATUS_COLOR } from '@kubegems/libs/constants/resource';
   import { sleep } from '@kubegems/libs/utils/helpers';
   import moment from 'moment';
-  import { onUnmounted, reactive, ref, watch } from 'vue';
+  import { computed, onUnmounted, reactive, ref, watch } from 'vue';
   import { useRequest } from 'vue-request';
 
   import { Job } from '../../../../api/job';
@@ -174,6 +200,14 @@
     }).getVisualConfig({ noprocessing: !state.process });
     if (data && data?.name) visualConfigItems.value = [data];
   };
+
+  const isTensor = computed(() => {
+    const [item] = visualConfigItems.value;
+    if (item) {
+      return !(item?.portExposure?.ports?.length > 0);
+    }
+    return true;
+  });
 
   const toBoard = (url: string): void => {
     window.open(url);

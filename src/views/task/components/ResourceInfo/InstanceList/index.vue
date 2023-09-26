@@ -86,6 +86,46 @@
       <template #item.hostIp="{ item }">
         {{ item.status.hostIP }}
       </template>
+      <template #item.cpu="{ item }">
+        <v-progress-linear
+          class="rounded font-weight-medium"
+          :color="getColor(item.cpuPercentage)"
+          height="15"
+          :value="item.cpuPercentage"
+        >
+          <span class="white--text"> {{ item.cpuPercentage || '-' }}% </span>
+        </v-progress-linear>
+      </template>
+      <template #item.memory="{ item }">
+        <v-progress-linear
+          class="rounded font-weight-medium"
+          :color="getColor(item.memoryPercentage)"
+          height="15"
+          :value="item.memoryPercentage"
+        >
+          <span class="white--text"> {{ item.memoryPercentage || '-' }}% </span>
+        </v-progress-linear>
+      </template>
+      <template #item.gpu="{ item }">
+        <v-progress-linear
+          class="rounded font-weight-medium"
+          :color="getColor(item.gpuPercentage)"
+          height="15"
+          :value="item.gpuPercentage"
+        >
+          <span class="white--text"> {{ item.gpuPercentage || '-' }}% </span>
+        </v-progress-linear>
+      </template>
+      <template #item.gpuMemory="{ item }">
+        <v-progress-linear
+          class="rounded font-weight-medium"
+          :color="getColor(item.gpuMemoryPercentage)"
+          height="15"
+          :value="item.gpuMemoryPercentage"
+        >
+          <span class="white--text"> {{ item.gpuMemoryPercentage || '-' }}% </span>
+        </v-progress-linear>
+      </template>
       <template #expanded-item="{ headers, item }">
         <td class="my-2 pa-2" :colspan="headers.length">
           <ContainerItem :pod="item" />
@@ -121,15 +161,24 @@
 <script lang="ts" setup>
   import { usePodStatus } from '@kubegems/api/hooks/pod';
   import { Pod } from '@kubegems/api/typed/pod';
+  import { Vector } from '@kubegems/api/typed/prometheus';
   import ContainerLog from '@kubegems/components/logicComponents/ContainerLog.vue';
   import EventTip from '@kubegems/components/logicComponents/EventTip.vue';
   import Terminal from '@kubegems/components/logicComponents/Terminal/index.vue';
   import { useGlobalI18n } from '@kubegems/extension/i18n';
   import { useStore } from '@kubegems/extension/store';
   import config from '@kubegems/libs/constants/global';
+  import {
+    NVIDIA_GPU_BY_POD_PROMQL,
+    NVIDIA_GPU_MEMORY_BY_POD_PROMQL,
+    POD_CPU_USAGE_PROMQL,
+    POD_MEMORY_USAGE_PROMQL,
+  } from '@kubegems/libs/constants/prometheus';
   import { POD_STATUS_COLOR } from '@kubegems/libs/constants/resource';
+  import { sizeOfCpu, sizeOfStorage } from '@kubegems/libs/utils/helpers';
   import moment from 'moment';
-  import { ref, watch } from 'vue';
+  import { onUnmounted, reactive, ref, watch } from 'vue';
+  import { useRequest } from 'vue-request';
 
   import { Job } from '../../../../../api/job';
   import { useI18n } from '../../../i18n';
@@ -156,6 +205,10 @@
     { text: i18nLocal.t('table.age'), value: 'age', align: 'start', sortable: false },
     { text: i18nLocal.t('table.instance_ip'), value: 'instanceIp', align: 'start', sortable: false },
     { text: i18nLocal.t('table.host_ip'), value: 'hostIp', align: 'start', sortable: false },
+    { text: i18nLocal.t('table.gpu_usage'), value: 'gpu', align: 'start', sortable: false, width: 115 },
+    { text: i18nLocal.t('table.gpu_memory_usage'), value: 'gpuMemory', align: 'start', sortable: false, width: 115 },
+    { text: i18nLocal.t('table.cpu_usage'), value: 'cpu', align: 'start', sortable: false, width: 115 },
+    { text: i18nLocal.t('table.memory_usage'), value: 'memory', align: 'start', sortable: false, width: 115 },
     { text: '', value: 'action', align: 'center', width: 20, sortable: false },
     { text: '', value: 'data-table-expand' },
   ];
@@ -166,7 +219,11 @@
 
   const podItems = ref<Pod[]>([]);
   const getPodList = async (): Promise<void> => {
-    podItems.value = await new Job(props.job).getPodListInJob({ noprocessing: true });
+    podItems.value = await new Job(props.job).getPodListInJob({ noprocessing: state.refresh });
+    podCPUUsage();
+    podMemoryUsage();
+    podGPUUsage();
+    podGPUMemoryUsage();
   };
 
   const customSort = (items, sortBy, sortDesc) => {
@@ -192,11 +249,23 @@
     return sum;
   };
 
+  type cancelHandle = () => void;
+  let _cancel: cancelHandle = void 0;
+  const state = reactive({
+    refresh: false,
+  });
   watch(
     () => props.job,
     (newValue) => {
       if (newValue && newValue.name) {
-        getPodList();
+        if (_cancel) _cancel();
+        const { cancel } = useRequest(getPodList, {
+          pollingInterval: 1000 * 30,
+          onSuccess: () => {
+            state.refresh = true;
+          },
+        });
+        _cancel = cancel;
       }
     },
     {
@@ -204,6 +273,108 @@
       immediate: true,
     },
   );
+  onUnmounted(() => {
+    if (_cancel) _cancel();
+  });
+
+  const getColor = (percentage: number): string => {
+    return percentage ? (percentage < 60 ? 'primary' : percentage < 80 ? 'warning' : 'red darken-1') : 'primary';
+  };
+
+  const podCPUUsage = async (): Promise<void> => {
+    const podStrs = podItems.value
+      .map((p) => {
+        return p.metadata.name;
+      })
+      .join('|');
+    const data = await new Vector().getVector(store.getters.Region().ClusterName, {
+      query: POD_CPU_USAGE_PROMQL.replaceAll('$1', podStrs).replaceAll('$2', 'kubegems-pai'),
+      noprocessing: true,
+    });
+    data.forEach((d) => {
+      const index = podItems.value.findIndex((pod) => {
+        return d.metric.pod === pod.metadata.name;
+      });
+      if (index > -1) {
+        const item = podItems.value[index];
+        const total = sizeOfCpu(podItems.value[index]?.spec?.containers?.[0]?.resources?.limits?.cpu || 0);
+        item.cpuPercentage = ((parseFloat(d?.value[1].toString()) / 1000 / 1000 / 1000 / total) * 100).toFixed(1);
+        podItems.value[index] = item;
+      }
+    });
+    podItems.value = podItems.value.slice();
+  };
+
+  const podMemoryUsage = async (): Promise<void> => {
+    const podStrs = podItems.value
+      .map((p) => {
+        return p.metadata.name;
+      })
+      .join('|');
+    const data = await new Vector().getVector(store.getters.Region().ClusterName, {
+      query: POD_MEMORY_USAGE_PROMQL.replaceAll('$1', podStrs).replaceAll('$2', 'kubegems-pai'),
+      noprocessing: true,
+    });
+    data.forEach((d) => {
+      const index = podItems.value.findIndex((pod) => {
+        return d.metric.pod === pod.metadata.name;
+      });
+      if (index > -1) {
+        const item = podItems.value[index];
+        const total =
+          sizeOfStorage(podItems.value[index]?.spec?.containers?.[0]?.resources?.limits?.memory || 0) * 1024;
+        item.memoryPercentage = ((parseFloat(d?.value[1].toString()) / total) * 100).toFixed(1);
+        podItems.value[index] = item;
+      }
+    });
+    podItems.value = podItems.value.slice();
+  };
+
+  const podGPUUsage = async (): Promise<void> => {
+    const podStrs = podItems.value
+      .map((p) => {
+        return p.metadata.name;
+      })
+      .join('|');
+    const data = await new Vector().getVector(store.getters.Region().ClusterName, {
+      query: NVIDIA_GPU_BY_POD_PROMQL.replaceAll('$1', podStrs),
+      noprocessing: true,
+    });
+    data.forEach((d) => {
+      const index = podItems.value.findIndex((pod) => {
+        return d.metric.pod === pod.metadata.name;
+      });
+      if (index > -1) {
+        const item = podItems.value[index];
+        item.gpuPercentage = parseFloat(d?.value[1].toString());
+        podItems.value[index] = item;
+      }
+    });
+    podItems.value = podItems.value.slice();
+  };
+
+  const podGPUMemoryUsage = async (): Promise<void> => {
+    const podStrs = podItems.value
+      .map((p) => {
+        return p.metadata.name;
+      })
+      .join('|');
+    const data = await new Vector().getVector(store.getters.Region().ClusterName, {
+      query: NVIDIA_GPU_MEMORY_BY_POD_PROMQL.replaceAll('$1', podStrs),
+      noprocessing: true,
+    });
+    data.forEach((d) => {
+      const index = podItems.value.findIndex((pod) => {
+        return d.metric.pod === pod.metadata.name;
+      });
+      if (index > -1) {
+        const item = podItems.value[index];
+        item.gpuMemoryPercentage = parseFloat(d?.value[1].toString());
+        podItems.value[index] = item;
+      }
+    });
+    podItems.value = podItems.value.slice();
+  };
 
   const shell = ref(null);
   const openTerminal = (item: Pod): void => {

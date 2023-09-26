@@ -28,6 +28,7 @@
           </v-flex>
           <v-flex class="float-right">
             <v-sheet class="text-body-2 text--darken-1">
+              <!-- <BaseAggChartOperator v-model="operator" /> -->
               <BaseDatetimePicker v-model="date" :default-value="30" @change="datetimeChanged" />
             </v-sheet>
           </v-flex>
@@ -135,7 +136,9 @@
         <span class="text-subtitle-1 kubegems__text">{{ i18nLocal.t('tip.node_monitor') }}</span>
       </v-card-title>
       <v-card-text :class="`clear-zoom-${store.state.Scale.toString().replaceAll('.', '-')}`">
-        <div> {{ i18nLocal.t('tip.node') }} : {{ pod ? pod.spec.nodeName : '' }} </div>
+        <div class="text-subtitle-2 primary--text">
+          {{ i18nLocal.t('tip.node') }} : {{ pod ? pod.spec.nodeName : '' }}
+        </div>
         <v-row>
           <v-col cols="6">
             <BaseAreaChart

@@ -20,7 +20,7 @@
     v-model="state.dialog"
     icon="mdi-chart-ppf"
     :title="i18nLocal.t('operate.visual')"
-    :width="500"
+    :width="700"
     @reset="reset"
   >
     <template #content>
@@ -37,8 +37,21 @@
                 <v-list-item three-line>
                   <v-list-item-content>
                     <v-list-item-title class="text-body-2 kubegems__pointer">
-                      <v-icon color="primary" left>mdi-chart-scatter-plot</v-icon>
-                      {{ item.text }}
+                      <div class="float-left">
+                        <BaseLogo
+                          class="mr-2"
+                          :color="store.state.ThemeColor"
+                          default-logo="none"
+                          :icon-name="item.icon"
+                          :ml="0"
+                          :mt="0"
+                          :width="24"
+                        />
+                      </div>
+                      <div class="float-left view__type">
+                        {{ item.text }}
+                      </div>
+                      <div class="kubegems__clear-float" />
                     </v-list-item-title>
                     <v-list-item-subtitle>
                       <span class="text-body-2"> {{ item.desc }} </span>
@@ -78,6 +91,7 @@
               </v-col>
               <v-col cols="12">
                 <v-text-field
+                  v-if="obj.tensorboard"
                   v-model.trim="obj.tensorboard.logdir"
                   :label="i18nLocal.t('tip.logdir')"
                   required
@@ -90,6 +104,7 @@
             <v-row>
               <v-col cols="12">
                 <v-autocomplete
+                  v-if="obj.portExposure"
                   v-model="obj.portExposure.selector"
                   color="primary"
                   hide-selected
@@ -108,6 +123,7 @@
               </v-col>
               <v-col cols="12">
                 <v-autocomplete
+                  v-if="obj.portExposure"
                   v-model="obj.portExposure.ports"
                   color="primary"
                   hide-selected
@@ -116,6 +132,7 @@
                   multiple
                   :no-data-text="i18n.t('data.no_data')"
                   return-object
+                  :rules="objRules.ports"
                   :search-input.sync="portText"
                   @keyup.enter="createPort"
                 >
@@ -161,8 +178,8 @@
 
   const dashType = ref('log');
   const dashItems = [
-    { text: 'TensorBoard', desc: i18nLocal.t('tip.from_log'), value: 'log' },
-    { text: 'Ray Dashboard', desc: i18nLocal.t('tip.from_port'), value: 'port' },
+    { text: 'TensorBoard', desc: i18nLocal.t('tip.from_log'), value: 'log', icon: 'tensorflow' },
+    { text: 'Ray Dashboard', desc: i18nLocal.t('tip.from_port'), value: 'port', icon: 'ray' },
   ];
   const setDashType = (type: string) => {
     dashType.value = type;
@@ -171,6 +188,7 @@
   const obj = ref<VisualConfig>(new VisualConfig());
   const objRules = {
     logdir: [required],
+    ports: [required],
   };
 
   const roleItems = ref([]);
@@ -182,7 +200,7 @@
     }
     job.config.roles.forEach((item) => {
       roleItems.value.push({
-        'pai.kubegems.io/job-name': `${job.tenant}-${job.creator}-${job.config.kind}-${job.name}`,
+        'pai.kubegems.io/job-name': `${job.tenant}-${job.name}`,
         'pai.kubegems.io/role-name': item.name,
       });
     });
@@ -322,6 +340,10 @@
       text-transform: uppercase;
       color: white;
       font-size: 12px;
+    }
+
+    &__type {
+      line-height: 24px;
     }
   }
 </style>

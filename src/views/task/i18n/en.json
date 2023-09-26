@@ -37,7 +37,11 @@
     "visual_log": "log dir",
     "update_at": "update time",
     "visual_instance": "Visualization instance",
-    "logdir": "log directory"
+    "logdir": "log directory",
+    "cpu_usage": "CPU",
+    "gpu_usage": "GPU",
+    "memory_usage": "Memory",
+    "gpu_memory_usage": "GPU Memory"
   },
   "resource": {
     "task": "training_task",

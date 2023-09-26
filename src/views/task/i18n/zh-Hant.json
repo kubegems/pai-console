@@ -37,7 +37,11 @@
     "visual_log": "日誌路徑",
     "update_at": "更新時間",
     "visual_instance": "可視化實例",
-    "logdir": "日誌目錄"
+    "logdir": "日誌目錄",
+    "cpu_usage": "CPU",
+    "gpu_usage": "GPU",
+    "memory_usage": "內存",
+    "gpu_memory_usage": "顯存"
   },
   "resource": {
     "task": "訓練任務",

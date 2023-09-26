@@ -35,7 +35,11 @@
     "visual_status": "状态",
     "visual_url": "访问地址",
     "visual_log": "日志路径",
-    "update_at": "更新时间"
+    "update_at": "更新时间",
+    "cpu_usage": "CPU",
+    "gpu_usage": "GPU",
+    "memory_usage": "内存",
+    "gpu_memory_usage": "显存"
   },
   "resource": {
     "task": "训练任务",

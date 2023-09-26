@@ -174,7 +174,9 @@
     const [desc] = sortDesc;
     items.sort((a, b) => {
       if (field === 'instanceId') {
-        return desc ? b.metadata.name.localeCompare(a.metadata.name) : a.metadata.name.localeCompare(b.metadata.name);
+        const aLast = parseInt(a.metadata.name.split('-').pop() || '0');
+        const bLast = parseInt(b.metadata.name.split('-').pop() || '0');
+        return desc ? bLast - aLast : aLast - bLast;
       }
     });
     return items;

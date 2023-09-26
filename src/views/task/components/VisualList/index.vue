@@ -26,7 +26,7 @@
           <thead>
             <tr>
               <th class="text-left">{{ i18nLocal.t('table.visual_name') }}</th>
-              <th class="text-left">{{ i18nLocal.t('table.visual_log') }}</th>
+              <th class="text-left" width="350px">{{ i18nLocal.t('table.visual_log') }}</th>
               <th class="text-left">{{ i18nLocal.t('table.visual_status') }}</th>
               <th class="text-left">{{ i18nLocal.t('table.visual_url') }}</th>
               <th class="text-left">{{ i18nLocal.t('table.update_at') }}</th>

@@ -44,6 +44,7 @@
         show-expand
         single-expand
         @click:row="onRowClick"
+        @update:expanded="onExpanded"
       >
         <template #item.status="{ item }">
           <v-avatar
@@ -407,5 +408,16 @@
   const onRowClick = (item, { expand, isExpanded }) => {
     item.show = !isExpanded;
     expand(!isExpanded);
+  };
+
+  const onExpanded = (items) => {
+    if (items?.length > 0) {
+      const [item] = items;
+      item.show = true;
+    } else {
+      pagination.items.forEach((item) => {
+        item.show = false;
+      });
+    }
   };
 </script>

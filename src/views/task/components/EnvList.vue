@@ -16,37 +16,40 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
 -->
 <template>
-  <v-card :style="{ overflowY: 'auto', maxHeight: `calc((100vh - 264px) / ${store.state.Scale})` }">
-    <v-simple-table class="mx-2 pa-2 pb-3">
-      <template #default>
-        <thead>
-          <tr>
-            <th class="text-left">{{ i18nLocal.t('table.env_name') }}</th>
-            <th class="text-left"> {{ i18nLocal.t('table.env_value') }} </th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="(item, index) in envItems" :key="index">
-            <td>
-              <span v-if="multi">{{ item.showName }} </span>
-              <span v-else>{{ item.name }} </span>
-            </td>
-            <td>{{ item.value }}</td>
-          </tr>
-        </tbody>
-      </template>
-    </v-simple-table>
-  </v-card>
+  <div :style="{ overflowY: 'auto', maxHeight: `calc((100vh - 264px) / ${store.state.Scale})` }">
+    <v-card v-for="(item, index) in job.config.roles || []" :key="index" class="mb-3">
+      <div class="pt-3 px-4 text-subtitle-2 primary--text">{{ item.name }}</div>
+      <v-simple-table class="mx-2 pa-2 pb-3">
+        <template #default>
+          <thead>
+            <tr>
+              <th class="text-left" width="500px">{{ i18nLocal.t('table.env_name') }}</th>
+              <th class="text-left"> {{ i18nLocal.t('table.env_value') }} </th>
+            </tr>
+          </thead>
+          <tbody>
+            <template v-for="(it, idx) in item.env || []">
+              <tr v-if="it.name !== 'PASSWORD' && it.name !== 'JUPYTER_TOKEN'" :key="idx">
+                <td>
+                  <span>{{ it.name }} </span>
+                </td>
+                <td>{{ it.value }}</td>
+              </tr>
+            </template>
+          </tbody>
+        </template>
+      </v-simple-table>
+    </v-card>
+  </div>
 </template>
 
 <script lang="ts" setup>
   import { useStore } from '@kubegems/extension/store';
-  import { ComputedRef, computed, ref, watch } from 'vue';
 
-  import { Env, Job } from '../../../api/job';
+  import { Job } from '../../../api/job';
   import { useI18n } from '../i18n';
 
-  const props = withDefaults(
+  withDefaults(
     defineProps<{
       job?: Job;
     }>(),
@@ -57,34 +60,4 @@
 
   const i18nLocal = useI18n();
   const store = useStore();
-  const envItems = ref<Env[]>([]);
-
-  const multi: ComputedRef<boolean> = computed(() => {
-    return props.job?.config?.roles?.length > 1;
-  });
-
-  watch(
-    () => props.job,
-    (newValue) => {
-      if (newValue) {
-        newValue.config.roles.forEach((role) => {
-          role.env?.forEach((e) => {
-            if (
-              !envItems.value.some((v) => {
-                return v.name === e.name && v.value === e.value;
-              }) &&
-              e.name !== 'PASSWORD' &&
-              e.name !== 'JUPYTER_TOKEN'
-            ) {
-              envItems.value.push({ ...e, showName: `${e.name} (${role.name})` });
-            }
-          });
-        });
-      }
-    },
-    {
-      deep: true,
-      immediate: true,
-    },
-  );
 </script>

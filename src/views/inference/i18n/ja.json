@@ -160,7 +160,9 @@
     "duration": "営業時間",
     "visual_instance": "可視化例",
     "port_conf": "ポート設定",
-    "working_dir": "現在の作業ディレクトリ"
+    "working_dir": "現在の作業ディレクトリ",
+    "batch_select_stop_c": "一時停止中の {0} を確認してください",
+    "batch_select_start_c": "実行中の {0} を確認してください"
   },
   "tab": {
     "task_info": "タスク情報",

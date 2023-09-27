@@ -158,7 +158,9 @@
     "duration": "运行时间",
     "visual_instance": "可视化实例",
     "port_conf": "端口配置",
-    "working_dir": "当前工作目录"
+    "working_dir": "当前工作目录",
+    "batch_select_stop_c": "请勾选暂停中的{0}",
+    "batch_select_start_c": "请勾选运行中的{0}"
   },
   "tab": {
     "task_info": "任务信息",

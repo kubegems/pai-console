@@ -143,7 +143,7 @@ export class SetBase extends Base {
     KubeRequest = {},
   ): Promise<{ count: { [key: string]: string }; size: { [key: string]: string } }> {
     const sizeVectorItems = await new Vector().getVector(store.getters.Region().ClusterName, {
-      query: JUICEFS_TOTAL_BYTES_PROMQL.replaceAll('$1', bucketItems.join('|')),
+      query: JUICEFS_TOTAL_BYTES_PROMQL.replaceAll('$1', bucketItems.join('|')).replaceAll('%', ''),
       ...KubeRequest,
     });
     const sizeVectorMap = {};
@@ -151,7 +151,7 @@ export class SetBase extends Base {
       sizeVectorMap[v.metric.bucket] = v.value[1];
     });
     const countVectorItems: Vector[] = await new Vector().getVector(store.getters.Region().ClusterName, {
-      query: JUICEFS_TOTAL_FILES_PROMQL.replaceAll('$1', bucketItems.join('|')),
+      query: JUICEFS_TOTAL_FILES_PROMQL.replaceAll('$1', bucketItems.join('|')).replaceAll('%', ''),
       ...KubeRequest,
     });
     const countVectorMap = {};

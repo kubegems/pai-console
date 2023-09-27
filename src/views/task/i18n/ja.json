@@ -38,10 +38,10 @@
     "update_at": "更新時間",
     "visual_instance": "可視化例",
     "logdir": "ログディレクトリ",
-    "cpu_usage": "CPU",
-    "gpu_usage": "GPU",
-    "memory_usage": "Memory",
-    "gpu_memory_usage": "GPU Memory"
+    "cpu_usage": "CPU 使用率",
+    "gpu_usage": "GPU 使用率",
+    "memory_usage": "Memory 使用率",
+    "gpu_memory_usage": "GPU Memory 使用率"
   },
   "resource": {
     "task": "training_task",
@@ -172,7 +172,9 @@
     "error_port": "正しいポート番号を入力してください",
     "from_log": "ログからサービスを開始する",
     "from_port": "ポートごとにサービスを開始する",
-    "status": "ステータス"
+    "status": "ステータス",
+    "batch_select_stop_c": "一時停止中の {0} を確認してください",
+    "batch_select_start_c": "実行中の {0} を確認してください"
   },
   "tab": {
     "task_info": "タスク情報",

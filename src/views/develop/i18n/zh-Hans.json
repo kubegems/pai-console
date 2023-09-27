@@ -61,7 +61,9 @@
     "shmSize": "共享内存",
     "working_dir": "当前工作目录",
     "advanced": "高级配置",
-    "enabled": "启用"
+    "enabled": "启用",
+    "batch_select_stop_c": "请勾选暂停中的{0}",
+    "batch_select_start_c": "请勾选运行中的{0}"
   },
   "filter": {
     "name": "名称",

@@ -38,10 +38,10 @@
     "update_at": "update time",
     "visual_instance": "Visualization instance",
     "logdir": "log directory",
-    "cpu_usage": "CPU",
-    "gpu_usage": "GPU",
-    "memory_usage": "Memory",
-    "gpu_memory_usage": "GPU Memory"
+    "cpu_usage": "CPU Usage",
+    "gpu_usage": "GPU Usage",
+    "memory_usage": "Memory Usage",
+    "gpu_memory_usage": "GPU Memory Usage"
   },
   "resource": {
     "task": "training_task",
@@ -172,7 +172,9 @@
     "error_port": "Please enter the correct port number",
     "from_log": "Start the service through the log",
     "from_port": "Start service through port",
-    "status": "status"
+    "status": "status",
+    "batch_select_stop_c": "Please check the paused {0}",
+    "batch_select_start_c": "Please check the running {0}"
   },
   "tab": {
     "task_info": "Task Information",

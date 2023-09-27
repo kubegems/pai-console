@@ -38,10 +38,10 @@
     "update_at": "更新時間",
     "visual_instance": "可視化實例",
     "logdir": "日誌目錄",
-    "cpu_usage": "CPU",
-    "gpu_usage": "GPU",
-    "memory_usage": "內存",
-    "gpu_memory_usage": "顯存"
+    "cpu_usage": "CPU使用率",
+    "gpu_usage": "GPU使用率",
+    "memory_usage": "內存使用率",
+    "gpu_memory_usage": "顯存使用率"
   },
   "resource": {
     "task": "訓練任務",
@@ -171,7 +171,9 @@
     "error_port": "請輸入正確的端口號",
     "from_log": "通過log啟動服務",
     "from_port": "通過端口啟動服務",
-    "status": "狀態"
+    "status": "狀態",
+    "batch_select_stop_c": "請勾選暫停中的{0}",
+    "batch_select_start_c": "請勾選運行中的{0}"
   },
   "tab": {
     "task_info": "任務資訊",

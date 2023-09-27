@@ -160,7 +160,9 @@
     "duration": "Duration",
     "visual_instance": "Instnace",
     "port_conf": "Port config",
-    "working_dir": "Current working directory"
+    "working_dir": "Current working directory",
+    "batch_select_stop_c": "Please check the paused {0}",
+    "batch_select_start_c": "Please check the running {0}"
   },
   "tab": {
     "task_info": "Task Information",

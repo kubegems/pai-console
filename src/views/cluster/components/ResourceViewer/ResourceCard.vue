@@ -194,13 +194,13 @@
   const getMetrics = async () => {
     let query = '';
     if (props.type === 'gpu') {
-      query = PAI_JOB_COUNT_GPU_BY_CLUSTER_PROMQL;
+      query = PAI_JOB_COUNT_GPU_BY_CLUSTER_PROMQL.replaceAll('%', '');
     } else if (props.type === 'job') {
-      query = PAI_JOB_COUNT_BY_CLUSTER_PROMQL;
+      query = PAI_JOB_COUNT_BY_CLUSTER_PROMQL.replaceAll('%', '');
     } else if (props.type === 'cpu') {
-      query = PAI_JOB_USAGE_CPU_BY_CLUSTER_PROMQL;
+      query = PAI_JOB_USAGE_CPU_BY_CLUSTER_PROMQL.replaceAll('%', '');
     } else if (props.type === 'memory') {
-      query = PAI_JOB_USAGE_MEMORY_BY_CLUSTER_PROMQL;
+      query = PAI_JOB_USAGE_MEMORY_BY_CLUSTER_PROMQL.replaceAll('%', '');
     } else {
       return;
     }

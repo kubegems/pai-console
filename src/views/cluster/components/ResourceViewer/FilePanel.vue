@@ -317,7 +317,7 @@
     const query = PAI_SET_FILES_BY_TENANT_PROMQL.replaceAll(
       '$1',
       state.type === 'all' ? 'workspace|modelset|dataset' : state.type,
-    );
+    ).replaceAll('%', '');
     const data = await new Vector().getVector(props.region.clusterName, {
       query: query,
       noprocessing: true,
@@ -336,7 +336,7 @@
     const query = PAI_SET_COUNT_BY_TENANT_PROMQL.replaceAll(
       '$1',
       state.type === 'all' ? 'workspace|modelset|dataset' : state.type,
-    );
+    ).replaceAll('%', '');
     const data = await new Vector().getVector(props.region.clusterName, {
       query: query,
       noprocessing: true,
@@ -355,7 +355,7 @@
     const query = PAI_SET_CAPABILITY_BY_TENANT_PROMQL.replaceAll(
       '$1',
       state.type === 'all' ? 'workspace|modelset|dataset' : state.type,
-    );
+    ).replaceAll('%', '');
     const data = await new Vector().getVector(props.region.clusterName, {
       query: query,
       noprocessing: true,
@@ -374,7 +374,7 @@
     const query = PAI_SET_TOP_FILES_BY_CLUSTER_PROMQL.replaceAll(
       '$1',
       state.type === 'all' ? 'workspace|modelset|dataset' : state.type,
-    );
+    ).replaceAll('%', '');
     const data = await new Vector().getVector(props.region.clusterName, {
       query: query,
       noprocessing: true,
@@ -393,7 +393,7 @@
     const query = PAI_SET_TOP_CAPABILITY_BY_CLUSTER_PROMQL.replaceAll(
       '$1',
       state.type === 'all' ? 'workspace|modelset|dataset' : state.type,
-    );
+    ).replaceAll('%', '');
     const data = await new Vector().getVector(props.region.clusterName, {
       query: query,
       noprocessing: true,

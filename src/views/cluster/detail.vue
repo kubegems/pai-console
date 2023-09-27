@@ -286,11 +286,11 @@
 
   const nodeCPUUsage = async (): Promise<void> => {
     const data = await new Vector().getVector(region.value.clusterName, {
-      query: NODE_ALL_CPU_USED_PROMQL,
+      query: NODE_ALL_CPU_USED_PROMQL.replaceAll('%', ''),
       noprocessing: true,
     });
     const dataTotal = await new Vector().getVector(region.value.clusterName, {
-      query: NODE_ALL_CPU_TOTAL_PROMQL,
+      query: NODE_ALL_CPU_TOTAL_PROMQL.replaceAll('%', ''),
       noprocessing: true,
     });
     data.forEach((d) => {
@@ -313,11 +313,11 @@
 
   const nodeGPUUsage = async (): Promise<void> => {
     const data = await new Vector().getVector(region.value.clusterName, {
-      query: NODE_ALL_GPU_TOTAL_PROMQL,
+      query: NODE_ALL_GPU_TOTAL_PROMQL.replaceAll('%', ''),
       noprocessing: true,
     });
     const dataUsage = await new Vector().getVector(region.value.clusterName, {
-      query: NODE_ALL_GPU_USED_PROMQL,
+      query: NODE_ALL_GPU_USED_PROMQL.replaceAll('%', ''),
       noprocessing: true,
     });
     data.forEach((d) => {
@@ -338,11 +338,11 @@
 
   const nodeMemoryUsage = async (): Promise<void> => {
     const data = await new Vector().getVector(region.value.clusterName, {
-      query: NODE_ALL_MEMORY_USED_PROMQL,
+      query: NODE_ALL_MEMORY_USED_PROMQL.replaceAll('%', ''),
       noprocessing: true,
     });
     const dataTotal = await new Vector().getVector(region.value.clusterName, {
-      query: NODE_ALL_MEMORY_TOTAL_PROMQL,
+      query: NODE_ALL_MEMORY_TOTAL_PROMQL.replaceAll('%', ''),
       noprocessing: true,
     });
     data.forEach((d) => {
@@ -373,7 +373,7 @@
   };
   const nodeLoad5 = async (): Promise<void> => {
     const data = await new Vector().getVector(region.value.clusterName, {
-      query: NODE_LOAD_PROMQL,
+      query: NODE_LOAD_PROMQL.replaceAll('%', ''),
       noprocessing: true,
     });
     data.forEach((d) => {

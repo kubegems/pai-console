@@ -28,7 +28,7 @@
           </v-flex>
           <v-flex class="float-right">
             <v-sheet class="text-body-2 text--darken-1">
-              <!-- <BaseAggChartOperator v-model="operator" /> -->
+              <BaseAggChartOperator v-model="operator" />
               <BaseDatetimePicker v-model="date" :default-value="30" @change="datetimeChanged" />
             </v-sheet>
           </v-flex>
@@ -257,6 +257,7 @@
     POD_NETWORK_IN_PROMQL,
     POD_NETWORK_OUT_PROMQL,
   } from '@kubegems/libs/constants/prometheus';
+  import { constructPromQLByOperator } from '@kubegems/libs/utils/prometheus';
   import moment from 'moment';
   import { ComputedRef, computed, onUnmounted, reactive, ref, watch } from 'vue';
   import { useRequest } from 'vue-request';
@@ -362,7 +363,19 @@
     nodeNetworkUsage();
   };
 
+  const operator = ref('default');
+  watch(
+    () => operator.value,
+    () => {
+      loadData();
+    },
+    {
+      deep: true,
+    },
+  );
+
   const getParams = (query: string, start: number, end: number): { [key: string]: any } => {
+    query = constructPromQLByOperator(operator.value, query, params.start, params.end);
     let _params = Object.assign(params, { query: query, noprocessing: true });
     if (start && end) {
       _params = Object.assign(_params, { start: moment(start).utc().format(), end: moment(end).utc().format() });
@@ -372,68 +385,76 @@
 
   const cpu = ref<Matrix[]>([]);
   const podCPUUsage = async (start = null, end = null): Promise<void> => {
-    const query = POD_CPU_USAGE_PROMQL.replaceAll('$1', pod?.value?.metadata?.name).replaceAll(
+    let query = POD_CPU_USAGE_PROMQL.replaceAll('$1', pod?.value?.metadata?.name).replaceAll(
       '$2',
       pod?.value?.metadata?.namespace,
     );
+    query = constructPromQLByOperator(operator.value, query, params.start, params.end);
     const data = await new Matrix().getMatrix(store.getters.Region().ClusterName, getParams(query, start, end));
     if (data) cpu.value = data;
   };
 
   const memory = ref<Matrix[]>([]);
   const podMemoryUsage = async (start = null, end = null): Promise<void> => {
-    const query = POD_MEMORY_USAGE_PROMQL.replaceAll('$1', pod?.value?.metadata?.name).replaceAll(
+    let query = POD_MEMORY_USAGE_PROMQL.replaceAll('$1', pod?.value?.metadata?.name).replaceAll(
       '$2',
       pod?.value?.metadata?.namespace,
     );
+    query = constructPromQLByOperator(operator.value, query, params.start, params.end);
     const data = await new Matrix().getMatrix(store.getters.Region().ClusterName, getParams(query, start, end));
     if (data) memory.value = data;
   };
 
   const networkin = ref<Matrix[]>([]);
   const podNetworkIn = async (start = null, end = null): Promise<void> => {
-    const query = POD_NETWORK_IN_PROMQL.replaceAll('$1', pod?.value?.metadata?.name).replaceAll(
+    let query = POD_NETWORK_IN_PROMQL.replaceAll('$1', pod?.value?.metadata?.name).replaceAll(
       '$2',
       pod?.value?.metadata?.namespace,
     );
+    query = constructPromQLByOperator(operator.value, query, params.start, params.end);
     const data = await new Matrix().getMatrix(store.getters.Region().ClusterName, getParams(query, start, end));
     if (data) networkin.value = data;
   };
 
   const networkout = ref<Matrix[]>([]);
   const podNetworkOut = async (start = null, end = null): Promise<void> => {
-    const query = POD_NETWORK_OUT_PROMQL.replaceAll('$1', pod?.value?.metadata?.name).replaceAll(
+    let query = POD_NETWORK_OUT_PROMQL.replaceAll('$1', pod?.value?.metadata?.name).replaceAll(
       '$2',
       pod?.value?.metadata?.namespace,
     );
+    query = constructPromQLByOperator(operator.value, query, params.start, params.end);
     const data = await new Matrix().getMatrix(store.getters.Region().ClusterName, getParams(query, start, end));
     if (data) networkout.value = data;
   };
 
   const gpu = ref<Matrix[]>([]);
   const podGpuUsage = async (start = null, end = null): Promise<void> => {
-    const query = NVIDIA_GPU_PROMQL.replaceAll('$1', pod?.value?.metadata?.name);
+    let query = NVIDIA_GPU_PROMQL.replaceAll('$1', pod?.value?.metadata?.name);
+    query = constructPromQLByOperator(operator.value, query, params.start, params.end);
     const data = await new Matrix().getMatrix(store.getters.Region().ClusterName, getParams(query, start, end));
     if (data) gpu.value = data;
   };
 
   const gpuMemory = ref<Matrix[]>([]);
   const podGpuMemoryUsage = async (start = null, end = null): Promise<void> => {
-    const query = NVIDIA_GPU_MEMORY_PROMQL.replaceAll('$1', pod?.value?.metadata?.name);
+    let query = NVIDIA_GPU_MEMORY_PROMQL.replaceAll('$1', pod?.value?.metadata?.name);
+    query = constructPromQLByOperator(operator.value, query, params.start, params.end);
     const data = await new Matrix().getMatrix(store.getters.Region().ClusterName, getParams(query, start, end));
     if (data) gpuMemory.value = data;
   };
 
   const gpuTemp = ref<Matrix[]>([]);
   const podGpuTemp = async (start = null, end = null): Promise<void> => {
-    const query = NVIDIA_TEMP_PROMQL.replaceAll('$1', pod?.value?.metadata?.name);
+    let query = NVIDIA_TEMP_PROMQL.replaceAll('$1', pod?.value?.metadata?.name);
+    query = constructPromQLByOperator(operator.value, query, params.start, params.end);
     const data = await new Matrix().getMatrix(store.getters.Region().ClusterName, getParams(query, start, end));
     if (data) gpuTemp.value = data;
   };
 
   const gpuPower = ref<Matrix[]>([]);
   const podGpuPower = async (start = null, end = null): Promise<void> => {
-    const query = NVIDIA_POWER_PROMQL.replaceAll('$1', pod?.value?.metadata?.name);
+    let query = NVIDIA_POWER_PROMQL.replaceAll('$1', pod?.value?.metadata?.name);
+    query = constructPromQLByOperator(operator.value, query, params.start, params.end);
     let _params = Object.assign(params, { query: query, noprocessing: true });
     if (start && end) {
       _params = Object.assign(_params, { start: moment(start).utc().format(), end: moment(end).utc().format() });
@@ -498,14 +519,16 @@
 
   const nodeCpu = ref([]);
   const nodeCPUUsage = async (start = null, end = null) => {
-    const query = NODE_CPU_USAGE_PROMQL.replaceAll('$1', pod.value.spec.nodeName);
+    let query = NODE_CPU_USAGE_PROMQL.replaceAll('$1', pod.value.spec.nodeName);
+    query = constructPromQLByOperator(operator.value, query, params.start, params.end);
     const data = await new Matrix().getMatrix(store.getters.Region().ClusterName, getParams(query, start, end));
     if (data) nodeCpu.value = data;
   };
 
   const nodeMemory = ref([]);
   const nodeMemoryUsage = async (start = null, end = null) => {
-    const query = NODE_MEMORY_USAGE_PROMQL.replaceAll('$1', pod.value.spec.nodeName);
+    let query = NODE_MEMORY_USAGE_PROMQL.replaceAll('$1', pod.value.spec.nodeName);
+    query = constructPromQLByOperator(operator.value, query, params.start, params.end);
     const data = await new Matrix().getMatrix(store.getters.Region().ClusterName, getParams(query, start, end));
     if (data) nodeMemory.value = data;
   };
@@ -530,7 +553,8 @@
 
   const disk = ref([]);
   const nodeDiskSize = async (start = null, end = null) => {
-    const query = NODE_DISK_AVAILABLE_SIZE_PROMQL.replaceAll('$1', pod.value.spec.nodeName);
+    let query = NODE_DISK_AVAILABLE_SIZE_PROMQL.replaceAll('$1', pod.value.spec.nodeName);
+    query = constructPromQLByOperator(operator.value, query, params.start, params.end);
     const data = await new Matrix().getMatrix(store.getters.Region().ClusterName, getParams(query, start, end));
     if (data) disk.value = data;
   };

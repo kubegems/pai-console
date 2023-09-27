@@ -87,6 +87,7 @@
         {{ item.status.hostIP }}
       </template>
       <template #item.cpu="{ item }">
+        {{ item.cpu }}/{{ item.cpuTotal }}
         <v-progress-linear
           class="rounded font-weight-medium"
           :color="getColor(item.cpuPercentage)"
@@ -97,6 +98,7 @@
         </v-progress-linear>
       </template>
       <template #item.memory="{ item }">
+        {{ item.memory }}/{{ item.memoryTotal }}
         <v-progress-linear
           class="rounded font-weight-medium"
           :color="getColor(item.memoryPercentage)"
@@ -107,6 +109,7 @@
         </v-progress-linear>
       </template>
       <template #item.gpu="{ item }">
+        {{ item.gpu }}/{{ item.gpuTotal }}
         <v-progress-linear
           class="rounded font-weight-medium"
           :color="getColor(item.gpuPercentage)"
@@ -117,6 +120,7 @@
         </v-progress-linear>
       </template>
       <template #item.gpuMemory="{ item }">
+        {{ item.gpuMemory }}/{{ item.gpuMemoryTotal }}
         <v-progress-linear
           class="rounded font-weight-medium"
           :color="getColor(item.gpuMemoryPercentage)"
@@ -171,11 +175,12 @@
   import {
     NVIDIA_GPU_BY_POD_PROMQL,
     NVIDIA_GPU_MEMORY_BY_POD_PROMQL,
+    NVIDIA_GPU_MEMORY_BY_POD_TOTAL_PROMQL,
     POD_CPU_USAGE_PROMQL,
     POD_MEMORY_USAGE_PROMQL,
   } from '@kubegems/libs/constants/prometheus';
   import { POD_STATUS_COLOR } from '@kubegems/libs/constants/resource';
-  import { sizeOfCpu, sizeOfStorage } from '@kubegems/libs/utils/helpers';
+  import { beautifyCpuUnit, beautifyStorageUnit, sizeOfCpu, sizeOfStorage } from '@kubegems/libs/utils/helpers';
   import moment from 'moment';
   import { onUnmounted, reactive, ref, watch } from 'vue';
   import { useRequest } from 'vue-request';
@@ -201,14 +206,14 @@
   const headers = [
     { text: i18nLocal.t('table.instance_id'), value: 'instanceId', align: 'start' },
     { text: i18nLocal.t('table.instance_status'), value: 'instanceStatus', align: 'start', sortable: false },
-    { text: i18nLocal.t('table.restart'), value: 'restart', align: 'start', sortable: false },
+    { text: i18nLocal.t('table.restart'), value: 'restart', align: 'start', sortable: false, width: 50 },
     { text: i18nLocal.t('table.age'), value: 'age', align: 'start', sortable: false },
     { text: i18nLocal.t('table.instance_ip'), value: 'instanceIp', align: 'start', sortable: false },
     { text: i18nLocal.t('table.host_ip'), value: 'hostIp', align: 'start', sortable: false },
-    { text: i18nLocal.t('table.gpu_usage'), value: 'gpu', align: 'start', sortable: false, width: 115 },
-    { text: i18nLocal.t('table.gpu_memory_usage'), value: 'gpuMemory', align: 'start', sortable: false, width: 115 },
-    { text: i18nLocal.t('table.cpu_usage'), value: 'cpu', align: 'start', sortable: false, width: 115 },
-    { text: i18nLocal.t('table.memory_usage'), value: 'memory', align: 'start', sortable: false, width: 115 },
+    { text: i18nLocal.t('table.cpu_usage'), value: 'cpu', align: 'start', sortable: false, width: 150 },
+    { text: i18nLocal.t('table.memory_usage'), value: 'memory', align: 'start', sortable: false, width: 150 },
+    { text: i18nLocal.t('table.gpu_usage'), value: 'gpu', align: 'start', sortable: false, width: 150 },
+    { text: i18nLocal.t('table.gpu_memory_usage'), value: 'gpuMemory', align: 'start', sortable: false, width: 150 },
     { text: '', value: 'action', align: 'center', width: 20, sortable: false },
     { text: '', value: 'data-table-expand' },
   ];
@@ -287,8 +292,10 @@
         return p.metadata.name;
       })
       .join('|');
+    let query = POD_CPU_USAGE_PROMQL.replaceAll('$1', podStrs).replaceAll('$2', 'kubegems-pai');
+    query = query.replaceAll('%', '');
     const data = await new Vector().getVector(store.getters.Region().ClusterName, {
-      query: POD_CPU_USAGE_PROMQL.replaceAll('$1', podStrs).replaceAll('$2', 'kubegems-pai'),
+      query: query,
       noprocessing: true,
     });
     data.forEach((d) => {
@@ -298,6 +305,8 @@
       if (index > -1) {
         const item = podItems.value[index];
         const total = sizeOfCpu(podItems.value[index]?.spec?.containers?.[0]?.resources?.limits?.cpu || 0);
+        item.cpuTotal = beautifyCpuUnit(total * 1000 * 1000 * 1000, 0);
+        item.cpu = beautifyCpuUnit(parseFloat(d?.value[1].toString()), 1);
         item.cpuPercentage = ((parseFloat(d?.value[1].toString()) / 1000 / 1000 / 1000 / total) * 100).toFixed(1);
         podItems.value[index] = item;
       }
@@ -311,8 +320,10 @@
         return p.metadata.name;
       })
       .join('|');
+    let query = POD_MEMORY_USAGE_PROMQL.replaceAll('$1', podStrs).replaceAll('$2', 'kubegems-pai');
+    query = query.replaceAll('%', '');
     const data = await new Vector().getVector(store.getters.Region().ClusterName, {
-      query: POD_MEMORY_USAGE_PROMQL.replaceAll('$1', podStrs).replaceAll('$2', 'kubegems-pai'),
+      query: query,
       noprocessing: true,
     });
     data.forEach((d) => {
@@ -323,6 +334,8 @@
         const item = podItems.value[index];
         const total =
           sizeOfStorage(podItems.value[index]?.spec?.containers?.[0]?.resources?.limits?.memory || 0) * 1024;
+        item.memoryTotal = beautifyStorageUnit(total * 1024 * 1024, 0);
+        item.memory = beautifyStorageUnit(parseFloat(d?.value[1].toString()) * 1024 * 1024, 1);
         item.memoryPercentage = ((parseFloat(d?.value[1].toString()) / total) * 100).toFixed(1);
         podItems.value[index] = item;
       }
@@ -336,8 +349,11 @@
         return p.metadata.name;
       })
       .join('|');
+
+    let query = NVIDIA_GPU_BY_POD_PROMQL.replaceAll('$1', podStrs);
+    query = query.replaceAll('%', '');
     const data = await new Vector().getVector(store.getters.Region().ClusterName, {
-      query: NVIDIA_GPU_BY_POD_PROMQL.replaceAll('$1', podStrs),
+      query: query,
       noprocessing: true,
     });
     data.forEach((d) => {
@@ -346,7 +362,11 @@
       });
       if (index > -1) {
         const item = podItems.value[index];
-        item.gpuPercentage = parseFloat(d?.value[1].toString());
+        item.gpuTotal = parseInt(
+          podItems.value[index]?.spec?.containers?.[0]?.resources?.limits?.['nvidia.com/gpu'] || '0',
+        );
+        item.gpu = Math.ceil((parseFloat(d?.value[1].toString()) * item.gpuTotal) / 100);
+        item.gpuPercentage = parseFloat(d?.value[1].toString()).toFixed(1);
         podItems.value[index] = item;
       }
     });
@@ -359,8 +379,15 @@
         return p.metadata.name;
       })
       .join('|');
+
+    let query = NVIDIA_GPU_MEMORY_BY_POD_PROMQL.replaceAll('$1', podStrs);
+    query = query.replaceAll('%', '');
     const data = await new Vector().getVector(store.getters.Region().ClusterName, {
-      query: NVIDIA_GPU_MEMORY_BY_POD_PROMQL.replaceAll('$1', podStrs),
+      query: query,
+      noprocessing: true,
+    });
+    const dataTotal = await new Vector().getVector(store.getters.Region().ClusterName, {
+      query: NVIDIA_GPU_MEMORY_BY_POD_TOTAL_PROMQL.replaceAll('$1', podStrs),
       noprocessing: true,
     });
     data.forEach((d) => {
@@ -369,7 +396,16 @@
       });
       if (index > -1) {
         const item = podItems.value[index];
-        item.gpuMemoryPercentage = parseFloat(d?.value[1].toString());
+        const total = parseInt(
+          dataTotal
+            .find((d) => {
+              return d.metric.pod === item.metadata.name;
+            })
+            ?.value[1].toString() || '0',
+        );
+        item.gpuMemoryTotal = beautifyStorageUnit(total * 1024 * 1024, 1);
+        item.gpuMemoryPercentage = parseFloat(d?.value[1].toString()).toFixed(1);
+        item.gpuMemory = beautifyStorageUnit((total * parseFloat(d?.value[1].toString()) * 1024 * 1024) / 100, 1);
         podItems.value[index] = item;
       }
     });

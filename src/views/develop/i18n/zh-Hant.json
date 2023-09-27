@@ -61,7 +61,9 @@
     "shmSize": "共用記憶體",
     "advanced": "高級配寘",
     "working_dir": "當前工作目錄",
-    "enabled": "啟用"
+    "enabled": "啟用",
+    "batch_select_stop_c": "請勾選暫停中的{0}",
+    "batch_select_start_c": "請勾選運行中的{0}"
   },
   "filter": {
     "name": "名稱",

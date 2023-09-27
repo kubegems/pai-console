@@ -245,8 +245,10 @@
     const podItems = pagination.items.map((item) => {
       return item.name;
     });
+    let query = PAI_JOB_USAGE_CPU_BY_POD_PROMQL.replaceAll('$1', podItems.join('|'));
+    query = query.replaceAll('%', '');
     const data = await new Vector().getVector(props.region.clusterName, {
-      query: PAI_JOB_USAGE_CPU_BY_POD_PROMQL.replaceAll('$1', podItems.join('|')),
+      query: query,
       noprocessing: true,
     });
     data.forEach((d) => {
@@ -277,8 +279,11 @@
     const podItems = pagination.items.map((item) => {
       return item.name;
     });
+
+    let query = PAI_JOB_USAGE_MEMORY_BY_POD_PROMQL.replaceAll('$1', podItems.join('|'));
+    query = query.replaceAll('%', '');
     const data = await new Vector().getVector(props.region.clusterName, {
-      query: PAI_JOB_USAGE_MEMORY_BY_POD_PROMQL.replaceAll('$1', podItems.join('|')),
+      query: query,
       noprocessing: true,
     });
     data.forEach((d) => {
@@ -309,8 +314,11 @@
     const podItems = pagination.items.map((item) => {
       return item.name;
     });
+
+    let query = PAI_JOB_NVIDIA_GPU_BY_POD_PROMQL.replaceAll('$1', podItems.join('|'));
+    query = query.replaceAll('%', '');
     const data = await new Vector().getVector(props.region.clusterName, {
-      query: PAI_JOB_NVIDIA_GPU_BY_POD_PROMQL.replaceAll('$1', podItems.join('|')),
+      query: query,
       noprocessing: true,
     });
     data.forEach((d) => {
@@ -333,8 +341,11 @@
     const podItems = pagination.items.map((item) => {
       return item.name;
     });
+
+    let query = PAI_JOB_NVIDIA_GPU_MEMORY_BY_POD_PROMQL.replaceAll('$1', podItems.join('|'));
+    query = query.replaceAll('%', '');
     const data = await new Vector().getVector(props.region.clusterName, {
-      query: PAI_JOB_NVIDIA_GPU_MEMORY_BY_POD_PROMQL.replaceAll('$1', podItems.join('|')),
+      query: query,
       noprocessing: true,
     });
     data.forEach((d) => {

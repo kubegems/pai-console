@@ -285,7 +285,7 @@
           return `.*-${j.name}.*`;
         })
         .join('|'),
-    );
+    ).replaceAll('%', '');
     return await new Vector().getVector(props.region.clusterName, { query: query, noprocessing: true });
   };
   const podCPUAVGUsage = async (): Promise<Vector[]> => {
@@ -296,7 +296,7 @@
           return `.*-${j.name}.*`;
         })
         .join('|'),
-    );
+    ).replaceAll('%', '');
     return await new Vector().getVector(props.region.clusterName, { query: query, noprocessing: true });
   };
 
@@ -308,7 +308,7 @@
           return `.*-${j.name}.*`;
         })
         .join('|'),
-    );
+    ).replaceAll('%', '');
     return await new Vector().getVector(props.region.clusterName, { query: query, noprocessing: true });
   };
   const podMemoryAVGUsage = async (): Promise<Vector[]> => {
@@ -319,7 +319,7 @@
           return `.*-${j.name}.*`;
         })
         .join('|'),
-    );
+    ).replaceAll('%', '');
     return await new Vector().getVector(props.region.clusterName, { query: query, noprocessing: true });
   };
 
@@ -331,7 +331,7 @@
           return `.*-${j.name}.*`;
         })
         .join('|'),
-    );
+    ).replaceAll('%', '');
     return await new Vector().getVector(props.region.clusterName, { query: query, noprocessing: true });
   };
   const podGPUMemoryMAXUsage = async (): Promise<Vector[]> => {
@@ -342,7 +342,7 @@
           return `.*-${j.name}.*`;
         })
         .join('|'),
-    );
+    ).replaceAll('%', '');
     return await new Vector().getVector(props.region.clusterName, { query: query, noprocessing: true });
   };
 

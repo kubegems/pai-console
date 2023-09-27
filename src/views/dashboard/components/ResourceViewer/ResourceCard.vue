@@ -202,6 +202,7 @@
     } else {
       return;
     }
+    query = query.replaceAll('%', '');
     const data = await new Matrix().getMatrix(props.region.clusterName, {
       query: query,
       noprocessing: true,

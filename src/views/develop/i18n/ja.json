@@ -61,7 +61,9 @@
     "shmSize": "shared_memory",
     "advanced": "詳細設定",
     "working_dir": "現在の作業ディレクトリ",
-    "enabled": "有効"
+    "enabled": "有効",
+    "batch_select_stop_c": "一時停止中の {0} を確認してください",
+    "batch_select_start_c": "実行中の {0} を確認してください"
   },
   "filter": {
     "name": "名前",

@@ -58,6 +58,18 @@
                 </v-btn>
               </v-flex>
               <v-flex>
+                <v-btn color="primary" text @click="bacthStopOrStartJobs(true)">
+                  <v-icon left>mdi-play</v-icon>
+                  {{ i18n.t('operate.batch_start_c', [i18nLocal.t('tip.task')]) }}
+                </v-btn>
+              </v-flex>
+              <v-flex>
+                <v-btn color="warning" text @click="bacthStopOrStartJobs(false)">
+                  <v-icon left>mdi-pause</v-icon>
+                  {{ i18n.t('operate.batch_stop_c', [i18nLocal.t('tip.task')]) }}
+                </v-btn>
+              </v-flex>
+              <v-flex>
                 <v-btn color="error" text @click="batchDeleteJobs">
                   <v-icon left>mdi-minus-box</v-icon>
                   {{ i18n.t('operate.batch_delete_c', [i18nLocal.t('tip.task')]) }}
@@ -503,6 +515,58 @@
           const model = selectedJobList.value[index];
           try {
             await new Job(model).deleteJob();
+            store.commit('SET_CONFIRM_STATUS', {
+              key: model.name,
+              value: true,
+            });
+          } catch {
+            store.commit('SET_CONFIRM_STATUS', {
+              key: model.name,
+              value: false,
+            });
+          }
+        }
+        getInferenceList();
+      },
+    });
+  };
+
+  const bacthStopOrStartJobs = (toStart = true): void => {
+    const filteredJobList = selectedJobList.value.filter((j) => {
+      return j.config.paused === toStart;
+    });
+    if (filteredJobList.length === 0) {
+      if (toStart) {
+        store.commit('SET_SNACKBAR', {
+          text: i18nLocal.t('tip.batch_select_stop_c', [i18nLocal.t('resource.task')]),
+          color: 'warning',
+        });
+        return;
+      } else {
+        store.commit('SET_SNACKBAR', {
+          text: i18nLocal.t('tip.batch_select_start_c', [i18nLocal.t('resource.task')]),
+          color: 'warning',
+        });
+        return;
+      }
+    }
+    const resources: string[] = filteredJobList.map((j: Job) => j.name);
+    store.commit('SET_CONFIRM', {
+      title: toStart ? i18n.t('operate.batch_start') : i18n.t('operate.batch_stop'),
+      content: {
+        text: `${resources.join(',')}`,
+        type: 'batch_delete',
+        one: resources.length === 1 ? resources[0] : undefined,
+        status: {},
+        tip: toStart ? i18nLocal.t('operate.start') : i18nLocal.t('operate.stop'),
+      },
+      param: {},
+      doFunc: async (): Promise<void> => {
+        for (const index in filteredJobList) {
+          const model = filteredJobList[index];
+          try {
+            if (toStart) await new Job(model).startJob();
+            else await new Job(model).stopJob();
             store.commit('SET_CONFIRM_STATUS', {
               key: model.name,
               value: true,

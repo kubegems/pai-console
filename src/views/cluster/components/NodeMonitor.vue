@@ -225,6 +225,7 @@
   };
 
   const getParams = (query: string, start: number, end: number): { [key: string]: any } => {
+    query = query.replaceAll('%', '');
     let _params = Object.assign(params, { query: query, noprocessing: true });
     if (start && end) {
       _params = Object.assign(_params, { start: moment(start).utc().format(), end: moment(end).utc().format() });

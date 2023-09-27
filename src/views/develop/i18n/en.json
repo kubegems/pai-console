@@ -61,7 +61,9 @@
     "shmSize": "shared memory",
     "advanced": "Advanced Configuration",
     "working_dir": "Current working directory",
-    "enabled": "Enabled"
+    "enabled": "Enabled",
+    "batch_select_stop_c": "Please check the paused {0}",
+    "batch_select_start_c": "Please check the running {0}"
   },
   "filter": {
     "name": "name",

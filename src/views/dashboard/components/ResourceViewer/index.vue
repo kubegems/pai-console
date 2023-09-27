@@ -163,7 +163,8 @@
     modelset: 0,
   });
   const getSetCount = async (): Promise<void> => {
-    const query = PAI_SET_COUNT_PROMQL.replaceAll('$1', store.getters.Tenant().TenantName);
+    let query = PAI_SET_COUNT_PROMQL.replaceAll('$1', store.getters.Tenant().TenantName);
+    query = query.replaceAll('%', '');
     const data = await new Vector().getVector(props.region.clusterName, { query: query, noprocessing: true });
     data.forEach((d) => {
       if (d.metric?.storageset_kind) totalMap.value[d.metric?.storageset_kind] = d.value[1];
@@ -176,7 +177,8 @@
     modelset: 0,
   });
   const getFile = async (): Promise<void> => {
-    const query = PAI_SET_FILES_PROMQL.replaceAll('$1', store.getters.Tenant().TenantName);
+    let query = PAI_SET_FILES_PROMQL.replaceAll('$1', store.getters.Tenant().TenantName);
+    query = query.replaceAll('%', '');
     const data = await new Vector().getVector(props.region.clusterName, { query: query, noprocessing: true });
     data.forEach((d) => {
       if (d.metric?.storageset_kind) fileMap.value[d.metric?.storageset_kind] = d.value[1];
@@ -189,7 +191,8 @@
     modelset: 0,
   });
   const getCapability = async (): Promise<void> => {
-    const query = PAI_SET_CAPABILITY_PROMQL.replaceAll('$1', store.getters.Tenant().TenantName);
+    let query = PAI_SET_CAPABILITY_PROMQL.replaceAll('$1', store.getters.Tenant().TenantName);
+    query = query.replaceAll('%', '');
     const data = await new Vector().getVector(props.region.clusterName, { query: query, noprocessing: true });
     data.forEach((d) => {
       if (d.metric?.storageset_kind) capabilityMap.value[d.metric?.storageset_kind] = d.value[1];

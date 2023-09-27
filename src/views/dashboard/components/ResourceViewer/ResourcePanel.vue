@@ -289,7 +289,7 @@
   });
 
   const podCPUMAXUsage = async (): Promise<Vector[]> => {
-    const query = POD_MAX_CPU_USAGE_DURATION_PROMQL.replaceAll(
+    let query = POD_MAX_CPU_USAGE_DURATION_PROMQL.replaceAll(
       '$1',
       jobItems.value
         .map((j) => {
@@ -297,10 +297,11 @@
         })
         .join('|'),
     );
+    query = query.replaceAll('%', '');
     return await new Vector().getVector(props.region.clusterName, { query: query, noprocessing: true });
   };
   const podCPUAVGUsage = async (): Promise<Vector[]> => {
-    const query = POD_AVG_CPU_USAGE_DURATION_PROMQL.replaceAll(
+    let query = POD_AVG_CPU_USAGE_DURATION_PROMQL.replaceAll(
       '$1',
       jobItems.value
         .map((j) => {
@@ -308,11 +309,12 @@
         })
         .join('|'),
     );
+    query = query.replaceAll('%', '');
     return await new Vector().getVector(props.region.clusterName, { query: query, noprocessing: true });
   };
 
   const podMemoryMAXUsage = async (): Promise<Vector[]> => {
-    const query = POD_MAX_MEMORY_USAGE_DURATION_PROMQL.replaceAll(
+    let query = POD_MAX_MEMORY_USAGE_DURATION_PROMQL.replaceAll(
       '$1',
       jobItems.value
         .map((j) => {
@@ -320,10 +322,11 @@
         })
         .join('|'),
     );
+    query = query.replaceAll('%', '');
     return await new Vector().getVector(props.region.clusterName, { query: query, noprocessing: true });
   };
   const podMemoryAVGUsage = async (): Promise<Vector[]> => {
-    const query = POD_AVG_MEMORY_USAGE_DURATION_PROMQL.replaceAll(
+    let query = POD_AVG_MEMORY_USAGE_DURATION_PROMQL.replaceAll(
       '$1',
       jobItems.value
         .map((j) => {
@@ -331,11 +334,12 @@
         })
         .join('|'),
     );
+    query = query.replaceAll('%', '');
     return await new Vector().getVector(props.region.clusterName, { query: query, noprocessing: true });
   };
 
   const podGPUMAXUsage = async (): Promise<Vector[]> => {
-    const query = NVIDIA_CPU_MAX_DURATION_PROMQL.replaceAll(
+    let query = NVIDIA_CPU_MAX_DURATION_PROMQL.replaceAll(
       '$1',
       jobItems.value
         .map((j) => {
@@ -343,10 +347,11 @@
         })
         .join('|'),
     );
+    query = query.replaceAll('%', '');
     return await new Vector().getVector(props.region.clusterName, { query: query, noprocessing: true });
   };
   const podGPUMemoryMAXUsage = async (): Promise<Vector[]> => {
-    const query = NVIDIA_MEMORY_MAX_DURATION_PROMQL.replaceAll(
+    let query = NVIDIA_MEMORY_MAX_DURATION_PROMQL.replaceAll(
       '$1',
       jobItems.value
         .map((j) => {
@@ -354,6 +359,7 @@
         })
         .join('|'),
     );
+    query = query.replaceAll('%', '');
     return await new Vector().getVector(props.region.clusterName, { query: query, noprocessing: true });
   };
 

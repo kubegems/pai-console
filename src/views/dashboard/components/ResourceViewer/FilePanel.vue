@@ -314,10 +314,11 @@
   const filesByUserSeries = ref<number[]>([]);
   const filesByUserLabels = ref<string[]>([]);
   const getFilesByUserList = async (): Promise<void> => {
-    const query = PAI_SET_FILES_BY_USER_PROMQL.replaceAll('$1', store.getters.Tenant().TenantName).replaceAll(
+    let query = PAI_SET_FILES_BY_USER_PROMQL.replaceAll('$1', store.getters.Tenant().TenantName).replaceAll(
       '$2',
       state.type === 'all' ? 'workspace|modelset|dataset' : state.type,
     );
+    query = query.replaceAll('%', '');
     const data = await new Vector().getVector(props.region.clusterName, {
       query: query,
       noprocessing: true,
@@ -333,10 +334,11 @@
   const fileCountByUserSeries = ref<number[]>([]);
   const fileCountByUserLabels = ref<string[]>([]);
   const getFileCountByUserList = async (): Promise<void> => {
-    const query = PAI_SET_COUNT_BY_USER_PROMQL.replaceAll('$1', store.getters.Tenant().TenantName).replaceAll(
+    let query = PAI_SET_COUNT_BY_USER_PROMQL.replaceAll('$1', store.getters.Tenant().TenantName).replaceAll(
       '$2',
       state.type === 'all' ? 'workspace|modelset|dataset' : state.type,
     );
+    query = query.replaceAll('%', '');
     const data = await new Vector().getVector(props.region.clusterName, {
       query: query,
       noprocessing: true,
@@ -352,10 +354,11 @@
   const capabilityByUserSeries = ref<number[]>([]);
   const capabilityByUserLabels = ref<string[]>([]);
   const getCapabilityByUserList = async (): Promise<void> => {
-    const query = PAI_SET_CAPABILITY_BY_USER_PROMQL.replaceAll('$1', store.getters.Tenant().TenantName).replaceAll(
+    let query = PAI_SET_CAPABILITY_BY_USER_PROMQL.replaceAll('$1', store.getters.Tenant().TenantName).replaceAll(
       '$2',
       state.type === 'all' ? 'workspace|modelset|dataset' : state.type,
     );
+    query = query.replaceAll('%', '');
     const data = await new Vector().getVector(props.region.clusterName, {
       query: query,
       noprocessing: true,
@@ -371,10 +374,11 @@
   const fileTopByUserSeries = ref<number[]>([]);
   const fileTopByUserLabels = ref<string[]>([]);
   const getFileTopByUserList = async (): Promise<void> => {
-    const query = PAI_SET_TOP_FILES_PROMQL.replaceAll('$1', store.getters.Tenant().TenantName).replaceAll(
+    let query = PAI_SET_TOP_FILES_PROMQL.replaceAll('$1', store.getters.Tenant().TenantName).replaceAll(
       '$2',
       state.type === 'all' ? 'workspace|modelset|dataset' : state.type,
     );
+    query = query.replaceAll('%', '');
     const data = await new Vector().getVector(props.region.clusterName, {
       query: query,
       noprocessing: true,
@@ -390,10 +394,11 @@
   const capabilityTopByUserSeries = ref<number[]>([]);
   const capabilityTopByUserLabels = ref<string[]>([]);
   const getCapabilityTopByUserList = async (): Promise<void> => {
-    const query = PAI_SET_TOP_CAPABILITY_PROMQL.replaceAll('$1', store.getters.Tenant().TenantName).replaceAll(
+    let query = PAI_SET_TOP_CAPABILITY_PROMQL.replaceAll('$1', store.getters.Tenant().TenantName).replaceAll(
       '$2',
       state.type === 'all' ? 'workspace|modelset|dataset' : state.type,
     );
+    query = query.replaceAll('%', '');
     const data = await new Vector().getVector(props.region.clusterName, {
       query: query,
       noprocessing: true,

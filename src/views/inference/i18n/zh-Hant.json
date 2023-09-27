@@ -155,7 +155,9 @@
     "duration": "運行時間",
     "visual_instance": "視覺化實例",
     "port_conf": "埠配寘",
-    "working_dir": "當前工作目錄"
+    "working_dir": "當前工作目錄",
+    "batch_select_stop_c": "請勾選暫停中的{0}",
+    "batch_select_start_c": "請勾選運行中的{0}"
   },
   "tab": {
     "task_info": "任務資訊",

@@ -161,7 +161,7 @@
     modelset: 0,
   });
   const getSetCount = async (): Promise<void> => {
-    const query = PAI_SET_COUNT_BY_CLUSTER_PROMQL;
+    const query = PAI_SET_COUNT_BY_CLUSTER_PROMQL.replaceAll('%', '');
     const data = await new Vector().getVector(props.region.clusterName, { query: query, noprocessing: true });
     data.forEach((d) => {
       if (d.metric?.storageset_kind) totalMap.value[d.metric?.storageset_kind] = d.value[1];
@@ -174,7 +174,7 @@
     modelset: 0,
   });
   const getFile = async (): Promise<void> => {
-    const query = PAI_SET_FILES_BY_CLUSTER_PROMQL;
+    const query = PAI_SET_FILES_BY_CLUSTER_PROMQL.replaceAll('%', '');
     const data = await new Vector().getVector(props.region.clusterName, { query: query, noprocessing: true });
     data.forEach((d) => {
       if (d.metric?.storageset_kind) fileMap.value[d.metric?.storageset_kind] = d.value[1];
@@ -183,7 +183,7 @@
 
   const fileTenantMap = ref<any>(void 0);
   const getFileByTenant = async (): Promise<void> => {
-    const query = PAI_SET_FILES_TENANT_PROMQL;
+    const query = PAI_SET_FILES_TENANT_PROMQL.replaceAll('%', '');
     const data = await new Vector().getVector(props.region.clusterName, { query: query, noprocessing: true });
     const _file = {};
     data.forEach((d) => {
@@ -198,7 +198,7 @@
     modelset: 0,
   });
   const getCapability = async (): Promise<void> => {
-    const query = PAI_SET_CAPABILITY_BY_CLUSTER_PROMQL;
+    const query = PAI_SET_CAPABILITY_BY_CLUSTER_PROMQL.replaceAll('%', '');
     const data = await new Vector().getVector(props.region.clusterName, { query: query, noprocessing: true });
     data.forEach((d) => {
       if (d.metric?.storageset_kind) capabilityMap.value[d.metric?.storageset_kind] = d.value[1];
@@ -207,7 +207,7 @@
 
   const capabilityTenantMap = ref<any>(void 0);
   const getCapabilityByTenant = async (): Promise<void> => {
-    const query = PAI_SET_CAPABILITY_TENANT_PROMQL;
+    const query = PAI_SET_CAPABILITY_TENANT_PROMQL.replaceAll('%', '');
     const data = await new Vector().getVector(props.region.clusterName, { query: query, noprocessing: true });
     const _capability = {};
     data.forEach((d) => {

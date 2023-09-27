@@ -36,10 +36,10 @@
     "visual_url": "访问地址",
     "visual_log": "日志路径",
     "update_at": "更新时间",
-    "cpu_usage": "CPU",
-    "gpu_usage": "GPU",
-    "memory_usage": "内存",
-    "gpu_memory_usage": "显存"
+    "cpu_usage": "CPU使用率",
+    "gpu_usage": "GPU使用率",
+    "memory_usage": "内存使用率",
+    "gpu_memory_usage": "显存使用率"
   },
   "resource": {
     "task": "训练任务",
@@ -171,7 +171,9 @@
     "error_port": "请输入正确的端口号",
     "from_log": "通过log启动服务",
     "from_port": "通过端口启动服务",
-    "status": "状态"
+    "status": "状态",
+    "batch_select_stop_c": "请勾选暂停中的{0}",
+    "batch_select_start_c": "请勾选运行中的{0}"
   },
   "tab": {
     "task_info": "任务信息",

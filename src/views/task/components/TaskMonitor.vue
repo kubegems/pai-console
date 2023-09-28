@@ -248,10 +248,10 @@
     NODE_MEMORY_USED_PROMQL,
     NODE_NETWORK_IN_PROMQL,
     NODE_NETWORK_OUT_PROMQL,
-    NVIDIA_GPU_MEMORY_PROMQL,
     NVIDIA_GPU_PROMQL,
     NVIDIA_POWER_PROMQL,
     NVIDIA_TEMP_PROMQL,
+    PAI_JOB_NVIDIA_GPU_MEMORY_BY_POD_PROMQL,
     POD_CPU_USAGE_PROMQL,
     POD_MEMORY_USAGE_PROMQL,
     POD_NETWORK_IN_PROMQL,
@@ -437,7 +437,7 @@
 
   const gpuMemory = ref<Matrix[]>([]);
   const podGpuMemoryUsage = async (start = null, end = null): Promise<void> => {
-    let query = NVIDIA_GPU_MEMORY_PROMQL.replaceAll('$1', pod?.value?.metadata?.name);
+    let query = PAI_JOB_NVIDIA_GPU_MEMORY_BY_POD_PROMQL.replaceAll('$1', pod?.value?.metadata?.name);
     query = constructPromQLByOperator(operator.value, query, params.start, params.end);
     const data = await new Matrix().getMatrix(store.getters.Region().ClusterName, getParams(query, start, end));
     if (data) gpuMemory.value = data;

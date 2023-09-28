@@ -30,6 +30,9 @@
     >
       <template #item.pod="{ item }">
         {{ item.name }}
+        <v-btn color="primary" icon small @click.stop="toDetail(item)">
+          <v-icon small>mdi-open-in-new</v-icon>
+        </v-btn>
       </template>
       <template #item.sku="{ item }">
         {{ item.skuName }}
@@ -131,6 +134,7 @@
 <script lang="ts" setup>
   import { Vector } from '@kubegems/api/typed/prometheus';
   import { useGlobalI18n } from '@kubegems/extension/i18n';
+  import { useRouter } from '@kubegems/extension/router';
   import { useStore } from '@kubegems/extension/store';
   import {
     PAI_JOB_NVIDIA_GPU_BY_POD_PROMQL,
@@ -159,6 +163,7 @@
   const i18n = useGlobalI18n();
   const i18nLocal = useI18n();
   const store = useStore();
+  const router = useRouter();
 
   const headers = [
     { text: i18nLocal.t('table.pod'), value: 'pod', align: 'start' },
@@ -357,7 +362,7 @@
         if (!item.gpuMemory) {
           item.gpuMemory = {};
         }
-        item.gpuMemory[d.metric.device] = parseFloat(d?.value[1].toString());
+        item.gpuMemory[d.metric.device] = parseFloat(d?.value[1].toString()).toFixed(1);
         pagination.items[index] = item;
       }
     });
@@ -366,6 +371,25 @@
 
   const getColor = (percentage: number): string => {
     return percentage ? (percentage < 80 ? 'primary' : percentage < 90 ? 'warning' : 'red darken-1') : 'primary';
+  };
+
+  const toDetail = (item: NodePod) => {
+    let routerName = 'pai-train-detail';
+    if (item.queueName === 'im') {
+      routerName = 'pai-develop-detail';
+    } else if (item.queueName === 'inference') {
+      routerName = 'pai-inference-detail';
+    }
+    window.open(
+      router.resolve({
+        name: routerName,
+        params: {
+          tenant: item.tenant,
+          region: props.region.name,
+          name: item.jobName.replaceAll(`${item.tenant}-`, ''),
+        },
+      }).href,
+    );
   };
 </script>
 

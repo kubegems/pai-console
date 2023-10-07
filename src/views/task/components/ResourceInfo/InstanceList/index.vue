@@ -147,7 +147,7 @@
             <v-card-text class="pa-2">
               <v-flex>
                 <v-btn color="error" small text @click.stop="removePod(item)">
-                  {{ i18n.t('operate.delete') }}
+                  {{ i18n.t('operate.restart') }}
                 </v-btn>
               </v-flex>
             </v-card-text>

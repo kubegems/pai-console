@@ -96,6 +96,7 @@
               </span>
             </template>
             <template #item.price="{ item }"> ¥ {{ item.config.price }} </template>
+            <template #item.gpuMemory="{ item }"> {{ item.gpuMemory }} </template>
             <template #item.action="{ item, index }">
               <v-flex :id="`r_sku${index}`" />
               <v-menu :attach="`#r_sku${index}`" left>
@@ -154,8 +155,8 @@
   import { useGlobalI18n } from '@kubegems/extension/i18n';
   import { useQuery } from '@kubegems/extension/router';
   import { useStore } from '@kubegems/extension/store';
-  import { deepCopy, sizeOfStorage } from '@kubegems/libs/utils/helpers';
-  import { reactive, ref, watch } from 'vue';
+  import { beautifyStorageUnit, deepCopy, sizeOfStorage } from '@kubegems/libs/utils/helpers';
+  import { computed, reactive, ref, watch } from 'vue';
 
   import { Instance, SkuResource } from '../../api/instance';
   import AssetForm from './components/AssetForm.vue';
@@ -167,17 +168,23 @@
   const i18n = useGlobalI18n();
   const store = useStore();
 
-  const headers = [
-    { text: i18nLocal.t('table.instance'), value: 'name', align: 'start' },
-    { text: i18nLocal.t('table.cpu'), value: 'cpu', align: 'start' },
-    { text: i18nLocal.t('table.memory'), value: 'memory', align: 'start' },
-    { text: i18nLocal.t('table.cpu_mode'), value: 'cpuMode', align: 'start' },
-    { text: i18nLocal.t('table.gpu_mode'), value: 'gpuMode', align: 'start' },
-    { text: i18nLocal.t('table.flops'), value: 'flops', align: 'start' },
-    { text: i18nLocal.t('table.price'), value: 'price', align: 'start' },
-    { text: i18nLocal.t('table.status'), value: 'enabled', align: 'start' },
-    { text: '', value: 'action', align: 'center', width: 20 },
-  ];
+  const headers = computed(() => {
+    const items = [
+      { text: i18nLocal.t('table.instance'), value: 'name', align: 'start' },
+      { text: i18nLocal.t('table.cpu'), value: 'cpu', align: 'start' },
+      { text: i18nLocal.t('table.memory'), value: 'memory', align: 'start' },
+      { text: i18nLocal.t('table.cpu_mode'), value: 'cpuMode', align: 'start' },
+      { text: i18nLocal.t('table.gpu_mode'), value: 'gpuMode', align: 'start' },
+      { text: i18nLocal.t('table.flops'), value: 'flops', align: 'start' },
+      { text: i18nLocal.t('table.price'), value: 'price', align: 'start' },
+      { text: i18nLocal.t('table.status'), value: 'enabled', align: 'start' },
+      { text: '', value: 'action', align: 'center', width: 20 },
+    ];
+    if (query.value.catalog === 'sGPU') {
+      items.splice(5, 0, { text: i18nLocal.t('table.gpu_memory'), value: 'gpuMemory', align: 'start' });
+    }
+    return items;
+  });
 
   let pagination: Pagination<Instance> = reactive<Pagination<Instance>>({
     page: 1,
@@ -208,9 +215,14 @@
         })
       )
         cpuFilter.value.items.push({ text: cpuMode, value: cpuMode, parent: 'cpu' });
-      const gpuMode = `${getSkuInfo(d, 'gpu').name.replaceAll('-', ' ')} × ${
-        getSkuInfo(d, 'gpu')?.resourceQuantity || ''
-      }`;
+      const gpuMode =
+        query.value.catalog === 'sGPU'
+          ? getSkuInfo(d, 'gpu').name.replaceAll('-', ' ')
+          : `${getSkuInfo(d, 'gpu').name.replaceAll('-', ' ')} × ${getSkuInfo(d, 'gpu')?.resourceQuantity || ''}`;
+      const gpuMemory =
+        query.value.catalog === 'sGPU'
+          ? `${beautifyStorageUnit(parseInt(getSkuInfo(d, 'gpu')?.resourceQuantity || '0') * 1024 * 1024, 0)}`
+          : '';
       const _gpuWithoutCount = getSkuInfo(d, 'gpu').name.replaceAll('-', ' ');
       if (
         !gpuFilter.value.items.some((c) => {
@@ -229,6 +241,7 @@
         memory,
         price,
         flops,
+        gpuMemory,
       });
     });
     pagination.items = dd;

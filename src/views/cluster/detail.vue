@@ -81,15 +81,18 @@
           />
         </template>
         <template #item.gpuUsed="{ item }">
-          {{ item.gpu }} / {{ item.gpuTotal }}
-          <v-progress-linear
-            class="rounded font-weight-medium"
-            :color="getColor(item.gpuPercentage)"
-            height="15"
-            :value="item.gpuPercentage"
-          >
-            <span class="white--text"> {{ item.gpuPercentage }}% </span>
-          </v-progress-linear>
+          <template v-if="item.gpu || (item.labels && item.labels['nvidia.com/gpu.product'])">
+            {{ item.gpu }} / {{ item.gpuTotal }}
+            <v-progress-linear
+              class="rounded font-weight-medium"
+              :color="getColor(item.gpuPercentage)"
+              height="15"
+              :value="item.gpuPercentage"
+            >
+              <span class="white--text"> {{ item.gpuPercentage }}% </span>
+            </v-progress-linear>
+          </template>
+          <template v-else>-</template>
         </template>
         <template #item.cpuUsed="{ item }">
           {{ item.cpu }} / {{ item.cpuTotal }}
@@ -148,6 +151,9 @@
             mdi-alpha-d-circle
           </v-icon>
           {{ item.name }}
+          <v-chip v-if="item.labels && item.labels['nvidia.com/gpu.product']" color="primary" label x-small>
+            sGPU
+          </v-chip>
         </template>
         <template #expanded-item="{ headers, item }">
           <td class="my-2 pa-2" :colspan="headers.length">
@@ -174,6 +180,11 @@
                     {{ i18nLocal.t('operate.label_compute') }}
                   </v-btn>
                 </v-flex>
+                <v-flex v-if="item.labels && item.labels['nvidia.com/gpu.product']">
+                  <v-btn color="primary" small text @click.stop="setSGpu(item)">
+                    {{ i18nLocal.t('operate.set_sgpu') }}
+                  </v-btn>
+                </v-flex>
               </v-card-text>
             </v-card>
           </v-menu>
@@ -183,6 +194,7 @@
 
     <NodeMonitor ref="monitor" :cluster="region" />
     <LabelNode ref="label" @refresh="getRegion" />
+    <SetShareGPU ref="shareGpu" @refresh="getRegion" />
   </v-container>
 </template>
 
@@ -208,6 +220,7 @@
   import NodeMonitor from './components/NodeMonitor.vue';
   import PodList from './components/PodList.vue';
   import ResourceViewer from './components/ResourceViewer/index.vue';
+  import SetShareGPU from './components/SetShareGPU.vue';
   import { useI18n } from './i18n';
 
   const i18n = useGlobalI18n();
@@ -419,5 +432,11 @@
         item.show = false;
       });
     }
+  };
+
+  const shareGpu = ref(null);
+  const setSGpu = (item: NodeSummary) => {
+    shareGpu.value.init(item, region.value);
+    shareGpu.value.open();
   };
 </script>

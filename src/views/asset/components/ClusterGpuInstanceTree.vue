@@ -125,6 +125,13 @@
         name: 'CPU',
         region: leaf.name,
       },
+      {
+        type: 'catalog',
+        treeId: `catalog-sGPU`,
+        id: '3',
+        name: 'sGPU',
+        region: leaf.name,
+      },
     ];
   };
 

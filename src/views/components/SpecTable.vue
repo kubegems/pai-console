@@ -73,6 +73,9 @@
     <template #item.memory="{ item }">
       {{ getSkuInfo(item, 'memory').resourceQuantity || '-' }}
     </template>
+    <template #item.gpuMemory="{ item }">
+      {{ item.gpuMemory }}
+    </template>
     <template #item.gpuMode="{ item }">
       {{ getGpuInfo(item) }}
     </template>
@@ -85,7 +88,7 @@
 <script lang="ts" setup>
   import { useGlobalI18n } from '@kubegems/extension/i18n';
   import { useStore } from '@kubegems/extension/store';
-  import { sizeOfStorage } from '@kubegems/libs/utils/helpers';
+  import { beautifyStorageUnit, sizeOfStorage } from '@kubegems/libs/utils/helpers';
   import { ComputedRef, computed, onMounted, ref, watch } from 'vue';
 
   import { Instance, SkuResource } from '../../api/instance';
@@ -131,6 +134,7 @@
     { text: i18nLocal.t('table.instance_spec'), align: 'start', value: 'name', width: '160' },
     { text: i18nLocal.t('table.cpu'), value: 'cpu', width: '90' },
     { text: i18nLocal.t('table.memory'), value: 'memory' },
+    { text: i18nLocal.t('table.gpu_memory'), value: 'gpuMemory' },
     { text: i18nLocal.t('table.gpu_spec'), value: 'gpuMode' },
     { text: i18nLocal.t('table.cpu_spec'), value: 'cpuMode' },
     { text: i18nLocal.t('table.price'), value: 'price' },
@@ -160,6 +164,12 @@
       const cpu = getSkuInfo(d, 'cpu').resourceQuantity;
       const memory = sizeOfStorage(getSkuInfo(d, 'memory').resourceQuantity || '0');
       const gpuMode = getSkuInfo(d, 'gpu').resourceQuantity;
+      const gpuMemory = getSkuInfo(d, 'volcano.sh/vgpu-memory')?.resourceQuantity
+        ? beautifyStorageUnit(
+            parseInt(getSkuInfo(d, 'volcano.sh/vgpu-memory')?.resourceQuantity || '0') * 1024 * 1024,
+            0,
+          )
+        : '-';
       const cpuMode = getSkuInfo(d, 'cpu')?.name?.replaceAll('-', ' ') || '-';
       const price = d.config.price;
       return {
@@ -167,6 +177,7 @@
         cpu,
         memory,
         gpuMode,
+        gpuMemory,
         cpuMode,
         price,
       };
@@ -206,10 +217,12 @@
     return new SkuResource(resource);
   };
 
-  const getGpuInfo = (item: Instance): string => {
-    const gpu = getSkuInfo(item, 'gpu').name ? getSkuInfo(item, 'gpu').name.replaceAll('-', ' ') : '-';
-    if (gpu === '-') return gpu;
-    return `${gpu}  × ${getSkuInfo(item, 'gpu').resourceQuantity}`;
+  const getGpuInfo = (item: Instance): SkuResource => {
+    const _gpu = getSkuInfo(item, 'gpu');
+
+    if (!_gpu.name) return '-';
+    if (_gpu.resourceName.indexOf('volcano.sh') > -1) return _gpu.name.replaceAll('-', ' ');
+    return `${_gpu.name.replaceAll('-', ' ')}  × ${_gpu.resourceQuantity}`;
   };
 
   onMounted(() => {

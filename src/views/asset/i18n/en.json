@@ -25,7 +25,8 @@
     "memory": "memory",
     "spec": "vCPU/Memory Spec",
     "region": "region",
-    "spec_type": "category"
+    "spec_type": "category",
+    "gpu_memory": "GPU memory"
   },
   "resource": {
     "instance": "spec",
@@ -46,11 +47,13 @@
     "price": "price($/hour)",
     "status": "Status",
     "flops": "Arithmetic power (TFLOPS/S)",
-    "memory": "Memory"
+    "memory": "Memory",
+    "gpu_memory": "GPU memory"
   },
   "ruler": {
     "gt_zero": "Format error (positive number)",
-    "limit_max": "Format error (exceeded maximum limit {0})"
+    "limit_max": "Format error (exceeded maximum limit {0})",
+    "memory_rule": "Format error (Example: 10Gi/10Mi)"
   },
   "operator": {
     "online": "Shelf",

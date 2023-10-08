@@ -25,7 +25,8 @@
     "memory": "メモリ",
     "spec": "vCPU/Memory Spec",
     "region": "地域",
-    "spec_type": "category"
+    "spec_type": "category",
+    "gpu_memory": "ビデオメモリ"
   },
   "resource": {
     "instance": "spec",
@@ -46,11 +47,13 @@
     "price": "価格($/時間)",
     "status": "ステータス",
     "flops": "演算能力（TFLOPS/S）",
-    "memory": "メモリー"
+    "memory": "メモリー",
+    "gpu_memory": "ビデオメモリ"
   },
   "ruler": {
     "gt_zero": "フォーマットエラー（正数）",
-    "limit_max": "フォーマットエラー（最大制限{0}を超えた）"
+    "limit_max": "フォーマットエラー（最大制限{0}を超えた）",
+    "memory_rule": "間違った形式 (例: 10Gi/10Mi)"
   },
   "operate": {
     "online": "シェルフ",

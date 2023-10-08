@@ -82,7 +82,7 @@ export class Instance extends Base {
 
   public async getInstanceResourceList(params: KubeRequest = {}): Promise<{ cpu: SkuResource[]; gpu: SkuResource[] }> {
     const data: { [key: string]: any } = await axios(`pai/regions/${this.region}/sku-resources`, { params: params });
-    return data as { cpu: SkuResource[]; gpu: SkuResource[] };
+    return data as { cpu: SkuResource[]; gpu: SkuResource[]; sgpu: SkuResource[] };
   }
 
   public async getInstanceInfoList(params: KubeRequest = {}): Promise<Instance[]> {

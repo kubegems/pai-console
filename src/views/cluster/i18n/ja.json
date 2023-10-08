@@ -3,7 +3,8 @@
     "import": "インポート",
     "import_c": "import {0}",
     "label_compute": "マークノード",
-    "detail": "詳細"
+    "detail": "詳細",
+    "set_sgpu": "sGPU をセットアップする"
   },
   "table": {
     "name": "ホスト名",
@@ -109,7 +110,9 @@
     "output": "出力",
     "codeset": "コードセット",
     "dashboard_data": "データ",
-    "file": "書類"
+    "file": "書類",
+    "split_count": "gpuカット量",
+    "enable_sgpu": "有効にする share gpu"
   },
   "ruler": {
     "cidr": "フォーマットエラー（cidrに準拠していない）"

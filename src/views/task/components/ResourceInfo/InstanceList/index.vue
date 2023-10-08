@@ -87,48 +87,60 @@
         {{ item.status.hostIP }}
       </template>
       <template #item.cpu="{ item }">
-        {{ item.cpu }}/{{ item.cpuTotal }}
-        <v-progress-linear
-          class="rounded font-weight-medium"
-          :color="getColor(item.cpuPercentage)"
-          height="15"
-          :value="item.cpuPercentage"
-        >
-          <span class="white--text"> {{ item.cpuPercentage || '-' }}% </span>
-        </v-progress-linear>
+        <template v-if="item.cpu">
+          {{ item.cpu }}/{{ item.cpuTotal }}
+          <v-progress-linear
+            class="rounded font-weight-medium"
+            :color="getColor(item.cpuPercentage)"
+            height="15"
+            :value="item.cpuPercentage"
+          >
+            <span class="white--text"> {{ item.cpuPercentage || '-' }}% </span>
+          </v-progress-linear>
+        </template>
+        <template v-else> - </template>
       </template>
       <template #item.memory="{ item }">
-        {{ item.memory }}/{{ item.memoryTotal }}
-        <v-progress-linear
-          class="rounded font-weight-medium"
-          :color="getColor(item.memoryPercentage)"
-          height="15"
-          :value="item.memoryPercentage"
-        >
-          <span class="white--text"> {{ item.memoryPercentage || '-' }}% </span>
-        </v-progress-linear>
+        <template v-if="item.memory">
+          {{ item.memory }}/{{ item.memoryTotal }}
+          <v-progress-linear
+            class="rounded font-weight-medium"
+            :color="getColor(item.memoryPercentage)"
+            height="15"
+            :value="item.memoryPercentage"
+          >
+            <span class="white--text"> {{ item.memoryPercentage || '-' }}% </span>
+          </v-progress-linear>
+        </template>
+        <template v-else> - </template>
       </template>
       <template #item.gpu="{ item }">
-        {{ item.gpu }}/{{ item.gpuTotal }}
-        <v-progress-linear
-          class="rounded font-weight-medium"
-          :color="getColor(item.gpuPercentage)"
-          height="15"
-          :value="item.gpuPercentage"
-        >
-          <span class="white--text"> {{ item.gpuPercentage || '-' }}% </span>
-        </v-progress-linear>
+        <template v-if="item.gpu">
+          {{ item.gpu }}/{{ item.gpuTotal }}
+          <v-progress-linear
+            class="rounded font-weight-medium"
+            :color="getColor(item.gpuPercentage)"
+            height="15"
+            :value="item.gpuPercentage"
+          >
+            <span class="white--text"> {{ item.gpuPercentage || '-' }}% </span>
+          </v-progress-linear>
+        </template>
+        <template v-else> - </template>
       </template>
       <template #item.gpuMemory="{ item }">
-        {{ item.gpuMemory }}/{{ item.gpuMemoryTotal }}
-        <v-progress-linear
-          class="rounded font-weight-medium"
-          :color="getColor(item.gpuMemoryPercentage)"
-          height="15"
-          :value="item.gpuMemoryPercentage"
-        >
-          <span class="white--text"> {{ item.gpuMemoryPercentage || '-' }}% </span>
-        </v-progress-linear>
+        <template v-if="item.gpuMemory">
+          {{ item.gpuMemory }}/{{ item.gpuMemoryTotal }}
+          <v-progress-linear
+            class="rounded font-weight-medium"
+            :color="getColor(item.gpuMemoryPercentage)"
+            height="15"
+            :value="item.gpuMemoryPercentage"
+          >
+            <span class="white--text"> {{ item.gpuMemoryPercentage || '-' }}% </span>
+          </v-progress-linear>
+        </template>
+        <template v-else> - </template>
       </template>
       <template #expanded-item="{ headers, item }">
         <td class="my-2 pa-2" :colspan="headers.length">

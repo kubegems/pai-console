@@ -124,7 +124,8 @@
     "likes": "熱度",
     "author": "作者",
     "public_set": "是否公開",
-    "source": "來源"
+    "source": "來源",
+    "gpu_memory": "顯存"
   },
   "operate": {
     "mount_c": "數據掛載配寘",

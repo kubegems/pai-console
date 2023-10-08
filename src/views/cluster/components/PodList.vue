@@ -81,6 +81,7 @@
             </v-progress-linear>
           </div>
         </div>
+        <div v-if="Object.keys(item.gpu || []).length === 0">-</div>
       </template>
       <template #item.gpuMemory="{ item }">
         <div v-for="(gpuMemory, index) in Object.values(item.gpuMemory || [])" :key="index">
@@ -95,6 +96,7 @@
             </v-progress-linear>
           </div>
         </div>
+        <div v-if="Object.keys(item.gpuMemory || []).length === 0">-</div>
       </template>
       <template #item.gpuDevice="{ item }">
         <div v-for="(device, index) in Object.keys(item.gpu || [])" :key="index">
@@ -116,6 +118,7 @@
 
           <div class="kubegems__clear-float" />
         </div>
+        <div v-if="Object.keys(item.gpu || []).length === 0">-</div>
       </template>
     </v-data-table>
     <BasePagination

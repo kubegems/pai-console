@@ -3,7 +3,8 @@
     "import": "导入",
     "import_c": "导入{0}",
     "label_compute": "标记节点",
-    "detail": "详情"
+    "detail": "详情",
+    "set_sgpu": "设置sGPU"
   },
   "table": {
     "name": "主机名",
@@ -109,7 +110,9 @@
     "output": "输出",
     "codeset": "代码集",
     "dashboard_data": "数据",
-    "file": "文件"
+    "file": "文件",
+    "split_count": "gpu切分数量",
+    "enable_sgpu": "启用share gpu"
   },
   "ruler": {
     "cidr": "格式错误(不符合cidr)"

@@ -25,7 +25,8 @@
     "memory": "内存",
     "spec": "vCPU/内存规格",
     "region": "区域",
-    "spec_type": "类别"
+    "spec_type": "类别",
+    "gpu_memory": "显存"
   },
   "resource": {
     "instance": "规格",
@@ -46,11 +47,13 @@
     "price": "价格(元/小时)",
     "status": "状态",
     "flops": "算力(TFLOPS/S)",
-    "memory": "内存"
+    "memory": "内存",
+    "gpu_memory": "显存"
   },
   "ruler": {
     "gt_zero": "格式错误(正数)",
-    "limit_max": "格式错误(超过最大限制{0})"
+    "limit_max": "格式错误(超过最大限制{0})",
+    "memory_rule": "格式错误(例：10Gi/10Mi)"
   },
   "operate": {
     "online": "上架",

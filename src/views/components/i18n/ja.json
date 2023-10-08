@@ -128,7 +128,8 @@
     "likes": "注目度",
     "author": "作者",
     "public_set": "公開の有無",
-    "source": "ソース"
+    "source": "ソース",
+    "gpu_memory": "ビデオメモリ"
   },
   "operate": {
     "mount_c": "データマウント設定",

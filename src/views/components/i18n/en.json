@@ -128,7 +128,8 @@
     "likes": "hotness",
     "author": "author",
     "public_set": "Whether public",
-    "source": "source"
+    "source": "source",
+    "gpu_memory": "GPU memory"
   },
   "operate": {
     "mount_c": "Data mount configuration",

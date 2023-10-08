@@ -3,7 +3,8 @@
     "import": "導入",
     "import_c": "導入{0}",
     "label_compute": "標記節點",
-    "detail": "詳情"
+    "detail": "詳情",
+    "set_sgpu": "設定sGPU"
   },
   "table": {
     "name": "主機名",
@@ -109,7 +110,9 @@
     "output": "輸出",
     "codeset": "代碼集",
     "dashboard_data": "數據",
-    "file": "文件"
+    "file": "文件",
+    "split_count": "gpu切分數量",
+    "enable_sgpu": "啟用share gpu"
   },
   "ruler": {
     "cidr": "格式錯誤(不符合cidr)"

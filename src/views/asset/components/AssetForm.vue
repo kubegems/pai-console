@@ -31,22 +31,25 @@
       <v-form ref="form" v-model="state.valid" lazy-validation @submit.prevent>
         <BaseSubTitle :title="i18nLocal.t('tip.power_conf')" />
         <v-card-text class="pa-2">
-          <v-switch
-            v-model="state.needGpu"
-            class="mb-2"
-            hide-details
-            label="GPU"
-            :readonly="state.edit"
-            @change="needGpuChanged"
-          />
+          <v-row>
+            <v-col class="pb-0" cols="2">
+              <v-switch
+                v-model="state.needGpu"
+                hide-details
+                label="GPU"
+                :readonly="state.edit"
+                @change="needGpuChanged"
+              />
+            </v-col>
+          </v-row>
           <v-row>
             <template v-if="state.needGpu">
-              <v-col cols="6">
+              <v-col id="gpu" cols="6">
                 <v-autocomplete
                   v-model="gpu"
                   color="primary"
                   hide-selected
-                  :items="gpuSpecItems"
+                  :items="state.useSGpu ? sgpuSpceItems : gpuSpecItems"
                   :label="i18nLocal.t('tip.gpu_type')"
                   :no-data-text="i18n.t('data.no_data')"
                   :rules="objRules.gpu"
@@ -57,10 +60,21 @@
                       {{ item.text }}
                     </v-chip>
                   </template>
+                  <template #append>
+                    <v-switch v-model="state.useSGpu" hide-details label="sGPU" :readonly="state.edit" @click.stop />
+                  </template>
                 </v-autocomplete>
               </v-col>
               <v-col cols="6">
+                <v-text-field
+                  v-if="state.useSGpu"
+                  v-model="sgpuMemory"
+                  :label="i18nLocal.t('tip.gpu_memory')"
+                  required
+                  :rules="objRules.gpuMemory"
+                />
                 <v-autocomplete
+                  v-else
                   v-model="gpuCore"
                   color="primary"
                   hide-selected
@@ -157,6 +171,7 @@
   import { useQuery } from '@kubegems/extension/router';
   import { required } from '@kubegems/extension/ruler';
   import { useStore } from '@kubegems/extension/store';
+  import { beautifyStorageUnit, sizeOfStorage } from '@kubegems/libs/utils/helpers';
   import { ComputedRef, computed, reactive, ref } from 'vue';
 
   import { Instance, SkuResource } from '../../../api/instance';
@@ -172,6 +187,7 @@
     valid: false,
     edit: false,
     needGpu: true,
+    useSGpu: false,
   });
 
   const needGpuChanged = (): void => {
@@ -187,6 +203,15 @@
     cpuSpec: [required],
     gpu: [required],
     gpuCore: [required],
+    gpuMemory: [
+      required,
+      (v) => !!new RegExp('(^\\d+[M|G]i$)|(^0$)').test(v) || i18nLocal.t('ruler.memory_rule'),
+      (v) =>
+        sizeOfStorage(v) <= sizeOfStorage(`${sgpuObj.value.resourceQuantity}Mi`) ||
+        i18nLocal.t('ruler.limit_max', [
+          beautifyStorageUnit(parseInt(sgpuObj.value.resourceQuantity) * 1024 * 1024, 0),
+        ]),
+    ],
   };
 
   const gpuCore = ref(0);
@@ -197,6 +222,7 @@
   });
 
   const SKU_PREFIX_LIST = [
+    { sku: '1070', prefix: 'G.1M' },
     { sku: '1080-Ti', prefix: 'G.1Mt' },
     { sku: 'TITAN-X', prefix: 'G.1T' },
     { sku: 'TITAN-Xp', prefix: 'G.1TP' },
@@ -274,7 +300,7 @@
 
   const open = (): void => {
     state.dialog = true;
-    state.needGpu = query.value.catalog === 'GPU';
+    state.needGpu = query.value.catalog === 'GPU' || query.value.catalog === 'sGPU';
     getResourceItems();
   };
   const init = async (item: Instance): Promise<void> => {
@@ -289,11 +315,19 @@
     const _memory = obj.value.resources.find((r) => {
       return r.resourceName.indexOf('memory') > -1;
     });
+    const _sgpu = obj.value.resources.find((r) => {
+      return r.resourceName.indexOf('volcano.sh/vgpu-memory') > -1;
+    });
     cpu.value = _cpu?.name;
     cpuSku.value = cpuSkuMapItems.value.find((c) => {
       return c.cpu === parseInt(_cpu?.resourceQuantity || '0') && c.memory === _memory?.resourceQuantity;
     })?.value;
-    if (_gpu) {
+    if (_sgpu) {
+      state.useSGpu = true;
+      gpu.value = _sgpu?.name;
+      sgpuMemory.value = beautifyStorageUnit(parseInt(_sgpu?.resourceQuantity || '0') * 1024 * 1024, 0);
+      gpuChanged();
+    } else if (_gpu) {
       gpu.value = _gpu?.name;
       gpuCore.value = parseInt(_gpu?.resourceQuantity || '0');
       gpuChanged();
@@ -316,6 +350,12 @@
     });
     return new SkuResource(_gpu?.gpu);
   });
+  const sgpuObj: ComputedRef<SkuResource> = computed(() => {
+    const _sgpu = sgpuSpceItems.value.find((c) => {
+      return c.value === gpu.value;
+    });
+    return new SkuResource(_sgpu?.sgpu);
+  });
 
   const form = ref(null);
   const emit = defineEmits(['refresh']);
@@ -332,8 +372,22 @@
       ];
       if (state.needGpu) {
         obj.value.resources = obj.value.resources.concat([
-          new SkuResource({ ...gpuObj.value, resourceQuantity: gpuCore.value }),
+          new SkuResource({
+            ...(state.useSGpu ? sgpuObj.value : gpuObj.value),
+            resourceQuantity: state.useSGpu ? sizeOfStorage(sgpuMemory.value, 'Mi') : gpuCore.value,
+          }),
         ]);
+        if (state.useSGpu) {
+          obj.value.resources = obj.value.resources.concat([
+            new SkuResource({
+              labels: sgpuObj.value.labels,
+              name: sgpuObj.value.name,
+              resourceName: 'volcano.sh/vgpu-number',
+              resourceQuantity: '1',
+              resourceRequest: '1',
+            }),
+          ]);
+        }
       }
       if (state.edit) {
         await new Instance(obj.value).updateInstance();
@@ -348,11 +402,13 @@
   const reset = (): void => {
     state.dialog = false;
     state.edit = false;
+    state.useSGpu = false;
     form.value.resetValidation();
     obj.value = new Instance();
     cpu.value = void 0;
     gpu.value = void 0;
     gpuCore.value = 0;
+    sgpuMemory.value = void 0;
     cpuSku.value = void 0;
     prefix.value = '';
   };
@@ -361,6 +417,8 @@
   const cpuSpecItems = ref([]);
   const gpu = ref<string>(void 0);
   const gpuSpecItems = ref([]);
+  const sgpuMemory = ref<string>(void 0);
+  const sgpuSpceItems = ref([]);
   const getResourceItems = async (gpu: string = void 0): Promise<void> => {
     const data = await new Instance({ region: query.value.region }).getInstanceResourceList(
       gpu ? { 'gpu-name': gpu } : {},
@@ -368,6 +426,9 @@
     if (!gpu) {
       gpuSpecItems.value = data.gpu.map((c) => {
         return { text: c.name, value: c.name, gpu: c };
+      });
+      sgpuSpceItems.value = data?.sgpu?.map((c) => {
+        return { text: c.name, value: c.name, sgpu: c };
       });
     }
     cpuSpecItems.value = data.cpu.map((c) => {
@@ -390,6 +451,12 @@
       cpuPrefix = cpu.value.indexOf('Intel') > -1 ? 'I' : 'A';
     }
     if (state.needGpu) {
+      if (state.useSGpu) {
+        const _value = sizeOfStorage(sgpuMemory.value);
+        const _max = sizeOfStorage(`${sgpuObj.value.resourceQuantity}Mi`);
+        const _pre = Math.ceil((_value / _max) * 100).toFixed(0);
+        return `${prefix.value}-S${_pre}.${cpuPrefix}.${cpuSku.value || ''}`;
+      }
       return `${prefix.value}-${gpuCore.value}.${cpuPrefix}.${cpuSku.value || ''}`;
     } else {
       if (cpuPrefix) {
@@ -399,3 +466,9 @@
     }
   });
 </script>
+
+<style>
+  #gpu .v-input__append-inner label {
+    top: 0;
+  }
+</style>

@@ -3,7 +3,8 @@
     "import": "import",
     "import_c": "import {0}",
     "label_compute": "label nodes",
-    "detail": "Details"
+    "detail": "Details",
+    "set_sgpu": "Setup sGPU"
   },
   "table": {
     "name": "hostname",
@@ -109,7 +110,9 @@
     "output": "Output",
     "codeset": "Codeset",
     "dashboard_data": "Data",
-    "file": "File"
+    "file": "File",
+    "split_count": "Gpu cut quantity",
+    "enable_sgpu": "Enable share gpu"
   },
   "ruler": {
     "cidr": "Format error (does not conform to cidr)"

@@ -112,7 +112,8 @@
     "dashboard_data": "Data",
     "file": "File",
     "split_count": "Gpu cut quantity",
-    "enable_sgpu": "Enable share gpu"
+    "enable_sgpu": "Enable Share GPU",
+    "advanced": "Advanced"
   },
   "ruler": {
     "cidr": "Format error (does not conform to cidr)"

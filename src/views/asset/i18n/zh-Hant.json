@@ -26,7 +26,11 @@
     "spec": "vCPU/記憶體規格",
     "region": "區域",
     "spec_type": "類別",
-    "gpu_memory": "顯存"
+    "gpu_memory": "顯存",
+    "total_gpu_memory": "總顯存",
+    "from_gpu": "來自GPU的算力",
+    "from_cpu": "來自CPU的算力",
+    "from_sgpu": "來自虛擬GPU的算力"
   },
   "resource": {
     "instance": "規格",

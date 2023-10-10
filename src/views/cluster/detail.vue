@@ -151,9 +151,15 @@
             mdi-alpha-d-circle
           </v-icon>
           {{ item.name }}
-          <v-chip v-if="item.labels && item.labels['nvidia.com/gpu.product']" color="primary" label x-small>
-            sGPU
-          </v-chip>
+          <ShareGPUTip
+            v-if="item.labels && item.labels['nvidia.com/gpu.product']"
+            :gpu="getGpuOrVgpuCount(item, 'gpu')"
+            :vgpu="getGpuOrVgpuCount(item, 'sgpu')"
+          >
+            <template #trigger>
+              <v-chip color="primary" label x-small> sGPU </v-chip>
+            </template>
+          </ShareGPUTip>
         </template>
         <template #expanded-item="{ headers, item }">
           <td class="my-2 pa-2" :colspan="headers.length">
@@ -221,6 +227,7 @@
   import PodList from './components/PodList.vue';
   import ResourceViewer from './components/ResourceViewer/index.vue';
   import SetShareGPU from './components/SetShareGPU.vue';
+  import ShareGPUTip from './components/ShareGPUTip.vue';
   import { useI18n } from './i18n';
 
   const i18n = useGlobalI18n();
@@ -438,5 +445,11 @@
   const setSGpu = (item: NodeSummary) => {
     shareGpu.value.init(item, region.value);
     shareGpu.value.open();
+  };
+
+  const getGpuOrVgpuCount = (item: NodeSummary, type = 'gpu') => {
+    if (type === 'gpu') return item?.resources?.['nvidia.com/gpu'];
+    if (type === 'sgpu') return item?.resources?.['volcano.sh/vgpu-number'];
+    return void 0;
   };
 </script>

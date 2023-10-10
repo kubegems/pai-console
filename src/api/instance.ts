@@ -80,7 +80,9 @@ export class Instance extends Base {
     await axios.delete(`pai/regions/${this.region}/skus/${this.name}`);
   }
 
-  public async getInstanceResourceList(params: KubeRequest = {}): Promise<{ cpu: SkuResource[]; gpu: SkuResource[] }> {
+  public async getInstanceResourceList(
+    params: KubeRequest = {},
+  ): Promise<{ cpu: SkuResource[]; gpu: SkuResource[]; sgpu: SkuResource[] }> {
     const data: { [key: string]: any } = await axios(`pai/regions/${this.region}/sku-resources`, { params: params });
     return data as { cpu: SkuResource[]; gpu: SkuResource[]; sgpu: SkuResource[] };
   }

@@ -26,7 +26,11 @@
     "spec": "vCPU/内存规格",
     "region": "区域",
     "spec_type": "类别",
-    "gpu_memory": "显存"
+    "gpu_memory": "显存",
+    "total_gpu_memory": "总显存",
+    "from_gpu": "来自GPU的算力",
+    "from_cpu": "来自CPU的算力",
+    "from_sgpu": "来自虚拟GPU的算力"
   },
   "resource": {
     "instance": "规格",

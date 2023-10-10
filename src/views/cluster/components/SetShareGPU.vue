@@ -30,8 +30,15 @@
           <v-row>
             <v-col cols="12">
               <v-switch v-model="state.sgpu" class="mb-4" hide-details :label="i18nLocal.t('tip.enable_sgpu')" />
-              <v-text-field
+              <v-switch
                 v-if="state.sgpu"
+                v-model="state.advanced"
+                class="mb-4"
+                hide-details
+                :label="i18nLocal.t('tip.advanced')"
+              />
+              <v-text-field
+                v-if="state.sgpu && state.advanced"
                 v-model="obj.count"
                 :label="i18nLocal.t('tip.split_count')"
                 required
@@ -69,6 +76,7 @@
     dialog: false,
     valid: false,
     sgpu: false,
+    advanced: false,
   });
 
   const node = ref<Node>(void 0);
@@ -85,7 +93,10 @@
     region.value = reg;
     node.value = await new Node({ metadata: { name: item.name } }).getNode(region.value.clusterName);
     state.sgpu = node.value?.metadata?.labels?.['pai.kubegems.io/vgpu-enabled'] === 'true';
-    obj.value.count = parseInt(node.value?.metadata?.labels?.['pai.kubegems.io/vgpu-per-card'] || '10');
+    if (node.value?.metadata?.labels?.['pai.kubegems.io/vgpu-per-card']) {
+      state.advanced = true;
+      obj.value.count = parseInt(node.value?.metadata?.labels?.['pai.kubegems.io/vgpu-per-card'] || '10');
+    }
   };
   defineExpose({
     open,
@@ -98,7 +109,7 @@
     if (form.value.validate(true)) {
       if (state.sgpu) {
         node.value.metadata.labels['pai.kubegems.io/vgpu-enabled'] = 'true';
-        node.value.metadata.labels['pai.kubegems.io/vgpu-per-card'] = obj.value.count.toString();
+        if (state.advanced) node.value.metadata.labels['pai.kubegems.io/vgpu-per-card'] = obj.value.count.toString();
       } else {
         delete node.value.metadata.labels['pai.kubegems.io/vgpu-enabled'];
         delete node.value.metadata.labels['pai.kubegems.io/vgpu-per-card'];
@@ -114,5 +125,7 @@
     form.value.resetValidation();
     obj.value = { count: 10 };
     node.value = void 0;
+    state.advanced = false;
+    state.sgpu = false;
   };
 </script>

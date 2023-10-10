@@ -26,7 +26,11 @@
     "spec": "vCPU/Memory Spec",
     "region": "region",
     "spec_type": "category",
-    "gpu_memory": "GPU memory"
+    "gpu_memory": "GPU memory",
+    "total_gpu_memory": "Total gpu memory",
+    "from_gpu": "Computing power from GPU",
+    "from_cpu": "Computing power from CPU",
+    "from_sgpu": "Computing power from Virtualization GPU"
   },
   "resource": {
     "instance": "spec",

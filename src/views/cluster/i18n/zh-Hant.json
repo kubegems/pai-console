@@ -112,7 +112,8 @@
     "dashboard_data": "數據",
     "file": "文件",
     "split_count": "gpu切分數量",
-    "enable_sgpu": "啟用share gpu"
+    "enable_sgpu": "啟用Share GPU",
+    "advanced": "進階"
   },
   "ruler": {
     "cidr": "格式錯誤(不符合cidr)"

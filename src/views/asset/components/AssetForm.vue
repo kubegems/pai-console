@@ -29,27 +29,60 @@
   >
     <template #content>
       <v-form ref="form" v-model="state.valid" lazy-validation @submit.prevent>
+        <v-row class="mt-0">
+          <v-col v-for="(item, index) in assetItems" :key="index" class="pt-0" cols="4">
+            <v-hover #default="{ hover }">
+              <v-card
+                class="kubegems__pointer asset asset__pos"
+                :elevation="hover ? 2 : 0"
+                flat
+                @click.stop="setAssetType(item.value)"
+              >
+                <v-list-item three-line>
+                  <v-list-item-content>
+                    <v-list-item-title class="text-body-2 kubegems__pointer">
+                      <div v-for="(icon, index) in item.icon" :key="index" class="float-left">
+                        <BaseLogo
+                          class="mr-2"
+                          :color="store.state.ThemeColor"
+                          default-logo="none"
+                          :icon-name="icon"
+                          :ml="0"
+                          :mt="0"
+                          :width="24"
+                        />
+                      </div>
+                      <div class="float-left asset__type">
+                        {{ item.text }}
+                      </div>
+                      <div class="kubegems__clear-float" />
+                    </v-list-item-title>
+                    <v-list-item-subtitle>
+                      <span class="text-body-2"> {{ item.desc }} </span>
+                    </v-list-item-subtitle>
+                  </v-list-item-content>
+                </v-list-item>
+                <template v-if="assetType === item.value">
+                  <v-flex class="asset__watermark-bg" />
+                  <v-flex class="asset__watermark font-weight-medium">
+                    {{ i18nLocal.t('tip.now_select') }}
+                  </v-flex>
+                </template>
+              </v-card>
+            </v-hover>
+          </v-col>
+        </v-row>
+
         <BaseSubTitle :title="i18nLocal.t('tip.power_conf')" />
         <v-card-text class="pa-2">
           <v-row>
-            <v-col class="pb-0" cols="2">
-              <v-switch
-                v-model="state.needGpu"
-                hide-details
-                label="GPU"
-                :readonly="state.edit"
-                @change="needGpuChanged"
-              />
-            </v-col>
-          </v-row>
-          <v-row>
-            <template v-if="state.needGpu">
+            <template v-if="assetType !== 'cpu'">
               <v-col id="gpu" cols="6">
                 <v-autocomplete
                   v-model="gpu"
                   color="primary"
                   hide-selected
-                  :items="state.useSGpu ? sgpuSpceItems : gpuSpecItems"
+                  :items="assetType === 'sgpu' ? sgpuSpceItems : gpuSpecItems"
                   :label="i18nLocal.t('tip.gpu_type')"
                   :no-data-text="i18n.t('data.no_data')"
                   :rules="objRules.gpu"
@@ -60,19 +93,29 @@
                       {{ item.text }}
                     </v-chip>
                   </template>
-                  <template #append>
-                    <v-switch v-model="state.useSGpu" hide-details label="sGPU" :readonly="state.edit" @click.stop />
-                  </template>
                 </v-autocomplete>
               </v-col>
               <v-col cols="6">
-                <v-text-field
-                  v-if="state.useSGpu"
+                <v-autocomplete
+                  v-if="assetType === 'sgpu'"
                   v-model="sgpuMemory"
+                  color="primary"
+                  hide-selected
+                  :items="sgpuMemoryItems"
                   :label="i18nLocal.t('tip.gpu_memory')"
-                  required
+                  :no-data-text="i18n.t('data.no_data')"
                   :rules="objRules.gpuMemory"
-                />
+                  :search-input.sync="sgpuMemoryText"
+                  :suffix="`${i18nLocal.t('tip.total_gpu_memory')} ${beautifyStorageUnit(
+                    parseInt(sgpuObj.resourceQuantity || '0') * 1024 * 1024,
+                    0,
+                  )}`"
+                  @keyup.enter="createSgpuMemory"
+                >
+                  <template #selection="{ item }">
+                    <v-chip color="primary" small> {{ item.text }} </v-chip>
+                  </template>
+                </v-autocomplete>
                 <v-autocomplete
                   v-else
                   v-model="gpuCore"
@@ -190,8 +233,14 @@
     useSGpu: false,
   });
 
-  const needGpuChanged = (): void => {
-    if (!state.needGpu) getResourceItems();
+  const assetType = ref('gpu');
+  const assetItems = [
+    { text: 'GPU', desc: i18nLocal.t('tip.from_gpu'), value: 'gpu', icon: ['nvidia'] },
+    { text: 'CPU', desc: i18nLocal.t('tip.from_cpu'), value: 'cpu', icon: ['intel', 'amd'] },
+    { text: 'Share GPU', desc: i18nLocal.t('tip.from_sgpu'), value: 'sgpu', icon: ['nvidia'] },
+  ];
+  const setAssetType = (type: string) => {
+    if (!state.edit) assetType.value = type;
   };
 
   const obj = ref<Instance>(new Instance());
@@ -207,9 +256,10 @@
       required,
       (v) => !!new RegExp('(^\\d+[M|G]i$)|(^0$)').test(v) || i18nLocal.t('ruler.memory_rule'),
       (v) =>
-        sizeOfStorage(v) <= sizeOfStorage(`${sgpuObj.value.resourceQuantity}Mi`) ||
+        !sgpuObj.value.resourceQuantity ||
+        sizeOfStorage(v) <= sizeOfStorage(`${sgpuObj.value.resourceQuantity || '0'}Mi`) ||
         i18nLocal.t('ruler.limit_max', [
-          beautifyStorageUnit(parseInt(sgpuObj.value.resourceQuantity) * 1024 * 1024, 0),
+          beautifyStorageUnit(parseInt(sgpuObj.value.resourceQuantity || '0') * 1024 * 1024, 0),
         ]),
     ],
   };
@@ -287,7 +337,7 @@
 
   const cpuSku = ref(void 0);
   const cpuSkuMapItems = computed(() => {
-    if (state.needGpu) return generateSkuWithGpu();
+    if (assetType.value === 'gpu') return generateSkuWithGpu();
     else return generateSkuWithoutGpu();
   });
   const cpuSkuItems = computed(() => {
@@ -300,7 +350,7 @@
 
   const open = (): void => {
     state.dialog = true;
-    state.needGpu = query.value.catalog === 'GPU' || query.value.catalog === 'sGPU';
+    assetType.value = query.value.catalog.toLocaleLowerCase();
     getResourceItems();
   };
   const init = async (item: Instance): Promise<void> => {
@@ -323,9 +373,15 @@
       return c.cpu === parseInt(_cpu?.resourceQuantity || '0') && c.memory === _memory?.resourceQuantity;
     })?.value;
     if (_sgpu) {
-      state.useSGpu = true;
       gpu.value = _sgpu?.name;
-      sgpuMemory.value = beautifyStorageUnit(parseInt(_sgpu?.resourceQuantity || '0') * 1024 * 1024, 0);
+      sgpuMemory.value = `${parseInt(_sgpu?.resourceQuantity || '0')}Mi`;
+      if (
+        !sgpuMemoryItems.value.some((m) => {
+          return m.value === sgpuMemory.value;
+        })
+      ) {
+        customMemoryItems.value.push({ text: sgpuMemory.value, value: sgpuMemory.value });
+      }
       gpuChanged();
     } else if (_gpu) {
       gpu.value = _gpu?.name;
@@ -357,6 +413,44 @@
     return new SkuResource(_sgpu?.sgpu);
   });
 
+  const customMemoryItems = ref([]);
+  const sgpuMemoryItems = computed(() => {
+    const _pre = parseFloat(sgpuObj.value?.resourceQuantity || '0') / 10;
+    if (_pre > 0) {
+      return Array.from(Array(10), (v, k) => k)
+        .map((item) => {
+          return {
+            text: `${parseInt(((item + 1) * _pre).toString())}Mi`,
+            value: `${parseInt(((item + 1) * _pre).toString())}Mi`,
+          };
+        })
+        .concat(customMemoryItems.value);
+    }
+    return [].concat(customMemoryItems.value);
+  });
+  const sgpuMemoryText = ref('');
+  const createSgpuMemory = () => {
+    if (!new RegExp('(^\\d+[M|G]i$)|(^0$)').test(sgpuMemoryText.value.trim())) {
+      store.commit('SET_SNACKBAR', {
+        text: i18nLocal.t('ruler.memory_rule'),
+        color: 'warning',
+      });
+      return;
+    }
+    if (
+      !sgpuMemoryItems.value.some((m) => {
+        return m.value.toString() === sgpuMemoryText.value.trim();
+      })
+    ) {
+      customMemoryItems.value.push({
+        text: sgpuMemoryText.value.trim(),
+        value: sgpuMemoryText.value.trim(),
+      });
+      sgpuMemory.value = sgpuMemoryText.value.trim();
+      sgpuMemoryText.value = '';
+    }
+  };
+
   const form = ref(null);
   const emit = defineEmits(['refresh']);
   const confirm = async (): Promise<void> => {
@@ -370,24 +464,27 @@
         new SkuResource({ ...cpuObj.value, resourceQuantity: cpuSpec.cpu }),
         new SkuResource({ name: 'memory', resourceName: 'memory', resourceQuantity: cpuSpec.memory }),
       ];
-      if (state.needGpu) {
+      if (assetType.value === 'gpu') {
         obj.value.resources = obj.value.resources.concat([
           new SkuResource({
-            ...(state.useSGpu ? sgpuObj.value : gpuObj.value),
-            resourceQuantity: state.useSGpu ? sizeOfStorage(sgpuMemory.value, 'Mi') : gpuCore.value,
+            ...gpuObj.value,
+            resourceQuantity: gpuCore.value,
           }),
         ]);
-        if (state.useSGpu) {
-          obj.value.resources = obj.value.resources.concat([
-            new SkuResource({
-              labels: sgpuObj.value.labels,
-              name: sgpuObj.value.name,
-              resourceName: 'volcano.sh/vgpu-number',
-              resourceQuantity: '1',
-              resourceRequest: '1',
-            }),
-          ]);
-        }
+      } else if (assetType.value === 'sgpu') {
+        obj.value.resources = obj.value.resources.concat([
+          new SkuResource({
+            ...sgpuObj.value,
+            resourceQuantity: sizeOfStorage(sgpuMemory.value, 'Mi'),
+          }),
+          new SkuResource({
+            labels: sgpuObj.value.labels,
+            name: sgpuObj.value.name,
+            resourceName: 'volcano.sh/vgpu-number',
+            resourceQuantity: '1',
+            resourceRequest: '1',
+          }),
+        ]);
       }
       if (state.edit) {
         await new Instance(obj.value).updateInstance();
@@ -402,7 +499,6 @@
   const reset = (): void => {
     state.dialog = false;
     state.edit = false;
-    state.useSGpu = false;
     form.value.resetValidation();
     obj.value = new Instance();
     cpu.value = void 0;
@@ -411,6 +507,7 @@
     sgpuMemory.value = void 0;
     cpuSku.value = void 0;
     prefix.value = '';
+    assetType.value = 'gpu';
   };
 
   const cpu = ref<string>(void 0);
@@ -450,14 +547,14 @@
     if (cpu.value) {
       cpuPrefix = cpu.value.indexOf('Intel') > -1 ? 'I' : 'A';
     }
-    if (state.needGpu) {
-      if (state.useSGpu) {
-        const _value = sizeOfStorage(sgpuMemory.value);
-        const _max = sizeOfStorage(`${sgpuObj.value.resourceQuantity}Mi`);
-        const _pre = Math.ceil((_value / _max) * 100).toFixed(0);
-        return `${prefix.value}-S${_pre}.${cpuPrefix}.${cpuSku.value || ''}`;
-      }
+    if (assetType.value === 'gpu') {
       return `${prefix.value}-${gpuCore.value}.${cpuPrefix}.${cpuSku.value || ''}`;
+    }
+    if (assetType.value === 'sgpu') {
+      const _value = sizeOfStorage(sgpuMemory.value);
+      const _max = sizeOfStorage(`${sgpuObj.value.resourceQuantity}Mi`);
+      const _pre = Math.ceil((_value / _max) * 100).toFixed(0);
+      return `${prefix.value}-S${_pre}.${cpuPrefix}.${cpuSku.value || ''}`;
     } else {
       if (cpuPrefix) {
         return `${cpuPrefix}.${cpuSku.value || ''}`;
@@ -466,6 +563,52 @@
     }
   });
 </script>
+
+<style lang="scss" scoped>
+  .asset {
+    border: 2px solid var(--primary-color);
+
+    &__pos {
+      position: relative;
+      background-color: #ffffff;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    &__watermark-bg {
+      position: absolute;
+      width: 100px;
+      height: 90px;
+      transform: rotate(47deg);
+      top: -46px;
+      right: -55px;
+      background-color: var(--primary-color);
+      padding: 0;
+    }
+
+    &__watermark {
+      position: absolute;
+      top: 8px;
+      right: 4px;
+      transform: rotate(47deg);
+      text-transform: uppercase;
+      color: white;
+      font-size: 12px;
+    }
+
+    &__type {
+      line-height: 24px;
+    }
+  }
+</style>
+
+<style scoped>
+  .v-list--three-line .v-list-item,
+  .v-list-item--three-line {
+    min-height: 78px !important;
+  }
+</style>
 
 <style>
   #gpu .v-input__append-inner label {

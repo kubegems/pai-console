@@ -136,7 +136,7 @@
         <span class="text-subtitle-1 kubegems__text">{{ i18nLocal.t('tip.node_monitor') }}</span>
       </v-card-title>
       <v-card-text :class="`clear-zoom-${store.state.Scale.toString().replaceAll('.', '-')}`">
-        <div class="text-subtitle-2 primary--text">
+        <div class="text-caption primary--text">
           {{ i18nLocal.t('tip.node') }} : {{ pod ? pod.spec.nodeName : '' }}
         </div>
         <v-row>

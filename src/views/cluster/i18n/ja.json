@@ -112,7 +112,8 @@
     "dashboard_data": "データ",
     "file": "書類",
     "split_count": "gpuカット量",
-    "enable_sgpu": "有効にする share gpu"
+    "enable_sgpu": "有効にする Share GPU",
+    "advanced": "高度な"
   },
   "ruler": {
     "cidr": "フォーマットエラー（cidrに準拠していない）"

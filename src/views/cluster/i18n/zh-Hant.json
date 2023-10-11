@@ -113,7 +113,8 @@
     "file": "文件",
     "split_count": "gpu切分數量",
     "enable_sgpu": "啟用Share GPU",
-    "advanced": "進階"
+    "advanced": "進階",
+    "app": "應用節點"
   },
   "ruler": {
     "cidr": "格式錯誤(不符合cidr)"

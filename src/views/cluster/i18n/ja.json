@@ -113,7 +113,8 @@
     "file": "書類",
     "split_count": "gpuカット量",
     "enable_sgpu": "有効にする Share GPU",
-    "advanced": "高度な"
+    "advanced": "高度な",
+    "app": "アプリケーションノード"
   },
   "ruler": {
     "cidr": "フォーマットエラー（cidrに準拠していない）"

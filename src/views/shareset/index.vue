@@ -21,10 +21,6 @@
       <template #extend>
         <v-flex class="kubegems__full-right">
           <RegionSelect v-model="region" class="float-left" />
-          <v-btn class="primary--text float-right mt-1" small text @click="returnManagePage">
-            <v-icon left small>mdi-reply</v-icon>
-            {{ i18n.t('operate.return') }}
-          </v-btn>
           <div class="kubegems__clear-float" />
         </v-flex>
       </template>
@@ -49,7 +45,39 @@
     >
       <v-row v-scroll:#open__dataset="_.debounce(scrolled, 50)" class="mt-0">
         <v-col v-for="(item, index) in pagination.items" :key="index" class="pt-0" cols="3">
-          <SetCard apply-for="management" :item="item" kind="dataset" @refreshCache="refreshCache" @viewSet="viewSet" />
+          <SetCard
+            apply-for="management"
+            :item="item"
+            :kind="tab === 0 ? 'modelset' : 'dataset'"
+            @refreshCache="refreshCache"
+            @viewSet="viewSet"
+          />
+        </v-col>
+        <v-col class="pt-0" cols="3">
+          <v-hover #default="{ hover }">
+            <v-card
+              class="kubegems__full-height kubegems__pointer"
+              :elevation="hover ? 5 : 0"
+              flat
+              min-height="229"
+              @click="createSet"
+            >
+              <v-card-text class="pa-0 kubegems__full-height">
+                <v-list-item class="kubegems__full-height" three-line>
+                  <v-list-item-content>
+                    <div block class="text-h6 primary--text text-center">
+                      <v-icon class="mt-n1" color="primary">mdi-plus-box</v-icon>
+                      {{
+                        i18nLocal.t('operate.create_c', [
+                          tab === 0 ? i18nLocal.t('resource.modelset') : i18nLocal.t('resource.dataset'),
+                        ])
+                      }}
+                    </div>
+                  </v-list-item-content>
+                </v-list-item>
+              </v-card-text>
+            </v-card>
+          </v-hover>
         </v-col>
       </v-row>
 
@@ -57,6 +85,20 @@
         <BaseDropProgress :progress="config.layout.PLATFORM" />
       </div>
     </div>
+
+    <v-btn
+      bottom
+      class="card__top"
+      color="primary"
+      direction="left"
+      fab
+      fixed
+      right
+      transition="slide-x-reverse-transition"
+      @click="createSet"
+    >
+      <v-icon>mdi-plus</v-icon>
+    </v-btn>
 
     <v-btn
       v-if="offsetTop"
@@ -74,27 +116,29 @@
     </v-btn>
 
     <ViewSet ref="viewer" />
+    <ModelForm ref="model" share @refresh="getPublicSetList" />
+    <DatasetForm ref="dataset" share @refresh="getPublicSetList" />
   </v-container>
 </template>
 
 <script lang="ts" setup>
   import { convertResponse2Pagination } from '@kubegems/api/utils';
-  import { useGlobalI18n } from '@kubegems/extension/i18n';
-  import { useParams, useQuery, useRouter } from '@kubegems/extension/router';
+  import { useQuery } from '@kubegems/extension/router';
   import { useStore } from '@kubegems/extension/store';
   import config from '@kubegems/libs/constants/global';
   import _ from 'lodash';
   import { reactive, ref, watch } from 'vue';
 
+  import { SetBase } from '../../api/base';
   import { Dataset } from '../../api/dataset';
+  import { Modelset } from '../../api/modelset';
   import RegionSelect from '../components/RegionSelect.vue';
   import SetCard from '../components/SetCard.vue';
   import ViewSet from '../components/ViewSet.vue';
+  import DatasetForm from '../dataset/components/DatasetForm/index.vue';
+  import ModelForm from '../modelset/components/ModelForm/index.vue';
   import { useI18n } from './i18n';
 
-  const i18n = useGlobalI18n();
-  const router = useRouter();
-  const routeParams = useParams();
   const store = useStore();
   const i18nLocal = useI18n();
 
@@ -104,15 +148,15 @@
 
   const tab = ref(0);
   const tabItems = [
-    { text: 'Hugging Face', value: 'huggingface', icon: 'huggingface' },
-    { text: 'Model X', value: 'modelx', icon: 'kubegems' },
+    { text: i18nLocal.t('resource.modelset'), value: 'modelset', icon: 'mdi:cube' },
+    { text: i18nLocal.t('resource.dataset'), value: 'dataset', icon: 'mdi:database' },
   ];
   const tabChanged = (): void => {
     pagination.page = 1;
-    getPublicDatasetList();
+    getPublicSetList();
   };
 
-  let pagination: Pagination<Dataset> = reactive<Pagination<Dataset>>({
+  let pagination: Pagination<SetBase> = reactive<Pagination<SetBase>>({
     page: 1,
     size: 16,
     pageCount: 0,
@@ -120,21 +164,32 @@
     search: '',
   });
 
-  const getPublicDatasetList = async (params: KubePaginationRequest = pagination, append = false): Promise<void> => {
-    const data = await new Dataset({
-      region: region.value.name,
-    }).getPublicDatasetList({
-      page: params.page,
-      size: params.size,
-      noprocessing: append,
-      search: params.search || '',
-      source: tabItems[tab.value].value || '',
-    });
+  const getPublicSetList = async (params: KubePaginationRequest = pagination, append = false): Promise<void> => {
+    const data =
+      tab.value === 0
+        ? await new Modelset({
+            region: region.value.name,
+          }).getPublicModelsetList({
+            page: params.page,
+            size: params.size,
+            noprocessing: append,
+            search: params.search || '',
+            source: 'default',
+          })
+        : await new Dataset({
+            region: region.value.name,
+          }).getPublicDatasetList({
+            page: params.page,
+            size: params.size,
+            noprocessing: append,
+            search: params.search || '',
+            source: 'default',
+          });
 
     if (append) {
-      pagination.items = pagination.items.concat(convertResponse2Pagination(data).items);
+      pagination.items = pagination.items.concat((convertResponse2Pagination(data as any) as any).items);
     } else {
-      pagination = Object.assign(pagination, convertResponse2Pagination(data));
+      pagination = Object.assign(pagination, convertResponse2Pagination(data as any));
     }
 
     pagination.items = pagination.items.slice();
@@ -152,7 +207,7 @@
         pagination.search = '';
       }
       pagination.page = 1;
-      getPublicDatasetList();
+      getPublicSetList();
     },
     {
       deep: true,
@@ -164,7 +219,7 @@
     () => region.value,
     (newValue) => {
       if (newValue) {
-        getPublicDatasetList();
+        getPublicSetList();
       }
     },
     { deep: true, immediate: true },
@@ -177,7 +232,7 @@
       pagination.page += 1;
       if (pagination.pageCount < pagination.page) return;
       state.loading = true;
-      await getPublicDatasetList(pagination, true);
+      await getPublicSetList(pagination, true);
       state.loading = false;
     }
   };
@@ -207,19 +262,17 @@
       doFunc: async (param) => {
         if (param.item.name.length > 0) {
           await new Dataset(param.item).reCacheDatasetByAdmin();
-          getPublicDatasetList();
+          getPublicSetList();
         }
       },
     });
   };
 
-  const returnManagePage = (): void => {
-    router.push({
-      name: 'admin-pai-management',
-      params: {
-        ...routeParams.value,
-      },
-    });
+  const model = ref(null);
+  const dataset = ref(null);
+  const createSet = () => {
+    if (tab.value === 0) model.value.open();
+    else dataset.value.open();
   };
 </script>
 
@@ -227,6 +280,15 @@
   .card {
     &__top_s {
       bottom: 130px;
+      right: 20px;
+      z-index: 15;
+      height: 45px;
+      width: 45px;
+      border-radius: 45px;
+    }
+
+    &__top {
+      bottom: 75px;
       right: 20px;
       z-index: 15;
       height: 45px;

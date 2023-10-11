@@ -1,4 +1,8 @@
 {
+  "resource": {
+    "model": "modelset",
+    "dataset": "dataset"
+  },
   "tip": {
     "modelset": "modelset",
     "dataset": "dataset",
@@ -7,5 +11,8 @@
   },
   "operate": {
     "view": "view"
+  },
+  "filter": {
+    "name": "Name"
   }
 }

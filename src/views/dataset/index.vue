@@ -137,8 +137,11 @@
                   </div>
                 </div>
                 <div class="kubegems__clear-float" />
-                <div class="mb-2 text-caption">
+                <div class="text-caption">
                   {{ moment(item.updatedAt).format('YYYY-MM-DD HH:mm:ss') }} By {{ item.creator }}
+                </div>
+                <div class="mb-2 text-caption">
+                  From <strong>{{ item.tenant }}</strong>
                 </div>
                 <v-divider />
                 <v-list-item class="px-0" three-line>
@@ -188,7 +191,7 @@
                 <v-progress-linear
                   class="card__linear kubegems__pointer"
                   :color="item.status.color"
-                  height="2"
+                  height="3"
                   :value="item.status.progress"
                 />
               </v-card>

@@ -1,0 +1,12 @@
+{
+  "resource": {
+    "dataset": "Dataset",
+    "modelset": "Model"
+  },
+  "filter": {
+    "name": "Name"
+  },
+  "operate": {
+    "create_c": "Create {0}"
+  }
+}

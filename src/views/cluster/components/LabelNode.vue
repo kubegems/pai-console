@@ -85,19 +85,19 @@
   const labelItems = [
     {
       text: i18nLocal.t('tip.compute'),
-      value: 'compute',
+      value: 'pai.kubegems.io/node-role.compute',
     },
     {
       text: i18nLocal.t('tip.controller'),
-      value: 'controller',
+      value: 'pai.kubegems.io/node-role.manager',
     },
     {
-      text: i18nLocal.t('tip.public'),
-      value: 'public',
+      text: i18nLocal.t('tip.app'),
+      value: 'pai.kubegems.io/node-role.app',
     },
     {
       text: i18nLocal.t('tip.data'),
-      value: 'data',
+      value: 'pai.kubegems.io/node-role.storage',
     },
     {
       text: i18nLocal.t('tip.no_role'),
@@ -112,7 +112,10 @@
   const init = async (item: NodeSummary, reg: Region): Promise<void> => {
     region.value = reg;
     obj.value = await new Node({ metadata: { name: item.name } }).getNode(region.value.clusterName);
-    role.value = obj.value.metadata.labels['pai.kubegems.io/node-role'] || 'nil';
+    role.value =
+      labelItems.find((item) => {
+        return obj.value.metadata.labels?.[item.value] === 'true';
+      })?.value || 'nil';
   };
   defineExpose({
     open,
@@ -124,10 +127,11 @@
   const confirm = async (): Promise<void> => {
     if (form.value.validate(true)) {
       if (role.value !== 'nil') {
-        obj.value.metadata.labels['pai.kubegems.io/node-role'] = role.value;
-      } else {
-        delete obj.value.metadata.labels['pai.kubegems.io/node-role'];
+        obj.value.metadata.labels[role.value] = 'true';
       }
+      labelItems.map((item) => {
+        if (item.value !== role.value) delete obj.value.metadata.labels?.[item.value];
+      });
       await new Node(obj.value).metaNode(region.value.clusterName);
       reset();
       emit('refresh');

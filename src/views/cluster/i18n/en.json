@@ -113,7 +113,8 @@
     "file": "File",
     "split_count": "Gpu cut quantity",
     "enable_sgpu": "Enable Share GPU",
-    "advanced": "Advanced"
+    "advanced": "Advanced",
+    "app": "application node"
   },
   "ruler": {
     "cidr": "Format error (does not conform to cidr)"

@@ -17,11 +17,20 @@
 -->
 <template>
   <v-container fluid>
-    <BaseBreadcrumb />
+    <BaseBreadcrumb>
+      <template #extend>
+        <v-flex class="kubegems__full-right">
+          <div class="float-right">
+            <RegionSelect v-model="region" />
+          </div>
+          <div class="kubegems__clear-float" />
+        </v-flex>
+      </template>
+    </BaseBreadcrumb>
 
     <template v-if="useQueueCheck()">
       <Catalog v-model="catalog" />
-      <RecommendList :registry="catalog" />
+      <RecommendList :region="region" :registry="catalog" />
     </template>
 
     <BaseQueuePremission v-else />
@@ -31,9 +40,13 @@
 <script lang="ts" setup>
   import { ref } from 'vue';
 
+  import { Region } from '../../api/region';
   import { useQueueCheck } from '../../hooks/precheck';
+  import RegionSelect from '../components/RegionSelect.vue';
   import Catalog from './components/Catalog.vue';
   import RecommendList from './components/RecommendList.vue';
 
   const catalog = ref('');
+
+  const region = ref<Region>(void 0);
 </script>

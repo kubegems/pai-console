@@ -15,6 +15,7 @@
               <BaseLogo class="mr-2" default-logo="mdi:shape" :icon-name="item.icon" :ml="0" :mt="1" :width="20" />
               {{ item.text }}
             </v-tab>
+            <span :style="{ width: '300px' }" />
             <v-text-field
               v-model="pagination.search"
               class="ml-2"
@@ -73,12 +74,7 @@
 
   const tab = ref(0);
   const tabItems = computed(() => {
-    return [
-      { text: '全部', value: '', icon: 'mdi:all-inclusive' },
-      { text: '平台', value: 'platform', icon: 'kubegems' },
-      { text: 'Model X', value: 'modelx', icon: 'modelx' },
-      { text: 'Hugging Face', value: 'huggingface', icon: 'huggingface' },
-    ];
+    return [{ text: '全部', value: '', icon: 'mdi:all-inclusive' }];
   });
   const tabChanged = (): void => {
     pagination.page = 1;

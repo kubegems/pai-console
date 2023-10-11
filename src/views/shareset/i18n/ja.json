@@ -1,0 +1,12 @@
+{
+  "resource": {
+    "dataset": "データセット",
+    "modelset": "モデルセット"
+  },
+  "filter": {
+    "name": "名前"
+  },
+  "operate": {
+    "create_c": "作成する{0}"
+  }
+}

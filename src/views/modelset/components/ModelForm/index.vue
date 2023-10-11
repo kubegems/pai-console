@@ -68,10 +68,20 @@
   import { useStore } from '@kubegems/extension/store';
   import { reactive, ref } from 'vue';
 
+  import { SetConfig } from '../../../../api/base';
   import { Modelset } from '../../../../api/modelset';
   import DataSource from '../../../components/DataSource.vue';
   import { useI18n } from '../../i18n';
   import BaseInfo from './BaseInfo.vue';
+
+  const props = withDefaults(
+    defineProps<{
+      share?: boolean;
+    }>(),
+    {
+      share: false,
+    },
+  );
 
   const i18n = useGlobalI18n();
   const i18nLocal = useI18n();
@@ -84,7 +94,7 @@
     edit: false,
   });
 
-  let components = ref([BaseInfo, DataSource]);
+  let components = ref([DataSource, BaseInfo]);
 
   const obj = ref<Modelset>(new Modelset());
 
@@ -94,6 +104,9 @@
   const init = async (item: Modelset): Promise<void> => {
     state.edit = true;
     const data = await new Modelset(item).getModelset();
+    if (!data.config) {
+      data.config = new SetConfig();
+    }
     obj.value = data;
   };
   defineExpose({
@@ -105,8 +118,9 @@
   const emit = defineEmits(['refresh']);
   const confirm = async (): Promise<void> => {
     if (form.value.validate(true)) {
-      obj.value.tenant = store.getters.Tenant().TenantName;
+      obj.value.tenant = props.share ? 'default' : store.getters.Tenant().TenantName;
       obj.value.region = store.getters.Region().RegionName;
+      obj.value.public = props.share;
       if (state.edit) {
         await new Modelset(obj.value).updateModelset();
       } else {

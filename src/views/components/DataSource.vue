@@ -79,15 +79,25 @@
     <template v-else-if="source === 'HuggingFace'">
       <BaseSubTitle :title="i18nLocal.t('tip.huggingface_conf')" />
       <v-card-text class="pa-2">
-        <HuggingFaceTable v-model="obj.downloaders[0].config.name" :kind="set.kind" @overlay="changeOverlayState" />
+        <!-- <HuggingFaceTable v-model="obj.downloaders[0].config.name" :kind="set.kind" @overlay="changeOverlayState" /> -->
         <v-row>
           <v-col>
             <v-text-field
+              v-model.trim="obj.downloaders[0].config.name"
+              :label="i18nLocal.t('tip.name')"
+              required
+              :rules="objRules.name"
+            />
+          </v-col>
+          <v-col cols="12">
+            <v-text-field
               v-model.trim="obj.downloaders[0].config.token"
+              :append-icon="state.showToken ? 'mdi-eye' : 'mdi-eye-off'"
               label="Token"
               required
               :rules="objRules.token"
-              type="password"
+              :type="state.showToken ? 'text' : 'password'"
+              @click:append="state.showToken = !state.showToken"
             />
           </v-col>
         </v-row>
@@ -104,7 +114,7 @@
   import { Downloader, HuggingfaceConfig, UriConfig } from '../../api/base';
   import { Dataset } from '../../api/dataset';
   import { Modelset } from '../../api/modelset';
-  import HuggingFaceTable from './HuggingFaceTable.vue';
+  // import HuggingFaceTable from './HuggingFaceTable.vue';
   import { useI18n } from './i18n';
 
   const props = withDefaults(
@@ -124,11 +134,12 @@
   const state = reactive({
     valid: false,
     overlay: false,
+    showToken: false,
   });
 
-  const changeOverlayState = (_overlay: boolean): void => {
-    state.overlay = _overlay;
-  };
+  // const changeOverlayState = (_overlay: boolean): void => {
+  //   state.overlay = _overlay;
+  // };
 
   const source = ref('Default');
   const sourceItems = computed(() => {
@@ -145,12 +156,12 @@
         icon: 'mdi:cloud-download',
         desc: i18nLocal.t('tip.uri_desc', [i18nLocal.t(`tip.${props.set.kind}`)]),
       },
-      // {
-      //   text: i18nLocal.t('tip.from_huggingface'),
-      //   value: 'HuggingFace',
-      //   icon: 'huggingface',
-      //   desc: i18nLocal.t('tip.huggingface_desc'),
-      // },
+      {
+        text: i18nLocal.t('tip.from_huggingface'),
+        value: 'HuggingFace',
+        icon: 'huggingface',
+        desc: i18nLocal.t('tip.huggingface_desc'),
+      },
     ];
     if (props.set.kind === 'dataset') {
       items.push({
@@ -180,6 +191,7 @@
         i18nLocal.t('ruler.uri'),
     ],
     token: [required],
+    name: [required],
   };
 
   watch(

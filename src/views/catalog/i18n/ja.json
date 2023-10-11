@@ -1,4 +1,8 @@
 {
+  "resource": {
+    "model": "モデルセット",
+    "dataset": "データセット"
+  },
   "tip": {
     "modelset": "モデルセット",
     "dataset": "データセット",
@@ -7,5 +11,8 @@
   },
   "operate": {
     "view": "ビュー"
+  },
+  "filter": {
+    "name": "名前"
   }
 }

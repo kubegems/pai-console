@@ -17,16 +17,7 @@
 -->
 <template>
   <v-container fluid>
-    <BaseBreadcrumb>
-      <template #extend>
-        <v-flex class="kubegems__full-right">
-          <v-btn class="primary--text" small text @click="returnManagePage">
-            <v-icon left small>mdi-reply</v-icon>
-            {{ i18n.t('operate.return') }}
-          </v-btn>
-        </v-flex>
-      </template>
-    </BaseBreadcrumb>
+    <BaseBreadcrumb />
 
     <v-card>
       <v-card-title class="py-4">
@@ -159,7 +150,7 @@
 
 <script lang="ts" setup>
   import { useGlobalI18n } from '@kubegems/extension/i18n';
-  import { useParams, useQuery, useRouter } from '@kubegems/extension/router';
+  import { useQuery } from '@kubegems/extension/router';
   import { useStore } from '@kubegems/extension/store';
   import { sleep } from '@kubegems/libs/utils/helpers';
   import { computed, onMounted, onUnmounted, reactive, ref } from 'vue';
@@ -173,8 +164,6 @@
   const i18n = useGlobalI18n();
   const i18nLocal = useI18n();
   const store = useStore();
-  const router = useRouter();
-  const routeParams = useParams();
 
   const headers = computed(() => {
     const items = [
@@ -271,15 +260,6 @@
           await sleep(500);
           getImageList();
         }
-      },
-    });
-  };
-
-  const returnManagePage = (): void => {
-    router.push({
-      name: 'admin-pai-management',
-      params: {
-        ...routeParams.value,
       },
     });
   };

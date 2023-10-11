@@ -130,24 +130,32 @@
           {{ item.usage.nvidiaDriverVersion }}
         </template>
         <template #item.name="{ item }">
-          <v-icon v-if="item.labels && item.labels['pai.kubegems.io/node-role'] === 'compute'" color="primary" small>
+          <v-icon
+            v-if="item.labels && item.labels['pai.kubegems.io/node-role.compute'] === 'true'"
+            color="primary"
+            small
+          >
             mdi-alpha-w-circle
           </v-icon>
           <v-icon
-            v-else-if="item.labels && item.labels['pai.kubegems.io/node-role'] === 'controller'"
+            v-else-if="item.labels && item.labels['pai.kubegems.io/node-role.manager'] === 'true'"
             color="primary"
             small
           >
             mdi-alpha-c-circle
           </v-icon>
           <v-icon
-            v-else-if="item.labels && item.labels['pai.kubegems.io/node-role'] === 'public'"
+            v-else-if="item.labels && item.labels['pai.kubegems.io/node-role.app'] === 'true'"
             color="primary"
             small
           >
-            mdi-alpha-p-circle
+            mdi-alpha-a-circle
           </v-icon>
-          <v-icon v-else-if="item.labels && item.labels['pai.kubegems.io/node-role'] === 'data'" color="primary" small>
+          <v-icon
+            v-else-if="item.labels && item.labels['pai.kubegems.io/node-role.storage'] === 'true'"
+            color="primary"
+            small
+          >
             mdi-alpha-d-circle
           </v-icon>
           {{ item.name }}

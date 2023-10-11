@@ -1,0 +1,12 @@
+{
+  "resource": {
+    "dataset": "數据集",
+    "modelset": "模型集"
+  },
+  "filter": {
+    "name": "名稱"
+  },
+  "operate": {
+    "create_c": "創建{0}"
+  }
+}

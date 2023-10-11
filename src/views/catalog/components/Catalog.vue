@@ -35,12 +35,12 @@
               {{ item.desc }}
             </v-card-subtitle>
 
-            <v-card-actions>
+            <!-- <v-card-actions>
               <v-btn class="px-0" color="white" text @click.stop="openStore(item)">
                 <v-icon left small> mdi-login </v-icon>
                 {{ i18nLocal.t('operate.view') }}
               </v-btn>
-            </v-card-actions>
+            </v-card-actions> -->
           </v-card>
         </v-hover>
       </v-col>
@@ -49,16 +49,16 @@
 </template>
 
 <script lang="ts" setup>
-  import { useParams, useQuery, useRouter } from '@kubegems/extension/router';
+  import { useQuery } from '@kubegems/extension/router';
   import { useStore } from '@kubegems/extension/store';
   import config from '@kubegems/libs/constants/global';
   import { onMounted, ref } from 'vue';
 
-  import { useI18n } from '../i18n';
+  // import { useI18n } from '../i18n';
 
-  const router = useRouter();
-  const routeParams = useParams();
-  const i18nLocal = useI18n();
+  // const router = useRouter();
+  // const routeParams = useParams();
+  // const i18nLocal = useI18n();
   const store = useStore();
   const query = useQuery();
 
@@ -84,29 +84,21 @@
   };
   const catalog = ref('modelx');
 
-  const emit = defineEmits(['change', 'input']);
+  // const emit = defineEmits(['change', 'input']);
   const setCatalog = (item: any) => {
     catalog.value = item.value;
-    router.replace({
-      params: { ...routeParams.value, registry: item.value },
-      query: { ...query.value, registry: item.value },
-    });
-    emit('input', item.value);
-    emit('change', item.value);
-  };
-
-  const openStore = (item: any) => {
-    router.push({
-      name: 'pai-model-list',
-      params: { ...routeParams.value, registry: item.value },
-      query: { registry: item.value },
-    });
+    // router.replace({
+    //   params: { ...routeParams.value, registry: item.value },
+    //   query: { ...query.value, registry: item.value },
+    // });
+    // emit('input', item.value);
+    // emit('change', item.value);
   };
 
   onMounted(() => {
     catalog.value = catalogItems.value[catalogMap[query.value?.registry || 0]]?.value || 'modelx';
-    emit('input', catalog.value);
-    emit('change', catalog.value);
+    // emit('input', catalog.value);
+    // emit('change', catalog.value);
   });
 </script>
 

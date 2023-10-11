@@ -157,6 +157,10 @@
         inputTargetPath();
         targetPath.value = obj.value.annotations?.[PAI_SET_MOUNT_PATH_KEY] || '/datas/datasets';
         dataType.value = obj.value.labels?.[PAI_DATASET_CATALOG_KEY];
+        const [download] = obj.value.downloaders;
+        if (download?.kind === 'HuggingFace') {
+          obj.value.name = download.config.name;
+        }
       }
     },
     { deep: true, immediate: true },

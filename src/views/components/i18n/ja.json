@@ -99,7 +99,10 @@
     "data": "データ",
     "all": "すべてのデータ",
     "select": "選択したデータ",
-    "view_public_data": "公開データを表示する"
+    "view_public_data": "公開データを表示する",
+    "from_modelx": "ModelXから",
+    "modelx_desc": "独自のモデル データセット ウェアハウス",
+    "modelx_conf": "ModelX の構成"
   },
   "table": {
     "instance_spec": "instance_spec",

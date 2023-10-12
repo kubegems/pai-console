@@ -49,7 +49,8 @@
             apply-for="management"
             :item="item"
             :kind="tab === 0 ? 'modelset' : 'dataset'"
-            @refreshCache="refreshCache"
+            @editSet="editSet"
+            @removeSet="removeSet"
             @viewSet="viewSet"
           />
         </v-col>
@@ -123,11 +124,14 @@
 
 <script lang="ts" setup>
   import { convertResponse2Pagination } from '@kubegems/api/utils';
+  import { useGlobalI18n } from '@kubegems/extension/i18n';
   import { useQuery } from '@kubegems/extension/router';
   import { useStore } from '@kubegems/extension/store';
   import config from '@kubegems/libs/constants/global';
+  import { sleep } from '@kubegems/libs/utils/helpers';
   import _ from 'lodash';
-  import { reactive, ref, watch } from 'vue';
+  import { onUnmounted, reactive, ref, watch } from 'vue';
+  import { useRequest } from 'vue-request';
 
   import { SetBase } from '../../api/base';
   import { Dataset } from '../../api/dataset';
@@ -141,6 +145,7 @@
 
   const store = useStore();
   const i18nLocal = useI18n();
+  const i18n = useGlobalI18n();
 
   const state = reactive({
     loading: false,
@@ -172,7 +177,7 @@
           }).getPublicModelsetList({
             page: params.page,
             size: params.size,
-            noprocessing: append,
+            noprocessing: append || !state.loading,
             search: params.search || '',
             source: 'default',
           })
@@ -181,7 +186,7 @@
           }).getPublicDatasetList({
             page: params.page,
             size: params.size,
-            noprocessing: append,
+            noprocessing: append || !state.loading,
             search: params.search || '',
             source: 'default',
           });
@@ -215,15 +220,27 @@
   );
 
   const region = ref(void 0);
+  type cancelHandle = () => void;
+  let _cancel: cancelHandle = void 0;
   watch(
     () => region.value,
     (newValue) => {
       if (newValue) {
-        getPublicSetList();
+        if (_cancel) _cancel();
+        const { cancel } = useRequest(getPublicSetList, {
+          pollingInterval: 1000 * 30,
+          onSuccess: () => {
+            state.loading = false;
+          },
+        });
+        _cancel = cancel;
       }
     },
     { deep: true, immediate: true },
   );
+  onUnmounted(() => {
+    if (_cancel) _cancel();
+  });
 
   const offsetTop = ref<number>(0);
   const scrolled = async (e): Promise<void> => {
@@ -251,17 +268,36 @@
     viewer.value.init(item, `${i18nLocal.t('resource.model')} ${item.name}`);
   };
 
-  const refreshCache = (item: Dataset): void => {
+  const editSet = (item: SetBase) => {
+    if (tab.value === 0) {
+      model.value.init(item);
+      model.value.open();
+    } else {
+      dataset.value.init(item);
+      dataset.value.open();
+    }
+  };
+
+  const removeSet = (item: SetBase) => {
     store.commit('SET_CONFIRM', {
-      title: i18nLocal.t('operate.recache_c', [i18nLocal.t('resource.dataset')]),
+      title: i18n.t('operate.delete_c', [
+        tab.value === 0 ? i18nLocal.t('resource.modelset') : i18nLocal.t('resource.dataset'),
+      ]),
       content: {
-        text: `${i18nLocal.t('operate.recache_c', [i18nLocal.t('resource.dataset')])} ${item.name}`,
-        type: 'confirm',
+        text: `${i18n.t('operate.delete_c', [
+          tab.value === 0 ? i18nLocal.t('resource.modelset') : i18nLocal.t('resource.dataset'),
+        ])} ${item.name}`,
+        type: 'delete',
+        name: item.name,
       },
       param: { item },
       doFunc: async (param) => {
         if (param.item.name.length > 0) {
-          await new Dataset(param.item).reCacheDatasetByAdmin();
+          tab.value === 0
+            ? await new Modelset(param.item).deleteModelset()
+            : await new Dataset(param.item).deleteDataset();
+
+          await sleep(500);
           getPublicSetList();
         }
       },

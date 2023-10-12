@@ -173,7 +173,8 @@
     "from_port": "通過端口啟動服務",
     "status": "狀態",
     "batch_select_stop_c": "請勾選暫停中的{0}",
-    "batch_select_start_c": "請勾選運行中的{0}"
+    "batch_select_start_c": "請勾選運行中的{0}",
+    "no_address": "暫無訪問地址"
   },
   "tab": {
     "task_info": "任務資訊",

@@ -35,7 +35,7 @@
           <v-tabs v-model="tab" class="rounded-t" height="40" @change="getModelsetList({ page: 1, size: 16 })">
             <v-tab v-for="item in tabItems" :key="item.tab">
               <BaseLogo class="mr-2" :icon-name="item.tab" :ml="0" :mt="1" :width="20" />
-              {{ item.text }}
+              {{ item.text }} <span v-if="item.value === 'all'">({{ pagination.total }})</span>
             </v-tab>
             <v-spacer />
             <BaseFilter1
@@ -146,7 +146,7 @@
                   {{ moment(item.updatedAt).format('YYYY-MM-DD HH:mm:ss') }} By {{ item.creator }}
                 </div>
                 <div class="mb-2 text-caption">
-                  From <strong>{{ item.tenant }}</strong>
+                  From <strong>{{ item.source }}</strong>
                 </div>
 
                 <v-divider />

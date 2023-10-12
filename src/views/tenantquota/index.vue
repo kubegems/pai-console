@@ -47,6 +47,13 @@
           :title="i18nLocal.t('tip.total', ['GPU']).toString()"
         />
       </v-col>
+      <v-col cols="2">
+        <ResourceCard
+          icon="mdi-database"
+          :subtitle="`${resource.storage} Gi`"
+          :title="i18nLocal.t('tip.total', [i18n.t('resource.storage')]).toString()"
+        />
+      </v-col>
     </v-row>
 
     <TableForm :region="region" :resource="resource" />
@@ -54,8 +61,6 @@
 </template>
 
 <script lang="ts" setup>
-  import { Node } from '@kubegems/api/typed/node';
-  import { convertResponse2Pagination } from '@kubegems/api/utils';
   import { useGlobalI18n } from '@kubegems/extension/i18n';
   import { sizeOfCpu, sizeOfStorage } from '@kubegems/libs/utils/helpers';
   import { ref, watch } from 'vue';
@@ -69,21 +74,19 @@
   const i18n = useGlobalI18n();
   const i18nLocal = useI18n();
 
-  const resource = ref<{ cpu: number; memory: number; gpu: number }>({
+  const resource = ref<{ cpu: number; memory: number; gpu: number; storage: number }>({
     cpu: 0,
     memory: 0,
     gpu: 0,
+    storage: 0,
   });
 
   const getResource = async (): Promise<void> => {
-    const data = await new Node().getNodeList(region.value.clusterName, { page: 1, size: 1000 });
-    convertResponse2Pagination(data).items.forEach((n) => {
-      if (n.metadata.labels?.['pai.kubegems.io/node-role'] === 'compute') {
-        resource.value.cpu += sizeOfCpu(n.status.capacity.cpu);
-        resource.value.memory += sizeOfStorage(n.status.capacity.memory);
-        resource.value.gpu += parseInt(n.status.capacity?.['nvidia.com/gpu'] || '0');
-      }
-    });
+    const data = await new Region({ name: region.value.name }).getRegionCapacity();
+    resource.value.cpu = sizeOfCpu(data?.cpu);
+    resource.value.memory = sizeOfStorage(data?.memory);
+    resource.value.gpu = parseInt(data?.['nvidia.com/gpu']);
+    resource.value.storage = sizeOfStorage(data?.storage, 'Gi');
   };
 
   const region = ref<Region>(void 0);
@@ -95,6 +98,7 @@
           cpu: 0,
           memory: 0,
           gpu: 0,
+          storage: 0,
         };
         getResource();
       }

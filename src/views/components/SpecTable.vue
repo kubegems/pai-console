@@ -217,7 +217,7 @@
     return new SkuResource(resource);
   };
 
-  const getGpuInfo = (item: Instance): SkuResource => {
+  const getGpuInfo = (item: Instance): string => {
     const _gpu = getSkuInfo(item, 'gpu');
 
     if (!_gpu.name) return '-';

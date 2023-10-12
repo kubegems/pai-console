@@ -54,6 +54,7 @@
     "memory_format_rule": "Format error (example: 1Mi,1Gi)",
     "cpu_max_rule": "Exceed CPU maximum limit",
     "memory_max_rule": "Memory_max_rule exceeded",
-    "gpu_max_rule": "Exceed GPU max limit"
+    "gpu_max_rule": "Exceed GPU max limit",
+    "storage_max_rule": "Exceed storage max limit"
   }
 }

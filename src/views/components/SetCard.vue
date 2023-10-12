@@ -27,8 +27,13 @@
         <v-card>
           <v-card-text class="pa-2">
             <v-flex>
-              <v-btn color="primary" small text @click="refreshCache(item)">
-                {{ i18nLocal.t('operate.refresh_cache') }}
+              <v-btn color="primary" small text @click="editSet(item)">
+                {{ i18n.t('operate.edit') }}
+              </v-btn>
+            </v-flex>
+            <v-flex>
+              <v-btn color="error" small text @click="removeSet(item)">
+                {{ i18n.t('operate.delete') }}
               </v-btn>
             </v-flex>
           </v-card-text>
@@ -60,11 +65,24 @@
         <div class="kubegems__clear-float" />
       </div>
       <div class="text-caption">
-        {{ moment(item.updatedAt || item.lastModified).format('YYYY-MM-DD HH:mm:ss') }} By
-        {{ item.creator }}
+        <div class="float-left mr-1">
+          <JobStatusTip :downloader="getDownloader(item)">
+            <template #trigger>
+              <BaseStatus
+                :bg-color="getColor(getStatus(item))"
+                :flashing="['unknown', 'completed'].indexOf(getStatus(item)) === -1"
+              />
+            </template>
+          </JobStatusTip>
+        </div>
+        <div class="float-left">
+          {{ moment(item.updatedAt || item.lastModified).format('YYYY-MM-DD HH:mm:ss') }} By
+          {{ item.creator }}
+        </div>
+        <div class="kubegems__clear-float" />
       </div>
       <div class="mb-2 text-caption">
-        From <strong>{{ item.tenant }}</strong>
+        From <strong>{{ item.source }}</strong>
       </div>
 
       <v-divider />
@@ -104,11 +122,13 @@
 </template>
 
 <script lang="ts" setup>
+  import { useGlobalI18n } from '@kubegems/extension/i18n';
   import { PAI_DATASET_CATALOG_KEY, PAI_MODALSET_CATALOG_KEY } from '@kubegems/libs/constants/label';
   import moment from 'moment';
 
-  import { SetBase } from '../../api/base';
+  import { Downloader, SetBase } from '../../api/base';
   import { useI18n } from './i18n';
+  import JobStatusTip from './JobStatusTip.vue';
 
   const props = withDefaults(
     defineProps<{
@@ -126,6 +146,7 @@
   );
 
   const i18nLocal = useI18n();
+  const i18n = useGlobalI18n();
 
   const getIcon = (item: any): string => {
     if (item.tenant === 'huggingface') {
@@ -139,13 +160,42 @@
     }
   };
 
-  const emit = defineEmits(['viewSet', 'refreshCache']);
+  const emit = defineEmits(['viewSet', 'editSet', 'removeSet']);
   const viewSet = (item: any): void => {
     emit('viewSet', item);
   };
 
-  const refreshCache = (item: any): void => {
-    emit('refreshCache', item);
+  const editSet = (item: any): void => {
+    emit('editSet', item);
+  };
+
+  const removeSet = (item: any): void => {
+    emit('removeSet', item);
+  };
+
+  const getStatus = (item: SetBase): string => {
+    //completed
+    const [download] = item.downloaders;
+    if (download) {
+      return download.message;
+    }
+    return 'unknown';
+  };
+
+  const getColor = (status: string): string => {
+    switch (status) {
+      case 'unknown':
+        return 'var(--grey-color)';
+      case 'completed':
+        return 'var(--success-color)';
+      default:
+        return 'var(--warning-color)';
+    }
+  };
+
+  const getDownloader = (item: SetBase): Downloader => {
+    const [download] = item.downloaders;
+    return download || void 0;
   };
 </script>
 

@@ -164,4 +164,9 @@ export class Region extends Base implements TenantInRegion {
     });
     return data as NodePod[];
   }
+
+  public async getRegionCapacity(params: KubeRequest = {}): Promise<{ [key: string]: any }> {
+    const data: { [key: string]: any } = await axios(`pai/regions/${this.name}/capacity`, { params: params });
+    return data as { [key: string]: any };
+  }
 }

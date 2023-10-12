@@ -98,6 +98,9 @@
             <a class="text-subtitle-2" @click.stop="toTaskDetail(item)">
               {{ item.name }}
             </a>
+            <v-btn v-if="item.visualConfig" color="primary" icon small @click="toBoard(item.visualConfig)">
+              <v-icon small>mdi-chart-areaspline-variant</v-icon>
+            </v-btn>
           </div>
           <div class="text-caption kubegems__text"> {{ item.description || '-' }} </div>
         </template>
@@ -244,6 +247,7 @@
 
   import { Instance } from '../../api/instance';
   import { Job, Role } from '../../api/job';
+  import { VisualConfig } from '../../api/visualconfig';
   import { usePreCheck, useQueueCheck } from '../../hooks/precheck';
   import SpecChip from '../components/SpecChip.vue';
   import ChangePriority from './components/ChangePriority.vue';
@@ -301,6 +305,18 @@
       noprocessing: params.noprocessing,
     });
     pagination = Object.assign(pagination, convertResponse2Pagination(data));
+
+    const visualConfigList = await new VisualConfig({
+      region: store.getters.Region().RegionName,
+      tenant: store.getters.Tenant().TenantName,
+    }).getVisualConfigList({ page: 1, size: 1000, noprocessing: true });
+    convertResponse2List(visualConfigList).forEach((vc) => {
+      pagination.items.findIndex((item) => {
+        if (item.name === vc.name) {
+          item.visualConfig = vc;
+        }
+      });
+    });
 
     pagination.items = pagination.items.slice();
   };
@@ -632,6 +648,18 @@
       return 'InDelete';
     }
     return item.status.state.phase;
+  };
+
+  const toBoard = (item: VisualConfig) => {
+    const tensor = item?.status?.tensorboard?.host;
+    const [ray] = item?.status?.portExposure?.portStates || [];
+    const url = tensor || ray?.url || item?.status?.host;
+    if (url) window.open(url);
+    else
+      store.commit('SET_SNACKBAR', {
+        text: i18nLocal.t('tip.no_address'),
+        color: 'warning',
+      });
   };
 </script>
 

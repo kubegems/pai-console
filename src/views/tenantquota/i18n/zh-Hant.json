@@ -54,6 +54,7 @@
     "memory_format_rule": "格式錯誤（示例:1Mi,1Gi）",
     "cpu_max_rule": "超過CPU最大限額",
     "memory_max_rule": "超過記憶體最大限額",
-    "gpu_max_rule": "超過GPU最大限額"
+    "gpu_max_rule": "超過GPU最大限額",
+    "storage_max_rule": "超過儲存最大限額"
   }
 }

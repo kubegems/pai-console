@@ -95,7 +95,10 @@
     "data": "數據",
     "all": "所有數據",
     "select": "已選數據",
-    "view_public_data": "查看公開數據"
+    "view_public_data": "查看公開數據",
+    "from_modelx": "來自ModelX",
+    "modelx_desc": "自有模型資料集倉庫",
+    "modelx_conf": "ModelX配置"
   },
   "table": {
     "instance_spec": "實例規格",

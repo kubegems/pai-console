@@ -115,7 +115,7 @@
 
   const props = withDefaults(
     defineProps<{
-      resource?: { cpu: number; memory: number; gpu: number };
+      resource?: { cpu: number; memory: number; gpu: number; storage: number };
       region?: Region;
     }>(),
     {

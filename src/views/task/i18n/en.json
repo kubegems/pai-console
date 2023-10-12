@@ -174,7 +174,8 @@
     "from_port": "Start service through port",
     "status": "status",
     "batch_select_stop_c": "Please check the paused {0}",
-    "batch_select_start_c": "Please check the running {0}"
+    "batch_select_start_c": "Please check the running {0}",
+    "no_address": "No access address yet"
   },
   "tab": {
     "task_info": "Task Information",

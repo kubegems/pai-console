@@ -87,6 +87,8 @@ export class ModelXConfig {
   }
 
   name: string;
+  url: string;
+  token: string;
   [others: string]: any;
 }
 
@@ -117,6 +119,8 @@ export class Downloader {
   name: string;
   kind: string;
   config: UriConfig | HuggingfaceConfig | ModelXConfig;
+  message: string;
+  startTimestamp: Date;
 
   [others: string]: any;
 }
@@ -135,6 +139,8 @@ export class SetBase extends Base {
   tenant: string;
   labels: { [key: string]: string } = {};
   annotations: { [key: string]: string } = {};
+  public: boolean;
+  source: string;
 
   [others: string]: any;
 

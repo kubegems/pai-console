@@ -13,7 +13,7 @@
           <v-tabs v-model="tab" class="rounded-t" height="40" @change="tabChanged">
             <v-tab v-for="item in tabItems" :key="item.value">
               <BaseLogo class="mr-2" default-logo="mdi:shape" :icon-name="item.icon" :ml="0" :mt="1" :width="20" />
-              {{ item.text }}
+              {{ item.text }} <span v-if="item.value === ''">({{ pagination.total }})</span>
             </v-tab>
             <span :style="{ width: '300px' }" />
             <v-text-field
@@ -57,6 +57,7 @@
   import { beautifyFloatNum, beautifyStorageUnit, randomString } from '@kubegems/libs/utils/helpers';
   import _ from 'lodash';
   import { computed, reactive, ref } from 'vue';
+  import { useRequest } from 'vue-request';
 
   import { SetBase } from '../../api/base';
   import { Dataset } from '../../api/dataset';
@@ -76,13 +77,13 @@
   const tabItems = computed(() => {
     return [{ text: '全部', value: '', icon: 'mdi:all-inclusive' }];
   });
-  const tabChanged = (): void => {
+  const tabChanged = async (): Promise<void> => {
     pagination.page = 1;
-    pagination.items = [];
     getPublicSetList();
   };
 
   const dispose = (): void => {
+    if (_cancel) _cancel();
     return;
   };
 
@@ -92,6 +93,7 @@
     pageCount: 0,
     items: [],
     search: '',
+    total: 0,
   });
 
   const search = () => {
@@ -102,7 +104,7 @@
     const p = {
       page: params.page,
       size: params.size,
-      noprocessing: append,
+      noprocessing: append || !state.loading,
       search: params.search || '',
       source: ['', 'platform'].indexOf(tabItems.value[tab.value].value) > -1 ? '' : tabItems.value[tab.value].value,
       'local-shared-only': tabItems.value[tab.value].value === 'platform',
@@ -143,11 +145,20 @@
     }
   };
 
+  type cancelHandle = () => void;
+  let _cancel: cancelHandle = void 0;
   const open = (title: string, kind: string): void => {
     state.title = title;
     state.kind = kind;
     state.panel = true;
-    tabChanged();
+    if (_cancel) _cancel();
+    const { cancel } = useRequest(tabChanged, {
+      pollingInterval: 1000 * 30,
+      onSuccess: () => {
+        state.loading = false;
+      },
+    });
+    _cancel = cancel;
   };
   defineExpose({
     open,

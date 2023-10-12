@@ -18,17 +18,28 @@
 <template>
   <v-card flat>
     <v-card-title class="text-h6 primary--text">
-      {{ routeParams.name }}
-      <v-btn
-        v-if="['modeling', 'inference'].indexOf(job.config.kind) > -1 && job.status.state.phase === 'Running'"
-        color="primary"
-        depressed
-        icon
-        @click="toAddress"
-      >
-        <v-icon color="primary" small> mdi-open-in-new </v-icon>
-      </v-btn>
+      <div>
+        <div class="float-left">
+          {{ routeParams.name }}
+        </div>
+        <div class="text-body-2 ml-2 grey--text float-left status">
+          <BaseStatus :bg-color="POD_STATUS_COLOR[getStatus(job)]" :status="getStatus(job) || 'Unknown'" />
+        </div>
+        <v-btn
+          v-if="['modeling', 'inference'].indexOf(job.config.kind) > -1 && job.status.state.phase === 'Running'"
+          color="primary"
+          depressed
+          icon
+          @click="toAddress"
+        >
+          <v-icon color="primary" small> mdi-open-in-new </v-icon>
+        </v-btn>
+        <div class="text-body-2 grey--text message kubegems__clear-float">
+          {{ job.status ? job.status.message || '' : '' }}
+        </div>
+      </div>
     </v-card-title>
+
     <v-list-item two-line>
       <v-list-item-content class="kubegems__text">
         <v-list-item-title class="text-subtitle-2"> {{ i18nLocal.t('tip.region') }} </v-list-item-title>
@@ -99,24 +110,6 @@
       <v-list-item-content class="kubegems__text">
         <v-list-item-title class="text-subtitle-2"> {{ i18nLocal.t('tip.expired') }} </v-list-item-title>
         <v-list-item-subtitle class="text-body-2"> {{ expired }} </v-list-item-subtitle>
-      </v-list-item-content>
-    </v-list-item>
-    <v-list-item two-line>
-      <v-list-item-content class="kubegems__text">
-        <v-list-item-title class="text-subtitle-2"> {{ i18nLocal.t('tip.status') }} </v-list-item-title>
-        <v-list-item-subtitle class="text-body-2">
-          <BaseStatus
-            :bg-color="POD_STATUS_COLOR[getStatus(job)]"
-            :flashing="['Queued', 'Pending', 'InDelete'].indexOf(getStatus(job)) > -1"
-            :status="getStatus(job) || 'Unknown'"
-          />
-          <div
-            v-if="['Running', 'Paused', 'Completed'].indexOf(getStatus(job)) === -1"
-            class="text-caption grey--text message"
-          >
-            {{ job.status ? job.status.message || '' : '' }}
-          </div>
-        </v-list-item-subtitle>
       </v-list-item-content>
     </v-list-item>
   </v-card>
@@ -220,5 +213,9 @@
 <style lang="scss" scoped>
   .message {
     white-space: normal !important;
+  }
+
+  .status {
+    line-height: 32px;
   }
 </style>

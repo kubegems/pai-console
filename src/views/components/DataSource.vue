@@ -103,6 +103,28 @@
         </v-row>
       </v-card-text>
     </template>
+
+    <template v-else-if="source === 'ModelX'">
+      <BaseSubTitle :title="i18nLocal.t('tip.modelx_conf')" />
+      <v-card-text class="pa-2">
+        <v-row>
+          <v-col>
+            <v-text-field v-model.trim="obj.downloaders[0].config.url" label="URL" required :rules="objRules.url" />
+          </v-col>
+          <v-col cols="12">
+            <v-text-field
+              v-model.trim="obj.downloaders[0].config.token"
+              :append-icon="state.showToken ? 'mdi-eye' : 'mdi-eye-off'"
+              label="Token"
+              required
+              :rules="objRules.token"
+              :type="state.showToken ? 'text' : 'password'"
+              @click:append="state.showToken = !state.showToken"
+            />
+          </v-col>
+        </v-row>
+      </v-card-text>
+    </template>
   </v-form>
 </template>
 
@@ -111,7 +133,7 @@
   import { useStore } from '@kubegems/extension/store';
   import { computed, reactive, ref, watch } from 'vue';
 
-  import { Downloader, HuggingfaceConfig, UriConfig } from '../../api/base';
+  import { Downloader, HuggingfaceConfig, ModelXConfig, UriConfig } from '../../api/base';
   import { Dataset } from '../../api/dataset';
   import { Modelset } from '../../api/modelset';
   // import HuggingFaceTable from './HuggingFaceTable.vue';
@@ -162,6 +184,12 @@
         icon: 'huggingface',
         desc: i18nLocal.t('tip.huggingface_desc'),
       },
+      {
+        text: i18nLocal.t('tip.from_modelx'),
+        value: 'ModelX',
+        icon: 'modelx',
+        desc: i18nLocal.t('tip.modelx_desc'),
+      },
     ];
     if (props.set.kind === 'dataset') {
       items.push({
@@ -192,6 +220,7 @@
     ],
     token: [required],
     name: [required],
+    url: [required],
   };
 
   watch(
@@ -218,10 +247,15 @@
           config: new HuggingfaceConfig({ name: '', token: '' }),
         }),
       ];
+    } else if (item.value === 'ModelX') {
+      obj.value.downloaders = [
+        new Downloader({ name: 'modelx', kind: 'ModelX', config: new ModelXConfig({ urls: '', token: '' }) }),
+      ];
     } else {
       obj.value.downloaders = [];
     }
     source.value = item.value;
+    obj.value.source = item.value.toLocaleLowerCase();
   };
 
   const form = ref(null);
@@ -231,6 +265,7 @@
 
   const reset = (): void => {
     form.value.resetValidation();
+    source.value = 'Default';
   };
 
   defineExpose({

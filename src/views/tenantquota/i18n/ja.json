@@ -54,6 +54,7 @@
     "memory_format_rule": "フォーマットエラー（例：1Mi,1Gi）",
     "cpu_max_rule": "CPU の上限を超えました",
     "memory_max_rule": "メモリの最大制限を超過",
-    "gpu_max_rule": "GPU 最大制限を超過"
+    "gpu_max_rule": "GPU 最大制限を超過",
+    "storage_max_rule": "ストレージの上限を超えました"
   }
 }

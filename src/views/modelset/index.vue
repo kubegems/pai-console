@@ -195,7 +195,7 @@
                 <v-progress-linear
                   class="card__linear kubegems__pointer"
                   :color="item.status.color"
-                  height="2"
+                  height="3"
                   :value="item.status.progress"
                 />
               </v-card>

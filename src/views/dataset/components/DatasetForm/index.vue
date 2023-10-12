@@ -68,6 +68,7 @@
   import { useStore } from '@kubegems/extension/store';
   import { reactive, ref } from 'vue';
 
+  import { SetConfig } from '../../../../api/base';
   import { Dataset } from '../../../../api/dataset';
   import DataSource from '../../../components/DataSource.vue';
   import { useI18n } from '../../i18n';
@@ -94,6 +95,9 @@
   const init = async (item: Dataset): Promise<void> => {
     state.edit = true;
     const data = await new Dataset(item).getDataset();
+    if (!data.config) {
+      data.config = new SetConfig();
+    }
     obj.value = data;
   };
   defineExpose({

@@ -300,7 +300,6 @@
       return m.value === mountVolume.value;
     });
     if (_item) {
-      obj.value.name = _item.obj.name;
       obj.value.tensorboard.pvc = {
         name: _item.obj.fullName,
         mountPath: _item.obj.targetPath,

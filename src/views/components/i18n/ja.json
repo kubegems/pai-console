@@ -102,7 +102,10 @@
     "view_public_data": "公開データを表示する",
     "from_modelx": "ModelXから",
     "modelx_desc": "独自のモデル データセット ウェアハウス",
-    "modelx_conf": "ModelX の構成"
+    "modelx_conf": "ModelX の構成",
+
+    "startup_time": "始まる時間",
+    "al": "全て"
   },
   "table": {
     "instance_spec": "instance_spec",
@@ -149,5 +152,8 @@
   },
   "ruler": {
     "uri": "フォーマットエラー（セミコロンで分割されたURI）"
+  },
+  "filter": {
+    "name": "名前"
   }
 }

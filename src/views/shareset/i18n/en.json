@@ -1,12 +1,16 @@
 {
   "resource": {
     "dataset": "Dataset",
-    "modelset": "Model"
+    "model": "Model"
   },
   "filter": {
-    "name": "Name"
+    "name": "Name",
+    "source": "Source"
   },
   "operate": {
     "create_c": "Create {0}"
+  },
+  "tip": {
+    "default": "self"
   }
 }

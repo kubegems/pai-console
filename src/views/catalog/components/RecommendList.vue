@@ -75,7 +75,8 @@
   import { useStore } from '@kubegems/extension/store';
   import config from '@kubegems/libs/constants/global';
   import _ from 'lodash';
-  import { reactive, ref, watch } from 'vue';
+  import { onUnmounted, reactive, ref, watch } from 'vue';
+  import { useRequest } from 'vue-request';
 
   import { SetBase } from '../../../api/base';
   import { Dataset } from '../../../api/dataset';
@@ -108,6 +109,8 @@
   ];
   const tabChanged = (): void => {
     pagination.page = 1;
+    pagination.items = [];
+    pagination.noprocessing = false;
     getPublicSetList();
   };
 
@@ -117,6 +120,7 @@
     pageCount: 0,
     items: [],
     search: '',
+    noprocessing: false,
   });
 
   const getPublicSetList = async (params: KubePaginationRequest = pagination, append = false): Promise<void> => {
@@ -127,7 +131,7 @@
           }).getPublicModelsetList({
             page: params.page,
             size: params.size,
-            noprocessing: append,
+            noprocessing: append || params.noprocessing,
             search: params.search || '',
             source: 'default',
           })
@@ -136,7 +140,7 @@
           }).getPublicDatasetList({
             page: params.page,
             size: params.size,
-            noprocessing: append,
+            noprocessing: append || params.noprocessing,
             search: params.search || '',
             source: 'default',
           });
@@ -148,9 +152,38 @@
     }
 
     pagination.items = pagination.items.slice();
+    pagination.noprocessing = true;
   };
 
-  const filters = [{ text: i18nLocal.t('filter.name'), value: 'search', items: [] }];
+  const filters = [
+    { text: i18nLocal.t('filter.name'), value: 'search', items: [] },
+    {
+      text: i18nLocal.t('filter.source'),
+      value: 'source',
+      items: [
+        {
+          text: i18nLocal.t('tip.default'),
+          value: 'default',
+          parent: 'source',
+        },
+        {
+          text: 'HuggingFace',
+          value: 'huggingface',
+          parent: 'source',
+        },
+        {
+          text: 'ModelX',
+          value: 'modelx',
+          parent: 'source',
+        },
+        {
+          text: 'URI',
+          value: 'uri',
+          parent: 'source',
+        },
+      ],
+    },
+  ];
   const query = useQuery();
   watch(
     () => query,
@@ -162,18 +195,30 @@
         pagination.search = '';
       }
       pagination.page = 1;
-      getPublicSetList();
     },
     {
       deep: true,
     },
   );
 
+  onUnmounted(() => {
+    if (_cancel) _cancel();
+  });
+
+  type cancelHandle = () => void;
+  let _cancel: cancelHandle = void 0;
   watch(
     () => props.region,
     (newValue) => {
       if (newValue) {
-        getPublicSetList();
+        if (_cancel) _cancel();
+        const { cancel } = useRequest(getPublicSetList, {
+          pollingInterval: 1000 * 30,
+          onSuccess: () => {
+            pagination.noprocessing = true;
+          },
+        });
+        _cancel = cancel;
       }
     },
     { deep: true, immediate: true },

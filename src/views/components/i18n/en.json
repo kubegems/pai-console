@@ -102,7 +102,10 @@
     "view_public_data": "View Public Data",
     "from_modelx": "From ModelX",
     "modelx_desc": "Own model data set warehouse",
-    "modelx_conf": "ModelX configuration"
+    "modelx_conf": "ModelX configuration",
+
+    "startup_time": "Startup Time",
+    "al": "All"
   },
   "table": {
     "instance_spec": "instance_spec",
@@ -149,5 +152,8 @@
   },
   "ruler": {
     "uri": "Formatting error (URI split by semicolon)"
+  },
+  "filter": {
+    "name": "Name"
   }
 }

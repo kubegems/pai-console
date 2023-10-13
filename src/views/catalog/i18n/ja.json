@@ -7,12 +7,14 @@
     "modelset": "モデルセット",
     "dataset": "データセット",
     "recommend_content": "おすすめコンテンツ",
-    "now_select": "current_source"
+    "now_select": "current_source",
+    "default": "自分の"
   },
   "operate": {
     "view": "ビュー"
   },
   "filter": {
-    "name": "名前"
+    "name": "名前",
+    "source": "ソース"
   }
 }

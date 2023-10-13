@@ -64,7 +64,7 @@
 
   const catalogItems = ref([
     {
-      text: 'ModelX 模型 Hub',
+      text: 'ModelX Hub',
       value: 'modelx',
       desc: 'ModelX提供',
       icon: 'kubegems',

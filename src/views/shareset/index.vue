@@ -70,7 +70,7 @@
                       <v-icon class="mt-n1" color="primary">mdi-plus-box</v-icon>
                       {{
                         i18nLocal.t('operate.create_c', [
-                          tab === 0 ? i18nLocal.t('resource.modelset') : i18nLocal.t('resource.dataset'),
+                          tab === 0 ? i18nLocal.t('resource.model') : i18nLocal.t('resource.dataset'),
                         ])
                       }}
                     </div>
@@ -153,11 +153,13 @@
 
   const tab = ref(0);
   const tabItems = [
-    { text: i18nLocal.t('resource.modelset'), value: 'modelset', icon: 'mdi:cube' },
+    { text: i18nLocal.t('resource.model'), value: 'modelset', icon: 'mdi:cube' },
     { text: i18nLocal.t('resource.dataset'), value: 'dataset', icon: 'mdi:database' },
   ];
   const tabChanged = (): void => {
     pagination.page = 1;
+    pagination.items = [];
+    pagination.noprocessing = false;
     getPublicSetList();
   };
 
@@ -167,6 +169,7 @@
     pageCount: 0,
     items: [],
     search: '',
+    noprocessing: false,
   });
 
   const getPublicSetList = async (params: KubePaginationRequest = pagination, append = false): Promise<void> => {
@@ -177,7 +180,7 @@
           }).getPublicModelsetList({
             page: params.page,
             size: params.size,
-            noprocessing: append || !state.loading,
+            noprocessing: append || params.noprocessing,
             search: params.search || '',
             source: 'default',
           })
@@ -186,7 +189,7 @@
           }).getPublicDatasetList({
             page: params.page,
             size: params.size,
-            noprocessing: append || !state.loading,
+            noprocessing: append || params.noprocessing,
             search: params.search || '',
             source: 'default',
           });
@@ -198,9 +201,38 @@
     }
 
     pagination.items = pagination.items.slice();
+    pagination.noprocessing = true;
   };
 
-  const filters = [{ text: i18nLocal.t('filter.name'), value: 'search', items: [] }];
+  const filters = [
+    { text: i18nLocal.t('filter.name'), value: 'search', items: [] },
+    {
+      text: i18nLocal.t('filter.source'),
+      value: 'source',
+      items: [
+        {
+          text: i18nLocal.t('tip.default'),
+          value: 'default',
+          parent: 'source',
+        },
+        {
+          text: 'HuggingFace',
+          value: 'huggingface',
+          parent: 'source',
+        },
+        {
+          text: 'ModelX',
+          value: 'modelx',
+          parent: 'source',
+        },
+        {
+          text: 'URI',
+          value: 'uri',
+          parent: 'source',
+        },
+      ],
+    },
+  ];
   const query = useQuery();
   watch(
     () => query,
@@ -230,7 +262,7 @@
         const { cancel } = useRequest(getPublicSetList, {
           pollingInterval: 1000 * 30,
           onSuccess: () => {
-            state.loading = false;
+            pagination.noprocessing = true;
           },
         });
         _cancel = cancel;
@@ -281,11 +313,11 @@
   const removeSet = (item: SetBase) => {
     store.commit('SET_CONFIRM', {
       title: i18n.t('operate.delete_c', [
-        tab.value === 0 ? i18nLocal.t('resource.modelset') : i18nLocal.t('resource.dataset'),
+        tab.value === 0 ? i18nLocal.t('resource.model') : i18nLocal.t('resource.dataset'),
       ]),
       content: {
         text: `${i18n.t('operate.delete_c', [
-          tab.value === 0 ? i18nLocal.t('resource.modelset') : i18nLocal.t('resource.dataset'),
+          tab.value === 0 ? i18nLocal.t('resource.model') : i18nLocal.t('resource.dataset'),
         ])} ${item.name}`,
         type: 'delete',
         name: item.name,

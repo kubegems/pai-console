@@ -107,15 +107,13 @@
           <span class="mx-2" />
         </v-list-item-subtitle>
 
-        <template v-if="applyFor === 'panel'">
-          <v-spacer />
-          <v-spacer />
-          <v-list-item-subtitle class="text-body-2 text--lighten-4 card__desc text-end">
-            <v-btn color="primary" small text @click="viewSet(item)">
-              {{ i18nLocal.t('operate.view') }}
-            </v-btn>
-          </v-list-item-subtitle>
-        </template>
+        <v-spacer />
+        <v-spacer />
+        <v-list-item-subtitle class="text-body-2 text--lighten-4 card__desc text-end">
+          <v-btn color="primary" small text @click="viewSet(item)">
+            {{ i18nLocal.t('operate.view') }}
+          </v-btn>
+        </v-list-item-subtitle>
       </v-card-actions>
     </v-card>
   </v-hover>

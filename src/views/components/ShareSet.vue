@@ -23,6 +23,7 @@
               flat
               full-width
               hide-details
+              :placeholder="i18nLocal.t('filter.name')"
               prepend-inner-icon="mdi-magnify"
               solo
               @keyup.enter="search"
@@ -62,9 +63,11 @@
   import { SetBase } from '../../api/base';
   import { Dataset } from '../../api/dataset';
   import { Modelset } from '../../api/modelset';
+  import { useI18n } from './i18n';
   import SetCard from './SetCard.vue';
 
   const store = useStore();
+  const i18nLocal = useI18n();
 
   const state = reactive({
     panel: false,
@@ -75,7 +78,7 @@
 
   const tab = ref(0);
   const tabItems = computed(() => {
-    return [{ text: '全部', value: '', icon: 'mdi:all-inclusive' }];
+    return [{ text: i18nLocal.t('tip.al'), value: '', icon: 'mdi:all-inclusive' }];
   });
   const tabChanged = async (): Promise<void> => {
     pagination.page = 1;
@@ -94,6 +97,7 @@
     items: [],
     search: '',
     total: 0,
+    noprocessing: false,
   });
 
   const search = () => {
@@ -104,7 +108,7 @@
     const p = {
       page: params.page,
       size: params.size,
-      noprocessing: append || !state.loading,
+      noprocessing: append || params.noprocessing,
       search: params.search || '',
       source: ['', 'platform'].indexOf(tabItems.value[tab.value].value) > -1 ? '' : tabItems.value[tab.value].value,
       'local-shared-only': tabItems.value[tab.value].value === 'platform',
@@ -155,7 +159,7 @@
     const { cancel } = useRequest(tabChanged, {
       pollingInterval: 1000 * 30,
       onSuccess: () => {
-        state.loading = false;
+        pagination.noprocessing = true;
       },
     });
     _cancel = cancel;

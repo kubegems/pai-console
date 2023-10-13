@@ -160,6 +160,11 @@
         const [download] = obj.value.downloaders;
         if (download?.kind === 'HuggingFace') {
           obj.value.name = download.config.name;
+        } else if (download?.kind === 'ModelX') {
+          const reg = new RegExp('.*?(\\/.*)@.*', 'g');
+          const matchs = reg.exec(download.config.url);
+          const name = matchs?.[1];
+          obj.value.name = name || '';
         }
       }
     },

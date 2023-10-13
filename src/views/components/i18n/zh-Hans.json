@@ -105,7 +105,8 @@
     "all": "所有数据",
     "select": "已选数据",
     "view_public_data": "查看公开数据",
-    "startup_time": "启动时间"
+    "startup_time": "启动时间",
+    "al": "全部"
   },
   "table": {
     "instance_spec": "实例规格",
@@ -152,5 +153,8 @@
   },
   "ruler": {
     "uri": "格式错误(URI以分号分割)"
+  },
+  "filter": {
+    "name": "名称"
   }
 }

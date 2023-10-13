@@ -7,12 +7,14 @@
     "modelset": "modelset",
     "dataset": "dataset",
     "recommend_content": "Recommended content",
-    "now_select": "current_source"
+    "now_select": "current_source",
+    "default": "self"
   },
   "operate": {
     "view": "view"
   },
   "filter": {
-    "name": "Name"
+    "name": "Name",
+    "source": "Source"
   }
 }

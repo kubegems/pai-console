@@ -98,7 +98,10 @@
     "view_public_data": "查看公開數據",
     "from_modelx": "來自ModelX",
     "modelx_desc": "自有模型資料集倉庫",
-    "modelx_conf": "ModelX配置"
+    "modelx_conf": "ModelX配置",
+
+    "startup_time": "啟動時間",
+    "al": "全部"
   },
   "table": {
     "instance_spec": "實例規格",
@@ -145,5 +148,8 @@
   },
   "ruler": {
     "uri": "格式錯誤（URI以分號分割）"
+  },
+  "filter": {
+    "name": "名稱"
   }
 }

@@ -32,7 +32,12 @@
     <template v-if="useQueueCheck()">
       <v-card>
         <v-card-text class="pa-3">
-          <v-tabs v-model="tab" class="rounded-t" height="40" @change="getDatasetList({ page: 1, size: 16 })">
+          <v-tabs
+            v-model="tab"
+            class="rounded-t"
+            height="40"
+            @change="getDatasetList({ page: 1, size: 16, noprocessing: false })"
+          >
             <v-tab v-for="item in tabItems" :key="item.tab">
               <BaseLogo class="mr-2" :icon-name="item.tab" :ml="0" :mt="1" :width="20" />
               {{ item.text }} <span v-if="item.value === 'all'">({{ pagination.total }})</span>
@@ -146,7 +151,7 @@
   import { useStore } from '@kubegems/extension/store';
   import config from '@kubegems/libs/constants/global';
   import { PAI_DATASET_CATALOG_KEY } from '@kubegems/libs/constants/label';
-  import { beautifyFloatNum, beautifyStorageUnit, sizeOfStorage, randomString } from '@kubegems/libs/utils/helpers';
+  import { beautifyFloatNum, beautifyStorageUnit, randomString, sizeOfStorage } from '@kubegems/libs/utils/helpers';
   import { stringifySelector } from '@kubegems/libs/utils/k8s_selector';
   import _ from 'lodash';
   import { onUnmounted, reactive, ref, watch } from 'vue';

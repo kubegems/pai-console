@@ -185,7 +185,7 @@
     { text: i18nLocal.t('tip.training'), value: 'training' },
     { text: i18nLocal.t('tip.generic'), value: 'generic' },
     { text: i18nLocal.t('tip.inference'), value: 'inference' },
-    { text: i18nLocal.t('tip.dataclean'), value: 'inference' },
+    { text: i18nLocal.t('tip.dataclean'), value: 'clean' },
   ];
 
   const obj = ref<Image>(new Image());

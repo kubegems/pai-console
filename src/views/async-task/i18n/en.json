@@ -1,0 +1,15 @@
+{
+  "table": {
+    "name": "Name",
+    "kind": "Kind",
+    "start_at": "Start Time",
+    "status": "Status",
+    "creator": "Creator"
+  },
+  "resource": {
+    "async_task": "Async Task"
+  },
+  "filter": {
+    "name": "Name"
+  }
+}

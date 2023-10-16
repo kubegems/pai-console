@@ -1,0 +1,15 @@
+{
+  "table": {
+    "name": "名称",
+    "kind": "类别",
+    "start_at": "开始时间",
+    "status": "状态",
+    "creator": "创建者"
+  },
+  "resource": {
+    "async_task": "异步任务"
+  },
+  "filter": {
+    "name": "名称"
+  }
+}

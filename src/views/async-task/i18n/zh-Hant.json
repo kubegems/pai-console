@@ -1,0 +1,15 @@
+{
+  "table": {
+    "name": "名稱",
+    "kind": "類別",
+    "start_at": "開始時間",
+    "status": "狀態",
+    "creator": "創建者"
+  },
+  "resource": {
+    "async_task": "非同步任務"
+  },
+  "filter": {
+    "name": "名稱"
+  }
+}

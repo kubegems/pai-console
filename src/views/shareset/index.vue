@@ -129,7 +129,7 @@
   import { useQuery } from '@kubegems/extension/router';
   import { useStore } from '@kubegems/extension/store';
   import config from '@kubegems/libs/constants/global';
-  import { sleep, beautifyFloatNum, beautifyStorageUnit, randomString } from '@kubegems/libs/utils/helpers';
+  import { beautifyFloatNum, beautifyStorageUnit, randomString, sleep } from '@kubegems/libs/utils/helpers';
   import _ from 'lodash';
   import { onUnmounted, reactive, ref, watch } from 'vue';
   import { useRequest } from 'vue-request';

@@ -24,13 +24,13 @@
           <v-autocomplete
             color="primary"
             hide-selected
-            :items="[]"
+            :items="taskItems"
             :label="i18nLocal.t('tip.task_type')"
             :no-data-text="i18n.t('data.no_data')"
           >
             <template #selection="{ item }">
               <v-chip color="primary" small>
-                {{ item.text }}
+                {{ item }}
               </v-chip>
             </template>
           </v-autocomplete>
@@ -39,13 +39,13 @@
           <v-autocomplete
             color="primary"
             hide-selected
-            :items="[]"
+            :items="modelItems"
             :label="i18nLocal.t('tip.model_type')"
             :no-data-text="i18n.t('data.no_data')"
           >
             <template #selection="{ item }">
               <v-chip color="primary" small>
-                {{ item.text }}
+                {{ item }}
               </v-chip>
             </template>
           </v-autocomplete>
@@ -73,6 +73,87 @@
   const state = reactive({
     valid: false,
   });
+
+  const taskItems = [
+    'audio-classification',
+    'audio-to-audio',
+    'automatic-speech-recognition',
+    'conversational',
+    'document-question-answering',
+    'feature-extraction',
+    'fill-mask',
+    'image-classification',
+    'image-segmentation',
+    'image-to-image',
+    'image-to-text',
+    'multiple-choice',
+    'object-detection',
+    'question-answering',
+    'reinforcement-learning',
+    'sentence-similarity',
+    'summarization',
+    'table-question-answering',
+    'tabular-classification',
+    'tabular-regression',
+    'text-classification',
+    'text-generation',
+    'text-to-image',
+    'text-to-speech',
+    'text2text-generation',
+    'time-series-forecasting',
+    'token-classification',
+    'translation',
+    'unconditional-image-generation',
+    'visual-question-answering',
+    'voice-activity-detection',
+    'zero-shot-classification',
+    'zero-shot-image-classification',
+  ];
+
+  const modelItems = [
+    'FastAI',
+    'JoeyNMT',
+    'PyTorch',
+    'PyTorch Lightning',
+    'adapter-transformers',
+    'allennlp',
+    'asteroid',
+    'diffusers',
+    'doctr',
+    'espnet',
+    'fairseq',
+    'fastai',
+    'faster_rcnn',
+    'fastpitch',
+    'fasttext',
+    'flair',
+    'generic',
+    'k2',
+    'k2-sherpa',
+    'keras',
+    'mask_rcnn',
+    'ml-agents',
+    'mlconsole',
+    'nemo',
+    'opennmt',
+    'pyannote-audio',
+    'pythae',
+    'pytorch',
+    'pytorch-lightning',
+    'sample-factory',
+    'sentence-transformers',
+    'sklearn',
+    'spacy',
+    'speechbrain',
+    'stable-baselines3',
+    'stable-diffusion',
+    'stanza',
+    'superb',
+    'tensorflowtts',
+    'tfhub',
+    'timm',
+    'transformers',
+  ];
 
   const form = ref(null);
   const validate = (): boolean => {

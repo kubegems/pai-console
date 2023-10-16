@@ -1,0 +1,211 @@
+<!--
+ * kubegems-pai
+ * Copyright (C) 2023  kubegems.io
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
+-->
+<template>
+  <v-container fluid>
+    <BaseBreadcrumb>
+      <template #extend>
+        <v-flex class="kubegems__full-right">
+          <RegionSelect v-model="region" />
+        </v-flex>
+      </template>
+    </BaseBreadcrumb>
+    <v-card>
+      <v-card-title class="py-4">
+        <BaseFilter1 :default="{ items: [], text: i18nLocal.t('filter.name'), value: 'search' }" :filters="filters" />
+      </v-card-title>
+      <v-data-table
+        class="mx-4"
+        disable-sort
+        :headers="headers"
+        hide-default-footer
+        :items="pagination.items"
+        :items-per-page="pagination.size"
+        :no-data-text="i18n.t('data.no_data')"
+        :page.sync="pagination.page"
+      >
+        <template #item.startAt="{ item }">
+          {{ moment(item.startTimestamp).format('YYYY-MM-DD HH:mm:ss') }}
+        </template>
+        <template #item.status="{ item }">
+          <BaseStatus
+            :bg-color="getColor(item)"
+            :flashing="['Succeeded'].indexOf(item.phase) === -1"
+            :status="item.phase || 'Unknown'"
+          />
+          <div v-if="item.phase !== 'Succeeded'" class="text-caption status pl-5">
+            {{ item.message }}
+          </div>
+        </template>
+        <template #item.action="{ item, index }">
+          <v-flex :id="`r-asynctask${index}`" />
+          <v-menu :attach="`#r-asynctask${index}`" left>
+            <template #activator="{ on }">
+              <v-btn icon>
+                <v-icon color="primary" small v-on="on"> mdi-dots-vertical </v-icon>
+              </v-btn>
+            </template>
+            <v-card>
+              <v-card-text class="pa-2">
+                <v-flex v-if="item.phase !== 'Succeeded'">
+                  <v-btn color="error" small text @click="stopAsyncTask(item)">
+                    {{ i18n.t('operate.stop') }}
+                  </v-btn>
+                </v-flex>
+                <v-flex v-else>
+                  <v-btn color="warning" small text @click="restartAsyncTask(item)">
+                    {{ i18n.t('operate.restart') }}
+                  </v-btn>
+                </v-flex>
+              </v-card-text>
+            </v-card>
+          </v-menu>
+        </template>
+      </v-data-table>
+
+      <BasePagination
+        v-if="pagination.pageCount >= 1"
+        v-model="pagination.page"
+        :page-count="pagination.pageCount"
+        :size="pagination.size"
+        @changepage="pageChange"
+        @changesize="sizeChange"
+        @loaddata="getAsyncTaskList"
+      />
+    </v-card>
+  </v-container>
+</template>
+
+<script lang="ts" setup>
+  import { convertResponse2Pagination } from '@kubegems/api/utils';
+  import { useGlobalI18n } from '@kubegems/extension/i18n';
+  import { useStore } from '@kubegems/extension/store';
+  import moment from 'moment';
+  import { onUnmounted, reactive, ref, watch } from 'vue';
+  import { useRequest } from 'vue-request';
+
+  import { AsyncTask } from '../../api/task';
+  import { usePreCheck } from '../../hooks/precheck';
+  import RegionSelect from '../components/RegionSelect.vue';
+  import { useI18n } from './i18n';
+
+  const i18n = useGlobalI18n();
+  const i18nLocal = useI18n();
+  const store = useStore();
+
+  const headers = [
+    { text: i18nLocal.t('table.name'), value: 'name', align: 'start' },
+    { text: i18nLocal.t('table.kind'), value: 'kind', align: 'start' },
+    { text: i18nLocal.t('table.status'), value: 'status', align: 'start' },
+    { text: i18nLocal.t('table.creator'), value: 'creator', align: 'start' },
+    { text: i18nLocal.t('table.start_at'), value: 'startAt', align: 'start' },
+    { text: '', value: 'action', align: 'center', width: 20 },
+  ];
+
+  let pagination: Pagination<AsyncTask> = reactive<Pagination<AsyncTask>>({
+    page: 1,
+    size: 10,
+    pageCount: 0,
+    items: [],
+    search: '',
+    noprocessing: false,
+  });
+  const getAsyncTaskList = async (params: KubePaginationRequest = pagination): Promise<void> => {
+    const data = await new AsyncTask({
+      region: region.value.name,
+      tenant: store.getters.Tenant().TenantName,
+    }).getTaskList({ page: params.page, size: params.size, noprocessing: params.noprocessing, search: params.search });
+
+    pagination = Object.assign(pagination, convertResponse2Pagination(data));
+  };
+
+  const filters = [{ text: i18nLocal.t('filter.name'), value: 'search', items: [] }];
+
+  type cancelHandle = () => void;
+  let _cancel: cancelHandle = void 0;
+  const region = ref(void 0);
+  watch(
+    () => region.value,
+    (newValue) => {
+      if (newValue) {
+        if (!usePreCheck()) return;
+        if (_cancel) _cancel();
+        const { cancel } = useRequest(getAsyncTaskList, {
+          pollingInterval: 1000 * 30,
+          onSuccess: () => {
+            pagination.noprocessing = true;
+          },
+        });
+        _cancel = cancel;
+      }
+    },
+    { deep: true, immediate: true },
+  );
+  onUnmounted(() => {
+    if (_cancel) _cancel();
+  });
+
+  const pageChange = (page: number): void => {
+    pagination.page = page;
+  };
+
+  const sizeChange = (size: number): void => {
+    pagination.page = 1;
+    pagination.size = size;
+  };
+
+  const getColor = (item: AsyncTask) => {
+    if (item.phase === 'Succeeded') {
+      return 'var(--success-color)';
+    }
+    return 'var(--warning-color)';
+  };
+
+  const stopAsyncTask = (item: AsyncTask): void => {
+    store.commit('SET_CONFIRM', {
+      title: i18n.t('operate.stop_c', [i18nLocal.t('resource.async_task')]),
+      content: {
+        text: `${i18n.t('operate.stop_c', [i18nLocal.t('resource.async_task')])} ${item.name}`,
+        type: 'confirm',
+      },
+      param: { item },
+      doFunc: async (param) => {
+        if (param.item.name.length > 0) {
+          await new AsyncTask({ ...param.item, region: region.value.name }).controlTask('stop');
+          getAsyncTaskList();
+        }
+      },
+    });
+  };
+
+  const restartAsyncTask = (item: AsyncTask): void => {
+    store.commit('SET_CONFIRM', {
+      title: i18n.t('operate.restart_c', [i18nLocal.t('resource.async_task')]),
+      content: {
+        text: `${i18n.t('operate.restart_c', [i18nLocal.t('resource.async_task')])} ${item.name}`,
+        type: 'confirm',
+      },
+      param: { item },
+      doFunc: async (param) => {
+        if (param.item.name.length > 0) {
+          await new AsyncTask({ ...param.item, region: region.value.name }).controlTask('restart');
+          getAsyncTaskList();
+        }
+      },
+    });
+  };
+</script>

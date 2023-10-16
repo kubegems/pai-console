@@ -1,0 +1,15 @@
+{
+  "table": {
+    "name": "名前",
+    "kind": "カテゴリー",
+    "start_at": "開始時間",
+    "status": "州",
+    "creator": "クリエイター"
+  },
+  "resource": {
+    "async_task": "非同期タスク"
+  },
+  "filter": {
+    "name": "名前"
+  }
+}

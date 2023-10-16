@@ -96,7 +96,7 @@
     "all": "所有數據",
     "select": "已選數據",
     "view_public_data": "查看公開數據",
-    "from_modelx": "來自ModelX",
+    "from_modelx": "來自ModelX Hub",
     "modelx_desc": "自有模型資料集倉庫",
     "modelx_conf": "ModelX配置",
 
@@ -140,7 +140,13 @@
     "image_conf": "鏡像配寘",
     "view": "瀏覽",
     "refresh_cache": "重繪緩存",
-    "visual": "視覺化"
+    "visual": "視覺化",
+    "publish": "發佈",
+    "open": "公開",
+    "open_c": "公開{0}",
+    "recache_c": "重新緩存{0}",
+    "private": "私有化",
+    "private_c": "私有化{0}"
   },
   "tab": {
     "single": "單卡",
@@ -151,5 +157,8 @@
   },
   "filter": {
     "name": "名稱"
+  },
+  "status": {
+    "downloading": "下載中"
   }
 }

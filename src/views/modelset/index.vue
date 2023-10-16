@@ -60,149 +60,18 @@
       >
         <v-row v-scroll:#model__set="_.debounce(scrolled, 50)" class="mt-3">
           <v-col v-for="(item, index) in pagination.items" :key="index" class="pt-0" cols="3">
-            <v-hover #default="{ hover }">
-              <v-card class="mx-auto pa-3" :elevation="hover ? 5 : 0" flat height="100%">
-                <template v-if="item.public">
-                  <v-flex
-                    v-for="(item, key) in [
-                      { t: 100, r: 20 },
-                      { t: 160, r: 50 },
-                      { t: 100, r: 80 },
-                      { t: 160, r: 110 },
-                      { t: 100, r: 140 },
-                      { t: 160, r: 170 },
-                      { t: 100, r: 200 },
-                      { t: 160, r: 230 },
-                      { t: 100, r: 260 },
-                    ]"
-                    :key="key"
-                    class="watermark"
-                    :style="{ top: `${item.t}px`, right: `${item.r}px` }"
-                  >
-                    {{ i18nLocal.t('tip.public_modelset') }}
-                  </v-flex>
-                </template>
-                <v-menu left>
-                  <template #activator="{ on }">
-                    <v-btn :class="{ 'float-right': true }" icon>
-                      <v-icon color="primary" small v-on="on"> mdi-cog </v-icon>
-                    </v-btn>
-                  </template>
-                  <v-card>
-                    <v-card-text class="pa-2">
-                      <v-flex v-if="item.public">
-                        <v-btn color="error" small text @click="privateModel(item)">
-                          {{ i18nLocal.t('operate.private') }}
-                        </v-btn>
-                      </v-flex>
-                      <v-flex v-else>
-                        <v-btn color="primary" small text @click="openModelset(item)">
-                          {{ i18nLocal.t('operate.open') }}
-                        </v-btn>
-                      </v-flex>
-                      <v-flex>
-                        <v-btn color="primary" small text @click="publishModel(item)">
-                          {{ i18nLocal.t('operate.publish') }}
-                        </v-btn>
-                      </v-flex>
-                      <v-flex>
-                        <v-btn color="primary" small text @click="editModelset(item)">
-                          {{ i18n.t('operate.edit') }}
-                        </v-btn>
-                      </v-flex>
-                      <v-flex>
-                        <v-btn color="error" small text @click="removeModelset(item)">
-                          {{ i18n.t('operate.delete') }}
-                        </v-btn>
-                      </v-flex>
-                    </v-card-text>
-                  </v-card>
-                </v-menu>
-                <div class="text-h6 primary--text float-left card__first-title">
-                  <v-menu
-                    v-if="item.name.length > 30"
-                    bottom
-                    :close-delay="200"
-                    max-width="350"
-                    min-width="80"
-                    open-on-hover
-                    right
-                  >
-                    <template #activator="{ on }">
-                      <div class="card__name" v-on="on">
-                        {{ item.name }}
-                      </div>
-                    </template>
-                    <v-card>
-                      <v-card-text class="pa-3 text-body-2"> {{ item.name }} </v-card-text>
-                    </v-card>
-                  </v-menu>
-                  <div v-else class="card__name">
-                    {{ item.name }}
-                  </div>
-                </div>
-                <div class="kubegems__clear-float" />
-                <div class="text-caption">
-                  {{ moment(item.updatedAt).format('YYYY-MM-DD HH:mm:ss') }} By {{ item.creator }}
-                </div>
-                <div class="mb-2 text-caption">
-                  From <strong>{{ item.source }}</strong>
-                </div>
-
-                <v-divider />
-                <v-list-item class="px-0" three-line>
-                  <v-list-item-avatar class="primary--text" size="80" tile>
-                    <BaseLogo
-                      default-logo="pai"
-                      :icon-name="(item.labels && item.labels[PAI_MODALSET_CATALOG_KEY]) || 'modelgeneric'"
-                      :width="70"
-                    />
-                  </v-list-item-avatar>
-                  <v-list-item-content class="card__content">
-                    {{ item.description }}
-                  </v-list-item-content>
-                </v-list-item>
-
-                <v-card-actions class="px-0">
-                  <v-menu :close-delay="200" max-width="350" min-width="80" open-on-hover right top>
-                    <template #activator="{ on }">
-                      <v-list-item-subtitle class="text-body-2 text--lighten-4 card__desc card__desc__wd" v-on="on">
-                        <v-icon color="orange" small>mdi-chart-donut</v-icon>
-                        Size: {{ item.status.size || 0 }}
-                        <span class="mx-2" />
-                      </v-list-item-subtitle>
-                      <v-list-item-subtitle class="text-body-2 text--lighten-4 card__desc card__desc__wd" v-on="on">
-                        <v-icon color="orange" small>mdi-bucket</v-icon>
-                        Objects: {{ item.status.count || 0 }}
-                        <span class="mx-2" />
-                      </v-list-item-subtitle>
-                    </template>
-                    <v-card>
-                      <v-card-text class="pa-3 text-body-2">
-                        {{ i18n.t('used') }}: {{ item.status.size }} /
-                        {{ item.config && item.config.capacity ? item.config.capacity : 0 }} ({{
-                          item.status.progress ? item.status.progress.toFixed(2) : 0
-                        }}%)
-                      </v-card-text>
-                    </v-card>
-                  </v-menu>
-                  <v-spacer />
-                  <v-spacer />
-                  <v-list-item-subtitle class="text-body-2 text--lighten-4 card__desc text-end">
-                    <v-btn class="px-1" color="primary" small text @click="viewSet(item)">
-                      {{ i18nLocal.t('operate.view_c', [i18nLocal.t('resource.model')]) }}
-                    </v-btn>
-                  </v-list-item-subtitle>
-                </v-card-actions>
-
-                <v-progress-linear
-                  class="card__linear kubegems__pointer"
-                  :color="item.status.color"
-                  height="3"
-                  :value="item.status.progress"
-                />
-              </v-card>
-            </v-hover>
+            <SetCard
+              :key="item.key || `modelset_${index}`"
+              apply-for="self"
+              :item="item"
+              kind="modelset"
+              @editSet="editModelset"
+              @privateSet="privateModel"
+              @publicSet="openModelset"
+              @publishSet="publishModel"
+              @removeSet="removeModelset"
+              @viewSet="viewSet"
+            />
           </v-col>
           <v-col class="pt-0" cols="3">
             <v-hover #default="{ hover }">
@@ -210,7 +79,7 @@
                 class="kubegems__full-height kubegems__pointer"
                 :elevation="hover ? 5 : 0"
                 flat
-                min-height="244"
+                min-height="233"
                 @click="registModel"
               >
                 <v-card-text class="pa-0 kubegems__full-height">
@@ -279,15 +148,16 @@
   import { useStore } from '@kubegems/extension/store';
   import config from '@kubegems/libs/constants/global';
   import { PAI_MODALSET_CATALOG_KEY } from '@kubegems/libs/constants/label';
-  import { beautifyFloatNum, beautifyStorageUnit, sizeOfStorage } from '@kubegems/libs/utils/helpers';
+  import { beautifyFloatNum, beautifyStorageUnit, sizeOfStorage, randomString } from '@kubegems/libs/utils/helpers';
   import { stringifySelector } from '@kubegems/libs/utils/k8s_selector';
   import _ from 'lodash';
-  import moment from 'moment';
-  import { reactive, ref, watch } from 'vue';
+  import { onUnmounted, reactive, ref, watch } from 'vue';
+  import { useRequest } from 'vue-request';
 
   import { SetBase } from '../../api/base';
   import { Modelset } from '../../api/modelset';
   import { usePreCheck, useQueueCheck } from '../../hooks/precheck';
+  import SetCard from '../components/SetCard.vue';
   import ShareSet from '../components/ShareSet.vue';
   import ViewSet from '../components/ViewSet.vue';
   import ModelForm from './components/ModelForm/index.vue';
@@ -315,6 +185,7 @@
     pageCount: 0,
     items: [],
     search: '',
+    noprocessing: false,
   });
 
   const filterCreator = ref(false);
@@ -341,7 +212,7 @@
     }).getModelsetList({
       page: params.page,
       size: params.size,
-      noprocessing: append,
+      noprocessing: append || params.noprocessing,
       'label-selector': labelSelector,
       creator: filterCreator.value ? store.state.User.Username : '',
       search: params.search || '',
@@ -364,10 +235,14 @@
       p.status.count = beautifyFloatNum(parseInt(metrics.count[p.status.bucket] || '0'), 0);
       p.status.progress = (sizeOfStorage(p.status.size) / sizeOfStorage(p?.config?.capacity || '0')) * 100;
       p.status.color = p.status.progress > 90 ? 'red darken-1' : p.status.progress > 80 ? 'orange' : 'primary';
+      p.key = randomString(6);
     });
     pagination.items = pagination.items.slice();
+    pagination.noprocessing = true;
   };
 
+  type cancelHandle = () => void;
+  let _cancel: cancelHandle = void 0;
   const filters = [{ text: i18nLocal.t('filter.name'), value: 'search', items: [] }];
   const query = useQuery();
   watch(
@@ -381,13 +256,23 @@
       }
       pagination.page = 1;
       if (!usePreCheck() || !useQueueCheck()) return;
-      getModelsetList();
+
+      const { cancel } = useRequest(getModelsetList, {
+        pollingInterval: 1000 * 30,
+        onSuccess: () => {
+          pagination.noprocessing = true;
+        },
+      });
+      _cancel = cancel;
     },
     {
       deep: true,
       immediate: true,
     },
   );
+  onUnmounted(() => {
+    if (_cancel) _cancel();
+  });
 
   const modelset = ref(null);
   const registModel = (): void => {
@@ -471,8 +356,8 @@
   const scrolled = async (e): Promise<void> => {
     offsetTop.value = e.target.scrollTop;
     if (e.target.scrollTop + document.getElementById('model__set').clientHeight >= e.target.scrollHeight - 1) {
+      if (pagination.pageCount <= pagination.page) return;
       pagination.page += 1;
-      if (pagination.pageCount < pagination.page) return;
       state.loading = true;
       await getModelsetList(pagination, true);
       state.loading = false;
@@ -508,12 +393,12 @@
       overflow: auto;
       word-break: break-word;
       text-overflow: ellipsis;
-      width: 90%;
+      // max-width: 80%;
     }
 
-    &__first-title {
-      width: 80%;
-    }
+    // &__first-title {
+    //   width: 80%;
+    // }
 
     &__title {
       word-break: break-word;
@@ -574,5 +459,16 @@
     rotate: -35deg;
     font-weight: 300;
     text-shadow: 0 0 2px #444444;
+  }
+
+  .status {
+    margin-top: 4px;
+    margin-left: 4px;
+
+    &__tip {
+      padding: 2px;
+      padding-left: 4px;
+      border-radius: 3px;
+    }
   }
 </style>

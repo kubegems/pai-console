@@ -40,12 +40,13 @@
     </v-card>
 
     <div
-      id="open__dataset"
+      id="open__set"
       :style="{ height: `calc((100vh - 260px) / ${store.state.Scale})`, overflowY: 'auto', overflowX: 'hidden' }"
     >
-      <v-row v-scroll:#open__dataset="_.debounce(scrolled, 50)" class="mt-0">
+      <v-row v-scroll:#open__set="_.debounce(scrolled, 50)" class="mt-0">
         <v-col v-for="(item, index) in pagination.items" :key="index" class="pt-0" cols="3">
           <SetCard
+            :key="item.key || `shareset_${index}`"
             apply-for="management"
             :item="item"
             :kind="tab === 0 ? 'modelset' : 'dataset'"
@@ -128,7 +129,7 @@
   import { useQuery } from '@kubegems/extension/router';
   import { useStore } from '@kubegems/extension/store';
   import config from '@kubegems/libs/constants/global';
-  import { sleep } from '@kubegems/libs/utils/helpers';
+  import { sleep, beautifyFloatNum, beautifyStorageUnit, randomString } from '@kubegems/libs/utils/helpers';
   import _ from 'lodash';
   import { onUnmounted, reactive, ref, watch } from 'vue';
   import { useRequest } from 'vue-request';
@@ -182,7 +183,7 @@
             size: params.size,
             noprocessing: append || params.noprocessing,
             search: params.search || '',
-            source: 'default',
+            tenant: 'default',
           })
         : await new Dataset({
             region: region.value.name,
@@ -191,7 +192,7 @@
             size: params.size,
             noprocessing: append || params.noprocessing,
             search: params.search || '',
-            source: 'default',
+            tenant: 'default',
           });
 
     if (append) {
@@ -200,6 +201,17 @@
       pagination = Object.assign(pagination, convertResponse2Pagination(data as any));
     }
 
+    const metrics = await new SetBase().getSetBucketMetrics(
+      pagination.items.map((p) => {
+        return p.status.bucket;
+      }),
+      { noprocessing: true },
+    );
+    pagination.items.forEach((p) => {
+      p.status.size = beautifyStorageUnit(parseFloat(metrics.size[p.status.bucket] || '0'));
+      p.status.count = beautifyFloatNum(parseInt(metrics.count[p.status.bucket] || '0'), 0);
+      p.key = randomString(6);
+    });
     pagination.items = pagination.items.slice();
     pagination.noprocessing = true;
   };
@@ -277,9 +289,9 @@
   const offsetTop = ref<number>(0);
   const scrolled = async (e): Promise<void> => {
     offsetTop.value = e.target.scrollTop;
-    if (e.target.scrollTop + document.getElementById('open__dataset').clientHeight >= e.target.scrollHeight - 1) {
+    if (e.target.scrollTop + document.getElementById('open__set').clientHeight >= e.target.scrollHeight - 1) {
+      if (pagination.pageCount <= pagination.page) return;
       pagination.page += 1;
-      if (pagination.pageCount < pagination.page) return;
       state.loading = true;
       await getPublicSetList(pagination, true);
       state.loading = false;
@@ -287,7 +299,7 @@
   };
 
   const goToTop = () => {
-    const container = document.getElementById('open__dataset');
+    const container = document.getElementById('open__set');
     container.scrollTo({
       top: 0,
       behavior: 'smooth',

@@ -57,5 +57,8 @@
   },
   "filter": {
     "name": "name"
+  },
+  "status": {
+    "downloading": "downloading"
   }
 }

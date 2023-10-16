@@ -267,8 +267,8 @@
   const scrolled = async (e): Promise<void> => {
     offsetTop.value = e.target.scrollTop;
     if (e.target.scrollTop + document.getElementById('code__set').clientHeight >= e.target.scrollHeight - 1) {
+      if (pagination.pageCount <= pagination.page) return;
       pagination.page += 1;
-      if (pagination.pageCount < pagination.page) return;
       state.loading = true;
       await getCodesetList(pagination, true);
       state.loading = false;

@@ -19,16 +19,21 @@
   <BaseDialog
     v-model="state.dialog"
     icon="mdi-database"
+    :intro="intro"
+    :intro-width="700"
     :title="
       state.edit
         ? i18n.t('operate.update_c', [i18nLocal.t('resource.model')])
         : i18n.t('operate.create_c', [i18nLocal.t('resource.model')])
     "
-    :width="1000"
+    :width="800"
     @reset="reset"
   >
     <template #content>
       <component :is="components[state.step]" ref="form" :edit="state.edit" :set="obj" />
+    </template>
+    <template #intro>
+      <Intro component="HuggingFace" />
     </template>
     <template #action>
       <v-btn
@@ -66,11 +71,12 @@
 <script lang="ts" setup>
   import { useGlobalI18n } from '@kubegems/extension/i18n';
   import { useStore } from '@kubegems/extension/store';
-  import { reactive, ref } from 'vue';
+  import { computed, reactive, ref } from 'vue';
 
   import { SetConfig } from '../../../../api/base';
   import { Modelset } from '../../../../api/modelset';
-  import DataSource from '../../../components/DataSource.vue';
+  import DataSource from '../../../components/DataSource/index.vue';
+  import Intro from '../../../components/DataSource/Intro.vue';
   import { useI18n } from '../../i18n';
   import BaseInfo from './BaseInfo.vue';
 
@@ -97,6 +103,11 @@
   let components = ref([DataSource, BaseInfo]);
 
   const obj = ref<Modelset>(new Modelset());
+
+  const intro = computed(() => {
+    const [download] = obj.value.downloaders;
+    return download?.kind === 'HuggingFace';
+  });
 
   const open = (): void => {
     state.dialog = true;

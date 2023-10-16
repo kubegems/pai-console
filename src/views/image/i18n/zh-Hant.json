@@ -33,7 +33,8 @@
     "processor": "處理器",
     "pai.kubegems.io/auth": "認證",
     "os": "作業系統",
-    "inference": "推理"
+    "inference": "推理",
+    "dataclean": "資料清洗"
   },
   "ruler": {
     "image_address": "格式錯誤（不符合鏡像地址規則）",

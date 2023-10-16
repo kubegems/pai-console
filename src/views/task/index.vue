@@ -184,6 +184,11 @@
             </template>
             <v-card>
               <v-card-text class="pa-2">
+                <v-flex>
+                  <v-btn color="primary" small text @click="viewTask(item)">
+                    {{ i18n.t('operate.view') }}
+                  </v-btn>
+                </v-flex>
                 <v-flex v-if="item.config.paused">
                   <v-btn color="primary" small text @click="updateTask(item)">
                     {{ i18n.t('operate.edit') }}
@@ -230,12 +235,14 @@
 
     <TaskFrom ref="task" @refresh="getTaskList" />
     <ChangePriority ref="priority" @refresh="getTaskList" />
+    <ResourceYaml ref="yamlPanel" :item="yaml" />
   </v-container>
 </template>
 
 <script lang="ts" setup>
   import { Tenant } from '@kubegems/api/typed/tenant';
   import { convertResponse2List, convertResponse2Pagination } from '@kubegems/api/utils';
+  import ResourceYaml from '@kubegems/components/logicComponents/ResourceYaml.vue';
   import { useGlobalI18n } from '@kubegems/extension/i18n';
   import { useParams, useQuery, useRouter } from '@kubegems/extension/router';
   import { useStore } from '@kubegems/extension/store';
@@ -660,6 +667,13 @@
         text: i18nLocal.t('tip.no_address'),
         color: 'warning',
       });
+  };
+
+  const yaml = ref(null);
+  const yamlPanel = ref(null);
+  const viewTask = (item: Job): void => {
+    yaml.value = item.raw;
+    yamlPanel.value.open();
   };
 </script>
 

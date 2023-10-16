@@ -33,7 +33,8 @@
     "processor": "プロセッサー",
     "pai,kubegems,io/auth": "認証",
     "os": "オペレーティングシステム",
-    "inference": "推論"
+    "inference": "推論",
+    "dataclean": "データクリーニング"
   },
   "ruler": {
     "image_address": "フォーマットエラー（画像アドレスルールに一致しません）",

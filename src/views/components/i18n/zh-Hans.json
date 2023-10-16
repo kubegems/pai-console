@@ -87,7 +87,7 @@
     "uri_conf": "URI配置",
     "from_huggingface": "来自Hugging Face",
     "huggingface_desc": "全球最大最活跃的AI社区",
-    "from_modelx": "来自ModelX",
+    "from_modelx": "来自ModelX Hub",
     "modelx_desc": "自有模型数据集仓库",
     "modelx_conf": "ModelX配置",
 
@@ -145,7 +145,13 @@
     "image_conf": "镜像配置",
     "view": "浏览",
     "refresh_cache": "刷新缓存",
-    "visual": "可视化"
+    "visual": "可视化",
+    "publish": "发布",
+    "open": "公开",
+    "open_c": "公开{0}",
+    "recache_c": "重新缓存{0}",
+    "private": "私有化",
+    "private_c": "私有化{0}"
   },
   "tab": {
     "single": "单卡",
@@ -156,5 +162,8 @@
   },
   "filter": {
     "name": "名称"
+  },
+  "status": {
+    "downloading": "下载中"
   }
 }

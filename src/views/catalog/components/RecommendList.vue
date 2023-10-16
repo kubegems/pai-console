@@ -31,12 +31,13 @@
     </v-card>
 
     <div
-      id="open__dataset"
+      id="open__set"
       :style="{ height: `calc((100vh - 260px) / ${store.state.Scale})`, overflowY: 'auto', overflowX: 'hidden' }"
     >
-      <v-row v-scroll:#open__dataset="_.debounce(scrolled, 50)" class="mt-0">
+      <v-row v-scroll:#open__set="_.debounce(scrolled, 50)" class="mt-0">
         <v-col v-for="(item, index) in pagination.items" :key="index" class="pt-0" cols="3">
           <SetCard
+            apply-for="recommend"
             :item="item"
             :kind="tab === 0 ? 'modelset' : 'dataset'"
             @refreshCache="refreshCache"
@@ -133,7 +134,7 @@
             size: params.size,
             noprocessing: append || params.noprocessing,
             search: params.search || '',
-            source: 'default',
+            tenant: 'default',
           })
         : await new Dataset({
             region: props.region.name,
@@ -142,7 +143,7 @@
             size: params.size,
             noprocessing: append || params.noprocessing,
             search: params.search || '',
-            source: 'default',
+            tenant: 'default',
           });
 
     if (append) {
@@ -227,9 +228,9 @@
   const offsetTop = ref<number>(0);
   const scrolled = async (e): Promise<void> => {
     offsetTop.value = e.target.scrollTop;
-    if (e.target.scrollTop + document.getElementById('open__dataset').clientHeight >= e.target.scrollHeight - 1) {
+    if (e.target.scrollTop + document.getElementById('open__set').clientHeight >= e.target.scrollHeight - 1) {
+      if (pagination.pageCount <= pagination.page) return;
       pagination.page += 1;
-      if (pagination.pageCount < pagination.page) return;
       state.loading = true;
       await getPublicSetList(pagination, true);
       state.loading = false;
@@ -237,7 +238,7 @@
   };
 
   const goToTop = () => {
-    const container = document.getElementById('open__dataset');
+    const container = document.getElementById('open__set');
     container.scrollTo({
       top: 0,
       behavior: 'smooth',

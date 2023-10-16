@@ -133,11 +133,11 @@
   import { useStore } from '@kubegems/extension/store';
   import { computed, reactive, ref, watch } from 'vue';
 
-  import { Downloader, HuggingfaceConfig, ModelXConfig, UriConfig } from '../../api/base';
-  import { Dataset } from '../../api/dataset';
-  import { Modelset } from '../../api/modelset';
+  import { Downloader, HuggingfaceConfig, ModelXConfig, UriConfig } from '../../../api/base';
+  import { Dataset } from '../../../api/dataset';
+  import { Modelset } from '../../../api/modelset';
   // import HuggingFaceTable from './HuggingFaceTable.vue';
-  import { useI18n } from './i18n';
+  import { useI18n } from '../i18n';
 
   const props = withDefaults(
     defineProps<{
@@ -258,7 +258,7 @@
     obj.value.source = item.value.toLocaleLowerCase();
   };
 
-  const form = ref(null);
+  const form = ref<any>(null);
   const validate = (): boolean => {
     return form.value.validate();
   };

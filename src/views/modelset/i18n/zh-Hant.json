@@ -57,5 +57,8 @@
   },
   "filter": {
     "name": "名稱"
+  },
+  "status": {
+    "downloading": "下載中"
   }
 }

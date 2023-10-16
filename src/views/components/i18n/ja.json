@@ -100,7 +100,7 @@
     "all": "すべてのデータ",
     "select": "選択したデータ",
     "view_public_data": "公開データを表示する",
-    "from_modelx": "ModelXから",
+    "from_modelx": "ModelX Hubから",
     "modelx_desc": "独自のモデル データセット ウェアハウス",
     "modelx_conf": "ModelX の構成",
 
@@ -144,7 +144,13 @@
     "image_conf": "イメージの設定",
     "view": "ブラウズ",
     "refresh_cache": "キャッシュの更新",
-    "visual": "視覚化"
+    "visual": "視覚化",
+    "publish": "公開",
+    "open": "公開",
+    "open_c": "public{0}",
+    "recache_c": "再キャッシュ{0}",
+    "private": "民営化",
+    "private_c": "民営化{0}"
   },
   "tab": {
     "single": "シングルカード",
@@ -155,5 +161,8 @@
   },
   "filter": {
     "name": "名前"
+  },
+  "status": {
+    "downloading": "ダウンロード"
   }
 }

@@ -57,5 +57,8 @@
   },
   "filter": {
     "name": "名称"
+  },
+  "status": {
+    "downloading": "下载中"
   }
 }

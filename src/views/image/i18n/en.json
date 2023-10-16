@@ -33,7 +33,8 @@
     "processor": "processor",
     "pai,kubegems,io/auth": "authentication",
     "os": "operating system",
-    "inference": "inference"
+    "inference": "inference",
+    "dataclean": "data cleaning"
   },
   "ruler": {
     "image_address": "Format error (does not match image address rules)",

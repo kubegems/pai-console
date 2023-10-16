@@ -35,7 +35,8 @@
     "pai.kubegems.io/auth": "认证",
     "os": "操作系统",
     "cuda": "Cuda版本",
-    "inference": "推理"
+    "inference": "推理",
+    "dataclean": "数据清洗"
   },
   "ruler": {
     "image_address": "格式错误(不符合镜像地址规则)",

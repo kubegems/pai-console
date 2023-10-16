@@ -100,7 +100,7 @@
     "all": "All",
     "select": "Selected",
     "view_public_data": "View Public Data",
-    "from_modelx": "From ModelX",
+    "from_modelx": "From ModelX Hub",
     "modelx_desc": "Own model data set warehouse",
     "modelx_conf": "ModelX configuration",
 
@@ -144,7 +144,13 @@
     "image_conf": "Image configuration",
     "view": "browse",
     "refresh_cache": "Refresh cache",
-    "visual": "Visualization"
+    "visual": "Visualization",
+    "publish": "publish",
+    "open": "public",
+    "open_c": "public{0}",
+    "recache_c": "re-cache {0}",
+    "private": "privatization",
+    "private_c": "privatization {0}"
   },
   "tab": {
     "single": "Single card",
@@ -155,5 +161,8 @@
   },
   "filter": {
     "name": "Name"
+  },
+  "status": {
+    "downloading": "downloading"
   }
 }

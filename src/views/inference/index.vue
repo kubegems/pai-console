@@ -155,12 +155,18 @@
           </div>
         </template>
         <template #item.address="{ item }">
-          <v-chip v-for="(port, index) in getAddresses(item)" :key="index" color="primary" small>
-            {{ port && port.access && port.access.host ? port.access.host : '' }}
-            <v-btn color="white" icon small @click="toAddress(port)">
-              <v-icon right small>mdi-open-in-new</v-icon>
-            </v-btn>
-          </v-chip>
+          <div v-for="(port, index) in getAddresses(item)" :key="index" class="my-1">
+            <SpecChip
+              :count="0"
+              icon="mdi-alpha-p-circle"
+              :text="port && port.access && port.access.host ? port.access.host : ''"
+              :val="port && port.port.toString()"
+            >
+              <template #action>
+                <v-icon color="white" small @click="toAddress(port)">mdi-open-in-new</v-icon>
+              </template>
+            </SpecChip>
+          </div>
         </template>
         <template #item.updateAt="{ item }">
           {{ moment(item.updatedAt, 'YYYY-MM-DDTHH:mm:ssZ').format('lll') }}
@@ -175,6 +181,11 @@
             </template>
             <v-card>
               <v-card-text class="pa-2">
+                <v-flex>
+                  <v-btn color="primary" small text @click="viewInference(item)">
+                    {{ i18n.t('operate.view') }}
+                  </v-btn>
+                </v-flex>
                 <v-flex v-if="item.config.paused">
                   <v-btn color="primary" small text @click="updateInference(item)">
                     {{ i18n.t('operate.edit') }}
@@ -215,12 +226,14 @@
     <BaseQueuePremission v-else />
 
     <InferenceFrom ref="task" @refresh="getInferenceList" />
+    <ResourceYaml ref="yamlPanel" :item="yaml" />
   </v-container>
 </template>
 
 <script lang="ts" setup>
   import { Tenant } from '@kubegems/api/typed/tenant';
   import { convertResponse2List, convertResponse2Pagination } from '@kubegems/api/utils';
+  import ResourceYaml from '@kubegems/components/logicComponents/ResourceYaml.vue';
   import { useGlobalI18n } from '@kubegems/extension/i18n';
   import { useParams, useQuery, useRouter } from '@kubegems/extension/router';
   import { useStore } from '@kubegems/extension/store';
@@ -588,6 +601,13 @@
       return 'InDelete';
     }
     return item.status.state.phase;
+  };
+
+  const yaml = ref(null);
+  const yamlPanel = ref(null);
+  const viewInference = (item: Job): void => {
+    yaml.value = item.raw;
+    yamlPanel.value.open();
   };
 </script>
 

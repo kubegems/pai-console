@@ -18,7 +18,27 @@
 <template>
   <v-hover #default="{ hover }">
     <v-card class="mx-auto pa-3" :elevation="hover ? 5 : 0" flat height="100%">
-      <v-menu v-if="applyFor === 'management'" left>
+      <template v-if="item.public && applyFor === 'self'">
+        <v-flex
+          v-for="(item, key) in [
+            { t: 100, r: 20 },
+            { t: 160, r: 50 },
+            { t: 100, r: 80 },
+            { t: 160, r: 110 },
+            { t: 100, r: 140 },
+            { t: 160, r: 170 },
+            { t: 100, r: 200 },
+            { t: 160, r: 230 },
+            { t: 100, r: 260 },
+          ]"
+          :key="key"
+          class="watermark"
+          :style="{ top: `${item.t}px`, right: `${item.r}px` }"
+        >
+          {{ i18nLocal.t('tip.public_modelset') }}
+        </v-flex>
+      </template>
+      <v-menu v-if="applyFor === 'management' || applyFor === 'self'" left>
         <template #activator="{ on }">
           <v-btn class="float-right" icon>
             <v-icon color="primary" small v-on="on"> mdi-cog </v-icon>
@@ -26,6 +46,23 @@
         </template>
         <v-card>
           <v-card-text class="pa-2">
+            <template v-if="applyFor === 'self'">
+              <v-flex v-if="item.public">
+                <v-btn color="error" small text @click="privateSet(item)">
+                  {{ i18nLocal.t('operate.private') }}
+                </v-btn>
+              </v-flex>
+              <v-flex v-else>
+                <v-btn color="primary" small text @click="publicSet(item)">
+                  {{ i18nLocal.t('operate.open') }}
+                </v-btn>
+              </v-flex>
+              <v-flex v-if="kind === 'modelset'">
+                <v-btn color="primary" small text @click="publishSet(item)">
+                  {{ i18nLocal.t('operate.publish') }}
+                </v-btn>
+              </v-flex>
+            </template>
             <v-flex>
               <v-btn color="primary" small text @click="editSet(item)">
                 {{ i18n.t('operate.edit') }}
@@ -62,27 +99,39 @@
           {{ item.name }}
         </div>
 
-        <div class="kubegems__clear-float" />
-      </div>
-      <div class="text-caption">
-        <div class="float-left mr-1">
-          <JobStatusTip :downloader="getDownloader(item)">
+        <div class="float-left text-caption status">
+          <JobStatusTip v-if="getStatus(item) !== 'completed'" :downloader="getDownloader(item)">
             <template #trigger>
-              <BaseStatus
-                :bg-color="getColor(getStatus(item))"
-                :flashing="['unknown', 'completed'].indexOf(getStatus(item)) === -1"
-              />
+              <div class="orange white--text status__tip">
+                {{ i18nLocal.t('status.downloading') }}
+                <v-icon
+                  :class="{
+                    'mr-1': true,
+                    'kubegems__waiting-circle-flashing': true,
+                  }"
+                  color="white"
+                  small
+                >
+                  mdi-loading
+                </v-icon>
+              </div>
             </template>
           </JobStatusTip>
         </div>
+        <div class="kubegems__clear-float" />
+      </div>
+      <div class="text-caption">
+        From <strong>{{ item.source || 'default' }}</strong>
+        <template v-if="applyFor === 'panel'">
+          Tenant <strong>{{ item.tenant }}</strong>
+        </template>
+      </div>
+      <div class="mb-2 text-caption">
         <div class="float-left">
           {{ moment(item.updatedAt || item.lastModified).format('YYYY-MM-DD HH:mm:ss') }} By
           {{ item.creator }}
         </div>
         <div class="kubegems__clear-float" />
-      </div>
-      <div class="mb-2 text-caption">
-        From <strong>{{ item.source }}</strong>
       </div>
 
       <v-divider />
@@ -96,25 +145,60 @@
       </v-list-item>
 
       <v-card-actions class="px-0">
-        <v-list-item-subtitle class="text-body-2 text--lighten-4 card__desc card__desc__wd">
-          <v-icon color="orange" small>mdi-chart-donut</v-icon>
-          Size: {{ item.status.size || 0 }}
-          <span class="mx-2" />
-        </v-list-item-subtitle>
-        <v-list-item-subtitle class="text-body-2 text--lighten-4 card__desc card__desc__wd">
-          <v-icon color="orange" small>mdi-bucket</v-icon>
-          Objects: {{ item.status.count || 0 }}
-          <span class="mx-2" />
-        </v-list-item-subtitle>
+        <v-menu v-if="applyFor === 'self'" :close-delay="200" max-width="350" min-width="80" open-on-hover right top>
+          <template #activator="{ on }">
+            <v-list-item-subtitle class="text-body-2 text--lighten-4 card__desc card__desc__wd" v-on="on">
+              <v-icon color="orange" small>mdi-chart-donut</v-icon>
+              Size: {{ item.status.size || 0 }}
+              <span class="mx-2" />
+            </v-list-item-subtitle>
+            <v-list-item-subtitle class="text-body-2 text--lighten-4 card__desc card__desc__wd" v-on="on">
+              <v-icon color="orange" small>mdi-bucket</v-icon>
+              Objects: {{ item.status.count || 0 }}
+              <span class="mx-2" />
+            </v-list-item-subtitle>
+          </template>
+          <v-card>
+            <v-card-text class="pa-3 text-body-2">
+              {{ i18n.t('used') }}: {{ item.status.size }} /
+              {{ item.config && item.config.capacity ? item.config.capacity : 0 }} ({{
+                item.status.progress ? item.status.progress.toFixed(2) : 0
+              }}%)
+            </v-card-text>
+          </v-card>
+        </v-menu>
 
-        <v-spacer />
-        <v-spacer />
-        <v-list-item-subtitle class="text-body-2 text--lighten-4 card__desc text-end">
-          <v-btn color="primary" small text @click="viewSet(item)">
-            {{ i18nLocal.t('operate.view') }}
-          </v-btn>
-        </v-list-item-subtitle>
+        <template v-else>
+          <v-list-item-subtitle class="text-body-2 text--lighten-4 card__desc card__desc__wd">
+            <v-icon color="orange" small>mdi-chart-donut</v-icon>
+            Size: {{ item.status.size || 0 }}
+            <span class="mx-2" />
+          </v-list-item-subtitle>
+          <v-list-item-subtitle class="text-body-2 text--lighten-4 card__desc card__desc__wd">
+            <v-icon color="orange" small>mdi-bucket</v-icon>
+            Objects: {{ item.status.count || 0 }}
+            <span class="mx-2" />
+          </v-list-item-subtitle>
+        </template>
+
+        <template v-if="getStatus(item) === 'completed'">
+          <v-spacer />
+          <v-spacer />
+          <v-list-item-subtitle class="text-body-2 text--lighten-4 card__desc text-end">
+            <v-btn color="primary" small text @click="viewSet(item)">
+              {{ i18nLocal.t('operate.view') }}
+            </v-btn>
+          </v-list-item-subtitle>
+        </template>
       </v-card-actions>
+
+      <v-progress-linear
+        v-if="applyFor === 'self'"
+        class="card__linear kubegems__pointer"
+        :color="item.status.color"
+        height="3"
+        :value="item.status.progress"
+      />
     </v-card>
   </v-hover>
 </template>
@@ -158,7 +242,7 @@
     }
   };
 
-  const emit = defineEmits(['viewSet', 'editSet', 'removeSet']);
+  const emit = defineEmits(['viewSet', 'editSet', 'removeSet', 'publicSet', 'publishSet', 'privateSet']);
   const viewSet = (item: any): void => {
     emit('viewSet', item);
   };
@@ -171,6 +255,18 @@
     emit('removeSet', item);
   };
 
+  const publicSet = (item: any): void => {
+    emit('publicSet', item);
+  };
+
+  const publishSet = (item: any): void => {
+    emit('publishSet', item);
+  };
+
+  const privateSet = (item: any): void => {
+    emit('privateSet', item);
+  };
+
   const getStatus = (item: SetBase): string => {
     //completed
     const [download] = item.downloaders;
@@ -178,17 +274,6 @@
       return download.message;
     }
     return 'unknown';
-  };
-
-  const getColor = (status: string): string => {
-    switch (status) {
-      case 'unknown':
-        return 'var(--grey-color)';
-      case 'completed':
-        return 'var(--success-color)';
-      default:
-        return 'var(--warning-color)';
-    }
   };
 
   const getDownloader = (item: SetBase): Downloader => {
@@ -201,12 +286,18 @@
   .card {
     position: relative;
 
+    &__linear {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+    }
+
     &__name {
       white-space: nowrap;
       overflow: auto;
       word-break: break-word;
       text-overflow: ellipsis;
-      width: 90%;
+      max-width: 72%;
     }
 
     &__title {
@@ -241,5 +332,26 @@
       color: rgba(0, 0, 0, 0.6);
       line-height: 22px;
     }
+  }
+
+  .status {
+    margin-top: 4px;
+    margin-left: 4px;
+
+    &__tip {
+      padding: 2px;
+      padding-left: 4px;
+      border-radius: 3px;
+    }
+  }
+
+  .watermark {
+    position: absolute;
+    color: grey;
+    opacity: 0.5;
+    font-size: 1rem;
+    rotate: -35deg;
+    font-weight: 300;
+    text-shadow: 0 0 2px #444444;
   }
 </style>

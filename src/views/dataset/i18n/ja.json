@@ -42,5 +42,8 @@
   },
   "filter": {
     "name": "名前"
+  },
+  "status": {
+    "downloading": "ダウンロード"
   }
 }

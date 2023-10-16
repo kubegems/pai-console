@@ -110,7 +110,7 @@
       size: params.size,
       noprocessing: append || params.noprocessing,
       search: params.search || '',
-      source: ['', 'platform'].indexOf(tabItems.value[tab.value].value) > -1 ? '' : tabItems.value[tab.value].value,
+      tenant: ['', 'platform'].indexOf(tabItems.value[tab.value].value) > -1 ? '' : tabItems.value[tab.value].value,
       'local-shared-only': tabItems.value[tab.value].value === 'platform',
     };
     const data =

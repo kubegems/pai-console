@@ -231,8 +231,9 @@
   const i18n = useGlobalI18n();
 
   const getIcon = (item: any): string => {
-    if (item.tenant === 'huggingface') {
-      return 'huggingface';
+    const [download] = item.downloaders;
+    if (download) {
+      return download?.kind;
     } else {
       if (props.kind === 'modelset') {
         return item?.labels[PAI_MODALSET_CATALOG_KEY] || 'modelgeneric';

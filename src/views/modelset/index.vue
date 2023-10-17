@@ -139,7 +139,7 @@
 
     <BaseQueuePremission v-else />
 
-    <ModelForm ref="modelset" @refresh="getModelsetList({ page: 1, size: 16 })" />
+    <ModelForm ref="modelset" @refresh="getModelsetList({ page: 1, size: 16, noprocessing: false })" />
     <Publish ref="publish" />
     <ViewSet ref="viewer" />
     <ShareSet ref="share" @viewSet="viewSet" />
@@ -195,7 +195,7 @@
 
   const filterCreator = ref(false);
   const filterCreatorChanged = (): void => {
-    getModelsetList({ page: 1, size: 16 });
+    getModelsetList({ page: 1, size: 16, noprocessing: false });
   };
 
   const getModelsetList = async (params: KubePaginationRequest = pagination, append = false): Promise<void> => {

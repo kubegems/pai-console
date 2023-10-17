@@ -49,15 +49,15 @@
 </template>
 
 <script lang="ts" setup>
-  import { useQuery } from '@kubegems/extension/router';
+  import { useParams, useQuery, useRouter } from '@kubegems/extension/router';
   import { useStore } from '@kubegems/extension/store';
   import config from '@kubegems/libs/constants/global';
   import { onMounted, ref } from 'vue';
 
   // import { useI18n } from '../i18n';
 
-  // const router = useRouter();
-  // const routeParams = useParams();
+  const router = useRouter();
+  const routeParams = useParams();
   // const i18nLocal = useI18n();
   const store = useStore();
   const query = useQuery();
@@ -82,23 +82,23 @@
     modelx: 0,
     huggingface: 1,
   };
-  const catalog = ref('modelx');
+  const catalog = ref(void 0);
 
-  // const emit = defineEmits(['change', 'input']);
+  const emit = defineEmits(['change', 'input']);
   const setCatalog = (item: any) => {
     catalog.value = item.value;
-    // router.replace({
-    //   params: { ...routeParams.value, registry: item.value },
-    //   query: { ...query.value, registry: item.value },
-    // });
-    // emit('input', item.value);
-    // emit('change', item.value);
+    router.replace({
+      params: { ...routeParams.value, source: item.value },
+      query: { ...query.value, source: item.value },
+    });
+    emit('input', item.value);
+    emit('change', item.value);
   };
 
   onMounted(() => {
-    catalog.value = catalogItems.value[catalogMap[query.value?.registry || 0]]?.value || 'modelx';
-    // emit('input', catalog.value);
-    // emit('change', catalog.value);
+    catalog.value = catalogItems.value[catalogMap[query.value?.source || 0]]?.value || void 0;
+    emit('input', catalog.value);
+    emit('change', catalog.value);
   });
 </script>
 

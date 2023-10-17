@@ -17,8 +17,10 @@
 -->
 <template>
   <v-container fluid>
+    <BaseRegionHeader v-if="!store.state.AdminViewport" />
+
     <BaseBreadcrumb>
-      <template #extend>
+      <template v-if="store.state.AdminViewport" #extend>
         <v-flex class="kubegems__full-right">
           <RegionSelect v-model="region" />
         </v-flex>
@@ -93,11 +95,13 @@
 <script lang="ts" setup>
   import { convertResponse2Pagination } from '@kubegems/api/utils';
   import { useGlobalI18n } from '@kubegems/extension/i18n';
+  import { useParams } from '@kubegems/extension/router';
   import { useStore } from '@kubegems/extension/store';
   import moment from 'moment';
   import { onUnmounted, reactive, ref, watch } from 'vue';
   import { useRequest } from 'vue-request';
 
+  import { Region } from '../../api/region';
   import { AsyncTask } from '../../api/task';
   import { usePreCheck } from '../../hooks/precheck';
   import RegionSelect from '../components/RegionSelect.vue';
@@ -158,6 +162,15 @@
   onUnmounted(() => {
     if (_cancel) _cancel();
   });
+
+  const routeParams = useParams();
+  watch(
+    () => routeParams.value,
+    (newValue) => {
+      region.value = new Region({ name: newValue?.region || store.getters.Region().RegionName });
+    },
+    { deep: true, immediate: true },
+  );
 
   const pageChange = (page: number): void => {
     pagination.page = page;

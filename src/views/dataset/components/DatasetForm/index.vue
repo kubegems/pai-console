@@ -30,9 +30,10 @@
     @reset="reset"
   >
     <template #content>
-      <component :is="components[state.step]" ref="form" :edit="state.edit" :set="obj" />
+      <component :is="components[state.step]" ref="form" :edit="state.edit" :set="obj" @refresh="refresh" />
     </template>
     <template #intro>
+      <div class="divider" />
       <Intro component="HuggingFace" />
     </template>
     <template #action>
@@ -71,6 +72,7 @@
 <script lang="ts" setup>
   import { useGlobalI18n } from '@kubegems/extension/i18n';
   import { useStore } from '@kubegems/extension/store';
+  import { deepCopy } from '@kubegems/libs/utils/helpers';
   import { computed, reactive, ref } from 'vue';
 
   import { SetConfig } from '../../../../api/base';
@@ -103,6 +105,10 @@
   let components = ref([DataSource, BaseInfo]);
 
   const obj = ref<Dataset>(new Dataset());
+
+  const refresh = (item: Dataset) => {
+    obj.value = deepCopy(item);
+  };
 
   const intro = computed(() => {
     const [download] = obj.value.downloaders;
@@ -159,3 +165,12 @@
     obj.value = new Dataset();
   };
 </script>
+
+<style lang="scss" scoped>
+  .divider {
+    position: absolute;
+    margin-left: 5px;
+    height: calc(100% - 80px);
+    border: 0.8px solid #efefef;
+  }
+</style>

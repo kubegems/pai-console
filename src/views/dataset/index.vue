@@ -138,7 +138,7 @@
 
     <BaseQueuePremission v-else />
 
-    <DatasetForm ref="dataset" @refresh="getDatasetList({ page: 1, size: 16 })" />
+    <DatasetForm ref="dataset" @refresh="getDatasetList({ page: 1, size: 16, noprocessing: false })" />
     <ViewSet ref="viewer" />
     <ShareSet ref="share" @viewSet="viewSet" />
   </v-container>
@@ -192,7 +192,7 @@
 
   const filterCreator = ref(false);
   const filterCreatorChanged = (): void => {
-    getDatasetList({ page: 1, size: 16 });
+    getDatasetList({ page: 1, size: 16, noprocessing: false });
   };
 
   const getDatasetList = async (params: KubePaginationRequest = pagination, append = false): Promise<void> => {
@@ -362,7 +362,6 @@
       state.loading = true;
       await getDatasetList(pagination, true);
       state.loading = false;
-      console.log(pagination.page);
     }
   };
 

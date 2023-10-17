@@ -36,13 +36,69 @@
     >
       <v-row v-scroll:#open__set="_.debounce(scrolled, 50)" class="mt-0">
         <v-col v-for="(item, index) in pagination.items" :key="index" class="pt-0" cols="3">
-          <SetCard
-            apply-for="recommend"
-            :item="item"
-            :kind="tab === 0 ? 'modelset' : 'dataset'"
-            @refreshCache="refreshCache"
-            @viewSet="viewSet"
-          />
+          <v-hover #default="{ hover }">
+            <v-card class="mx-auto pa-3" :elevation="hover ? 5 : 0" flat height="100%">
+              <div class="text-h6 primary--text">
+                <v-menu
+                  v-if="item.name.length > 30"
+                  bottom
+                  :close-delay="200"
+                  max-width="350"
+                  min-width="80"
+                  open-on-hover
+                  right
+                >
+                  <template #activator="{ on }">
+                    <div class="float-left card__name" v-on="on">
+                      <div class="float-left">
+                        <BaseLogo default-logo="pai" :icon-name="getIcon(item)" :ml="0" :width="32" />
+                      </div>
+                      <div class="float-left ml-2">
+                        {{ item.name }}
+                      </div>
+                      <div class="kubegems__clear-float" />
+                    </div>
+                  </template>
+                  <v-card>
+                    <v-card-text class="pa-3 text-body-2"> {{ item.name }} </v-card-text>
+                  </v-card>
+                </v-menu>
+                <div v-else class="float-left card__name">
+                  <div class="float-left">
+                    <BaseLogo default-logo="pai" :icon-name="getIcon(item)" :ml="0" :width="32" />
+                  </div>
+                  <div class="float-left ml-2">
+                    {{ item.name }}
+                  </div>
+                  <div class="kubegems__clear-float" />
+                </div>
+
+                <div class="float-left text-caption status">
+                  <JobStatusTip v-if="getStatus(item) !== 'completed'" :downloader="getDownloader(item)">
+                    <template #trigger>
+                      <div class="orange white--text status__tip">
+                        {{ i18nLocal.t('status.downloading') }}
+                        <v-icon
+                          :class="{
+                            'mr-1': true,
+                            'kubegems__waiting-circle-flashing': true,
+                          }"
+                          color="white"
+                          small
+                        >
+                          mdi-loading
+                        </v-icon>
+                      </div>
+                    </template>
+                  </JobStatusTip>
+                </div>
+                <div class="kubegems__clear-float" />
+              </div>
+              <div class="text-caption">
+                From <strong>{{ item.source || 'default' }}</strong>
+              </div>
+            </v-card>
+          </v-hover>
         </v-col>
       </v-row>
 
@@ -65,8 +121,6 @@
     >
       <v-icon>mdi-chevron-double-up</v-icon>
     </v-btn>
-
-    <ViewSet ref="viewer" />
   </div>
 </template>
 
@@ -75,16 +129,15 @@
   import { useQuery } from '@kubegems/extension/router';
   import { useStore } from '@kubegems/extension/store';
   import config from '@kubegems/libs/constants/global';
+  import { PAI_DATASET_CATALOG_KEY, PAI_MODALSET_CATALOG_KEY } from '@kubegems/libs/constants/label';
   import _ from 'lodash';
   import { onUnmounted, reactive, ref, watch } from 'vue';
   import { useRequest } from 'vue-request';
 
-  import { SetBase } from '../../../api/base';
+  import { Downloader, SetBase } from '../../../api/base';
   import { Dataset } from '../../../api/dataset';
   import { Modelset } from '../../../api/modelset';
   import { Region } from '../../../api/region';
-  import SetCard from '../../components/SetCard.vue';
-  import ViewSet from '../../components/ViewSet.vue';
   import { useI18n } from '../i18n';
 
   const props = withDefaults(
@@ -122,6 +175,7 @@
     items: [],
     search: '',
     noprocessing: false,
+    source: '',
   });
 
   const getPublicSetList = async (params: KubePaginationRequest = pagination, append = false): Promise<void> => {
@@ -133,8 +187,9 @@
             page: params.page,
             size: params.size,
             noprocessing: append || params.noprocessing,
-            search: params.search || '',
+            search: params.search || query.value.search || '',
             tenant: 'default',
+            source: params.source || query.value.source || '',
           })
         : await new Dataset({
             region: props.region.name,
@@ -142,8 +197,9 @@
             page: params.page,
             size: params.size,
             noprocessing: append || params.noprocessing,
-            search: params.search || '',
+            search: params.search || query.value.search || '',
             tenant: 'default',
+            source: params.source || query.value.source || '',
           });
 
     if (append) {
@@ -195,7 +251,14 @@
       } else {
         pagination.search = '';
       }
+      if (newValue.value.source) {
+        pagination.source = newValue.value.source;
+      } else {
+        pagination.source = '';
+      }
       pagination.page = 1;
+      pagination.noprocessing = false;
+      getPublicSetList();
     },
     {
       deep: true,
@@ -245,27 +308,31 @@
     });
   };
 
-  const viewer = ref(null);
-  const viewSet = (item: Dataset): void => {
-    viewer.value.open();
-    viewer.value.init(item, `${i18nLocal.t('resource.model')} ${item.name}`);
+  const getStatus = (item: SetBase): string => {
+    //completed
+    const [download] = item.downloaders;
+    if (download) {
+      return download.message;
+    }
+    return 'unknown';
   };
 
-  const refreshCache = (item: Dataset): void => {
-    store.commit('SET_CONFIRM', {
-      title: i18nLocal.t('operate.recache_c', [i18nLocal.t('resource.dataset')]),
-      content: {
-        text: `${i18nLocal.t('operate.recache_c', [i18nLocal.t('resource.dataset')])} ${item.name}`,
-        type: 'confirm',
-      },
-      param: { item },
-      doFunc: async (param) => {
-        if (param.item.name.length > 0) {
-          await new Dataset(param.item).reCacheDatasetByAdmin();
-          getPublicSetList();
-        }
-      },
-    });
+  const getDownloader = (item: SetBase): Downloader => {
+    const [download] = item.downloaders;
+    return download || void 0;
+  };
+
+  const getIcon = (item: any): string => {
+    const [download] = item.downloaders;
+    if (download) {
+      return download?.kind;
+    } else {
+      if (tab.value === 0) {
+        return item?.labels[PAI_MODALSET_CATALOG_KEY] || 'modelgeneric';
+      } else {
+        return item?.labels[PAI_DATASET_CATALOG_KEY] || 'mdi:database';
+      }
+    }
   };
 </script>
 

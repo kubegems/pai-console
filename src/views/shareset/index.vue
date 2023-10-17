@@ -171,6 +171,7 @@
     items: [],
     search: '',
     noprocessing: false,
+    source: '',
   });
 
   const getPublicSetList = async (params: KubePaginationRequest = pagination, append = false): Promise<void> => {
@@ -182,8 +183,9 @@
             page: params.page,
             size: params.size,
             noprocessing: append || params.noprocessing,
-            search: params.search || '',
+            search: params.search || query.value.search || '',
             tenant: 'default',
+            source: params.source || query.value.source || '',
           })
         : await new Dataset({
             region: region.value.name,
@@ -191,8 +193,9 @@
             page: params.page,
             size: params.size,
             noprocessing: append || params.noprocessing,
-            search: params.search || '',
+            search: params.search || query.value.search || '',
             tenant: 'default',
+            source: params.source || query.value.source || '',
           });
 
     if (append) {
@@ -254,6 +257,11 @@
         pagination.search = newValue.value.search;
       } else {
         pagination.search = '';
+      }
+      if (newValue.value.source) {
+        pagination.source = newValue.value.source;
+      } else {
+        pagination.source = '';
       }
       pagination.page = 1;
       getPublicSetList();

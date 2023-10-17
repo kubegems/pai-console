@@ -17,11 +17,11 @@ export default defineConfig({
     extensions: ['.mjs', '.js', '.ts', '.jsx', '.tsx', '.json', '.vue'],
   },
   plugins: [
-    vue({ include: [/\.vue$/, /\.md$/] }),
+    vue({ include: [/\.vue$/, /\.md$/, /\.mdx$/] }),
     inheritAttrs() as any,
     Components({
       resolvers: [VuetifyResolver()],
-      include: [/\.vue$/, /\.vue\?vue/, /\.md$/],
+      include: [/\.vue$/, /\.vue\?vue/, /\.md$/, /\.mdx$/],
       dts: false,
     }),
     vueJsx(),

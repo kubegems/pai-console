@@ -226,7 +226,7 @@
   watch(
     () => props.set,
     (newValue) => {
-      if (props.edit && newValue) {
+      if (newValue) {
         obj.value = newValue;
         const [download] = obj.value.downloaders;
         source.value = download?.kind || 'Default';
@@ -235,6 +235,7 @@
     { deep: true, immediate: true },
   );
 
+  const emit = defineEmits(['refresh']);
   const setSource = (item: any): void => {
     if (props.edit) return;
     if (item.value === 'URI') {
@@ -256,6 +257,7 @@
     }
     source.value = item.value;
     obj.value.source = item.value.toLocaleLowerCase();
+    emit('refresh', obj.value);
   };
 
   const form = ref<any>(null);

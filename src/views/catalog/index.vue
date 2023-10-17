@@ -30,7 +30,7 @@
 
     <template v-if="useQueueCheck()">
       <Catalog v-model="catalog" />
-      <RecommendList :region="region" :registry="catalog" />
+      <RecommendList :region="region" :source="catalog" />
     </template>
 
     <BaseQueuePremission v-else />

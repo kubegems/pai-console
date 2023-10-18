@@ -379,6 +379,7 @@
 
   const publish = ref(null);
   const publishModel = (item: Modelset): void => {
+    publish.value.init(item);
     publish.value.open();
   };
 </script>

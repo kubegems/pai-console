@@ -53,6 +53,12 @@
             {{ item.message }}
           </div>
         </template>
+        <template #item.name="{ item }">
+          {{ item.storageSetName }}
+        </template>
+        <template #item.duration="{ item }">
+          {{ getDurationTime(item) }}
+        </template>
         <template #item.action="{ item, index }">
           <v-flex :id="`r-asynctask${index}`" />
           <v-menu :attach="`#r-asynctask${index}`" left>
@@ -63,6 +69,11 @@
             </template>
             <v-card>
               <v-card-text class="pa-2">
+                <v-flex>
+                  <v-btn color="primary" small text @click="updateAsyncTask(item)">
+                    {{ i18n.t('operate.edit') }}
+                  </v-btn>
+                </v-flex>
                 <v-flex v-if="item.phase !== 'Succeeded'">
                   <v-btn color="error" small text @click="stopAsyncTask(item)">
                     {{ i18n.t('operate.stop') }}
@@ -71,6 +82,11 @@
                 <v-flex v-else>
                   <v-btn color="warning" small text @click="restartAsyncTask(item)">
                     {{ i18n.t('operate.restart') }}
+                  </v-btn>
+                </v-flex>
+                <v-flex>
+                  <v-btn color="error" small text @click="removeAsyncTask(item)">
+                    {{ i18n.t('operate.delete') }}
                   </v-btn>
                 </v-flex>
               </v-card-text>
@@ -89,6 +105,8 @@
         @loaddata="getAsyncTaskList"
       />
     </v-card>
+
+    <AsyncTaskForm ref="asyncTaskForm" :region="region" @refresh="getAsyncTaskList" />
   </v-container>
 </template>
 
@@ -97,6 +115,7 @@
   import { useGlobalI18n } from '@kubegems/extension/i18n';
   import { useParams } from '@kubegems/extension/router';
   import { useStore } from '@kubegems/extension/store';
+  import { formatDuring } from '@kubegems/libs/utils/helpers';
   import moment from 'moment';
   import { onUnmounted, reactive, ref, watch } from 'vue';
   import { useRequest } from 'vue-request';
@@ -105,6 +124,7 @@
   import { AsyncTask } from '../../api/task';
   import { usePreCheck } from '../../hooks/precheck';
   import RegionSelect from '../components/RegionSelect.vue';
+  import AsyncTaskForm from './components/AsyncTaskForm.vue';
   import { useI18n } from './i18n';
 
   const i18n = useGlobalI18n();
@@ -114,9 +134,11 @@
   const headers = [
     { text: i18nLocal.t('table.name'), value: 'name', align: 'start' },
     { text: i18nLocal.t('table.kind'), value: 'kind', align: 'start' },
+    { text: i18nLocal.t('table.storage_kind'), value: 'storageSetKind', align: 'start' },
     { text: i18nLocal.t('table.status'), value: 'status', align: 'start' },
     { text: i18nLocal.t('table.creator'), value: 'creator', align: 'start' },
     { text: i18nLocal.t('table.start_at'), value: 'startAt', align: 'start' },
+    { text: i18nLocal.t('table.duration'), value: 'duration', align: 'start' },
     { text: '', value: 'action', align: 'center', width: 20 },
   ];
 
@@ -188,6 +210,15 @@
     return 'var(--warning-color)';
   };
 
+  const getDurationTime = (item: AsyncTask): string => {
+    if (item.phase === 'Succeeded') {
+      const s = new Date(item.startTimestamp);
+      const e = new Date(item.completionTimestamp);
+      return formatDuring((e as any) - (s as any));
+    }
+    return '--';
+  };
+
   const stopAsyncTask = (item: AsyncTask): void => {
     store.commit('SET_CONFIRM', {
       title: i18n.t('operate.stop_c', [i18nLocal.t('resource.async_task')]),
@@ -220,5 +251,29 @@
         }
       },
     });
+  };
+
+  const removeAsyncTask = (item: AsyncTask): void => {
+    store.commit('SET_CONFIRM', {
+      title: i18n.t('operate.delete_c', [i18nLocal.t('resource.async_task')]),
+      content: {
+        text: `${i18n.t('operate.delete_c', [i18nLocal.t('resource.async_task')])} ${item.storageSetName}`,
+        type: 'delete',
+        name: item.storageSetName,
+      },
+      param: { item },
+      doFunc: async (param) => {
+        if (param.item.name.length > 0) {
+          await new AsyncTask({ ...param.item, region: region.value.name }).removeTask();
+          getAsyncTaskList();
+        }
+      },
+    });
+  };
+
+  const asyncTaskForm = ref(null);
+  const updateAsyncTask = (item: AsyncTask): void => {
+    asyncTaskForm.value.init(item);
+    asyncTaskForm.value.open();
   };
 </script>

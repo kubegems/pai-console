@@ -19,12 +19,22 @@
   <v-form ref="form" v-model="state.valid" lazy-validation @submit.prevent>
     <BaseSubTitle :title="i18nLocal.t('tip.image_conf')" />
     <v-card-text class="pa-2">
-      <v-row>
+      <v-row v-if="obj.config">
         <v-col cols="12">
-          <v-text-field :label="i18nLocal.t('tip.inference_image')" required />
+          <v-text-field
+            v-model="obj.config.extraInfo.inferenceImage"
+            :label="i18nLocal.t('tip.inference_image')"
+            required
+            :rules="objRules.inferenceImage"
+          />
         </v-col>
         <v-col cols="12">
-          <v-text-field :label="i18nLocal.t('tip.model_mount')" required />
+          <v-text-field
+            v-model="obj.config.extraInfo.mountPath"
+            :label="i18nLocal.t('tip.model_mount')"
+            required
+            :rules="objRules.mountPath"
+          />
         </v-col>
       </v-row>
     </v-card-text>
@@ -32,20 +42,27 @@
     <v-card-text class="pa-2">
       <v-row>
         <v-col cols="6">
-          <v-text-field label="CPU" required />
+          <v-text-field v-model="obj.config.extraInfo.request.cpu" label="CPU" required :rules="objRules.cpu" />
         </v-col>
         <v-col cols="6">
-          <v-text-field :label="i18nLocal.t('tip.memory')" required />
+          <v-text-field
+            v-model="obj.config.extraInfo.request.memory"
+            :label="i18nLocal.t('tip.memory')"
+            required
+            :rules="objRules.memory"
+          />
         </v-col>
         <v-col cols="12">
           <v-switch v-model="needGpu" hide-details :label="i18nLocal.t('tip.needGpu')" />
         </v-col>
         <template v-if="needGpu">
           <v-col cols="6">
-            <v-text-field label="GPU" required />
-          </v-col>
-          <v-col cols="6">
-            <v-text-field :label="i18nLocal.t('tip.gpu_memory')" required />
+            <v-text-field
+              v-model="obj.config.extraInfo.request['nvidia.com/gpu']"
+              label="GPU"
+              required
+              :rules="objRules.gpu"
+            />
           </v-col>
         </template>
       </v-row>
@@ -54,9 +71,29 @@
 </template>
 
 <script lang="ts" setup>
+  import { required, positiveInteger } from '@kubegems/extension/ruler';
   import { reactive, ref } from 'vue';
 
+  import { AsyncTask } from '../../../../api/task';
   import { useI18n } from '../../i18n';
+
+  const props = withDefaults(
+    defineProps<{
+      task?: AsyncTask;
+    }>(),
+    {
+      task: void 0,
+    },
+  );
+
+  const obj = ref<AsyncTask>(props.task);
+  const objRules = {
+    inferenceImage: [required],
+    mountPath: [required, (v) => !!new RegExp('^/').test(v) || i18nLocal.t('ruler.abs_path')],
+    cpu: [required, (v) => !!new RegExp('(^\\d+m?$)|(^0$)').test(v) || i18nLocal.t('ruler.cpu_rule')],
+    memory: [required, (v) => !!new RegExp('(^\\d+[M|G]i$)|(^0$)').test(v) || i18nLocal.t('ruler.memory_rule')],
+    gpu: [required, positiveInteger],
+  };
 
   const i18nLocal = useI18n();
 

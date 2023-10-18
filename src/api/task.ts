@@ -6,13 +6,14 @@ export class AsyncTask {
   }
 
   completionTimestamp: Date;
-  config: { [key: string]: any };
+  config: { [key: string]: any } = {};
   createTimestamp: Date;
   creator: string;
   jobName: string;
-  kind: string;
+  kind = '';
   message: string;
   name: string;
+  fullName: string;
   phase: string;
   startTimestamp: Date;
   storageSetName: string;
@@ -29,9 +30,29 @@ export class AsyncTask {
     return data as KubePaginationResponse<AsyncTask[]>;
   }
 
+  public async addTask(): Promise<AsyncTask> {
+    const data: { [key: string]: any } = await axios.post(
+      `pai/tenants/${this.tenant}/regions/${this.region}/storageset-jobs/${this.name}`,
+      this,
+    );
+    return data as AsyncTask;
+  }
+
+  public async updateTask(): Promise<AsyncTask> {
+    const data: { [key: string]: any } = await axios.put(
+      `pai/tenants/${this.tenant}/regions/${this.region}/storageset-jobs/${this.fullName}`,
+      this,
+    );
+    return data as AsyncTask;
+  }
+
+  public async removeTask(): Promise<void> {
+    await axios.delete(`pai/tenants/${this.tenant}/regions/${this.region}/storageset-jobs/${this.fullName}`);
+  }
+
   public async controlTask(action: string): Promise<AsyncTask> {
     const data: { [key: string]: any } = await axios.post(
-      `pai/tenants/${this.tenant}/regions/${this.region}/storageset-jobs/${this.name}:${action}`,
+      `pai/tenants/${this.tenant}/regions/${this.region}/storageset-jobs/${this.fullName}:${action}`,
       this,
     );
     return data as AsyncTask;

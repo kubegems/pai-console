@@ -19,6 +19,30 @@ import axios from 'axios';
 
 import { SetBase } from './base';
 
+export class PublishInfo {
+  constructor(info?: { [key: string]: any }) {
+    Object.assign(this, info);
+  }
+  description: string;
+  name: string;
+  taskType: string;
+  framework: string;
+  version: string;
+  inferenceImage: string;
+  mountPath: string;
+  request: {
+    cpu: string;
+    memory: string;
+    'nvidia.com/gpu': string;
+  } = {
+    cpu: '',
+    memory: '',
+    'nvidia.com/gpu': '',
+  };
+
+  [others: string]: any;
+}
+
 export class Modelset extends SetBase {
   constructor(modelset?: { [key: string]: any }) {
     super();

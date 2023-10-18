@@ -19,12 +19,20 @@
   <v-form ref="form" v-model="state.valid" lazy-validation @submit.prevent>
     <BaseSubTitle :title="i18nLocal.t('tip.registry_conf')" />
     <v-card-text class="pa-2">
-      <v-row>
+      <v-row v-if="obj.config">
         <v-col cols="12">
-          <v-text-field :label="i18nLocal.t('tip.registry')" required />
+          <v-text-field v-model="obj.config.url" :label="i18nLocal.t('tip.registry')" required :rules="objRules.url" />
         </v-col>
         <v-col cols="12">
-          <v-text-field :label="i18nLocal.t('tip.token')" required />
+          <v-text-field
+            v-model="obj.config.token"
+            :append-icon="state.showToken ? 'mdi-eye' : 'mdi-eye-off'"
+            :label="i18nLocal.t('tip.token')"
+            required
+            :rules="objRules.token"
+            :type="state.showToken ? 'text' : 'password'"
+            @click:append="state.showToken = !state.showToken"
+          />
         </v-col>
       </v-row>
     </v-card-text>
@@ -32,14 +40,33 @@
 </template>
 
 <script lang="ts" setup>
+  import { required } from '@kubegems/extension/ruler';
   import { reactive, ref } from 'vue';
 
+  import { AsyncTask } from '../../../../api/task';
   import { useI18n } from '../../i18n';
+
+  const props = withDefaults(
+    defineProps<{
+      task?: AsyncTask;
+    }>(),
+    {
+      task: void 0,
+    },
+  );
+
+  const obj = ref<AsyncTask>(props.task);
+
+  const objRules = {
+    url: [required],
+    token: [required],
+  };
 
   const i18nLocal = useI18n();
 
   const state = reactive({
     valid: false,
+    showToken: false,
   });
 
   const form = ref(null);

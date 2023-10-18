@@ -231,15 +231,10 @@
   const i18n = useGlobalI18n();
 
   const getIcon = (item: any): string => {
-    const [download] = item.downloaders;
-    if (download) {
-      return download?.kind;
+    if (props.kind === 'modelset') {
+      return item?.labels[PAI_MODALSET_CATALOG_KEY] || 'modelgeneric';
     } else {
-      if (props.kind === 'modelset') {
-        return item?.labels[PAI_MODALSET_CATALOG_KEY] || 'modelgeneric';
-      } else {
-        return item?.labels[PAI_DATASET_CATALOG_KEY] || 'mdi:database';
-      }
+      return item?.labels[PAI_DATASET_CATALOG_KEY] || 'mdi:database';
     }
   };
 

@@ -92,12 +92,12 @@
           <v-col cols="12">
             <v-text-field
               v-model.trim="obj.downloaders[0].config.token"
-              :append-icon="state.showToken ? 'mdi-eye' : 'mdi-eye-off'"
+              :append-icon="state.showHuggingFaceToken ? 'mdi-eye' : 'mdi-eye-off'"
               label="Token"
               required
-              :rules="objRules.token"
-              :type="state.showToken ? 'text' : 'password'"
-              @click:append="state.showToken = !state.showToken"
+              :rules="objRules.huggingfaceToken"
+              :type="state.showHuggingFaceToken ? 'text' : 'password'"
+              @click:append="state.showHuggingFaceToken = !state.showHuggingFaceToken"
             />
           </v-col>
         </v-row>
@@ -114,12 +114,12 @@
           <v-col cols="12">
             <v-text-field
               v-model.trim="obj.downloaders[0].config.token"
-              :append-icon="state.showToken ? 'mdi-eye' : 'mdi-eye-off'"
+              :append-icon="state.showModelXToken ? 'mdi-eye' : 'mdi-eye-off'"
               label="Token"
               required
-              :rules="objRules.token"
-              :type="state.showToken ? 'text' : 'password'"
-              @click:append="state.showToken = !state.showToken"
+              :rules="objRules.modelxToken"
+              :type="state.showModelXToken ? 'text' : 'password'"
+              @click:append="state.showModelXToken = !state.showModelXToken"
             />
           </v-col>
         </v-row>
@@ -156,7 +156,8 @@
   const state = reactive({
     valid: false,
     overlay: false,
-    showToken: false,
+    showHuggingFaceToken: false,
+    showModelXToken: false,
   });
 
   // const changeOverlayState = (_overlay: boolean): void => {
@@ -218,7 +219,8 @@
         !!new RegExp('^(http[s]?://[-1-9a-zA-Z_#\\*\\.:@]+;?)+$', 'gi').test(v.trim()) ||
         i18nLocal.t('ruler.uri'),
     ],
-    token: [required],
+    modelxToken: [required],
+    huggingfaceToken: [required],
     name: [required],
     url: [required],
   };

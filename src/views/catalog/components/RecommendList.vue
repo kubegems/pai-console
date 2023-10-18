@@ -323,15 +323,10 @@
   };
 
   const getIcon = (item: any): string => {
-    const [download] = item.downloaders;
-    if (download) {
-      return download?.kind;
+    if (tab.value === 0) {
+      return item?.labels[PAI_MODALSET_CATALOG_KEY] || 'modelgeneric';
     } else {
-      if (tab.value === 0) {
-        return item?.labels[PAI_MODALSET_CATALOG_KEY] || 'modelgeneric';
-      } else {
-        return item?.labels[PAI_DATASET_CATALOG_KEY] || 'mdi:database';
-      }
+      return item?.labels[PAI_DATASET_CATALOG_KEY] || 'mdi:database';
     }
   };
 </script>

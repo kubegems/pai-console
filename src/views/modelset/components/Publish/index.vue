@@ -24,7 +24,7 @@
     @reset="reset"
   >
     <template #content>
-      <component :is="components[state.step]" ref="form" :set="obj" />
+      <component :is="components[state.step]" ref="form" :task="obj" />
     </template>
     <template #action>
       <v-btn
@@ -64,6 +64,8 @@
   import { useStore } from '@kubegems/extension/store';
   import { reactive, ref } from 'vue';
 
+  import { Modelset, PublishInfo } from '../../../../api/modelset';
+  import { AsyncTask } from '../../../../api/task';
   import { useI18n } from '../../i18n';
   import BaseInfo from './BaseInfo.vue';
   import Registry from './Registry.vue';
@@ -77,26 +79,36 @@
     dialog: false,
     step: 0,
     totalStep: 3,
-    edit: false,
   });
 
   let components = ref([BaseInfo, Resource, Registry]);
 
-  const obj = ref();
+  const obj = ref<AsyncTask>(new AsyncTask());
 
   const open = (): void => {
     state.dialog = true;
   };
+  const init = (item: Modelset): void => {
+    obj.value.config.extraInfo = new PublishInfo();
+    obj.value.config.url = '';
+    obj.value.config.token = '';
+    obj.value.kind = 'ModelX';
+    obj.value.storageSetName = item.name;
+    obj.value.name = item.name;
+    obj.value.storageSetKind = 'modelset';
+    obj.value.tenant = item.tenant;
+  };
   defineExpose({
     open,
+    init,
   });
 
   const form = ref(null);
-  const emit = defineEmits(['refresh']);
   const confirm = async (): Promise<void> => {
     if (form.value.validate(true)) {
+      obj.value.config.extraInfo = JSON.stringify(obj.value.config.extraInfo);
+      await new AsyncTask({ ...obj.value, region: store.getters.Region().RegionName }).addTask();
       reset();
-      emit('refresh');
     }
   };
 

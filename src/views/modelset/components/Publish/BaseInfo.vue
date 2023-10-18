@@ -19,14 +19,16 @@
   <v-form ref="form" v-model="state.valid" lazy-validation @submit.prevent>
     <BaseSubTitle :title="i18nLocal.t('tip.base_info')" />
     <v-card-text class="pa-2">
-      <v-row>
+      <v-row v-if="obj.config">
         <v-col cols="6">
           <v-autocomplete
+            v-model="obj.config.extraInfo.taskType"
             color="primary"
             hide-selected
             :items="taskItems"
             :label="i18nLocal.t('tip.task_type')"
             :no-data-text="i18n.t('data.no_data')"
+            :rules="objRules.taskType"
           >
             <template #selection="{ item }">
               <v-chip color="primary" small>
@@ -37,11 +39,13 @@
         </v-col>
         <v-col cols="6">
           <v-autocomplete
+            v-model="obj.config.extraInfo.framework"
             color="primary"
             hide-selected
             :items="modelItems"
             :label="i18nLocal.t('tip.model_type')"
             :no-data-text="i18n.t('data.no_data')"
+            :rules="objRules.framework"
           >
             <template #selection="{ item }">
               <v-chip color="primary" small>
@@ -51,10 +55,21 @@
           </v-autocomplete>
         </v-col>
         <v-col cols="12">
-          <v-textarea auto-grow :label="i18nLocal.t('tip.model_desc')" required />
+          <v-textarea
+            v-model="obj.config.extraInfo.description"
+            auto-grow
+            :label="i18nLocal.t('tip.model_desc')"
+            required
+            :rules="objRules.description"
+          />
         </v-col>
         <v-col cols="6">
-          <v-text-field :label="i18nLocal.t('tip.version')" required />
+          <v-text-field
+            v-model="obj.config.extraInfo.version"
+            :label="i18nLocal.t('tip.version')"
+            required
+            :rules="objRules.version"
+          />
         </v-col>
       </v-row>
     </v-card-text>
@@ -63,9 +78,20 @@
 
 <script lang="ts" setup>
   import { useGlobalI18n } from '@kubegems/extension/i18n';
+  import { required } from '@kubegems/extension/ruler';
   import { reactive, ref } from 'vue';
 
+  import { AsyncTask } from '../../../../api/task';
   import { useI18n } from '../../i18n';
+
+  const props = withDefaults(
+    defineProps<{
+      task?: AsyncTask;
+    }>(),
+    {
+      task: void 0,
+    },
+  );
 
   const i18nLocal = useI18n();
   const i18n = useGlobalI18n();
@@ -73,6 +99,8 @@
   const state = reactive({
     valid: false,
   });
+
+  const obj = ref<AsyncTask>(props.task);
 
   const taskItems = [
     'audio-classification',
@@ -154,6 +182,13 @@
     'timm',
     'transformers',
   ];
+
+  const objRules = {
+    taskType: [required],
+    framework: [required],
+    description: [required],
+    version: [required],
+  };
 
   const form = ref(null);
   const validate = (): boolean => {

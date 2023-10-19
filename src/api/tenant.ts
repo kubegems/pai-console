@@ -35,11 +35,11 @@ export class Tenant extends Base {
 
   [others: string]: any;
 
-  public async getTenantList(params: KubePaginationRequest): Promise<KubePaginationResponse<Tenant[]>> {
+  public async getTenantList(params: KubeRequest = {}): Promise<Tenant[]> {
     const data: { [key: string]: any } = await axios(`tenants`, {
       params: params,
     });
-    return data as KubePaginationResponse<Tenant[]>;
+    return data as Tenant[];
   }
 
   public async getTenant(params: KubeRequest = {}): Promise<Tenant> {

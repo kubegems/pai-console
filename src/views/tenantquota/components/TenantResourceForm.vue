@@ -99,6 +99,7 @@
   import { deepCopy, sizeOfCpu, sizeOfStorage } from '@kubegems/libs/utils/helpers';
   import { reactive, ref } from 'vue';
 
+  import { Region } from '../../../api/region';
   import { TenantResource } from '../../../api/tenant';
   import { useI18n } from '../i18n';
 
@@ -158,8 +159,11 @@
 
   const tenantItems = ref([]);
   const open = async (): Promise<void> => {
-    tenantItems.value = store.state.TenantStore.map((t) => {
-      return { text: t.TenantName, value: t.TenantName };
+    const data = await new Region({ name: store.getters.Region().RegionName }).getTenantListInRegion({
+      noprocessing: true,
+    });
+    tenantItems.value = data?.map((t) => {
+      return { text: t.name, value: t.name };
     });
     state.dialog = true;
   };

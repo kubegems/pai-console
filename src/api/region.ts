@@ -21,7 +21,7 @@ import { Base } from './base';
 import { Tenant } from './tenant';
 
 interface TenantInRegion {
-  getTenantListInRegion(params: KubePaginationRequest): Promise<KubePaginationResponse<Tenant[]>>;
+  getTenantListInRegion(params: KubeRequest): Promise<Tenant[]>;
   addTenantInRegion(): Promise<Tenant>;
   updateTenantInRegion(tenant: Tenant): Promise<Tenant>;
   deleteTenantInRegion(tenant: Tenant): Promise<void>;
@@ -125,11 +125,11 @@ export class Region extends Base implements TenantInRegion {
   }
 
   // tenant in region
-  public async getTenantListInRegion(params: KubePaginationRequest): Promise<KubePaginationResponse<Tenant[]>> {
+  public async getTenantListInRegion(params: KubeRequest = {}): Promise<Tenant[]> {
     const data: { [key: string]: any } = await axios(`pai/regions/${this.name}/tenants`, {
       params: params,
     });
-    return data as KubePaginationResponse<Tenant[]>;
+    return data as Tenant[];
   }
 
   public async addTenantInRegion(): Promise<Tenant> {

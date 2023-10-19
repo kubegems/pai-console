@@ -163,6 +163,6 @@
     "name": "名前"
   },
   "status": {
-    "downloading": "ダウンロード"
+    "doing": "進行中"
   }
 }

@@ -233,6 +233,7 @@
   import { Pod } from '@kubegems/api/typed/pod';
   import { Matrix } from '@kubegems/api/typed/prometheus';
   import { useStore } from '@kubegems/extension/store';
+  import { SERVICE_PAI } from '@kubegems/libs/constants/namespace';
   import {
     NODE_CPU_USAGE_PROMQL,
     NODE_DISK_AVAILABLE_SIZE_PROMQL,
@@ -301,7 +302,7 @@
           new Pod({
             metadata: {
               name: `${store.getters.Tenant().TenantName}-${props.job.name}-${r.name}-0`,
-              namespace: 'kubegems-pai',
+              namespace: SERVICE_PAI,
             },
             spec: {
               nodeName: '',

@@ -163,6 +163,6 @@
     "name": "Name"
   },
   "status": {
-    "downloading": "downloading"
+    "doing": "in progress"
   }
 }

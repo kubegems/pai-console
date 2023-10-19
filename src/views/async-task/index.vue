@@ -55,6 +55,9 @@
         </template>
         <template #item.name="{ item }">
           {{ item.storageSetName }}
+          <v-btn v-if="item.phase !== 'Succeeded'" color="primary" icon small @click="openContainerLog(item)">
+            <v-icon color="primary" small>mdi-file-document</v-icon>
+          </v-btn>
         </template>
         <template #item.duration="{ item }">
           {{ getDurationTime(item) }}
@@ -107,14 +110,19 @@
     </v-card>
 
     <AsyncTaskForm ref="asyncTaskForm" :region="region" @refresh="getAsyncTaskList" />
+    <ContainerLog ref="containerLog" :config="config" />
   </v-container>
 </template>
 
 <script lang="ts" setup>
+  import { Pod } from '@kubegems/api/typed/pod';
   import { convertResponse2Pagination } from '@kubegems/api/utils';
+  import ContainerLog from '@kubegems/components/logicComponents/ContainerLog.vue';
   import { useGlobalI18n } from '@kubegems/extension/i18n';
-  import { useParams } from '@kubegems/extension/router';
+  import { useParams, useQuery } from '@kubegems/extension/router';
   import { useStore } from '@kubegems/extension/store';
+  import config from '@kubegems/libs/constants/global';
+  import { SERVICE_PAI } from '@kubegems/libs/constants/namespace';
   import { formatDuring } from '@kubegems/libs/utils/helpers';
   import moment from 'moment';
   import { onUnmounted, reactive, ref, watch } from 'vue';
@@ -150,11 +158,17 @@
     search: '',
     noprocessing: false,
   });
+  const query = useQuery();
   const getAsyncTaskList = async (params: KubePaginationRequest = pagination): Promise<void> => {
     const data = await new AsyncTask({
       region: region.value.name,
       tenant: store.getters.Tenant().TenantName,
-    }).getTaskList({ page: params.page, size: params.size, noprocessing: params.noprocessing, search: params.search });
+    }).getTaskList({
+      page: params.page,
+      size: params.size,
+      noprocessing: params.noprocessing,
+      search: params.search || query.value.search || '',
+    });
 
     pagination = Object.assign(pagination, convertResponse2Pagination(data));
   };
@@ -189,7 +203,10 @@
   watch(
     () => routeParams.value,
     (newValue) => {
-      region.value = new Region({ name: newValue?.region || store.getters.Region().RegionName });
+      region.value = new Region({
+        name: newValue?.region || store.getters.Region().RegionName,
+        clusterName: store.getters.Region().ClusterName,
+      });
     },
     { deep: true, immediate: true },
   );
@@ -275,5 +292,28 @@
   const updateAsyncTask = (item: AsyncTask): void => {
     asyncTaskForm.value.init(item);
     asyncTaskForm.value.open();
+  };
+
+  const containerLog = ref(null);
+  const openContainerLog = async (item: AsyncTask) => {
+    const pod = await new Pod({ metadata: { name: item.podName, namespace: SERVICE_PAI } }).getPod(
+      region.value.clusterName,
+      { noprocessing: true },
+    );
+
+    const container = pod.spec.containers?.length > 0 ? pod.spec.containers[0].name : '';
+    const _item = {
+      namespace: pod.metadata.namespace,
+      name: pod.metadata.name,
+      containers: pod.status.containerStatuses?.concat(
+        pod.spec.initContainers
+          ? pod.spec.initContainers.map((i) => {
+              return { ...i, showName: `${i.name} (init)` } as any;
+            })
+          : [],
+      ),
+    };
+    containerLog.value.init(container, _item, false, true);
+    containerLog.value.open();
   };
 </script>

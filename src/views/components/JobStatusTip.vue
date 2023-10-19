@@ -53,7 +53,12 @@
             </v-list-item>
             <v-list-item class="float-left pa-0" two-line>
               <v-list-item-content class="py-0">
-                <v-list-item-title> {{ i18nLocal.t('table.status') }} </v-list-item-title>
+                <v-list-item-title>
+                  {{ i18nLocal.t('table.status') }}
+                  <v-btn color="primary" icon small>
+                    <v-icon small @click="toAsyncTask">mdi-open-in-new</v-icon>
+                  </v-btn>
+                </v-list-item-title>
                 <v-list-item-content class="text-caption kubegems__text kubegems__break-all">
                   {{ downloader ? downloader.message || '-' : '-' }}
                 </v-list-item-content>
@@ -67,21 +72,40 @@
 </template>
 
 <script lang="ts" setup>
+  import { useParams, useRouter } from '@kubegems/extension/router';
   import moment from 'moment';
 
   import { Downloader } from '../../api/base';
   import { useI18n } from './i18n';
 
-  withDefaults(
+  const props = withDefaults(
     defineProps<{
       top?: boolean;
       downloader?: Downloader;
+      name?: string;
     }>(),
     {
       top: false,
       downloader: void 0,
+      name: '',
     },
   );
 
   const i18nLocal = useI18n();
+
+  const router = useRouter();
+  const routerParams = useParams();
+  const toAsyncTask = () => {
+    const href = router.resolve({
+      name: 'pai-async-task',
+      params: {
+        region: routerParams.value.region,
+        tenant: routerParams.value.tenant,
+      },
+      query: {
+        search: props.name,
+      },
+    }).href;
+    window.open(href);
+  };
 </script>

@@ -100,10 +100,10 @@
         </div>
 
         <div class="float-left text-caption status">
-          <JobStatusTip v-if="getStatus(item) !== 'completed'" :downloader="getDownloader(item)">
+          <JobStatusTip v-if="getStatus(item) !== 'completed'" :downloader="getDownloader(item)" :name="item.name">
             <template #trigger>
               <div class="orange white--text status__tip">
-                {{ i18nLocal.t('status.downloading') }}
+                {{ i18nLocal.t('status.doing') }}
                 <v-icon
                   :class="{
                     'mr-1': true,

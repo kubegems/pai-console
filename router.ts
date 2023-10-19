@@ -159,7 +159,7 @@ export const paiAdmin: RouteConfig[] = [
       },
       {
         path: `${prefix}/management/async-task`,
-        name: `${adminPrefix}-pai-management-job`,
+        name: `${adminPrefix}-pai-async-task`,
         component: () => import('./src/views/async-task/index.vue'),
         meta: {
           requireAuth: true,
@@ -462,12 +462,12 @@ export const paiWorkspace: RouteConfig[] = [
       icon: 'mdi-calendar-check',
       show: true,
     },
-    redirect: { name: `pai-management-job` },
+    redirect: { name: `pai-async-task` },
     component: () => import('@kubegems/components/layouts/Container.vue'),
     children: [
       {
         path: `${workspacePrefix}/async-task`,
-        name: `pai-management-job`,
+        name: `pai-async-task`,
         component: () => import('./src/views/async-task/index.vue'),
         meta: {
           requireAuth: true,

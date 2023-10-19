@@ -184,6 +184,7 @@
   import { useGlobalI18n } from '@kubegems/extension/i18n';
   import { useStore } from '@kubegems/extension/store';
   import config from '@kubegems/libs/constants/global';
+  import { SERVICE_PAI } from '@kubegems/libs/constants/namespace';
   import {
     NVIDIA_GPU_BY_POD_PROMQL,
     NVIDIA_GPU_MEMORY_BY_POD_PROMQL,
@@ -304,7 +305,7 @@
         return p.metadata.name;
       })
       .join('|');
-    let query = POD_CPU_USAGE_PROMQL.replaceAll('$1', podStrs).replaceAll('$2', 'kubegems-pai');
+    let query = POD_CPU_USAGE_PROMQL.replaceAll('$1', podStrs).replaceAll('$2', SERVICE_PAI);
     query = query.replaceAll('%', '');
     const data = await new Vector().getVector(store.getters.Region().ClusterName, {
       query: query,
@@ -332,7 +333,7 @@
         return p.metadata.name;
       })
       .join('|');
-    let query = POD_MEMORY_USAGE_PROMQL.replaceAll('$1', podStrs).replaceAll('$2', 'kubegems-pai');
+    let query = POD_MEMORY_USAGE_PROMQL.replaceAll('$1', podStrs).replaceAll('$2', SERVICE_PAI);
     query = query.replaceAll('%', '');
     const data = await new Vector().getVector(store.getters.Region().ClusterName, {
       query: query,

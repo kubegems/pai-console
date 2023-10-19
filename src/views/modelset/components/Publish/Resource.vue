@@ -71,7 +71,7 @@
 </template>
 
 <script lang="ts" setup>
-  import { required, positiveInteger } from '@kubegems/extension/ruler';
+  import { positiveInteger, required } from '@kubegems/extension/ruler';
   import { reactive, ref } from 'vue';
 
   import { AsyncTask } from '../../../../api/task';

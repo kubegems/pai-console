@@ -17,7 +17,9 @@ export class AsyncTask {
   phase: string;
   startTimestamp: Date;
   storageSetName: string;
+  storageSetKind: string;
   tenant: string;
+  podName: string;
   [others: string]: any;
 
   public async getTaskList(params: KubePaginationRequest): Promise<KubePaginationResponse<AsyncTask[]>> {
@@ -32,7 +34,7 @@ export class AsyncTask {
 
   public async addTask(): Promise<AsyncTask> {
     const data: { [key: string]: any } = await axios.post(
-      `pai/tenants/${this.tenant}/regions/${this.region}/storageset-jobs/${this.name}`,
+      `pai/tenants/${this.tenant}/regions/${this.region}/storageset-jobs/${this.storageSetKind}/${this.name}`,
       this,
     );
     return data as AsyncTask;

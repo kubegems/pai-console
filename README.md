@@ -62,4 +62,4 @@ Detailed changes for each release are documented in the [release notes](https://
 
 [AGPL-3.0](https://www.gnu.org/licenses/agpl-3.0.en.html)
 
-Copyright (c) 2021-present Kubegems.io
+Copyright (c) 2023-present Kubegems.io

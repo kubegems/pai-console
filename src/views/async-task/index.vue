@@ -46,7 +46,7 @@
         <template #item.status="{ item }">
           <BaseStatus
             :bg-color="getColor(item)"
-            :flashing="['Succeeded'].indexOf(item.phase) === -1"
+            :flashing="['Succeeded', 'Stopped'].indexOf(item.phase) === -1"
             :status="item.phase || 'Unknown'"
           />
           <div v-if="item.phase !== 'Succeeded'" class="text-caption status pl-5">
@@ -77,14 +77,20 @@
                     {{ i18n.t('operate.edit') }}
                   </v-btn>
                 </v-flex>
-                <v-flex v-if="item.phase !== 'Succeeded'">
-                  <v-btn color="error" small text @click="stopAsyncTask(item)">
-                    {{ i18n.t('operate.stop') }}
+
+                <v-flex v-if="item.phase === 'Stopped'">
+                  <v-btn color="primary" small text @click="startAsyncTask(item)">
+                    {{ i18n.t('operate.start') }}
+                  </v-btn>
+                </v-flex>
+                <v-flex v-else-if="item.phase === 'Succeeded'">
+                  <v-btn color="primary" small text @click="restartAsyncTask(item)">
+                    {{ i18n.t('operate.restart') }}
                   </v-btn>
                 </v-flex>
                 <v-flex v-else>
-                  <v-btn color="warning" small text @click="restartAsyncTask(item)">
-                    {{ i18n.t('operate.restart') }}
+                  <v-btn color="warning" small text @click="stopAsyncTask(item)">
+                    {{ i18n.t('operate.stop') }}
                   </v-btn>
                 </v-flex>
                 <v-flex>
@@ -221,10 +227,14 @@
   };
 
   const getColor = (item: AsyncTask) => {
-    if (item.phase === 'Succeeded') {
-      return 'var(--success-color)';
+    switch (item.phase) {
+      case 'Succeeded':
+        return 'var(--success-color)';
+      case 'Stopped':
+        return 'var(--grey-color)';
+      default:
+        return 'var(--warning-color)';
     }
-    return 'var(--warning-color)';
   };
 
   const getDurationTime = (item: AsyncTask): string => {
@@ -264,6 +274,23 @@
       doFunc: async (param) => {
         if (param.item.name.length > 0) {
           await new AsyncTask({ ...param.item, region: region.value.name }).controlTask('restart');
+          getAsyncTaskList();
+        }
+      },
+    });
+  };
+
+  const startAsyncTask = (item: AsyncTask): void => {
+    store.commit('SET_CONFIRM', {
+      title: i18n.t('operate.start_c', [i18nLocal.t('resource.async_task')]),
+      content: {
+        text: `${i18n.t('operate.start_c', [i18nLocal.t('resource.async_task')])} ${item.name}`,
+        type: 'confirm',
+      },
+      param: { item },
+      doFunc: async (param) => {
+        if (param.item.name.length > 0) {
+          await new AsyncTask({ ...param.item, region: region.value.name }).controlTask('start');
           getAsyncTaskList();
         }
       },

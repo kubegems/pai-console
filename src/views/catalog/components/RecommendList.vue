@@ -53,7 +53,7 @@
                       <div class="float-left">
                         <BaseLogo default-logo="pai" :icon-name="getIcon(item)" :ml="0" :width="32" />
                       </div>
-                      <div class="float-left ml-2">
+                      <div class="float-left ml-2 card__name__t">
                         {{ item.name }}
                       </div>
                       <div class="kubegems__clear-float" />
@@ -346,6 +346,21 @@
       &__loading {
         position: relative;
         height: 70px;
+      }
+    }
+
+    &__name {
+      white-space: nowrap;
+      overflow: auto;
+      word-break: break-word;
+      text-overflow: ellipsis;
+      max-width: 100%;
+
+      &__t {
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        width: 85%;
+        overflow: auto;
       }
     }
   }

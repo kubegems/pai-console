@@ -160,7 +160,7 @@
           </v-icon>
           {{ item.name }}
           <ShareGPUTip
-            v-if="item.labels && item.labels['nvidia.com/gpu.product']"
+            v-if="item.labels && item.labels['pai.kubegems.io/vgpu-enabled'] === 'true'"
             :gpu="getGpuOrVgpuCount(item, 'gpu')"
             :vgpu="getGpuOrVgpuCount(item, 'sgpu')"
           >

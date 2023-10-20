@@ -99,12 +99,13 @@
   import { deepCopy, sizeOfCpu, sizeOfStorage } from '@kubegems/libs/utils/helpers';
   import { reactive, ref } from 'vue';
 
+  import { Region } from '../../../api/region';
   import { TenantResource } from '../../../api/tenant';
   import { useI18n } from '../i18n';
 
   const props = withDefaults(
     defineProps<{
-      resource?: { cpu: number; memory: number; gpu: number };
+      resource?: { cpu: number; memory: number; gpu: number; storage: number };
     }>(),
     {
       resource: void 0,
@@ -141,24 +142,28 @@
     cpu: [
       required,
       (v) => !!new RegExp('^\\d+[m]?$').test(v) || i18nLocal.t('ruler.cpu_format_rule'),
-      (v) => sizeOfCpu(v) <= props.resource.cpu || i18nLocal.t('ruler.cpu_max_rule'),
+      (v) => sizeOfCpu(v) <= sizeOfCpu(props.resource.cpu) || i18nLocal.t('ruler.cpu_max_rule'),
     ],
     memory: [
       required,
       (v) => !!new RegExp('(^\\d+[M|G|T]i$)|(^0$)').test(v) || i18nLocal.t('ruler.memory_format_rule'),
-      (v) => sizeOfStorage(v) <= props.resource.memory || i18nLocal.t('ruler.memory_max_rule'),
+      (v) => sizeOfStorage(v) <= sizeOfStorage(`${props.resource.memory}Gi`) || i18nLocal.t('ruler.memory_max_rule'),
     ],
     gpu: [required, (v) => v <= props.resource.gpu || i18nLocal.t('ruler.gpu_max_rule')],
     storage: [
       required,
       (v) => !!new RegExp('(^\\d+[M|G|T]i$)|(^0$)').test(v) || i18nLocal.t('ruler.memory_format_rule'),
+      (v) => sizeOfStorage(v) <= sizeOfStorage(`${props.resource.storage}Gi`) || i18nLocal.t('ruler.storage_max_rule'),
     ],
   };
 
   const tenantItems = ref([]);
   const open = async (): Promise<void> => {
-    tenantItems.value = store.state.TenantStore.map((t) => {
-      return { text: t.TenantName, value: t.TenantName };
+    const data = await new Region({ name: store.getters.Region().RegionName }).getTenantListInRegion({
+      noprocessing: true,
+    });
+    tenantItems.value = data?.map((t) => {
+      return { text: t.name, value: t.name };
     });
     state.dialog = true;
   };

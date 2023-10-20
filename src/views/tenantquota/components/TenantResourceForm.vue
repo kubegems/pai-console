@@ -153,7 +153,7 @@
     storage: [
       required,
       (v) => !!new RegExp('(^\\d+[M|G|T]i$)|(^0$)').test(v) || i18nLocal.t('ruler.memory_format_rule'),
-      (v) => sizeOfStorage(v) <= sizeOfStorage(`${props.resource.storage}Gi`) || i18nLocal.t('ruler.storage_max_rule'),
+      // (v) => sizeOfStorage(v) <= sizeOfStorage(`${props.resource.storage}Gi`) || i18nLocal.t('ruler.storage_max_rule'),
     ],
   };
 

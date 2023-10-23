@@ -115,7 +115,7 @@
         <template v-else> - </template>
       </template>
       <template #item.gpu="{ item }">
-        <template v-if="item.gpu">
+        <template v-if="Object.prototype.hasOwnProperty.call(item, 'gpu')">
           {{ item.gpu }}/{{ item.gpuTotal }}
           <v-progress-linear
             class="rounded font-weight-medium"
@@ -129,7 +129,7 @@
         <template v-else> - </template>
       </template>
       <template #item.gpuMemory="{ item }">
-        <template v-if="item.gpuMemory">
+        <template v-if="Object.prototype.hasOwnProperty.call(item, 'gpuMemory')">
           {{ item.gpuMemory }}/{{ item.gpuMemoryTotal }}
           <v-progress-linear
             class="rounded font-weight-medium"
@@ -147,7 +147,7 @@
           <ContainerItem :pod="item" />
         </td>
       </template>
-      <template #[`item.action`]="{ item }">
+      <template #item.action="{ item }">
         <v-flex :id="`r${item.metadata.resourceVersion}`" />
         <v-menu :attach="`#r${item.metadata.resourceVersion}`" left>
           <template #activator="{ on }">

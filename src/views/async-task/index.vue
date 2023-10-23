@@ -46,7 +46,7 @@
         <template #item.status="{ item }">
           <BaseStatus
             :bg-color="getColor(item)"
-            :flashing="['Succeeded', 'Stopped'].indexOf(item.phase) === -1"
+            :flashing="['Succeeded', 'Stopped', 'Paused'].indexOf(item.phase) === -1"
             :status="item.phase || 'Unknown'"
           />
           <div v-if="item.phase !== 'Succeeded'" class="text-caption status pl-5">
@@ -78,7 +78,7 @@
                   </v-btn>
                 </v-flex>
 
-                <v-flex v-if="item.phase === 'Stopped'">
+                <v-flex v-if="item.phase === 'Stopped' || item.phase === 'Paused'">
                   <v-btn color="primary" small text @click="startAsyncTask(item)">
                     {{ i18n.t('operate.start') }}
                   </v-btn>
@@ -231,6 +231,7 @@
       case 'Succeeded':
         return 'var(--success-color)';
       case 'Stopped':
+      case 'Paused':
         return 'var(--grey-color)';
       default:
         return 'var(--warning-color)';

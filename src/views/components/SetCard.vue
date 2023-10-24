@@ -100,7 +100,7 @@
         </div>
 
         <div class="float-left text-caption status">
-          <JobStatusTip v-if="getStatus(item) !== 'completed'" :downloader="getDownloader(item)" :name="item.name">
+          <JobStatusTip v-if="getStatus(item) !== 'Succeeded'" :downloader="getDownloader(item)" :name="item.name">
             <template #trigger>
               <div class="orange white--text status__tip">
                 {{ i18nLocal.t('status.doing') }}
@@ -181,7 +181,9 @@
           </v-list-item-subtitle>
         </template>
 
-        <template v-if="getStatus(item) === 'completed'">
+        <template
+          v-if="getStatus(item) === 'Succeeded' || getStatus(item) === 'Stopped' || getStatus(item) === 'Paused'"
+        >
           <v-spacer />
           <v-spacer />
           <v-list-item-subtitle class="text-body-2 text--lighten-4 card__desc text-end">
@@ -267,9 +269,9 @@
     //completed
     const [download] = item.downloaders;
     if (download) {
-      return download.message;
+      return download.phase;
     }
-    return 'unknown';
+    return 'Unknown';
   };
 
   const getDownloader = (item: SetBase): Downloader => {

@@ -159,12 +159,20 @@
 
   const tenantItems = ref([]);
   const open = async (): Promise<void> => {
-    const data = await new Region({ name: store.getters.Region().RegionName }).getTenantListInRegion({
-      noprocessing: true,
-    });
-    tenantItems.value = data?.map((t) => {
-      return { text: t.name, value: t.name };
-    });
+    if (state.edit) {
+      const data = await new Region({ name: store.getters.Region().RegionName }).getTenantListInRegion({
+        noprocessing: true,
+      });
+      tenantItems.value = data?.map((t) => {
+        return { text: t.name, value: t.name };
+      });
+    } else {
+      const data = store.state.TenantStore;
+      tenantItems.value = data?.map((t) => {
+        return { text: t.TenantName, value: t.TenantName };
+      });
+    }
+
     state.dialog = true;
   };
   const init = async (item: TenantResource): Promise<void> => {

@@ -120,6 +120,7 @@ export class Downloader {
   kind: string;
   config: UriConfig | HuggingfaceConfig | ModelXConfig;
   message: string;
+  phase: string;
   startTimestamp: Date;
 
   [others: string]: any;

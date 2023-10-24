@@ -9,10 +9,14 @@
     "duration": "Duration"
   },
   "resource": {
-    "async_task": "Async Task"
+    "async_task": "Async Task",
+    "modelset": "ModelSet",
+    "dataset": "DataSet"
   },
   "filter": {
-    "name": "Name"
+    "name": "Name",
+    "storage_kind": "Data Type",
+    "kind": "Kind"
   },
   "tip": {
     "modelx_url": "ModelX Url",
@@ -28,5 +32,10 @@
   },
   "ruler": {
     "uri": "Formatting error (URI split by semicolon)"
+  },
+  "exclude": {
+    "default": "Exclude Default",
+    "modelx": "Exclude ModelX",
+    "huggingface": "Exclude HuggingFace"
   }
 }

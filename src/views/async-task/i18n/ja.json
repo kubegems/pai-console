@@ -9,10 +9,14 @@
     "duration": "時間がかかる"
   },
   "resource": {
-    "async_task": "非同期タスク"
+    "async_task": "非同期タスク",
+    "modelset": "モデルセット",
+    "dataset": "データセット"
   },
   "filter": {
-    "name": "名前"
+    "name": "名前",
+    "storage_kind": "データの種類",
+    "kind": "種類"
   },
   "tip": {
     "modelx_url": "ModelX住所",
@@ -28,5 +32,10 @@
   },
   "ruler": {
     "uri": "フォーマットエラー（セミコロンで分割されたURI）"
+  },
+  "exclude": {
+    "default": "Default除外する",
+    "modelx": "ModelX除外する",
+    "huggingface": "HuggingFace除外する"
   }
 }

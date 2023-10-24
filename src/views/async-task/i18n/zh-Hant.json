@@ -9,10 +9,14 @@
     "duration": "耗時"
   },
   "resource": {
-    "async_task": "非同步任務"
+    "async_task": "非同步任務",
+    "modelset": "模型集",
+    "dataset": "數据集"
   },
   "filter": {
-    "name": "名稱"
+    "name": "名稱",
+    "storage_kind": "資料類型",
+    "kind": "類型"
   },
   "tip": {
     "modelx_url": "ModelX位址",
@@ -28,5 +32,10 @@
   },
   "ruler": {
     "uri": "格式錯誤（URI以分號分割）"
+  },
+  "exclude": {
+    "default": "排除Default",
+    "modelx": "排除ModelX",
+    "huggingface": "排除HuggingFace"
   }
 }

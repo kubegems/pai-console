@@ -163,6 +163,8 @@
     items: [],
     search: '',
     noprocessing: false,
+    'storageset-kinds': '',
+    'exclude-kinds': '',
   });
   const query = useQuery();
   const getAsyncTaskList = async (params: KubePaginationRequest = pagination): Promise<void> => {
@@ -174,12 +176,33 @@
       size: params.size,
       noprocessing: params.noprocessing,
       search: params.search || query.value.search || '',
+      'storageset-kinds': params['storageset-kinds'] || query.value['storageset-kinds'] || '',
+      'exclude-kinds': params['exclude-kinds'] || query.value['exclude-kinds'] || '',
     });
 
     pagination = Object.assign(pagination, convertResponse2Pagination(data));
   };
 
-  const filters = [{ text: i18nLocal.t('filter.name'), value: 'search', items: [] }];
+  const filters = [
+    { text: i18nLocal.t('filter.name'), value: 'search', items: [] },
+    {
+      text: i18nLocal.t('filter.storage_kind'),
+      value: 'storageset-kinds',
+      items: [
+        { text: i18nLocal.t('resource.modelset'), value: 'modelset', parent: 'storageset-kinds' },
+        { text: i18nLocal.t('resource.dataset'), value: 'dataset', parent: 'storageset-kinds' },
+      ],
+    },
+    {
+      text: i18nLocal.t('filter.kind'),
+      value: 'exclude-kinds',
+      items: [
+        { text: i18nLocal.t('exclude.default'), value: 'Default', parent: 'exclude-kinds' },
+        { text: i18nLocal.t('exclude.modelx'), value: 'ModelX', parent: 'exclude-kinds' },
+        { text: i18nLocal.t('exclude.huggingface'), value: 'HuggingFace', parent: 'exclude-kinds' },
+      ],
+    },
+  ];
 
   type cancelHandle = () => void;
   let _cancel: cancelHandle = void 0;

@@ -542,7 +542,11 @@
       items = items.filter((item) => item.name.indexOf(search.value) > -1);
     }
 
-    items = items.filter((item) => item.public === state.viewPublicData);
+    if (state.viewPublicData) {
+      items = items.filter((item) => item.public === true && item.tenant !== store.getters.Tenant().TenantName);
+    } else {
+      items = items.filter((item) => item.tenant === store.getters.Tenant().TenantName);
+    }
 
     return items.sort((a, b) => {
       return Date.parse(b.createdAt.toString()) - Date.parse(a.createdAt.toString());
@@ -567,6 +571,7 @@
       _targetPath: '',
       edit: false,
       id: `${type}-${d.tenant}-${d.name}`,
+      tenant: d.tenant,
     };
     if (_selected) selected.value.push(item);
     return new SetBase(item);

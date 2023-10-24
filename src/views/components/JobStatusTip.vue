@@ -72,8 +72,9 @@
 </template>
 
 <script lang="ts" setup>
-  import { useParams, useRouter } from '@kubegems/extension/router';
+  import { useMeta, useParams, useRouter } from '@kubegems/extension/router';
   import moment from 'moment';
+  import { computed } from 'vue';
 
   import { Downloader } from '../../api/base';
   import { useI18n } from './i18n';
@@ -83,11 +84,13 @@
       top?: boolean;
       downloader?: Downloader;
       name?: string;
+      tenant?: string;
     }>(),
     {
       top: false,
       downloader: void 0,
       name: '',
+      tenant: '',
     },
   );
 
@@ -95,12 +98,17 @@
 
   const router = useRouter();
   const routerParams = useParams();
+
+  const isAdmin = computed(() => {
+    return (useMeta() as any)?.admin;
+  });
+
   const toAsyncTask = () => {
     const href = router.resolve({
-      name: 'pai-async-task',
+      name: isAdmin ? 'admin-pai-async-task' : 'pai-async-task',
       params: {
         region: routerParams.value.region,
-        tenant: routerParams.value.tenant,
+        tenant: props.tenant,
       },
       query: {
         search: props.name,

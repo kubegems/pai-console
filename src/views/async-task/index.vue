@@ -55,7 +55,13 @@
         </template>
         <template #item.name="{ item }">
           {{ item.storageSetName }}
-          <v-btn v-if="item.phase !== 'Succeeded'" color="primary" icon small @click="openContainerLog(item)">
+          <v-btn
+            v-if="item.phase !== 'Succeeded' && item.phase !== 'Stopped'"
+            color="primary"
+            icon
+            small
+            @click="openContainerLog(item)"
+          >
             <v-icon color="primary" small>mdi-file-document</v-icon>
           </v-btn>
         </template>
@@ -125,13 +131,13 @@
   import { convertResponse2Pagination } from '@kubegems/api/utils';
   import ContainerLog from '@kubegems/components/logicComponents/ContainerLog.vue';
   import { useGlobalI18n } from '@kubegems/extension/i18n';
-  import { useParams, useQuery } from '@kubegems/extension/router';
+  import { useMeta, useParams, useQuery } from '@kubegems/extension/router';
   import { useStore } from '@kubegems/extension/store';
   import config from '@kubegems/libs/constants/global';
   import { SERVICE_PAI } from '@kubegems/libs/constants/namespace';
   import { formatDuring } from '@kubegems/libs/utils/helpers';
   import moment from 'moment';
-  import { onUnmounted, reactive, ref, watch } from 'vue';
+  import { computed, onUnmounted, reactive, ref, watch } from 'vue';
   import { useRequest } from 'vue-request';
 
   import { Region } from '../../api/region';
@@ -144,6 +150,10 @@
   const i18n = useGlobalI18n();
   const i18nLocal = useI18n();
   const store = useStore();
+
+  const isAdmin = computed(() => {
+    return (useMeta() as any)?.admin;
+  });
 
   const headers = [
     { text: i18nLocal.t('table.name'), value: 'name', align: 'start' },
@@ -168,17 +178,23 @@
   });
   const query = useQuery();
   const getAsyncTaskList = async (params: KubePaginationRequest = pagination): Promise<void> => {
-    const data = await new AsyncTask({
-      region: region.value.name,
-      tenant: store.getters.Tenant().TenantName,
-    }).getTaskList({
+    const requestParams = {
       page: params.page,
       size: params.size,
       noprocessing: params.noprocessing,
       search: params.search || query.value.search || '',
       'storageset-kinds': params['storageset-kinds'] || query.value['storageset-kinds'] || '',
       'exclude-kinds': params['exclude-kinds'] || query.value['exclude-kinds'] || '',
-    });
+    };
+
+    const data = isAdmin
+      ? await new AsyncTask({
+          region: region.value.name,
+        }).getAdminTaskList(requestParams)
+      : await new AsyncTask({
+          region: region.value.name,
+          tenant: store.getters.Tenant().TenantName,
+        }).getTaskList(requestParams);
 
     pagination = Object.assign(pagination, convertResponse2Pagination(data));
   };
@@ -252,7 +268,7 @@
   const getColor = (item: AsyncTask) => {
     switch (item.phase) {
       case 'Succeeded':
-        return 'var(--success-color)';
+        return 'var(--grey-color)';
       case 'Stopped':
       case 'Paused':
         return 'var(--grey-color)';
@@ -280,7 +296,9 @@
       param: { item },
       doFunc: async (param) => {
         if (param.item.name.length > 0) {
-          await new AsyncTask({ ...param.item, region: region.value.name }).controlTask('stop');
+          isAdmin
+            ? await new AsyncTask({ ...param.item, region: region.value.name }).controlAdminTask('stop')
+            : await new AsyncTask({ ...param.item, region: region.value.name }).controlTask('stop');
           getAsyncTaskList();
         }
       },
@@ -297,7 +315,9 @@
       param: { item },
       doFunc: async (param) => {
         if (param.item.name.length > 0) {
-          await new AsyncTask({ ...param.item, region: region.value.name }).controlTask('restart');
+          isAdmin
+            ? await new AsyncTask({ ...param.item, region: region.value.name }).controlAdminTask('restart')
+            : await new AsyncTask({ ...param.item, region: region.value.name }).controlTask('restart');
           getAsyncTaskList();
         }
       },
@@ -314,7 +334,9 @@
       param: { item },
       doFunc: async (param) => {
         if (param.item.name.length > 0) {
-          await new AsyncTask({ ...param.item, region: region.value.name }).controlTask('start');
+          isAdmin
+            ? await new AsyncTask({ ...param.item, region: region.value.name }).controlAdminTask('start')
+            : await new AsyncTask({ ...param.item, region: region.value.name }).controlTask('start');
           getAsyncTaskList();
         }
       },
@@ -332,7 +354,9 @@
       param: { item },
       doFunc: async (param) => {
         if (param.item.name.length > 0) {
-          await new AsyncTask({ ...param.item, region: region.value.name }).removeTask();
+          isAdmin
+            ? await new AsyncTask({ ...param.item, region: region.value.name }).removeAdminTask()
+            : await new AsyncTask({ ...param.item, region: region.value.name }).removeTask();
           getAsyncTaskList();
         }
       },

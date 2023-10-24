@@ -104,10 +104,11 @@
 
 <script lang="ts" setup>
   import { useGlobalI18n } from '@kubegems/extension/i18n';
+  import { useMeta } from '@kubegems/extension/router';
   import { required } from '@kubegems/extension/ruler';
   import { useStore } from '@kubegems/extension/store';
   import { deepCopy } from '@kubegems/libs/utils/helpers';
-  import { reactive, ref } from 'vue';
+  import { computed, reactive, ref } from 'vue';
 
   import { Region } from '../../../api/region';
   import { AsyncTask } from '../../../api/task';
@@ -160,9 +161,15 @@
 
   const form = ref(null);
   const emit = defineEmits(['refresh']);
+
+  const isAdmin = computed(() => {
+    return (useMeta() as any)?.admin;
+  });
   const confirm = async (): Promise<void> => {
     if (form.value.validate(true)) {
-      await new AsyncTask({ ...obj.value, region: props.region.name }).updateTask();
+      isAdmin
+        ? await new AsyncTask({ ...obj.value, region: props.region.name }).updateAdminTask()
+        : await new AsyncTask({ ...obj.value, region: props.region.name }).updateTask();
       reset();
       emit('refresh');
     }

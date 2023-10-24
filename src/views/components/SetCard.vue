@@ -100,7 +100,12 @@
         </div>
 
         <div class="float-left text-caption status">
-          <JobStatusTip v-if="getStatus(item) !== 'Succeeded'" :downloader="getDownloader(item)" :name="item.name">
+          <JobStatusTip
+            v-if="getStatus(item) !== 'Succeeded'"
+            :downloader="getDownloader(item)"
+            :name="item.name"
+            :tenant="item.tenant"
+          >
             <template #trigger>
               <div class="orange white--text status__tip">
                 {{ i18nLocal.t('status.doing') }}
@@ -241,27 +246,27 @@
   };
 
   const emit = defineEmits(['viewSet', 'editSet', 'removeSet', 'publicSet', 'publishSet', 'privateSet']);
-  const viewSet = (item: any): void => {
+  const viewSet = (item: SetBase): void => {
     emit('viewSet', item);
   };
 
-  const editSet = (item: any): void => {
+  const editSet = (item: SetBase): void => {
     emit('editSet', item);
   };
 
-  const removeSet = (item: any): void => {
+  const removeSet = (item: SetBase): void => {
     emit('removeSet', item);
   };
 
-  const publicSet = (item: any): void => {
+  const publicSet = (item: SetBase): void => {
     emit('publicSet', item);
   };
 
-  const publishSet = (item: any): void => {
+  const publishSet = (item: SetBase): void => {
     emit('publishSet', item);
   };
 
-  const privateSet = (item: any): void => {
+  const privateSet = (item: SetBase): void => {
     emit('privateSet', item);
   };
 

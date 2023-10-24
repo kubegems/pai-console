@@ -92,6 +92,7 @@
     obj.value.config.extraInfo = new PublishInfo();
     obj.value.config.url = '';
     obj.value.config.token = '';
+    obj.value.config.action = 'push';
     obj.value.kind = 'ModelX';
     obj.value.storageSetName = item.name;
     obj.value.name = item.name;

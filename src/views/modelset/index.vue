@@ -40,7 +40,7 @@
           >
             <v-tab v-for="item in tabItems" :key="item.tab">
               <BaseLogo class="mr-2" :icon-name="item.tab" :ml="0" :mt="1" :width="20" />
-              {{ item.text }} <span v-if="item.value === 'all'">({{ pagination.total }})</span>
+              {{ item.text }} <span v-if="item.index === tab" class="tab__count">({{ pagination.total }})</span>
             </v-tab>
             <v-spacer />
             <BaseFilter1
@@ -175,13 +175,12 @@
 
   const tab = ref(0);
   const tabItems = [
-    { text: i18nLocal.t('tab.all'), value: 'all', tab: 'mdi:all-inclusive' },
-    { text: 'pytorch', value: 'pytorch', tab: 'pytorch' },
-    { text: 'transformers', value: 'transformers', tab: 'transformers' },
-    { text: 'tensorflow', value: 'tensorflow', tab: 'tensorflow' },
-    // { text: 'onnx', value: 'onnx', tab: 'onnx' },
-    { text: 'keras', value: 'keras', tab: 'keras' },
-    { text: i18nLocal.t('tab.other'), value: 'other', tab: 'modelgeneric' },
+    { text: i18nLocal.t('tab.all'), value: 'all', tab: 'mdi:all-inclusive', index: 0 },
+    { text: 'pytorch', value: 'pytorch', tab: 'pytorch', index: 1 },
+    { text: 'transformers', value: 'transformers', tab: 'transformers', index: 2 },
+    { text: 'tensorflow', value: 'tensorflow', tab: 'tensorflow', index: 3 },
+    { text: 'keras', value: 'keras', tab: 'keras', index: 4 },
+    { text: i18nLocal.t('tab.other'), value: 'other', tab: 'modelgeneric', index: 5 },
   ];
 
   let pagination: Pagination<Modelset> = reactive<Pagination<Modelset>>({
@@ -261,14 +260,15 @@
       }
       pagination.page = 1;
       if (!usePreCheck() || !useQueueCheck()) return;
+      getModelsetList();
 
-      const { cancel } = useRequest(getModelsetList, {
-        pollingInterval: 1000 * 30,
-        onSuccess: () => {
-          pagination.noprocessing = true;
-        },
-      });
-      _cancel = cancel;
+      // const { cancel } = useRequest(getModelsetList, {
+      //   pollingInterval: 1000 * 30,
+      //   onSuccess: () => {
+      //     pagination.noprocessing = true;
+      //   },
+      // });
+      // _cancel = cancel;
     },
     {
       deep: true,
@@ -475,6 +475,12 @@
       padding: 2px;
       padding-left: 4px;
       border-radius: 3px;
+    }
+  }
+
+  .tab {
+    &__count {
+      width: 50px;
     }
   }
 </style>

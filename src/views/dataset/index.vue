@@ -40,7 +40,7 @@
           >
             <v-tab v-for="item in tabItems" :key="item.tab">
               <BaseLogo class="mr-2" :icon-name="item.tab" :ml="0" :mt="1" :width="20" />
-              {{ item.text }} <span v-if="item.value === 'all'">({{ pagination.total }})</span>
+              {{ item.text }} <span v-if="item.index === tab" class="tab__count">({{ pagination.total }})</span>
             </v-tab>
             <v-spacer />
             <BaseFilter1
@@ -172,12 +172,12 @@
 
   const tab = ref(0);
   const tabItems = [
-    { text: i18nLocal.t('tab.all'), value: 'all', tab: 'mdi:all-inclusive' },
-    { text: i18nLocal.t('tab.text'), value: 'text', tab: 'text' },
-    { text: i18nLocal.t('tab.img'), value: 'image', tab: 'image' },
-    { text: i18nLocal.t('tab.audio'), value: 'audio', tab: 'audio' },
-    { text: i18nLocal.t('tab.video'), value: 'video', tab: 'video' },
-    { text: i18nLocal.t('tab.common'), value: 'generic', tab: 'mdi:database' },
+    { text: i18nLocal.t('tab.all'), value: 'all', tab: 'mdi:all-inclusive', index: 0 },
+    { text: i18nLocal.t('tab.text'), value: 'text', tab: 'text', index: 1 },
+    { text: i18nLocal.t('tab.img'), value: 'image', tab: 'image', index: 2 },
+    { text: i18nLocal.t('tab.audio'), value: 'audio', tab: 'audio', index: 3 },
+    { text: i18nLocal.t('tab.video'), value: 'video', tab: 'video', index: 4 },
+    { text: i18nLocal.t('tab.common'), value: 'generic', tab: 'mdi:database', index: 5 },
   ];
 
   let pagination: Pagination<Dataset> = reactive<Pagination<Dataset>>({
@@ -257,14 +257,15 @@
       }
       pagination.page = 1;
       if (!usePreCheck() || !useQueueCheck()) return;
-      if (_cancel) _cancel();
-      const { cancel } = useRequest(getDatasetList, {
-        pollingInterval: 1000 * 30,
-        onSuccess: () => {
-          pagination.noprocessing = true;
-        },
-      });
-      _cancel = cancel;
+      getDatasetList();
+      // if (_cancel) _cancel();
+      // const { cancel } = useRequest(getDatasetList, {
+      //   pollingInterval: 1000 * 30,
+      //   onSuccess: () => {
+      //     pagination.noprocessing = true;
+      //   },
+      // });
+      // _cancel = cancel;
     },
     {
       deep: true,
@@ -462,6 +463,12 @@
       padding: 2px;
       padding-left: 4px;
       border-radius: 3px;
+    }
+  }
+
+  .tab {
+    &__count {
+      width: 50px;
     }
   }
 </style>

@@ -156,13 +156,14 @@
     state.kind = kind;
     state.panel = true;
     if (_cancel) _cancel();
-    const { cancel } = useRequest(tabChanged, {
-      pollingInterval: 1000 * 30,
-      onSuccess: () => {
-        pagination.noprocessing = true;
-      },
-    });
-    _cancel = cancel;
+    tabChanged();
+    // const { cancel } = useRequest(tabChanged, {
+    //   pollingInterval: 1000 * 30,
+    //   onSuccess: () => {
+    //     pagination.noprocessing = true;
+    //   },
+    // });
+    // _cancel = cancel;
   };
   defineExpose({
     open,

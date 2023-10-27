@@ -279,13 +279,14 @@
     (newValue) => {
       if (newValue) {
         if (_cancel) _cancel();
-        const { cancel } = useRequest(getPublicSetList, {
-          pollingInterval: 1000 * 30,
-          onSuccess: () => {
-            pagination.noprocessing = true;
-          },
-        });
-        _cancel = cancel;
+        getPublicSetList();
+        // const { cancel } = useRequest(getPublicSetList, {
+        //   pollingInterval: 1000 * 30,
+        //   onSuccess: () => {
+        //     pagination.noprocessing = true;
+        //   },
+        // });
+        // _cancel = cancel;
       }
     },
     { deep: true, immediate: true },

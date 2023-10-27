@@ -174,12 +174,12 @@
         </v-menu>
 
         <template v-else>
-          <v-list-item-subtitle class="text-body-2 text--lighten-4 card__desc card__desc__wd">
+          <v-list-item-subtitle class="text-body-2 text--lighten-4 card__desc">
             <v-icon color="orange" small>mdi-chart-donut</v-icon>
             Size: {{ item.status.size || 0 }}
             <span class="mx-2" />
           </v-list-item-subtitle>
-          <v-list-item-subtitle class="text-body-2 text--lighten-4 card__desc card__desc__wd">
+          <v-list-item-subtitle class="text-body-2 text--lighten-4 card__desc">
             <v-icon color="orange" small>mdi-bucket</v-icon>
             Objects: {{ item.status.count || 0 }}
             <span class="mx-2" />
@@ -189,8 +189,6 @@
         <template
           v-if="getStatus(item) === 'Succeeded' || getStatus(item) === 'Stopped' || getStatus(item) === 'Paused'"
         >
-          <v-spacer />
-          <v-spacer />
           <v-list-item-subtitle class="text-body-2 text--lighten-4 card__desc text-end">
             <v-btn color="primary" small text @click="viewSet(item)">
               {{ i18nLocal.t('operate.view') }}
@@ -320,10 +318,6 @@
 
     &__desc {
       line-height: 24px;
-
-      &__wd {
-        min-width: 165px;
-      }
     }
 
     &__content {

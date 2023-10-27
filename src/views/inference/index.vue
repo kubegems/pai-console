@@ -131,10 +131,10 @@
         <template #item.spec="{ item }">
           <div v-for="(role, index) in item.config.roles" :key="index">
             <div class="float-left">
-              <SpecChip
-                :count="role.replicas"
+              <BaseCollapseChips
+                :chips="[`${role.sku} * ${role.replicas}`]"
                 :icon="role.name === 'master' ? 'mdi-alpha-m-circle' : 'mdi-alpha-w-circle'"
-                :text="role.sku"
+                single-line
               />
             </div>
             <div class="kubegems__clear-float" />
@@ -143,11 +143,11 @@
         <template #item.gpu="{ item }">
           <div v-for="(role, index) in item.config.roles" :key="index">
             <div class="float-left spec__chip">
-              <SpecChip
+              <BaseCollapseChips
                 v-if="getGpu(role) !== '-'"
-                :count="role.replicas"
+                :chips="[`${getGpu(role)} * ${role.replicas}`]"
                 :icon="role.name === 'master' ? 'mdi-alpha-m-circle' : 'mdi-alpha-w-circle'"
-                :text="getGpu(role)"
+                single-line
               />
               <span v-else>--</span>
             </div>

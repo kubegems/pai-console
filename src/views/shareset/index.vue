@@ -232,6 +232,7 @@
       size: 1000,
       noprocessing: true,
       'storageset-names': names.join(','),
+      'storageset-kinds': tabItems[tab.value].value,
     });
     convertResponse2List(data).forEach((task) => {
       const index = pagination.items.findIndex((item) => {

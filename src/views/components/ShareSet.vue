@@ -150,6 +150,7 @@
       size: 1000,
       noprocessing: true,
       'storageset-names': names.join(','),
+      'storageset-kinds': state.kind,
     });
     convertResponse2List(data).forEach((task) => {
       const index = pagination.items.findIndex((item) => {

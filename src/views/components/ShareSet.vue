@@ -52,7 +52,7 @@
 </template>
 
 <script lang="ts" setup>
-  import { convertResponse2Pagination } from '@kubegems/api/utils';
+  import { convertResponse2List, convertResponse2Pagination } from '@kubegems/api/utils';
   import { useStore } from '@kubegems/extension/store';
   import config from '@kubegems/libs/constants/global';
   import { beautifyFloatNum, beautifyStorageUnit, randomString } from '@kubegems/libs/utils/helpers';
@@ -63,6 +63,7 @@
   import { SetBase } from '../../api/base';
   import { Dataset } from '../../api/dataset';
   import { Modelset } from '../../api/modelset';
+  import { AsyncTask } from '../../api/task';
   import { useI18n } from './i18n';
   import SetCard from './SetCard.vue';
 
@@ -137,6 +138,36 @@
     pagination.items = pagination.items.slice();
   };
 
+  const getAsyncTaskList = async () => {
+    const names = pagination.items.map((item) => {
+      return item.name;
+    });
+    const data = await new AsyncTask({
+      tenant: store.getters.Tenant().TenantName,
+      region: store.getters.Region().RegionName,
+    }).getTaskList({
+      page: 1,
+      size: 1000,
+      noprocessing: true,
+      'storageset-names': names.join(','),
+    });
+    convertResponse2List(data).forEach((task) => {
+      const index = pagination.items.findIndex((item) => {
+        return item.name === task.storageSetName;
+      });
+      if (index > -1) {
+        const [downloader] = pagination.items[index].downloaders;
+        if (downloader) {
+          downloader.phase = task.phase;
+          downloader.message = task.message;
+          downloader.startTimestamp = task.startTimestamp;
+        }
+        pagination.items[index].downloaders = [downloader];
+      }
+    });
+    pagination.items = pagination.items.slice();
+  };
+
   const offsetTop = ref<number>(0);
   const scrolled = async (e): Promise<void> => {
     offsetTop.value = e.target.scrollTop;
@@ -151,19 +182,19 @@
 
   type cancelHandle = () => void;
   let _cancel: cancelHandle = void 0;
-  const open = (title: string, kind: string): void => {
+  const open = async (title: string, kind: string): Promise<void> => {
     state.title = title;
     state.kind = kind;
     state.panel = true;
     if (_cancel) _cancel();
-    tabChanged();
-    // const { cancel } = useRequest(tabChanged, {
-    //   pollingInterval: 1000 * 30,
-    //   onSuccess: () => {
-    //     pagination.noprocessing = true;
-    //   },
-    // });
-    // _cancel = cancel;
+    await tabChanged();
+    const { cancel } = useRequest(getAsyncTaskList, {
+      pollingInterval: 1000 * 30,
+      onSuccess: () => {
+        pagination.noprocessing = true;
+      },
+    });
+    _cancel = cancel;
   };
   defineExpose({
     open,

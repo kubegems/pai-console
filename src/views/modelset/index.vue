@@ -147,7 +147,7 @@
 </template>
 
 <script lang="ts" setup>
-  import { convertResponse2Pagination } from '@kubegems/api/utils';
+  import { convertResponse2List, convertResponse2Pagination } from '@kubegems/api/utils';
   import { useGlobalI18n } from '@kubegems/extension/i18n';
   import { useQuery } from '@kubegems/extension/router';
   import { useStore } from '@kubegems/extension/store';
@@ -161,6 +161,7 @@
 
   import { SetBase } from '../../api/base';
   import { Modelset } from '../../api/modelset';
+  import { AsyncTask } from '../../api/task';
   import { usePreCheck, useQueueCheck } from '../../hooks/precheck';
   import SetCard from '../components/SetCard.vue';
   import ShareSet from '../components/ShareSet.vue';
@@ -245,6 +246,36 @@
     pagination.noprocessing = true;
   };
 
+  const getAsyncTaskList = async () => {
+    const names = pagination.items.map((item) => {
+      return item.name;
+    });
+    const data = await new AsyncTask({
+      tenant: store.getters.Tenant().TenantName,
+      region: store.getters.Region().RegionName,
+    }).getTaskList({
+      page: 1,
+      size: 1000,
+      noprocessing: true,
+      'storageset-names': names.join(','),
+    });
+    convertResponse2List(data).forEach((task) => {
+      const index = pagination.items.findIndex((item) => {
+        return item.name === task.storageSetName;
+      });
+      if (index > -1) {
+        const [downloader] = pagination.items[index].downloaders;
+        if (downloader) {
+          downloader.phase = task.phase;
+          downloader.message = task.message;
+          downloader.startTimestamp = task.startTimestamp;
+        }
+        pagination.items[index].downloaders = [downloader];
+      }
+    });
+    pagination.items = pagination.items.slice();
+  };
+
   type cancelHandle = () => void;
   let _cancel: cancelHandle = void 0;
   const filters = [{ text: i18nLocal.t('filter.name'), value: 'search', items: [] }];
@@ -260,15 +291,12 @@
       }
       pagination.page = 1;
       if (!usePreCheck() || !useQueueCheck()) return;
-      getModelsetList();
+      await getModelsetList();
 
-      // const { cancel } = useRequest(getModelsetList, {
-      //   pollingInterval: 1000 * 30,
-      //   onSuccess: () => {
-      //     pagination.noprocessing = true;
-      //   },
-      // });
-      // _cancel = cancel;
+      const { cancel } = useRequest(getAsyncTaskList, {
+        pollingInterval: 1000 * 30,
+      });
+      _cancel = cancel;
     },
     {
       deep: true,

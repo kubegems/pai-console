@@ -30,7 +30,8 @@
     "total_gpu_memory": "合計ビデオメモリ",
     "from_gpu": "GPUによる演算能力",
     "from_cpu": "CPUによる演算能力",
-    "from_sgpu": "仮想 GPU による計算能力"
+    "from_sgpu": "仮想 GPU による計算能力",
+    "share_gpu": "共有GPU"
   },
   "resource": {
     "instance": "spec",

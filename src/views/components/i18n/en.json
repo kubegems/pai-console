@@ -105,7 +105,8 @@
     "modelx_conf": "ModelX configuration",
 
     "startup_time": "Startup Time",
-    "al": "All"
+    "al": "All",
+    "share_gpu": "Share GPU"
   },
   "table": {
     "instance_spec": "instance_spec",

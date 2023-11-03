@@ -105,7 +105,8 @@
     "modelx_conf": "ModelX の構成",
 
     "startup_time": "始まる時間",
-    "al": "全て"
+    "al": "全て",
+    "share_gpu": "共有GPU"
   },
   "table": {
     "instance_spec": "instance_spec",

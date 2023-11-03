@@ -106,7 +106,8 @@
     "select": "已选数据",
     "view_public_data": "查看公开数据",
     "startup_time": "启动时间",
-    "al": "全部"
+    "al": "全部",
+    "share_gpu": "共享GPU"
   },
   "table": {
     "instance_spec": "实例规格",

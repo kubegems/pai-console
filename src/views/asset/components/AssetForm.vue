@@ -237,7 +237,7 @@
   const assetItems = [
     { text: 'GPU', desc: i18nLocal.t('tip.from_gpu'), value: 'gpu', icon: ['nvidia'] },
     { text: 'CPU', desc: i18nLocal.t('tip.from_cpu'), value: 'cpu', icon: ['intel', 'amd'] },
-    { text: 'Share GPU', desc: i18nLocal.t('tip.from_sgpu'), value: 'sgpu', icon: ['nvidia'] },
+    { text: i18nLocal.t('tip.share_gpu'), desc: i18nLocal.t('tip.from_sgpu'), value: 'sgpu', icon: ['nvidia'] },
   ];
   const setAssetType = (type: string) => {
     if (!state.edit) assetType.value = type;

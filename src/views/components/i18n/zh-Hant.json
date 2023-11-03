@@ -101,7 +101,8 @@
     "modelx_conf": "ModelX配置",
 
     "startup_time": "啟動時間",
-    "al": "全部"
+    "al": "全部",
+    "share_gpu": "共享GPU"
   },
   "table": {
     "instance_spec": "實例規格",

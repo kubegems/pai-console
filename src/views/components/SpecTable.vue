@@ -36,27 +36,123 @@
     @item-selected="instanceSelected"
   >
     <template #top>
-      <div class="mb-1 kubegems__relative">
+      <div class="mb-2 kubegems__relative">
         <v-btn class="refresh" color="primary" icon small @click="refresh">
           <v-icon>mdi-refresh</v-icon>
         </v-btn>
         <div>
-          <div class="float-left mr-2 filter__label text-body-2">{{ i18nLocal.t('tip.typed') }}</div>
-          <v-chip-group v-model="typed" borderless color="primary">
-            <v-chip v-for="(item, index) in typedItems" :key="index" label small>
-              <!-- <v-icon color="primary" small>{{ item.icon }}</v-icon> -->
-              {{ item.text }}
-            </v-chip>
-          </v-chip-group>
-        </div>
-        <div>
-          <div class="float-left mr-2 filter__label text-body-2">{{ i18nLocal.t('tip.named') }}</div>
-          <v-chip-group v-model="named" borderless color="primary">
-            <v-chip v-for="(item, index) in namedItems" :key="index" label small>
-              <BaseLogo class="mr-1" :icon-name="item.icon" :ml="0" :mt="1" :width="20" />
-              {{ item.text }}
-            </v-chip>
-          </v-chip-group>
+          <div class="mr-2 filter__label text-body-2 float-left">{{ i18nLocal.t('tip.typed') }}</div>
+          <div class="select">
+            <div class="select__title rounded-t" @click="setFilterType('cpu')">
+              <v-icon color="primary" left>mdi-cpu-64-bit</v-icon>
+              CPU
+              <v-icon v-if="filterType === 'cpu'" class="select__icon" color="primary">mdi-check-bold</v-icon>
+            </div>
+            <div class="rounded">
+              <v-select
+                v-model="typed"
+                dense
+                disable-lookup
+                flat
+                hide-details
+                :items="typedItems"
+                solo
+                @change="typedChanged"
+              >
+                <template #selection="{ item }">
+                  <div class="kubegems__full-center text-body-2">{{ item.text }}</div>
+                </template>
+                <template #item="{ item }">
+                  <div class="kubegems__full-center text-body-2">{{ item.text }}</div>
+                </template>
+              </v-select>
+            </div>
+          </div>
+          <div class="select">
+            <div class="select__title rounded-t" @click="setFilterType('gpu')">
+              <v-icon color="primary" left>mdi-expansion-card</v-icon>
+              GPU
+              <v-icon v-if="filterType === 'gpu'" class="select__icon" color="primary">mdi-check-bold</v-icon>
+            </div>
+            <div class="rounded">
+              <v-select
+                v-model="named"
+                dense
+                disable-lookup
+                flat
+                hide-details
+                :items="namedItems"
+                solo
+                @change="namedChanged"
+              >
+                <template #selection="{ item }">
+                  <div :class="`kubegems__full-center text-body-2 ${item.icon ? 'select__item' : ''}`">
+                    <div v-if="item.icon" class="float-left">
+                      <BaseLogo class="mr-2" :icon-name="item.icon" :ml="0" :mt="1" :width="20" />
+                    </div>
+                    <div class="float-left select__item__content">
+                      {{ item.text }}
+                    </div>
+                    <div class="kubegems__clear-float" />
+                  </div>
+                </template>
+                <template #item="{ item }">
+                  <div :class="`kubegems__full-center text-body-2 ${item.icon ? 'select__item' : ''}`">
+                    <div v-if="item.icon" class="float-left">
+                      <BaseLogo class="mr-2" :icon-name="item.icon" :ml="0" :mt="1" :width="20" />
+                    </div>
+                    <div class="float-left select__item__content">
+                      {{ item.text }}
+                    </div>
+                    <div class="kubegems__clear-float" />
+                  </div>
+                </template>
+              </v-select>
+            </div>
+          </div>
+          <div class="select">
+            <div class="select__title rounded-t" @click="setFilterType('sgpu')">
+              <v-icon color="primary" left>mdi-expansion-card</v-icon>
+              {{ i18nLocal.t('tip.share_gpu') }}
+              <v-icon v-if="filterType === 'sgpu'" class="select__icon" color="primary">mdi-check-bold</v-icon>
+            </div>
+            <div class="rounded">
+              <v-select
+                v-model="sgpud"
+                dense
+                disable-lookup
+                flat
+                hide-details
+                :items="namedItems"
+                solo
+                @change="sgpudChanged"
+              >
+                <template #selection="{ item }">
+                  <div :class="`kubegems__full-center text-body-2 ${item.icon ? 'select__item' : ''}`">
+                    <div v-if="item.icon" class="float-left">
+                      <BaseLogo class="mr-2" :icon-name="item.icon" :ml="0" :mt="1" :width="20" />
+                    </div>
+                    <div class="float-left select__item__content">
+                      {{ item.text }}
+                    </div>
+                    <div class="kubegems__clear-float" />
+                  </div>
+                </template>
+                <template #item="{ item }">
+                  <div :class="`kubegems__full-center text-body-2 ${item.icon ? 'select__item' : ''}`">
+                    <div v-if="item.icon" class="float-left">
+                      <BaseLogo class="mr-2" :icon-name="item.icon" :ml="0" :mt="1" :width="20" />
+                    </div>
+                    <div class="float-left select__item__content">
+                      {{ item.text }}
+                    </div>
+                    <div class="kubegems__clear-float" />
+                  </div>
+                </template>
+              </v-select>
+            </div>
+          </div>
+          <div class="kubegems__clear-float" />
         </div>
       </div>
     </template>
@@ -67,9 +163,6 @@
       </div>
     </template>
     <template #item.cpu="{ item }"> {{ item.cpu }} vCPU </template>
-    <!-- <template #item.cpuMode="{ item }">
-      {{ getSkuInfo(item, 'cpu').name ? getSkuInfo(item, 'cpu').name.replaceAll('-', ' ') : '-' }}
-    </template> -->
     <template #item.memory="{ item }">
       {{ getSkuInfo(item, 'memory').resourceQuantity || '-' }}
     </template>
@@ -110,23 +203,28 @@
   const i18n = useGlobalI18n();
   const store = useStore();
 
-  const typed = ref(void 0);
-  // const typedItems = [
-  //   { text: i18nLocal.t('tab.single'), icon: 'mdi-numeric-1-circle' },
-  //   { text: i18nLocal.t('tab.multi'), icon: 'mdi-cards' },
-  // ];
-  const typedItems = [
-    { text: 'CPU', icon: 'mdi-numeric-1-circle' },
-    { text: 'GPU', icon: 'mdi-cards' },
-  ];
+  const typed = ref('');
+  const typedItems = [{ text: i18nLocal.t('tip.al'), value: '' }];
+  const typedChanged = () => {
+    filterType.value = 'cpu';
+  };
 
-  const named = ref(void 0);
+  const named = ref('');
   const namedItems = [
+    { text: i18nLocal.t('tip.al'), value: '', icon: '' },
     { text: `GTX ${i18nLocal.t('tip.serie')}`, value: 'G.', icon: 'nvidia_geforce' },
     { text: `Telsa P${i18nLocal.t('tip.serie')}`, value: 'T.P', icon: 'nvidia_tesla' },
     { text: `Telsa A${i18nLocal.t('tip.serie')}`, value: 'T.A', icon: 'nvidia_tesla' },
     { text: `Telsa T${i18nLocal.t('tip.serie')}`, value: 'T.T', icon: 'nvidia_tesla' },
   ];
+  const namedChanged = () => {
+    filterType.value = 'gpu';
+  };
+
+  const sgpud = ref('');
+  const sgpudChanged = () => {
+    filterType.value = 'sgpu';
+  };
 
   const selected = ref([]);
   const instanceItems = ref([]);
@@ -140,15 +238,27 @@
     { text: i18nLocal.t('table.price'), value: 'price' },
   ];
 
+  const filterType = ref('');
+  const setFilterType = (_type: string) => {
+    if (_type === filterType.value) filterType.value = '';
+    else filterType.value = _type;
+    named.value = '';
+    typed.value = '';
+    sgpud.value = '';
+  };
   const filterInstanceItems: ComputedRef<Instance[]> = computed(() => {
     return instanceItems.value.filter((ins) => {
       let [typedResult, namedResult] = [true, true];
-      if (typed.value >= -1) {
+
+      if (filterType.value) {
         const hasGpu = Boolean(getSkuInfo(ins, 'gpu')?.resourceQuantity);
-        typedResult = typed.value === 0 ? !hasGpu : hasGpu;
+        typedResult = filterType.value === 'cpu' ? !hasGpu : hasGpu;
       }
-      if (named.value >= 0) {
-        namedResult = ins?.name?.indexOf(namedItems[named.value].value) > -1;
+      if (filterType.value === 'gpu') {
+        namedResult = ins?.name?.indexOf(named.value) > -1 && ins?.name?.indexOf('-S') === -1;
+      }
+      if (filterType.value === 'sgpu') {
+        namedResult = ins?.name?.indexOf(sgpud.value) > -1 && ins?.name?.indexOf('-S') > -1;
       }
       return typedResult && namedResult;
     });
@@ -248,42 +358,9 @@
     min-height: 30px;
   }
 
-  .model {
-    border: 2px solid var(--primary-color);
-
-    &__pos {
-      position: relative;
-      background-color: #ffffff;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    &__watermark-bg {
-      position: absolute;
-      width: 80px;
-      height: 90px;
-      transform: rotate(47deg);
-      top: -46px;
-      right: -55px;
-      background-color: var(--primary-color);
-      padding: 0;
-    }
-
-    &__watermark {
-      position: absolute;
-      top: 6px;
-      right: 0;
-      transform: rotate(47deg);
-      text-transform: uppercase;
-      color: white;
-      font-size: 12px;
-    }
-  }
-
   .filter {
     &__label {
-      line-height: 39px;
+      line-height: 70px;
     }
   }
 
@@ -296,5 +373,35 @@
     right: 0;
     top: 10px;
     z-index: 99;
+  }
+
+  .select {
+    float: left;
+    width: 200px;
+    height: 70px;
+    border-radius: 8px;
+    border: 2px solid var(--primary-color);
+    cursor: pointer;
+    margin-right: 12px;
+    position: relative;
+
+    &__title {
+      text-align: center;
+      height: 30px;
+      line-height: 30px;
+    }
+
+    &__icon {
+      position: absolute;
+      top: 2px;
+      right: 2px;
+    }
+
+    &__item {
+      width: 120px;
+      &__content {
+        line-height: 29px;
+      }
+    }
   }
 </style>

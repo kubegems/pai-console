@@ -30,7 +30,8 @@
     "total_gpu_memory": "总显存",
     "from_gpu": "来自GPU的算力",
     "from_cpu": "来自CPU的算力",
-    "from_sgpu": "来自虚拟GPU的算力"
+    "from_sgpu": "来自虚拟GPU的算力",
+    "share_gpu": "共享GPU"
   },
   "resource": {
     "instance": "规格",

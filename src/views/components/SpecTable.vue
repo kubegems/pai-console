@@ -43,10 +43,12 @@
         <div>
           <div class="mr-2 filter__label text-body-2 float-left">{{ i18nLocal.t('tip.typed') }}</div>
           <div class="select">
-            <div class="select__title rounded-t" @click="setFilterType('cpu')">
-              <v-icon color="primary" left>mdi-cpu-64-bit</v-icon>
+            <div
+              :class="`select__title rounded-t ${filterType === 'cpu' ? 'primary white--text' : 'white'}`"
+              @click="setFilterType('cpu')"
+            >
+              <v-icon :color="filterType === 'cpu' ? 'white' : 'primary'" left>mdi-cpu-64-bit</v-icon>
               CPU
-              <v-icon v-if="filterType === 'cpu'" class="select__icon" color="primary">mdi-check-bold</v-icon>
             </div>
             <div class="rounded">
               <v-select
@@ -69,10 +71,12 @@
             </div>
           </div>
           <div class="select">
-            <div class="select__title rounded-t" @click="setFilterType('gpu')">
-              <v-icon color="primary" left>mdi-expansion-card</v-icon>
+            <div
+              :class="`select__title rounded-t ${filterType === 'gpu' ? 'primary white--text' : 'white'}`"
+              @click="setFilterType('gpu')"
+            >
+              <v-icon :color="filterType === 'gpu' ? 'white' : 'primary'" left>mdi-expansion-card</v-icon>
               GPU
-              <v-icon v-if="filterType === 'gpu'" class="select__icon" color="primary">mdi-check-bold</v-icon>
             </div>
             <div class="rounded">
               <v-select
@@ -111,10 +115,12 @@
             </div>
           </div>
           <div class="select">
-            <div class="select__title rounded-t" @click="setFilterType('sgpu')">
-              <v-icon color="primary" left>mdi-expansion-card</v-icon>
+            <div
+              :class="`select__title rounded-t ${filterType === 'sgpu' ? 'primary white--text' : 'white'}`"
+              @click="setFilterType('sgpu')"
+            >
+              <v-icon :color="filterType === 'sgpu' ? 'white' : 'primary'" left>mdi-expansion-card</v-icon>
               {{ i18nLocal.t('tip.share_gpu') }}
-              <v-icon v-if="filterType === 'sgpu'" class="select__icon" color="primary">mdi-check-bold</v-icon>
             </div>
             <div class="rounded">
               <v-select
@@ -379,7 +385,7 @@
     float: left;
     width: 200px;
     height: 70px;
-    border-radius: 8px;
+    border-radius: 10px;
     border: 2px solid var(--primary-color);
     cursor: pointer;
     margin-right: 12px;

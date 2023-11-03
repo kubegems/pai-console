@@ -49,7 +49,7 @@
   "ruler": {
     "gt_zero": "Format error (positive number)",
     "abs_path": "Format error (absolute path)",
-    "capacity_rule": "Format error (Example: 10Gi/10Mi/10Ti)",
+    "capacity_rule": "Format error (Example: 10Gi/10Ti)",
     "cpu_rule": "Format error (Example: 10m/10)",
     "memory_rule": "Format error (Example: 10Gi/10Mi)"
   },

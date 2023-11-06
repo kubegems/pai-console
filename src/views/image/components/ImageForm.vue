@@ -262,7 +262,7 @@
     { text: 'code-server', value: 'code-server' },
     { text: 'jupyter', value: 'jupyter' },
     { text: 'pytorch', value: 'pytorch' },
-    { text: 'torch', value: 'ttorch' },
+    { text: 'torch', value: 'torch' },
     { text: 'tensorflow', value: 'tensorflow' },
   ]);
   const createFramework = () => {

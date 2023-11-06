@@ -145,10 +145,10 @@
           </TaskStatusTip>
         </template>
         <template #item.spec="{ item }">
-          <div v-for="(role, index) in item.config.roles" :key="index">
+          <div v-for="(role, index) in item.status.roles" :key="index">
             <div class="float-left">
               <BaseCollapseChips
-                :chips="[`${role.sku} * ${role.replicas}`]"
+                :chips="[getSku(role, index, item)]"
                 :icon="role.name === 'master' ? 'mdi-alpha-m-circle' : 'mdi-alpha-w-circle'"
                 single-line
               />
@@ -426,7 +426,10 @@
     const sku = role.skuDetails?.resources?.find((res) => {
       return res.resourceName.indexOf('gpu') > -1;
     });
-    if (sku) return sku?.resourceQuantity ? `${sku.name} ${sku.resourceQuantity} ${i18nLocal.t('tip.core')}` : '-';
+    if (sku)
+      return sku?.resourceQuantity
+        ? `${sku.name} ${sku.resourceQuantity} ${i18nLocal.t('tip.core')}`?.replaceAll('NVIDIA-', '')
+        : '-';
     return '-';
   };
 
@@ -625,6 +628,14 @@
   const viewDevelopJob = (item: Job): void => {
     yaml.value = item.raw;
     yamlPanel.value.open();
+  };
+
+  const getSku = (role: any, index: number, item: Job) => {
+    const replicas = item.config.roles[index].replicas;
+    return `${role?.resources?.limits?.cpu || ''}C${role?.resources?.limits?.memory || ''} * ${replicas}`.replaceAll(
+      'i',
+      '',
+    );
   };
 </script>
 

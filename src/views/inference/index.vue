@@ -129,10 +129,10 @@
           </TaskStatusTip>
         </template>
         <template #item.spec="{ item }">
-          <div v-for="(role, index) in item.config.roles" :key="index">
+          <div v-for="(role, index) in item.status.roles" :key="index">
             <div class="float-left">
               <BaseCollapseChips
-                :chips="[`${role.sku} * ${role.replicas}`]"
+                :chips="[getSku(role, index, item)]"
                 :icon="role.name === 'master' ? 'mdi-alpha-m-circle' : 'mdi-alpha-w-circle'"
                 single-line
               />
@@ -156,16 +156,15 @@
         </template>
         <template #item.address="{ item }">
           <div v-for="(port, index) in getAddresses(item)" :key="index" class="my-1">
-            <SpecChip
-              :count="0"
+            <BaseCollapseChips
+              :chips="{ [port.port.toString()]: port && port.access && port.access.host ? port.access.host : '' }"
               icon="mdi-alpha-p-circle"
-              :text="port && port.access && port.access.host ? port.access.host : ''"
-              :val="port && port.port.toString()"
+              single-line
             >
               <template #action>
-                <v-icon color="white" small @click="toAddress(port)">mdi-open-in-new</v-icon>
+                <v-icon class="address__icon" color="white" small @click="toAddress(port)">mdi-open-in-new</v-icon>
               </template>
-            </SpecChip>
+            </BaseCollapseChips>
           </div>
         </template>
         <template #item.updateAt="{ item }">
@@ -246,7 +245,6 @@
   import { Instance } from '../../api/instance';
   import { Job, Port, Role } from '../../api/job';
   import { usePreCheck, useQueueCheck } from '../../hooks/precheck';
-  import SpecChip from '../components/SpecChip.vue';
   import TaskStatusTip from '../task/components/TaskStatusTip.vue';
   import InferenceFrom from './components/InferenceForm/index.vue';
   import { useI18n } from './i18n';
@@ -417,7 +415,10 @@
     const sku = role.skuDetails?.resources?.find((res) => {
       return res.resourceName.indexOf('gpu') > -1;
     });
-    if (sku) return sku?.resourceQuantity ? `${sku.name} ${sku.resourceQuantity} ${i18nLocal.t('tip.core')}` : '-';
+    if (sku)
+      return sku?.resourceQuantity
+        ? `${sku.name} ${sku.resourceQuantity} ${i18nLocal.t('tip.core')}`?.replaceAll('NVIDIA-', '')
+        : '-';
     return '-';
   };
 
@@ -609,10 +610,22 @@
     yaml.value = item.raw;
     yamlPanel.value.open();
   };
+
+  const getSku = (role: any, index: number, item: Job) => {
+    const replicas = item.config.roles[index].replicas;
+    return `${role?.resources?.limits?.cpu || ''}C${role?.resources?.limits?.memory || ''} * ${replicas}`.replaceAll(
+      'i',
+      '',
+    );
+  };
 </script>
 
 <style lang="scss" scoped>
   .status {
     color: grey;
+  }
+
+  .address__icon {
+    margin-top: -2px;
   }
 </style>

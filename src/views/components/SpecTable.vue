@@ -168,7 +168,12 @@
         <v-chip class="lighten-1" color="orange" label x-small>{{ i18nLocal.t('tip.soldout') }}</v-chip>
       </div>
     </template>
-    <template #item.cpu="{ item }"> {{ item.cpu }} vCPU </template>
+    <template #item.cpu="{ item }">
+      {{ item.cpu }} vCPU
+      <div v-if="!item.onSale">
+        <v-chip class="lighten-1" color="orange" label x-small>{{ i18nLocal.t('tip.soldout') }}</v-chip>
+      </div>
+    </template>
     <template #item.memory="{ item }">
       {{ getSkuInfo(item, 'memory').resourceQuantity || '-' }}
     </template>
@@ -176,7 +181,22 @@
       {{ item.gpuMemory }}
     </template>
     <template #item.gpuMode="{ item }">
-      {{ getGpuInfo(item) }}
+      <div v-if="getGpuInfo(item).icon" class="float-left">
+        <BaseLogo class="mr-1" :icon-name="getGpuInfo(item).icon" :ml="0" :mt="2" :width="20" />
+      </div>
+      <div class="float-left table__gpu">
+        {{ getGpuInfo(item).name }}
+      </div>
+      <div class="kubegems__clear-float" />
+    </template>
+    <template #item.cpuMode="{ item }">
+      <div v-if="getCpuIcon(item.cpuMode)" class="float-left">
+        <BaseLogo class="mr-1" :icon-name="getCpuIcon(item.cpuMode)" :ml="0" :mt="2" :width="20" />
+      </div>
+      <div class="float-left table__cpu">
+        {{ item.cpuMode }}
+      </div>
+      <div class="kubegems__clear-float" />
     </template>
     <template #item.price="{ item }">
       <span class="orange--text"> ¥ {{ item.config.price }} </span>
@@ -235,7 +255,7 @@
   const selected = ref([]);
   const instanceItems = ref([]);
   const headers = [
-    { text: i18nLocal.t('table.instance_spec'), align: 'start', value: 'name', width: '160' },
+    // { text: i18nLocal.t('table.instance_spec'), align: 'start', value: 'name', width: '160' },
     { text: i18nLocal.t('table.cpu'), value: 'cpu', width: '90' },
     { text: i18nLocal.t('table.memory'), value: 'memory' },
     { text: i18nLocal.t('table.gpu_memory'), value: 'gpuMemory' },
@@ -333,12 +353,24 @@
     return new SkuResource(resource);
   };
 
-  const getGpuInfo = (item: Instance): string => {
+  const getGpuInfo = (item: Instance): { name: string; icon: string } => {
     const _gpu = getSkuInfo(item, 'gpu');
 
-    if (!_gpu.name) return '-';
-    if (_gpu.resourceName.indexOf('volcano.sh') > -1) return _gpu.name.replaceAll('-', ' ');
-    return `${_gpu.name.replaceAll('-', ' ')}  × ${_gpu.resourceQuantity}`;
+    if (!_gpu.name) return { name: '-', icon: '' };
+    const _gpuName = _gpu.name
+      ?.replaceAll('-', ' ')
+      ?.replaceAll('NVIDIA ', '')
+      ?.replaceAll('Tesla ', '')
+      ?.replaceAll('GeForce ', '');
+    if (_gpu.resourceName.indexOf('volcano.sh') > -1)
+      return {
+        name: _gpuName,
+        icon: 'nvidia',
+      };
+    return {
+      name: `${_gpuName}  × ${_gpu.resourceQuantity}`,
+      icon: 'nvidia',
+    };
   };
 
   onMounted(() => {
@@ -348,11 +380,28 @@
   const refresh = () => {
     getInstanceList();
   };
+
+  const getCpuIcon = (item: string): string => {
+    if (item.toLocaleLowerCase().indexOf('intel') > -1) {
+      return 'intel';
+    } else if (item.toLocaleLowerCase().indexOf('amd') > -1) {
+      return 'amd';
+    }
+    return '';
+  };
 </script>
 
 <style lang="scss" scoped>
   .table {
     border: 2px solid var(--primary-color);
+
+    &__gpu {
+      line-height: 32px;
+    }
+
+    &__cpu {
+      line-height: 32px;
+    }
   }
 
   .table .v-data-table__wrapper {

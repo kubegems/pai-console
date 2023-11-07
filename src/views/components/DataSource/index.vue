@@ -79,7 +79,6 @@
     <template v-else-if="source === 'HuggingFace'">
       <BaseSubTitle :title="i18nLocal.t('tip.huggingface_conf')" />
       <v-card-text class="pa-2">
-        <!-- <HuggingFaceTable v-model="obj.downloaders[0].config.name" :kind="set.kind" @overlay="changeOverlayState" /> -->
         <v-row>
           <v-col>
             <v-text-field
@@ -136,7 +135,6 @@
   import { Downloader, HuggingfaceConfig, ModelXConfig, UriConfig } from '../../../api/base';
   import { Dataset } from '../../../api/dataset';
   import { Modelset } from '../../../api/modelset';
-  // import HuggingFaceTable from './HuggingFaceTable.vue';
   import { useI18n } from '../i18n';
 
   const props = withDefaults(

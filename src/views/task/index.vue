@@ -99,7 +99,14 @@
               {{ item.name }}
             </a>
             <v-btn v-if="item.visualConfig" color="primary" icon small @click="toBoard(item.visualConfig)">
-              <v-icon small>mdi-chart-areaspline-variant</v-icon>
+              <BaseLogo
+                :color="store.state.ThemeColor"
+                default-logo="none"
+                :icon-name="isTensor(item) ? 'tensorflow' : 'ray'"
+                :ml="0"
+                :mt="1"
+                :width="18"
+              />
             </v-btn>
           </div>
           <div class="text-caption kubegems__text"> {{ item.description || '-' }} </div>
@@ -684,6 +691,10 @@
       'i',
       '',
     );
+  };
+
+  const isTensor = (item: VisualConfig): boolean => {
+    return !(item?.portExposure?.ports?.length > 0);
   };
 </script>
 

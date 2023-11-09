@@ -20,34 +20,6 @@ const prefix = 'regions/:region?/tenant/:tenant?';
 const adminPrefix = 'admin';
 
 export const paiAdmin: RouteConfig[] = [
-  // overview
-  {
-    path: '',
-    meta: {
-      header: 'routerbar.pai.h_dashboard',
-      title: 'routerbar.pai.g_dashboard',
-      icon: 'mdi-view-dashboard',
-      show: true,
-    },
-    redirect: { name: `${adminPrefix}-pai-overview` },
-    component: () => import('@kubegems/components/layouts/Container.vue'),
-    children: [
-      {
-        path: `${prefix}/overview`,
-        name: `${adminPrefix}-pai-overview`,
-        component: () => import('./src/views/dashboard/index.vue'),
-        meta: {
-          requireAuth: true,
-          title: 'routerbar.pai.dashboard',
-          admin: true,
-          icon: 'mdi-home',
-          show: true,
-          rootName: 'admin-pai',
-          tip: 'pai',
-        },
-      },
-    ],
-  },
   {
     path: ``,
     meta: {

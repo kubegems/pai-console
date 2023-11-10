@@ -686,11 +686,15 @@
   };
 
   const getSku = (role: any, index: number, item: Job) => {
-    const replicas = item.config.roles[index].replicas;
-    return `${role?.resources?.limits?.cpu || ''}C${role?.resources?.limits?.memory || ''} * ${replicas}`.replaceAll(
-      'i',
-      '',
-    );
+    const replicas = item?.config?.roles?.[index]?.replicas || 1;
+    if (role?.resources?.limits) {
+      return `${role?.resources?.limits?.cpu || ''}C${role?.resources?.limits?.memory || ''} * ${replicas}`.replaceAll(
+        'i',
+        '',
+      );
+    } else {
+      return item?.config?.roles?.[index]?.sku;
+    }
   };
 
   const isTensor = (item: VisualConfig): boolean => {

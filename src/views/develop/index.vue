@@ -111,9 +111,24 @@
                 :width="15"
               />
             </div>
-            <div class="float-left table__desc">
-              {{ item.description || '-' }}
-            </div>
+            <v-menu
+              v-if="item.description.length > 30"
+              :close-delay="200"
+              max-width="300"
+              min-width="80"
+              nudge-right="20px"
+              nudge-top="-20px"
+              open-on-hover
+              top
+            >
+              <template #activator="{ on }">
+                <div class="float-left table__desc" v-on="on"> {{ item.description || '-' }} </div>
+              </template>
+              <v-card>
+                <v-card-text class="pa-3 text-caption"> {{ item.description || '-' }} </v-card-text>
+              </v-card>
+            </v-menu>
+            <div v-else class="float-left table__desc"> {{ item.description || '-' }} </div>
             <div class="kubegems__clear-float" />
           </div>
         </template>

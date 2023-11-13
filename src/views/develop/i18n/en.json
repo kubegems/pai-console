@@ -63,7 +63,8 @@
     "working_dir": "Current working directory",
     "enabled": "Enabled",
     "batch_select_stop_c": "Please check the paused {0}",
-    "batch_select_start_c": "Please check the running {0}"
+    "batch_select_start_c": "Please check the running {0}",
+    "remark": "Remark"
   },
   "filter": {
     "name": "name",
@@ -75,7 +76,8 @@
     "stop_c": "pause{0}",
     "start": "start",
     "start_c": "start{0}",
-    "open": "access"
+    "open": "access",
+    "remark": "Remark"
   },
   "tab": {
     "basic_info": "Basic Information",

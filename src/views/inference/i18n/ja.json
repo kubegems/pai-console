@@ -162,7 +162,8 @@
     "port_conf": "ポート設定",
     "working_dir": "現在の作業ディレクトリ",
     "batch_select_stop_c": "一時停止中の {0} を確認してください",
-    "batch_select_start_c": "実行中の {0} を確認してください"
+    "batch_select_start_c": "実行中の {0} を確認してください",
+    "remark": "述べる"
   },
   "tab": {
     "task_info": "タスク情報",
@@ -180,6 +181,7 @@
     "start_c": "start{0}",
     "multi": "分散トレーニング",
     "single": "単一トレーニング",
-    "view": "view"
+    "view": "view",
+    "remark": "述べる"
   }
 }

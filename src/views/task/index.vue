@@ -120,7 +120,9 @@
             top
           >
             <template #activator="{ on }">
-              <div class="text-caption kubegems__text" v-on="on"> {{ item.description || '-' }} </div>
+              <div class="text-caption kubegems__text" v-on="on">
+                {{ item.description ? `${item.description.substring(0, 45)}...` : '-' }}
+              </div>
             </template>
             <v-card>
               <v-card-text class="pa-3 text-caption"> {{ item.description || '-' }} </v-card-text>
@@ -213,6 +215,11 @@
                     {{ i18n.t('operate.view') }}
                   </v-btn>
                 </v-flex>
+                <v-flex>
+                  <v-btn color="primary" small text @click="remarkTask(item)">
+                    {{ i18nLocal.t('operate.remark') }}
+                  </v-btn>
+                </v-flex>
                 <v-flex v-if="item.config.paused">
                   <v-btn color="primary" small text @click="updateTask(item)">
                     {{ i18n.t('operate.edit') }}
@@ -260,6 +267,7 @@
     <TaskFrom ref="task" @refresh="getTaskList" />
     <ChangePriority ref="priority" @refresh="getTaskList" />
     <ResourceYaml ref="yamlPanel" :item="yaml" />
+    <DescriptionForm ref="descriptionForm" @refresh="getTaskList" />
   </v-container>
 </template>
 
@@ -281,6 +289,7 @@
   import { VisualConfig } from '../../api/visualconfig';
   import { usePreCheck, useQueueCheck } from '../../hooks/precheck';
   import ChangePriority from './components/ChangePriority.vue';
+  import DescriptionForm from './components/DescriptionForm.vue';
   import Duration from './components/Duration.vue';
   import History from './components/History.vue';
   import TaskFrom from './components/TaskForm/index.vue';
@@ -716,6 +725,12 @@
 
   const isTensor = (item: VisualConfig): boolean => {
     return !(item?.portExposure?.ports?.length > 0);
+  };
+
+  const descriptionForm = ref(null);
+  const remarkTask = (item: Job) => {
+    descriptionForm.value.init(item);
+    descriptionForm.value.open();
   };
 </script>
 

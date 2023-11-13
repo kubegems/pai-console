@@ -175,7 +175,8 @@
     "status": "status",
     "batch_select_stop_c": "Please check the paused {0}",
     "batch_select_start_c": "Please check the running {0}",
-    "no_address": "No access address yet"
+    "no_address": "No access address yet",
+    "remark": "Remark"
   },
   "tab": {
     "task_info": "Task Information",
@@ -195,6 +196,7 @@
     "single": "Single training",
     "view": "view",
     "visual": "Visualization",
-    "add_visual": "Add one view"
+    "add_visual": "Add one view",
+    "remark": "Remark"
   }
 }

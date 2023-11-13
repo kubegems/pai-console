@@ -110,7 +110,9 @@
             top
           >
             <template #activator="{ on }">
-              <div class="text-caption kubegems__text" v-on="on"> {{ item.description || '-' }} </div>
+              <div class="text-caption kubegems__text" v-on="on">
+                {{ item.description ? `${item.description.substring(0, 30)}...` : '-' }}
+              </div>
             </template>
             <v-card>
               <v-card-text class="pa-3 text-caption"> {{ item.description || '-' }} </v-card-text>
@@ -202,6 +204,11 @@
                     {{ i18n.t('operate.view') }}
                   </v-btn>
                 </v-flex>
+                <v-flex>
+                  <v-btn color="primary" small text @click="remarkInference(item)">
+                    {{ i18nLocal.t('operate.remark') }}
+                  </v-btn>
+                </v-flex>
                 <v-flex v-if="item.config.paused">
                   <v-btn color="primary" small text @click="updateInference(item)">
                     {{ i18n.t('operate.edit') }}
@@ -243,6 +250,7 @@
 
     <InferenceFrom ref="task" @refresh="getInferenceList" />
     <ResourceYaml ref="yamlPanel" :item="yaml" />
+    <DescriptionForm ref="descriptionForm" @refresh="getInferenceList" />
   </v-container>
 </template>
 
@@ -262,6 +270,7 @@
   import { Instance } from '../../api/instance';
   import { Job, Port, Role } from '../../api/job';
   import { usePreCheck, useQueueCheck } from '../../hooks/precheck';
+  import DescriptionForm from '../task/components/DescriptionForm.vue';
   import TaskStatusTip from '../task/components/TaskStatusTip.vue';
   import InferenceFrom from './components/InferenceForm/index.vue';
   import { useI18n } from './i18n';
@@ -638,6 +647,12 @@
     } else {
       return item?.config?.roles?.[index]?.sku;
     }
+  };
+
+  const descriptionForm = ref(null);
+  const remarkInference = (item: Job) => {
+    descriptionForm.value.init(item);
+    descriptionForm.value.open();
   };
 </script>
 

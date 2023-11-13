@@ -174,7 +174,8 @@
     "status": "状态",
     "batch_select_stop_c": "请勾选暂停中的{0}",
     "batch_select_start_c": "请勾选运行中的{0}",
-    "no_address": "暂无访问地址"
+    "no_address": "暂无访问地址",
+    "remark": "备注"
   },
   "tab": {
     "task_info": "任务信息",
@@ -194,6 +195,7 @@
     "single": "单机训练",
     "view": "浏览",
     "visual": "可视化",
-    "add_visual": "创建一个视图"
+    "add_visual": "创建一个视图",
+    "remark": "备注"
   }
 }

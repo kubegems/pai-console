@@ -174,7 +174,8 @@
     "status": "狀態",
     "batch_select_stop_c": "請勾選暫停中的{0}",
     "batch_select_start_c": "請勾選運行中的{0}",
-    "no_address": "暫無訪問地址"
+    "no_address": "暫無訪問地址",
+    "remark": "備註"
   },
   "tab": {
     "task_info": "任務資訊",
@@ -194,6 +195,7 @@
     "single": "單機訓練",
     "view": "瀏覽",
     "visual": "可視化",
-    "add_visual": "添加一个視圖"
+    "add_visual": "添加一个視圖",
+    "remark": "備註"
   }
 }

@@ -63,7 +63,8 @@
     "working_dir": "當前工作目錄",
     "enabled": "啟用",
     "batch_select_stop_c": "請勾選暫停中的{0}",
-    "batch_select_start_c": "請勾選運行中的{0}"
+    "batch_select_start_c": "請勾選運行中的{0}",
+    "remark": "備註"
   },
   "filter": {
     "name": "名稱",
@@ -75,7 +76,8 @@
     "stop_c": "暫停{0}",
     "start": "啟動",
     "start_c": "啟動{0}",
-    "open": "訪問"
+    "open": "訪問",
+    "remark": "備註"
   },
   "tab": {
     "basic_info": "基本資訊",

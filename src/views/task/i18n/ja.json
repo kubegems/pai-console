@@ -175,7 +175,8 @@
     "status": "ステータス",
     "batch_select_stop_c": "一時停止中の {0} を確認してください",
     "batch_select_start_c": "実行中の {0} を確認してください",
-    "no_address": "まだアクセスアドレスがありません"
+    "no_address": "まだアクセスアドレスがありません",
+    "remark": "述べる"
   },
   "tab": {
     "task_info": "タスク情報",
@@ -195,6 +196,7 @@
     "single": "単一トレーニング",
     "view": "view",
     "visual": "可視化",
-    "add_visual": "ビューを作成する"
+    "add_visual": "ビューを作成する",
+    "remark": "述べる"
   }
 }

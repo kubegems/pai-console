@@ -63,7 +63,8 @@
     "working_dir": "現在の作業ディレクトリ",
     "enabled": "有効",
     "batch_select_stop_c": "一時停止中の {0} を確認してください",
-    "batch_select_start_c": "実行中の {0} を確認してください"
+    "batch_select_start_c": "実行中の {0} を確認してください",
+    "remark": "述べる"
   },
   "filter": {
     "name": "名前",
@@ -75,7 +76,8 @@
     "stop_c": "pause{0}",
     "start": "開始",
     "start_c": "start{0}",
-    "open": "アクセス"
+    "open": "アクセス",
+    "remark": "述べる"
   },
   "tab": {
     "basic_info": "基本情報",

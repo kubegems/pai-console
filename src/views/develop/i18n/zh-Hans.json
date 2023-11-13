@@ -63,7 +63,8 @@
     "advanced": "高级配置",
     "enabled": "启用",
     "batch_select_stop_c": "请勾选暂停中的{0}",
-    "batch_select_start_c": "请勾选运行中的{0}"
+    "batch_select_start_c": "请勾选运行中的{0}",
+    "remark": "备注"
   },
   "filter": {
     "name": "名称",
@@ -75,7 +76,8 @@
     "stop_c": "暂停{0}",
     "start": "启动",
     "start_c": "启动{0}",
-    "open": "访问"
+    "open": "访问",
+    "remark": "备注"
   },
   "tab": {
     "basic_info": "基本信息",

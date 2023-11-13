@@ -160,7 +160,8 @@
     "port_conf": "端口配置",
     "working_dir": "当前工作目录",
     "batch_select_stop_c": "请勾选暂停中的{0}",
-    "batch_select_start_c": "请勾选运行中的{0}"
+    "batch_select_start_c": "请勾选运行中的{0}",
+    "remark": "备注"
   },
   "tab": {
     "task_info": "任务信息",
@@ -175,6 +176,7 @@
     "stop_c": "暂停{0}",
     "start": "启动",
     "start_c": "启动{0}",
-    "view": "浏览"
+    "view": "浏览",
+    "remark": "备注"
   }
 }

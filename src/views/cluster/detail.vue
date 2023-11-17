@@ -176,7 +176,7 @@
             color="primary"
             small
           >
-            mdi-alpha-d-circle
+            mdi-alpha-s-circle
           </v-icon>
           {{ item.name }}
           <ShareGPUTip
@@ -247,7 +247,7 @@
     NODE_ALL_MEMORY_USED_PROMQL,
     NODE_LOAD_PROMQL,
   } from '@kubegems/libs/constants/prometheus';
-  import { sizeOfStorage, deepCopy } from '@kubegems/libs/utils/helpers';
+  import { deepCopy, sizeOfStorage } from '@kubegems/libs/utils/helpers';
   import { onMounted, reactive, ref } from 'vue';
 
   import { NodeSummary, Region } from '../../api/region';

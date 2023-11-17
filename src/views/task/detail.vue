@@ -86,7 +86,8 @@
   import { useGlobalI18n } from '@kubegems/extension/i18n';
   import { useParams, useRouter } from '@kubegems/extension/router';
   import { useStore } from '@kubegems/extension/store';
-  import { onMounted, ref } from 'vue';
+  import { onMounted, reactive, ref } from 'vue';
+  import { useRequest } from 'vue-request';
 
   import { Instance } from '../../api/instance';
   import { Job } from '../../api/job';
@@ -116,13 +117,17 @@
     { text: i18nLocal.t('tab.volume'), value: VolumeList, tab: 'volume' },
   ];
 
+  const state = reactive({
+    noprocessing: false,
+  });
+
   const job = ref<Job>(new Job());
   const getJobDetail = async () => {
     job.value = await new Job({
       name: routerParams.value.name,
       region: store.getters.Region().RegionName,
       tenant: store.getters.Tenant().TenantName,
-    }).getJob();
+    }).getJob({ noprocessing: state.noprocessing });
   };
 
   const instanceMap = ref<{ [key: string]: Instance }>({});
@@ -135,9 +140,18 @@
     });
   };
 
+  type cancelHandle = () => void;
+  let _cancel: cancelHandle = void 0;
   onMounted(async () => {
     await getInstanceList();
-    getJobDetail();
+    if (_cancel) _cancel();
+    const { cancel } = useRequest(getJobDetail, {
+      pollingInterval: 1000 * 30,
+      onSuccess: () => {
+        state.noprocessing = true;
+      },
+    });
+    _cancel = cancel;
   });
 
   const refresh = () => {

@@ -25,15 +25,6 @@
         <div class="text-body-2 ml-2 grey--text float-left status">
           <BaseStatus :bg-color="POD_STATUS_COLOR[getStatus(job)]" :status="getStatus(job) || 'Unknown'" />
         </div>
-        <v-btn
-          v-if="['modeling', 'inference'].indexOf(job.config.kind) > -1 && job.status.state.phase === 'Running'"
-          color="primary"
-          depressed
-          icon
-          @click="toAddress"
-        >
-          <v-icon color="primary" small> mdi-open-in-new </v-icon>
-        </v-btn>
         <div class="text-body-2 grey--text message kubegems__clear-float">
           {{ job.status ? job.status.message || '' : '' }}
         </div>
@@ -186,20 +177,6 @@
           };
     }
     return {};
-  };
-
-  const getAddress = (item: Job): string => {
-    const [role] = item.status.roles || [];
-    if (role) {
-      const [port] = role.ports || [];
-      return port?.access ? port?.access?.host : '-';
-    }
-    return '-';
-  };
-
-  const toAddress = (): void => {
-    const address = getAddress(props.job);
-    if (address && address !== '-') window.open(address);
   };
 
   const getStatus = (item: Job): string => {

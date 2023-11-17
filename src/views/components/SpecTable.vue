@@ -299,7 +299,7 @@
     const _data = data.map((d) => {
       const cpu = getSkuInfo(d, 'cpu').resourceQuantity;
       const memory = sizeOfStorage(getSkuInfo(d, 'memory').resourceQuantity || '0');
-      const gpuMode = getSkuInfo(d, 'gpu').resourceQuantity;
+      const gpuMode = `${getSkuInfo(d, 'gpu').name}${getSkuInfo(d, 'gpu').resourceQuantity}`;
       const gpuMemory = getSkuInfo(d, 'volcano.sh/vgpu-memory')?.resourceQuantity
         ? beautifyStorageUnit(
             parseInt(getSkuInfo(d, 'volcano.sh/vgpu-memory')?.resourceQuantity || '0') * 1024 * 1024,

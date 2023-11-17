@@ -47,6 +47,19 @@
             </v-col>
           </v-row>
         </v-card-text>
+
+        <div v-if="batchStatus">
+          <BaseSubTitle :title="i18nLocal.t('table.status')" />
+          <div
+            v-for="(item, index) in batchSatusItems"
+            :key="index"
+            class="text-body-2 kubegems__text kubegems__break-all mx-2"
+          >
+            {{ item.name }}
+            <v-icon v-if="item.success" color="success" right small> mdi-check-circle </v-icon>
+            <v-icon v-else color="error" right small>mdi-close</v-icon>
+          </div>
+        </div>
       </v-form>
     </template>
     <template #action>
@@ -147,6 +160,7 @@
 
   const form = ref(null);
   const emit = defineEmits(['refresh']);
+  const batchSatusItems = ref([]);
   const confirm = async (): Promise<void> => {
     if (form.value.validate(true)) {
       for (const index in batchItems.value) {
@@ -159,9 +173,11 @@
             if (item.value !== role.value) delete node.metadata.labels?.[item.value];
           });
           await new Node(node).metaNode(region.value.clusterName);
+          batchSatusItems.value.push({ name: node.metadata.name, success: true });
         } catch (error) {
-          //
+          batchSatusItems.value.push({ name: node.metadata.name, success: false });
         }
+        batchSatusItems.value = batchSatusItems.value.slice();
       }
       reset();
       emit('refresh');
@@ -172,5 +188,6 @@
     state.dialog = false;
     form.value.resetValidation();
     role.value = 'nil';
+    batchSatusItems.value = [];
   };
 </script>

@@ -199,6 +199,7 @@
   };
 
   const getModelsetList = async (params: KubePaginationRequest = pagination, append = false): Promise<void> => {
+    pagination.total = 0;
     const labelSelector: string =
       tab.value === 0
         ? null

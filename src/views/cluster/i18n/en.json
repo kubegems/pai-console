@@ -4,7 +4,8 @@
     "import_c": "import {0}",
     "label_compute": "label nodes",
     "detail": "Details",
-    "set_sgpu": "Setup sGPU"
+    "set_sgpu": "Setup sGPU",
+    "batch_label_compute": "batch label nodels"
   },
   "table": {
     "name": "hostname",

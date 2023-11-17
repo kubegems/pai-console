@@ -4,7 +4,8 @@
     "import_c": "導入{0}",
     "label_compute": "標記節點",
     "detail": "詳情",
-    "set_sgpu": "設定sGPU"
+    "set_sgpu": "設定sGPU",
+    "batch_label_compute": "批次標記節點"
   },
   "table": {
     "name": "主機名",

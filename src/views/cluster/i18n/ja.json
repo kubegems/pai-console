@@ -4,7 +4,8 @@
     "import_c": "import {0}",
     "label_compute": "マークノード",
     "detail": "詳細",
-    "set_sgpu": "sGPU をセットアップする"
+    "set_sgpu": "sGPU をセットアップする",
+    "batch_label_compute": "ノードをバッチでマークする"
   },
   "table": {
     "name": "ホスト名",

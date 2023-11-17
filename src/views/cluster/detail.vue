@@ -30,6 +30,23 @@
           @filter="customFilter"
         />
         <v-spacer />
+        <v-menu left>
+          <template #activator="{ on }">
+            <v-btn icon>
+              <v-icon color="primary" v-on="on"> mdi-dots-vertical </v-icon>
+            </v-btn>
+          </template>
+          <v-card>
+            <v-card-text class="pa-2 text-center">
+              <v-flex>
+                <v-btn color="primary" text @click="batchSetRole">
+                  <v-icon left>mdi-plus-box</v-icon>
+                  {{ i18nLocal.t('operate.batch_label_compute') }}
+                </v-btn>
+              </v-flex>
+            </v-card-text>
+          </v-card>
+        </v-menu>
       </v-card-title>
       <v-data-table
         class="mx-4 pb-4 kubegems__table-row-pointer"
@@ -42,8 +59,11 @@
         :no-data-text="i18n.t('data.no_data')"
         :page.sync="pagination.page"
         show-expand
+        show-select
         single-expand
         @click:row="onRowClick"
+        @item-selected="selected"
+        @toggle-select-all="toggleSelectAll"
         @update:expanded="onExpanded"
       >
         <template #item.status="{ item }">
@@ -207,7 +227,7 @@
     </v-card>
 
     <NodeMonitor ref="monitor" :cluster="region" />
-    <LabelNode ref="label" @refresh="getRegion" />
+    <LabelNode ref="label" :selected-items="selectedNodeList" @refresh="getRegion" />
     <SetShareGPU ref="shareGpu" @refresh="getRegion" />
   </v-container>
 </template>
@@ -216,6 +236,7 @@
   import { Vector } from '@kubegems/api/typed/prometheus';
   import { useGlobalI18n } from '@kubegems/extension/i18n';
   import { useParams, useQuery } from '@kubegems/extension/router';
+  import { useStore } from '@kubegems/extension/store';
   import config from '@kubegems/libs/constants/global';
   import {
     NODE_ALL_CPU_TOTAL_PROMQL,
@@ -226,7 +247,7 @@
     NODE_ALL_MEMORY_USED_PROMQL,
     NODE_LOAD_PROMQL,
   } from '@kubegems/libs/constants/prometheus';
-  import { sizeOfStorage } from '@kubegems/libs/utils/helpers';
+  import { sizeOfStorage, deepCopy } from '@kubegems/libs/utils/helpers';
   import { onMounted, reactive, ref } from 'vue';
 
   import { NodeSummary, Region } from '../../api/region';
@@ -240,6 +261,7 @@
 
   const i18n = useGlobalI18n();
   const i18nLocal = useI18n();
+  const store = useStore();
 
   const headers = [
     { text: i18nLocal.t('table.name'), value: 'name', align: 'start' },
@@ -459,5 +481,36 @@
     if (type === 'gpu') return item?.resources?.['nvidia.com/gpu'];
     if (type === 'sgpu') return item?.resources?.['volcano.sh/vgpu-number'];
     return void 0;
+  };
+
+  const selectedNodeList = ref<NodeSummary[]>([]);
+  const toggleSelectAll = (params: { items: NodeSummary[]; value: boolean }): void => {
+    if (params.value) {
+      selectedNodeList.value = deepCopy(params.items);
+    } else {
+      selectedNodeList.value = [];
+    }
+  };
+  const selected = (params: { item: NodeSummary; value: boolean }): void => {
+    const index = selectedNodeList.value.findIndex((u) => {
+      return u.name === params.item.name;
+    });
+    if (params.value) {
+      if (index === -1) selectedNodeList.value.push(params.item);
+    } else {
+      if (index > -1) selectedNodeList.value.splice(index, 1);
+    }
+  };
+
+  const batchSetRole = () => {
+    if (selectedNodeList.value.length === 0) {
+      store.commit('SET_SNACKBAR', {
+        text: i18n.t('tip.batch_select_c', [i18n.t('resource.node')]),
+        color: 'warning',
+      });
+      return;
+    }
+    label.value.init(void 0, region.value, true);
+    label.value.open();
   };
 </script>

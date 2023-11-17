@@ -4,7 +4,8 @@
     "import_c": "导入{0}",
     "label_compute": "标记节点",
     "detail": "详情",
-    "set_sgpu": "设置sGPU"
+    "set_sgpu": "设置sGPU",
+    "batch_label_compute": "批量标记节点"
   },
   "table": {
     "name": "主机名",

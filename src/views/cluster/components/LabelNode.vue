@@ -59,6 +59,7 @@
 
 <script lang="ts" setup>
   import { Node } from '@kubegems/api/typed/node';
+  import { convertResponse2List } from '@kubegems/api/utils';
   import { useGlobalI18n } from '@kubegems/extension/i18n';
   import { required } from '@kubegems/extension/ruler';
   import { useStore } from '@kubegems/extension/store';
@@ -66,6 +67,15 @@
 
   import { NodeSummary, Region } from '../../../api/region';
   import { useI18n } from '../i18n';
+
+  const props = withDefaults(
+    defineProps<{
+      selectedItems?: NodeSummary[];
+    }>(),
+    {
+      selectedItems: void 0,
+    },
+  );
 
   const i18n = useGlobalI18n();
   const i18nLocal = useI18n();
@@ -76,7 +86,6 @@
     valid: false,
   });
 
-  const obj = ref<Node>(void 0);
   const objRules = {
     role: [required],
   };
@@ -109,13 +118,27 @@
     state.dialog = true;
   };
   const region = ref(void 0);
-  const init = async (item: NodeSummary, reg: Region): Promise<void> => {
+
+  const batchStatus = ref(false);
+  const batchItems = ref<Node[]>([]);
+  const init = async (item: NodeSummary, reg: Region, batch = false): Promise<void> => {
     region.value = reg;
-    obj.value = await new Node({ metadata: { name: item.name } }).getNode(region.value.clusterName);
-    role.value =
-      labelItems.find((item) => {
-        return obj.value.metadata.labels?.[item.value] === 'true';
-      })?.value || 'nil';
+    batchStatus.value = batch;
+    if (batch) {
+      const data = await new Node().getNodeList(region.value.clusterName, { page: 1, size: 1000 });
+      convertResponse2List(data).forEach((n) => {
+        if (props.selectedItems?.findIndex((item) => item.name === n.metadata.name) > -1) {
+          batchItems.value.push(n);
+        }
+      });
+    } else {
+      const data = await new Node({ metadata: { name: item.name } }).getNode(region.value.clusterName);
+      batchItems.value = [data];
+      role.value =
+        labelItems.find((item) => {
+          return data.metadata.labels?.[item.value] === 'true';
+        })?.value || 'nil';
+    }
   };
   defineExpose({
     open,
@@ -126,13 +149,20 @@
   const emit = defineEmits(['refresh']);
   const confirm = async (): Promise<void> => {
     if (form.value.validate(true)) {
-      if (role.value !== 'nil') {
-        obj.value.metadata.labels[role.value] = 'true';
+      for (const index in batchItems.value) {
+        const node = batchItems.value[index];
+        try {
+          if (role.value !== 'nil') {
+            node.metadata.labels[role.value] = 'true';
+          }
+          labelItems.map((item) => {
+            if (item.value !== role.value) delete node.metadata.labels?.[item.value];
+          });
+          await new Node(node).metaNode(region.value.clusterName);
+        } catch (error) {
+          //
+        }
       }
-      labelItems.map((item) => {
-        if (item.value !== role.value) delete obj.value.metadata.labels?.[item.value];
-      });
-      await new Node(obj.value).metaNode(region.value.clusterName);
       reset();
       emit('refresh');
     }
@@ -141,7 +171,6 @@
   const reset = (): void => {
     state.dialog = false;
     form.value.resetValidation();
-    obj.value = void 0;
     role.value = 'nil';
   };
 </script>

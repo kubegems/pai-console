@@ -86,7 +86,7 @@
   import { useGlobalI18n } from '@kubegems/extension/i18n';
   import { useParams, useRouter } from '@kubegems/extension/router';
   import { useStore } from '@kubegems/extension/store';
-  import { onMounted, reactive, ref } from 'vue';
+  import { onMounted, onUnmounted, reactive, ref } from 'vue';
   import { useRequest } from 'vue-request';
 
   import { Instance } from '../../api/instance';
@@ -152,6 +152,9 @@
       },
     });
     _cancel = cancel;
+  });
+  onUnmounted(() => {
+    if (_cancel) _cancel();
   });
 
   const refresh = () => {

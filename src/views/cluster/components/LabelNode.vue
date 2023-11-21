@@ -131,7 +131,6 @@
     state.dialog = true;
   };
   const region = ref(void 0);
-
   const batchStatus = ref(false);
   const batchItems = ref<Node[]>([]);
   const init = async (item: NodeSummary, reg: Region, batch = false): Promise<void> => {
@@ -189,5 +188,6 @@
     form.value.resetValidation();
     role.value = 'nil';
     batchSatusItems.value = [];
+    batchItems.value = [];
   };
 </script>

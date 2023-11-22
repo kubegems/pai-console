@@ -102,7 +102,9 @@
 
     "startup_time": "啟動時間",
     "al": "全部",
-    "share_gpu": "共享GPU"
+    "share_gpu": "共享GPU",
+    "mount_count_exceed": "掛載數量超出上限值",
+    "mount_count": "掛載數量"
   },
   "table": {
     "instance_spec": "實例規格",

@@ -106,7 +106,9 @@
 
     "startup_time": "始まる時間",
     "al": "全て",
-    "share_gpu": "共有GPU"
+    "share_gpu": "共有GPU",
+    "mount_count_exceed": "マウント数が上限を超えています",
+    "mount_count": "マウント数"
   },
   "table": {
     "instance_spec": "instance_spec",

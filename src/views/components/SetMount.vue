@@ -176,6 +176,11 @@
                 </template>
               </v-text-field>
 
+              <div class="mt-2">
+                <span class="mr-2">{{ i18nLocal.t('tip.mount_count') }}</span>
+                <span :class="{ 'error--text': selected.length > total }"> {{ selected.length }} / {{ total }} </span>
+              </div>
+
               <div class="float-left mr-2 filter__label text-body-2">{{ i18nLocal.t('tip.kind') }}</div>
               <v-chip-group v-model="kind" borderless color="primary" mandatory>
                 <v-chip v-for="(item, index) in kindItems" :key="index" label small>
@@ -371,10 +376,22 @@
           selected.value.push(item);
       }
     });
+    selected.value = selected.value
+      .filter(function (item, index, arr) {
+        return arr.findIndex((_item) => _item.id === item.id) === index;
+      })
+      .slice();
     emit('overlay', true);
   };
 
   const mountSet = (): void => {
+    if (selected.value.length > total) {
+      store.commit('SET_SNACKBAR', {
+        text: i18nLocal.t('tip.mount_count_exceed'),
+        color: 'warning',
+      });
+      return;
+    }
     const noPassedItems = selected.value.filter((item) => {
       return !Boolean(item.targetPath);
     });
@@ -662,6 +679,8 @@
       immediate: true,
     },
   );
+
+  const total = 8;
 </script>
 
 <style lang="scss" scoped>

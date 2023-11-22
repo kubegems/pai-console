@@ -107,7 +107,9 @@
     "view_public_data": "查看公开数据",
     "startup_time": "启动时间",
     "al": "全部",
-    "share_gpu": "共享GPU"
+    "share_gpu": "共享GPU",
+    "mount_count_exceed": "挂载数量超出上限值",
+    "mount_count": "挂载数量"
   },
   "table": {
     "instance_spec": "实例规格",

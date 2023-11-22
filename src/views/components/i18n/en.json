@@ -106,7 +106,9 @@
 
     "startup_time": "Startup Time",
     "al": "All",
-    "share_gpu": "Share GPU"
+    "share_gpu": "Share GPU",
+    "mount_count_exceed": "The number of mounts exceeds the upper limit",
+    "mount_count": "Number of mounts"
   },
   "table": {
     "instance_spec": "instance_spec",

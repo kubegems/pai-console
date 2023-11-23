@@ -50,7 +50,6 @@
       </v-card-title>
       <v-data-table
         class="mx-4 pb-4 kubegems__table-row-pointer"
-        disable-sort
         :headers="headers"
         hide-default-footer
         item-key="name"
@@ -61,6 +60,7 @@
         show-expand
         show-select
         single-expand
+        :sort-by="['gpuMode']"
         @click:row="onRowClick"
         @item-selected="selected"
         @toggle-select-all="toggleSelectAll"
@@ -82,20 +82,12 @@
           </v-avatar>
           {{ item.usage.phase }}
         </template>
-        <template #item.cpu="{ item }">
-          <BaseCollapseChips
-            :chips="item.resources.cpu ? [`${item.resources.cpu.productName} × ${item.resources.cpu.total}`] : []"
-            icon="mdi-cpu-64-bit"
-            single-line
-          />
+        <template #item.cpuMode="{ item }">
+          <BaseCollapseChips :chips="item.resources.cpu ? [item.cpuMode] : []" icon="mdi-cpu-64-bit" single-line />
         </template>
-        <template #item.gpu="{ item }">
+        <template #item.gpuMode="{ item }">
           <BaseCollapseChips
-            :chips="
-              item.resources['nvidia.com/gpu']
-                ? [`${item.resources['nvidia.com/gpu'].productName} × ${item.resources['nvidia.com/gpu'].total}`]
-                : []
-            "
+            :chips="item.resources['nvidia.com/gpu'] ? [item.gpuMode] : []"
             icon="mdi-expansion-card"
             single-line
           />
@@ -240,15 +232,16 @@
   import config from '@kubegems/libs/constants/global';
   import {
     NODE_ALL_CPU_TOTAL_PROMQL,
-    NODE_ALL_CPU_USED_PROMQL,
     NODE_ALL_GPU_TOTAL_PROMQL,
     NODE_ALL_GPU_USED_PROMQL,
     NODE_ALL_MEMORY_TOTAL_PROMQL,
-    NODE_ALL_MEMORY_USED_PROMQL,
     NODE_LOAD_PROMQL,
+    PAI_JOB_USAGE_CPU_BY_NODE_PROMQL,
+    PAI_JOB_USAGE_MEMORY_BY_NODE_PROMQL,
   } from '@kubegems/libs/constants/prometheus';
   import { deepCopy, sizeOfStorage } from '@kubegems/libs/utils/helpers';
-  import { onMounted, reactive, ref } from 'vue';
+  import { onMounted, onUnmounted, reactive, ref } from 'vue';
+  import { useRequest } from 'vue-request';
 
   import { NodeSummary, Region } from '../../api/region';
   import LabelNode from './components/LabelNode.vue';
@@ -264,16 +257,16 @@
   const store = useStore();
 
   const headers = [
-    { text: i18nLocal.t('table.name'), value: 'name', align: 'start' },
-    { text: i18nLocal.t('table.status'), value: 'status', align: 'start' },
-    { text: i18nLocal.t('table.driver'), value: 'driver', align: 'start' },
-    { text: i18nLocal.t('table.cuda'), value: 'cuda', align: 'start' },
-    { text: i18nLocal.t('table.cpu'), value: 'cpu', align: 'start' },
-    { text: i18nLocal.t('table.gpu'), value: 'gpu', align: 'start' },
+    { text: i18nLocal.t('table.name'), value: 'name', align: 'start', sortable: false },
+    { text: i18nLocal.t('table.status'), value: 'status', align: 'start', sortable: false },
+    { text: i18nLocal.t('table.driver'), value: 'driver', align: 'start', sortable: false },
+    { text: i18nLocal.t('table.cuda'), value: 'cuda', align: 'start', sortable: false },
+    { text: i18nLocal.t('table.cpu'), value: 'cpuMode', align: 'start' },
+    { text: i18nLocal.t('table.gpu'), value: 'gpuMode', align: 'start' },
     { text: i18nLocal.t('table.load'), value: 'load', align: 'start' },
-    { text: i18nLocal.t('table.gpu_used'), value: 'gpuUsed', align: 'start', width: 140 },
-    { text: i18nLocal.t('table.cpu_used'), value: 'cpuUsed', align: 'start', width: 140 },
-    { text: i18nLocal.t('table.memory_used'), value: 'memoryUsed', align: 'start', width: 155 },
+    { text: i18nLocal.t('table.gpu_used'), value: 'gpuUsed', align: 'start', width: 140, sortable: false },
+    { text: i18nLocal.t('table.cpu_used'), value: 'cpuUsed', align: 'start', width: 140, sortable: false },
+    { text: i18nLocal.t('table.memory_used'), value: 'memoryUsed', align: 'start', width: 155, sortable: false },
     { text: '', value: 'action', align: 'center', width: 20 },
     { text: '', value: 'data-table-expand' },
   ];
@@ -286,13 +279,24 @@
     search: '',
   });
 
+  const state = reactive({
+    refresh: false,
+  });
+
   const routeParams = useParams();
   const region = ref<Region>(void 0);
   const itemsCopy = ref([]);
   const getRegion = async (): Promise<void> => {
-    region.value = await new Region({ name: routeParams.value.name }).getRegion();
-    pagination.items = region.value.nodes;
-    itemsCopy.value = region.value.nodes;
+    if (!state.refresh) {
+      region.value = await new Region({ name: routeParams.value.name }).getRegion();
+      pagination.items = region.value.nodes;
+      pagination.items.forEach((item) => {
+        item.gpuMode = `${item?.resources?.['nvidia.com/gpu']?.productName} × ${item?.resources?.['nvidia.com/gpu']?.total}`;
+        item.cpuMode = `${item?.resources?.cpu?.productName} × ${item?.resources?.cpu?.total}`;
+      });
+      pagination.items = pagination.items.slice();
+      itemsCopy.value = deepCopy(pagination.items);
+    }
     nodeCPUUsage();
     nodeMemoryUsage();
     nodeGPUUsage();
@@ -336,25 +340,26 @@
 
   const nodeCPUUsage = async (): Promise<void> => {
     const data = await new Vector().getVector(region.value.clusterName, {
-      query: NODE_ALL_CPU_USED_PROMQL.replaceAll('%', ''),
+      query: PAI_JOB_USAGE_CPU_BY_NODE_PROMQL.replaceAll('%', ''),
       noprocessing: true,
     });
     const dataTotal = await new Vector().getVector(region.value.clusterName, {
       query: NODE_ALL_CPU_TOTAL_PROMQL.replaceAll('%', ''),
       noprocessing: true,
     });
-    data.forEach((d) => {
+    dataTotal.forEach((d) => {
       const index = pagination.items.findIndex((node) => {
         return d.metric.node === node.name;
       });
       if (index > -1) {
         const item = pagination.items[index];
-        const total = dataTotal.find((t) => t.metric.node === d.metric.node);
-        item.cpu = parseFloat(d?.value[1].toString()).toFixed(1);
-        item.cpuPercentage = total
-          ? ((parseFloat(d?.value[1].toString()) / parseInt(total?.value[1].toString())) * 100).toFixed(1)
-          : 0;
-        item.cpuTotal = parseInt(total?.value[1].toString());
+        const use = data.find((t) => t.metric.node === d.metric.node);
+        item.cpu = parseFloat(use?.value[1]?.toString() || '0').toFixed(1);
+        item.cpuPercentage = (
+          (parseFloat(use?.value[1]?.toString() || '0') / parseInt(d?.value[1].toString())) *
+          100
+        ).toFixed(1);
+        item.cpuTotal = parseInt(d?.value[1].toString());
         pagination.items[index] = item;
       }
     });
@@ -388,26 +393,26 @@
 
   const nodeMemoryUsage = async (): Promise<void> => {
     const data = await new Vector().getVector(region.value.clusterName, {
-      query: NODE_ALL_MEMORY_USED_PROMQL.replaceAll('%', ''),
+      query: PAI_JOB_USAGE_MEMORY_BY_NODE_PROMQL.replaceAll('%', ''),
       noprocessing: true,
     });
     const dataTotal = await new Vector().getVector(region.value.clusterName, {
       query: NODE_ALL_MEMORY_TOTAL_PROMQL.replaceAll('%', ''),
       noprocessing: true,
     });
-    data.forEach((d) => {
+    dataTotal.forEach((d) => {
       const index = pagination.items.findIndex((node) => {
         return d.metric.node === node.name;
       });
       if (index > -1) {
         const item = pagination.items[index];
-        const total = dataTotal.find((t) => t.metric.node === d.metric.node);
-        item.memory = parseFloat(d?.value[1].toString()).toFixed(1);
+        const use = data.find((t) => t.metric.node === d.metric.node);
+        item.memory = (parseFloat(use?.value[1]?.toString() || '0') / 1024 / 1024 / 1024).toFixed(1);
         item.memoryPercentage = (
-          (parseFloat(d?.value[1].toString()) / parseFloat(total?.value[1].toString())) *
+          (parseFloat(use?.value[1]?.toString() || '0') / parseFloat(d?.value[1].toString()) / 1024 / 1024 / 1024) *
           100
         ).toFixed(1);
-        item.memoryTotal = parseFloat(total?.value[1].toString());
+        item.memoryTotal = parseFloat(d?.value[1].toString());
         pagination.items[index] = item;
       }
     });
@@ -439,8 +444,20 @@
     pagination.items = pagination.items.slice();
   };
 
+  type cancelHandle = () => void;
+  let _cancel: cancelHandle = void 0;
   onMounted(() => {
-    getRegion();
+    if (_cancel) _cancel();
+    const { cancel } = useRequest(getRegion, {
+      pollingInterval: 1000 * 30,
+      onSuccess: () => {
+        state.refresh = true;
+      },
+    });
+    _cancel = cancel;
+  });
+  onUnmounted(() => {
+    if (_cancel) _cancel();
   });
 
   const monitor = ref(null);

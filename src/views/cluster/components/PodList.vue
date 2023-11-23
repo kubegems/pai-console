@@ -267,7 +267,7 @@
         const item = pagination.items[index];
         const _now = parseFloat(parseFloat(d?.value[1].toString()).toFixed(2));
         if (item.cpu) {
-          const _old = sizeOfCpu(item.cpu, 'n');
+          const _old = sizeOfCpu(item.cpu, 'core');
           if (_now > _old) {
             item.cpuTrend = 'up';
           } else if (_now < _old) {
@@ -276,7 +276,7 @@
             item.cpuTrend = 'neutral';
           }
         }
-        item.cpu = beautifyCpuUnit(_now, 2);
+        item.cpu = beautifyCpuUnit(_now * 1000 * 1000 * 1000, 2);
         pagination.items[index] = item;
       }
     });

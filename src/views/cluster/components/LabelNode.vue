@@ -30,16 +30,16 @@
           <v-row>
             <v-col cols="12">
               <v-autocomplete
-                v-model="role"
+                v-model="roles"
                 color="primary"
                 hide-selected
                 :items="labelItems"
                 :label="i18nLocal.t('tip.role')"
+                multiple
                 :no-data-text="i18n.t('data.no_data')"
-                :rules="objRules.role"
               >
                 <template #selection="{ item }">
-                  <v-chip color="primary" small>
+                  <v-chip close color="primary" small @click:close="removeLabel(item.value)">
                     {{ item.text }}
                   </v-chip>
                 </template>
@@ -74,7 +74,6 @@
   import { Node } from '@kubegems/api/typed/node';
   import { convertResponse2List } from '@kubegems/api/utils';
   import { useGlobalI18n } from '@kubegems/extension/i18n';
-  import { required } from '@kubegems/extension/ruler';
   import { useStore } from '@kubegems/extension/store';
   import { reactive, ref } from 'vue';
 
@@ -99,11 +98,7 @@
     valid: false,
   });
 
-  const objRules = {
-    role: [required],
-  };
-
-  const role = ref('nil');
+  const roles = ref([]);
   const labelItems = [
     {
       text: i18nLocal.t('tip.compute'),
@@ -121,11 +116,11 @@
       text: i18nLocal.t('tip.data'),
       value: 'pai.kubegems.io/node-role.storage',
     },
-    {
-      text: i18nLocal.t('tip.no_role'),
-      value: 'nil',
-    },
   ];
+
+  const removeLabel = (label: string) => {
+    roles.value.splice(roles.value.indexOf(label), 1);
+  };
 
   const open = async (): Promise<void> => {
     state.dialog = true;
@@ -146,10 +141,12 @@
     } else {
       const data = await new Node({ metadata: { name: item.name } }).getNode(region.value.clusterName);
       batchItems.value = [data];
-      role.value =
-        labelItems.find((item) => {
-          return data.metadata.labels?.[item.value] === 'true';
-        })?.value || 'nil';
+      roles.value =
+        labelItems
+          .map((item) => {
+            if (data.metadata.labels?.[item.value] === 'true') return item.value;
+          })
+          .filter((item) => Boolean(item)) || [];
     }
   };
   defineExpose({
@@ -165,11 +162,11 @@
       for (const index in batchItems.value) {
         const node = batchItems.value[index];
         try {
-          if (role.value !== 'nil') {
-            node.metadata.labels[role.value] = 'true';
-          }
+          roles.value.forEach((role) => {
+            node.metadata.labels[role] = 'true';
+          });
           labelItems.map((item) => {
-            if (item.value !== role.value) delete node.metadata.labels?.[item.value];
+            if (roles.value.indexOf(item.value) === -1) delete node.metadata.labels?.[item.value];
           });
           await new Node(node).metaNode(region.value.clusterName);
           batchSatusItems.value.push({ name: node.metadata.name, success: true });
@@ -186,7 +183,7 @@
   const reset = (): void => {
     state.dialog = false;
     form.value.resetValidation();
-    role.value = 'nil';
+    roles.value = [];
     batchSatusItems.value = [];
     batchItems.value = [];
   };

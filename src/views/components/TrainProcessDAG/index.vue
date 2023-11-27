@@ -20,6 +20,7 @@
   <v-card class="mt-3 card">
     <v-card-text>
       <VueOkrTree
+        v-if="setTree.length > 0 && outputTree.length > 0"
         class="training-tree"
         current-lable-class-name="crrent-active-class"
         :data="outputTree"
@@ -278,7 +279,7 @@
   watch(
     () => props.job,
     (newValue) => {
-      if (newValue) {
+      if (newValue && newValue.name) {
         const node = [
           {
             id: 'job',

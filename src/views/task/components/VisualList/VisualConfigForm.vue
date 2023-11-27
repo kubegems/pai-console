@@ -185,7 +185,12 @@
     dashType.value = type;
   };
 
-  const obj = ref<VisualConfig>(new VisualConfig());
+  const obj = ref<VisualConfig>(
+    new VisualConfig({
+      tensorboard: { logdir: '', pvc: { mountPath: '', name: '' } },
+      portExposure: { selector: void 0, ports: [] },
+    }),
+  );
   const objRules = {
     logdir: [required],
     ports: [required],
@@ -214,7 +219,7 @@
       region: store.getters.Region().RegionName,
     }).getVisualConfig();
     mountVolume.value = obj.value.name;
-    if (obj.value.portExposure.ports.length > 0) {
+    if (obj.value.portExposure?.ports?.length > 0) {
       portItems.value = obj.value.portExposure.ports.map((item) => ({
         text: item.port,
         value: { name: `port-${item.port}`, port: item.port },

@@ -43,7 +43,13 @@
                 />
                 <VisualStatusTip v-else :visual="item">
                   <template #trigger>
-                    <BaseStatus :bg-color="POD_STATUS_COLOR['Pending']" flashing :status="getStatus(item)" />
+                    <BaseStatus
+                      :bg-color="
+                        POD_STATUS_COLOR[item.paused ? 'Success' : getStatus(item) === 'failed' ? 'Error' : 'Pending']
+                      "
+                      :flashing="!item.paused && getStatus(item) !== 'failed'"
+                      :status="getStatus(item)"
+                    />
                     <div class="text-caption status pl-5">
                       {{
                         item.status && item.status.message && item.status.message.length > 50
@@ -80,29 +86,31 @@
                   </div>
                   <div class="kubegems__clear-float" />
                 </div>
-                <div
-                  v-for="(port, idx) in item.status.portExposure ? item.status.portExposure.portStates || [] : []"
-                  :key="idx"
-                >
-                  <div class="float-left">
-                    <BaseLogo
-                      class="mr-2"
-                      :color="store.state.ThemeColor"
-                      default-logo="none"
-                      icon-name="ray"
-                      :ml="0"
-                      :mt="1"
-                      :width="20"
-                    />
+                <template v-if="item.portExposure && item.portExposure.ports && item.portExposure.ports.length > 0">
+                  <div
+                    v-for="(port, idx) in item.status.portExposure ? item.status.portExposure.portStates || [] : []"
+                    :key="idx"
+                  >
+                    <div class="float-left">
+                      <BaseLogo
+                        class="mr-2"
+                        :color="store.state.ThemeColor"
+                        default-logo="none"
+                        icon-name="ray"
+                        :ml="0"
+                        :mt="1"
+                        :width="20"
+                      />
+                    </div>
+                    <div class="float-left">
+                      {{ port.url }}
+                      <v-btn color="primary" icon small @click="toBoard(port.url)">
+                        <v-icon small>mdi-open-in-new</v-icon>
+                      </v-btn>
+                    </div>
+                    <div class="kubegems__clear-float" />
                   </div>
-                  <div class="float-left">
-                    {{ port.url }}
-                    <v-btn color="primary" icon small @click="toBoard(port.url)">
-                      <v-icon small>mdi-open-in-new</v-icon>
-                    </v-btn>
-                  </div>
-                  <div class="kubegems__clear-float" />
-                </div>
+                </template>
               </td>
               <td> {{ moment(item.updatedAt || item.createdAt).format('lll') }}</td>
               <td>
@@ -115,6 +123,17 @@
                   </template>
                   <v-card>
                     <v-card-text class="pa-2">
+                      <v-flex v-if="item.paused">
+                        <v-btn color="primary" small text @click="updateVisualConfigPaused(item, false)">
+                          {{ i18nLocal.t('operate.start') }}
+                        </v-btn>
+                      </v-flex>
+                      <v-flex v-else>
+                        <v-btn color="warning" small text @click="updateVisualConfigPaused(item, true)">
+                          {{ i18nLocal.t('operate.stop') }}
+                        </v-btn>
+                      </v-flex>
+
                       <v-flex>
                         <v-btn color="primary" small text @click="updateVisualConfig(item)">
                           {{ i18n.t('operate.edit') }}
@@ -164,7 +183,7 @@
   import { useGlobalI18n } from '@kubegems/extension/i18n';
   import { useStore } from '@kubegems/extension/store';
   import { POD_STATUS_COLOR } from '@kubegems/libs/constants/resource';
-  import { sleep } from '@kubegems/libs/utils/helpers';
+  import { deepCopy, sleep } from '@kubegems/libs/utils/helpers';
   import moment from 'moment';
   import { computed, onUnmounted, reactive, ref, watch } from 'vue';
   import { useRequest } from 'vue-request';
@@ -239,6 +258,40 @@
             tenant: store.getters.Tenant().TenantName,
             region: store.getters.Region().RegionName,
           }).deleteVisualConfig();
+          await sleep(500);
+          getVisualConfigList();
+        }
+      },
+    });
+  };
+
+  const updateVisualConfigPaused = (item: VisualConfig, paused = false): void => {
+    store.commit('SET_CONFIRM', {
+      title: i18n.t(paused ? 'operate.stop_c' : 'operate.start_c', [i18nLocal.t('tip.visual_instance')]),
+      content: {
+        text: `${i18n.t(paused ? 'operate.stop_c' : 'operate.start_c', [i18nLocal.t('tip.visual_instance')])} ${
+          item.name
+        }`,
+        type: 'confirm',
+      },
+      param: { item },
+      doFunc: async (param) => {
+        if (param.item.name.length > 0) {
+          const data = deepCopy(param.item);
+          data.paused = paused;
+          console.log(data);
+          console.log(
+            new VisualConfig({
+              ...data,
+              tenant: store.getters.Tenant().TenantName,
+              region: store.getters.Region().RegionName,
+            }),
+          );
+          await new VisualConfig({
+            ...data,
+            tenant: store.getters.Tenant().TenantName,
+            region: store.getters.Region().RegionName,
+          }).updateVisualConfig();
           await sleep(500);
           getVisualConfigList();
         }

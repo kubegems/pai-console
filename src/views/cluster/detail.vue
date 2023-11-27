@@ -150,21 +150,17 @@
             mdi-alpha-w-circle
           </v-icon>
           <v-icon
-            v-else-if="item.labels && item.labels['pai.kubegems.io/node-role.manager'] === 'true'"
+            v-if="item.labels && item.labels['pai.kubegems.io/node-role.manager'] === 'true'"
             color="primary"
             small
           >
             mdi-alpha-c-circle
           </v-icon>
-          <v-icon
-            v-else-if="item.labels && item.labels['pai.kubegems.io/node-role.app'] === 'true'"
-            color="primary"
-            small
-          >
+          <v-icon v-if="item.labels && item.labels['pai.kubegems.io/node-role.app'] === 'true'" color="primary" small>
             mdi-alpha-a-circle
           </v-icon>
           <v-icon
-            v-else-if="item.labels && item.labels['pai.kubegems.io/node-role.storage'] === 'true'"
+            v-if="item.labels && item.labels['pai.kubegems.io/node-role.storage'] === 'true'"
             color="primary"
             small
           >
@@ -236,12 +232,10 @@
     NODE_ALL_GPU_USED_PROMQL,
     NODE_ALL_MEMORY_TOTAL_PROMQL,
     NODE_LOAD_PROMQL,
-    PAI_JOB_USAGE_CPU_BY_NODE_PROMQL,
-    PAI_JOB_USAGE_MEMORY_BY_NODE_PROMQL,
+    PAI_JOB_NODE_RESOURCE_REQUEST_PROMQL,
   } from '@kubegems/libs/constants/prometheus';
   import { deepCopy, sizeOfStorage } from '@kubegems/libs/utils/helpers';
-  import { onMounted, onUnmounted, reactive, ref } from 'vue';
-  import { useRequest } from 'vue-request';
+  import { onMounted, reactive, ref } from 'vue';
 
   import { NodeSummary, Region } from '../../api/region';
   import LabelNode from './components/LabelNode.vue';
@@ -297,10 +291,32 @@
       pagination.items = pagination.items.slice();
       itemsCopy.value = deepCopy(pagination.items);
     }
+    await getNodeResource();
     nodeCPUUsage();
     nodeMemoryUsage();
     nodeGPUUsage();
     nodeLoad5();
+  };
+
+  const resourceCpu = ref<{ string?: number }>({});
+  const resourceMemory = ref<{ string?: number }>({});
+  const getNodeResource = async (): Promise<void> => {
+    const data = await new Vector().getVector(region.value.clusterName, {
+      query: PAI_JOB_NODE_RESOURCE_REQUEST_PROMQL.replaceAll('%', ''),
+      noprocessing: true,
+    });
+
+    data.forEach((d) => {
+      if (d?.metric?.resource === 'cpu') {
+        resourceCpu.value[d?.metric?.node]
+          ? (resourceCpu.value[d?.metric?.node] += parseFloat(d.value[1].toString()))
+          : (resourceCpu.value[d?.metric?.node] = parseFloat(d.value[1].toString()));
+      } else if (d?.metric?.resource === 'memory') {
+        resourceMemory.value[d?.metric?.node]
+          ? (resourceMemory.value[d?.metric?.node] += parseFloat(d.value[1].toString()))
+          : (resourceMemory.value[d?.metric?.node] = parseFloat(d.value[1].toString()));
+      }
+    });
   };
 
   const filters = [
@@ -339,10 +355,6 @@
   };
 
   const nodeCPUUsage = async (): Promise<void> => {
-    const data = await new Vector().getVector(region.value.clusterName, {
-      query: PAI_JOB_USAGE_CPU_BY_NODE_PROMQL.replaceAll('%', ''),
-      noprocessing: true,
-    });
     const dataTotal = await new Vector().getVector(region.value.clusterName, {
       query: NODE_ALL_CPU_TOTAL_PROMQL.replaceAll('%', ''),
       noprocessing: true,
@@ -353,12 +365,9 @@
       });
       if (index > -1) {
         const item = pagination.items[index];
-        const use = data.find((t) => t.metric.node === d.metric.node);
-        item.cpu = parseFloat(use?.value[1]?.toString() || '0').toFixed(1);
-        item.cpuPercentage = (
-          (parseFloat(use?.value[1]?.toString() || '0') / parseInt(d?.value[1].toString())) *
-          100
-        ).toFixed(1);
+        const use = resourceCpu.value[d.metric.node];
+        item.cpu = parseFloat(use || '0').toFixed(1);
+        item.cpuPercentage = ((use / parseInt(d?.value[1].toString())) * 100).toFixed(1);
         item.cpuTotal = parseInt(d?.value[1].toString());
         pagination.items[index] = item;
       }
@@ -392,10 +401,6 @@
   };
 
   const nodeMemoryUsage = async (): Promise<void> => {
-    const data = await new Vector().getVector(region.value.clusterName, {
-      query: PAI_JOB_USAGE_MEMORY_BY_NODE_PROMQL.replaceAll('%', ''),
-      noprocessing: true,
-    });
     const dataTotal = await new Vector().getVector(region.value.clusterName, {
       query: NODE_ALL_MEMORY_TOTAL_PROMQL.replaceAll('%', ''),
       noprocessing: true,
@@ -406,10 +411,10 @@
       });
       if (index > -1) {
         const item = pagination.items[index];
-        const use = data.find((t) => t.metric.node === d.metric.node);
-        item.memory = (parseFloat(use?.value[1]?.toString() || '0') / 1024 / 1024 / 1024).toFixed(1);
+        const use = resourceMemory.value[d.metric.node];
+        item.memory = (parseFloat(use?.toString() || '0') / 1024 / 1024 / 1024).toFixed(1);
         item.memoryPercentage = (
-          (parseFloat(use?.value[1]?.toString() || '0') / parseFloat(d?.value[1].toString()) / 1024 / 1024 / 1024) *
+          (parseFloat(use?.toString() || '0') / parseFloat(d?.value[1].toString()) / 1024 / 1024 / 1024) *
           100
         ).toFixed(1);
         item.memoryTotal = parseFloat(d?.value[1].toString());
@@ -444,20 +449,8 @@
     pagination.items = pagination.items.slice();
   };
 
-  type cancelHandle = () => void;
-  let _cancel: cancelHandle = void 0;
   onMounted(() => {
-    if (_cancel) _cancel();
-    const { cancel } = useRequest(getRegion, {
-      pollingInterval: 1000 * 30,
-      onSuccess: () => {
-        state.refresh = true;
-      },
-    });
-    _cancel = cancel;
-  });
-  onUnmounted(() => {
-    if (_cancel) _cancel();
+    getRegion();
   });
 
   const monitor = ref(null);

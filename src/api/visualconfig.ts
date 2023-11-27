@@ -29,7 +29,7 @@ export class VisualConfig extends Base {
   namespace: string;
   job: string;
   paused = false;
-  tensorboard: {
+  tensorboard?: {
     logdir?: string;
     image?: string;
     command?: string[];
@@ -39,11 +39,11 @@ export class VisualConfig extends Base {
       name: string;
     };
     [others: string]: any;
-  } = { logdir: '', pvc: { mountPath: '', name: '' } };
-  portExposure: {
+  };
+  portExposure?: {
     selector?: { [key: string]: string };
     ports?: { name?: string; port: number }[];
-  } = { selector: void 0, ports: [] };
+  };
   labels?: { [key: string]: string } = {};
   status?: {
     status?: string;

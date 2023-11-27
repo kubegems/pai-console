@@ -84,9 +84,9 @@
 
 <script lang="ts" setup>
   import { useGlobalI18n } from '@kubegems/extension/i18n';
-  import { useParams, useRouter } from '@kubegems/extension/router';
+  import { useParams, useQuery, useRouter } from '@kubegems/extension/router';
   import { useStore } from '@kubegems/extension/store';
-  import { onMounted, onUnmounted, reactive, ref } from 'vue';
+  import { onMounted, onUnmounted, reactive, ref, watch } from 'vue';
   import { useRequest } from 'vue-request';
 
   import { Instance } from '../../api/instance';
@@ -103,11 +103,20 @@
 
   const i18nLocal = useI18n();
   const i18n = useGlobalI18n();
-  const routerParams = useParams();
+  const routeParams = useParams();
   const store = useStore();
   const router = useRouter();
+  const query = useQuery();
 
-  const tab = ref(0);
+  const tabMap = {
+    info: 0,
+    process: 1,
+    visual: 2,
+    monitor: 3,
+    env: 4,
+    volume: 5,
+  };
+  const tab = ref(tabMap[query.value.tab] || 0);
   const tabItems = [
     { text: i18nLocal.t('tab.task_info'), value: ResourceInfo, tab: 'info' },
     { text: i18nLocal.t('tab.train_process'), value: TrainProcessDAG, tab: 'process' },
@@ -116,6 +125,18 @@
     { text: i18nLocal.t('tab.env'), value: EnvList, tab: 'env' },
     { text: i18nLocal.t('tab.volume'), value: VolumeList, tab: 'volume' },
   ];
+  watch(
+    () => tab.value,
+    () => {
+      router.push({
+        params: { ...routeParams.value },
+        query: {
+          ...query.value,
+          tab: tabItems[tab.value].tab,
+        },
+      });
+    },
+  );
 
   const state = reactive({
     noprocessing: false,
@@ -124,7 +145,7 @@
   const job = ref<Job>(new Job());
   const getJobDetail = async () => {
     job.value = await new Job({
-      name: routerParams.value.name,
+      name: routeParams.value.name,
       region: store.getters.Region().RegionName,
       tenant: store.getters.Tenant().TenantName,
     }).getJob({ noprocessing: state.noprocessing });

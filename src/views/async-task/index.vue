@@ -117,7 +117,6 @@
         :size="pagination.size"
         @changepage="pageChange"
         @changesize="sizeChange"
-        @loaddata="getAsyncTaskList"
       />
     </v-card>
 
@@ -131,11 +130,11 @@
   import { convertResponse2Pagination } from '@kubegems/api/utils';
   import ContainerLog from '@kubegems/components/logicComponents/ContainerLog.vue';
   import { useGlobalI18n } from '@kubegems/extension/i18n';
-  import { useMeta, useParams, useQuery } from '@kubegems/extension/router';
+  import { useMeta, useParams, useQuery, useRouter } from '@kubegems/extension/router';
   import { useStore } from '@kubegems/extension/store';
   import config from '@kubegems/libs/constants/global';
   import { SERVICE_PAI } from '@kubegems/libs/constants/namespace';
-  import { formatDuring } from '@kubegems/libs/utils/helpers';
+  import { convertStrToNum, formatDuring } from '@kubegems/libs/utils/helpers';
   import moment from 'moment';
   import { computed, onUnmounted, reactive, ref, watch } from 'vue';
   import { useRequest } from 'vue-request';
@@ -150,6 +149,7 @@
   const i18n = useGlobalI18n();
   const i18nLocal = useI18n();
   const store = useStore();
+  const router = useRouter();
 
   const isAdmin = computed(() => {
     return (useMeta() as any)?.admin;
@@ -228,6 +228,7 @@
     (newValue) => {
       if (newValue) {
         if (!usePreCheck()) return;
+        pagination = Object.assign(pagination, convertStrToNum(query.value));
         if (_cancel) _cancel();
         const { cancel } = useRequest(getAsyncTaskList, {
           pollingInterval: 1000 * 30,
@@ -258,11 +259,17 @@
 
   const pageChange = (page: number): void => {
     pagination.page = page;
+    router.replace({
+      query: { ...query.value, page: pagination.page.toString(), size: pagination.size.toString() },
+    });
   };
 
   const sizeChange = (size: number): void => {
     pagination.page = 1;
     pagination.size = size;
+    router.replace({
+      query: { ...query.value, page: pagination.page.toString(), size: pagination.size.toString() },
+    });
   };
 
   const getColor = (item: AsyncTask) => {

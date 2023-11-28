@@ -139,7 +139,6 @@
           :size="pagination.size"
           @changepage="pageChange"
           @changesize="sizeChange"
-          @loaddata="getImageList"
         />
       </v-card-text>
     </v-card>
@@ -164,6 +163,7 @@
   const i18n = useGlobalI18n();
   const i18nLocal = useI18n();
   const store = useStore();
+  const query = useQuery();
 
   const headers = computed(() => {
     const items = [
@@ -197,7 +197,6 @@
   };
 
   const filters = [{ text: i18nLocal.t('filter.name'), value: 'search', items: [] }];
-  const query = useQuery();
   const itemsCopy = ref([]);
   const customFilter = () => {
     if (query.value.search) {

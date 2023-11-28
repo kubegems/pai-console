@@ -258,7 +258,6 @@
         :size="pagination.size"
         @changepage="pageChange"
         @changesize="sizeChange"
-        @loaddata="getTaskList"
       />
     </v-card>
 
@@ -279,7 +278,7 @@
   import { useParams, useQuery, useRouter } from '@kubegems/extension/router';
   import { useStore } from '@kubegems/extension/store';
   import { POD_STATUS_COLOR } from '@kubegems/libs/constants/resource';
-  import { deepCopy, formatDuring, sleep } from '@kubegems/libs/utils/helpers';
+  import { convertStrToNum, deepCopy, formatDuring, sleep } from '@kubegems/libs/utils/helpers';
   import moment from 'moment';
   import { onUnmounted, reactive, ref, watch } from 'vue';
   import { useRequest } from 'vue-request';
@@ -414,6 +413,7 @@
         pagination.creator = '';
       }
       if (!usePreCheck() || !useQueueCheck()) return;
+      pagination = Object.assign(pagination, convertStrToNum(query.value));
       if (_cancel) _cancel();
       const { cancel } = useRequest(getTaskList, {
         pollingInterval: 1000 * 30,
@@ -441,12 +441,18 @@
   const pageChange = (page: number): void => {
     pagination.noprocessing = false;
     pagination.page = page;
+    router.replace({
+      query: { ...query.value, page: pagination.page.toString(), size: pagination.size.toString() },
+    });
   };
 
   const sizeChange = (size: number): void => {
     pagination.noprocessing = false;
     pagination.page = 1;
     pagination.size = size;
+    router.replace({
+      query: { ...query.value, page: pagination.page.toString(), size: pagination.size.toString() },
+    });
   };
 
   const toTaskDetail = (item: Job): void => {

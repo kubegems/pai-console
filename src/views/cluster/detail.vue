@@ -227,14 +227,11 @@
   import { useStore } from '@kubegems/extension/store';
   import config from '@kubegems/libs/constants/global';
   import {
-    NODE_ALL_CPU_TOTAL_PROMQL,
-    NODE_ALL_GPU_TOTAL_PROMQL,
-    NODE_ALL_GPU_USED_PROMQL,
-    NODE_ALL_MEMORY_TOTAL_PROMQL,
+    // NODE_ALL_GPU_TOTAL_PROMQL,
+    // NODE_ALL_GPU_USED_PROMQL,
     NODE_LOAD_PROMQL,
-    PAI_JOB_NODE_RESOURCE_REQUEST_PROMQL,
   } from '@kubegems/libs/constants/prometheus';
-  import { deepCopy, sizeOfStorage } from '@kubegems/libs/utils/helpers';
+  import { deepCopy, sizeOfCpu, sizeOfStorage } from '@kubegems/libs/utils/helpers';
   import { onMounted, reactive, ref } from 'vue';
 
   import { NodeSummary, Region } from '../../api/region';
@@ -291,32 +288,10 @@
       pagination.items = pagination.items.slice();
       itemsCopy.value = deepCopy(pagination.items);
     }
-    await getNodeResource();
     nodeCPUUsage();
     nodeMemoryUsage();
     nodeGPUUsage();
     nodeLoad5();
-  };
-
-  const resourceCpu = ref<{ string?: number }>({});
-  const resourceMemory = ref<{ string?: number }>({});
-  const getNodeResource = async (): Promise<void> => {
-    const data = await new Vector().getVector(region.value.clusterName, {
-      query: PAI_JOB_NODE_RESOURCE_REQUEST_PROMQL.replaceAll('%', ''),
-      noprocessing: true,
-    });
-
-    data.forEach((d) => {
-      if (d?.metric?.resource === 'cpu') {
-        resourceCpu.value[d?.metric?.node]
-          ? (resourceCpu.value[d?.metric?.node] += parseFloat(d.value[1].toString()))
-          : (resourceCpu.value[d?.metric?.node] = parseFloat(d.value[1].toString()));
-      } else if (d?.metric?.resource === 'memory') {
-        resourceMemory.value[d?.metric?.node]
-          ? (resourceMemory.value[d?.metric?.node] += parseFloat(d.value[1].toString()))
-          : (resourceMemory.value[d?.metric?.node] = parseFloat(d.value[1].toString()));
-      }
-    });
   };
 
   const filters = [
@@ -355,71 +330,59 @@
   };
 
   const nodeCPUUsage = async (): Promise<void> => {
-    const dataTotal = await new Vector().getVector(region.value.clusterName, {
-      query: NODE_ALL_CPU_TOTAL_PROMQL.replaceAll('%', ''),
-      noprocessing: true,
-    });
-    dataTotal.forEach((d) => {
-      const index = pagination.items.findIndex((node) => {
-        return d.metric.node === node.name;
-      });
-      if (index > -1) {
-        const item = pagination.items[index];
-        const use = resourceCpu.value[d.metric.node];
-        item.cpu = parseFloat(use || '0').toFixed(1);
-        item.cpuPercentage = ((use / parseInt(d?.value[1].toString())) * 100).toFixed(1);
-        item.cpuTotal = parseInt(d?.value[1].toString());
-        pagination.items[index] = item;
-      }
+    pagination.items.forEach((item) => {
+      const use = sizeOfCpu(item?.resources?.cpu?.used || '0');
+      const total = sizeOfCpu(item?.resources?.cpu?.total || '0');
+      item.cpu = use.toFixed(1);
+      item.cpuPercentage = ((use / total) * 100).toFixed(1);
+      item.cpuTotal = total.toFixed(1);
     });
     pagination.items = pagination.items.slice();
   };
 
+  // const nodeGPUUsage = async (): Promise<void> => {
+  //   const data = await new Vector().getVector(region.value.clusterName, {
+  //     query: NODE_ALL_GPU_TOTAL_PROMQL.replaceAll('%', ''),
+  //     noprocessing: true,
+  //   });
+  //   const dataUsage = await new Vector().getVector(region.value.clusterName, {
+  //     query: NODE_ALL_GPU_USED_PROMQL.replaceAll('%', ''),
+  //     noprocessing: true,
+  //   });
+  //   data.forEach((d) => {
+  //     const index = pagination.items.findIndex((node) => {
+  //       return d.metric.node === node.name;
+  //     });
+  //     if (index > -1) {
+  //       const item = pagination.items[index];
+  //       const usage = dataUsage.find((t) => t.metric.node === d.metric.node);
+  //       item.gpu = usage ? parseInt(usage?.value[1].toString()) : 0;
+  //       item.gpuPercentage = ((item.gpu / parseInt(d?.value[1].toString())) * 100).toFixed(1);
+  //       item.gpuTotal = parseInt(d?.value[1].toString());
+  //       pagination.items[index] = item;
+  //     }
+  //   });
+  //   pagination.items = pagination.items.slice();
+  // };
+
   const nodeGPUUsage = async (): Promise<void> => {
-    const data = await new Vector().getVector(region.value.clusterName, {
-      query: NODE_ALL_GPU_TOTAL_PROMQL.replaceAll('%', ''),
-      noprocessing: true,
-    });
-    const dataUsage = await new Vector().getVector(region.value.clusterName, {
-      query: NODE_ALL_GPU_USED_PROMQL.replaceAll('%', ''),
-      noprocessing: true,
-    });
-    data.forEach((d) => {
-      const index = pagination.items.findIndex((node) => {
-        return d.metric.node === node.name;
-      });
-      if (index > -1) {
-        const item = pagination.items[index];
-        const usage = dataUsage.find((t) => t.metric.node === d.metric.node);
-        item.gpu = usage ? parseInt(usage?.value[1].toString()) : 0;
-        item.gpuPercentage = ((item.gpu / parseInt(d?.value[1].toString())) * 100).toFixed(1);
-        item.gpuTotal = parseInt(d?.value[1].toString());
-        pagination.items[index] = item;
-      }
+    pagination.items.forEach((item) => {
+      const use = parseInt(item?.resources?.['nvidia.com/gpu']?.used || '0');
+      const total = parseInt(item?.resources?.['nvidia.com/gpu']?.total || '0');
+      item.gpu = use;
+      item.gpuPercentage = ((use / total) * 100).toFixed(1);
+      item.gpuTotal = total;
     });
     pagination.items = pagination.items.slice();
   };
 
   const nodeMemoryUsage = async (): Promise<void> => {
-    const dataTotal = await new Vector().getVector(region.value.clusterName, {
-      query: NODE_ALL_MEMORY_TOTAL_PROMQL.replaceAll('%', ''),
-      noprocessing: true,
-    });
-    dataTotal.forEach((d) => {
-      const index = pagination.items.findIndex((node) => {
-        return d.metric.node === node.name;
-      });
-      if (index > -1) {
-        const item = pagination.items[index];
-        const use = resourceMemory.value[d.metric.node];
-        item.memory = (parseFloat(use?.toString() || '0') / 1024 / 1024 / 1024).toFixed(1);
-        item.memoryPercentage = (
-          (parseFloat(use?.toString() || '0') / parseFloat(d?.value[1].toString()) / 1024 / 1024 / 1024) *
-          100
-        ).toFixed(1);
-        item.memoryTotal = parseFloat(d?.value[1].toString());
-        pagination.items[index] = item;
-      }
+    pagination.items.forEach((item) => {
+      const use = sizeOfStorage(item?.resources?.memory?.used || '0');
+      const total = sizeOfStorage(item?.resources?.memory?.total || '0');
+      item.memory = parseFloat(use?.toString() || '0').toFixed(1);
+      item.memoryPercentage = ((use / total) * 100).toFixed(1);
+      item.memoryTotal = parseFloat(total?.toString() || '0').toFixed(1);
     });
     pagination.items = pagination.items.slice();
   };

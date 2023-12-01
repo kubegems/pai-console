@@ -76,7 +76,6 @@
               <v-autocomplete
                 v-model.trim="obj.labels.for"
                 color="primary"
-                hide-selected
                 :items="forItems"
                 :label="i18nLocal.t('tip.for')"
                 :no-data-text="i18n.t('data.no_data')"
@@ -93,7 +92,6 @@
               <v-autocomplete
                 v-model.trim="obj.labels.processor"
                 color="primary"
-                hide-selected
                 :items="processorItems"
                 :label="i18nLocal.t('tip.processor')"
                 :no-data-text="i18n.t('data.no_data')"
@@ -109,7 +107,6 @@
               <v-autocomplete
                 v-model.trim="obj.labels.framework"
                 color="primary"
-                hide-selected
                 :items="frameworkItems"
                 :label="i18nLocal.t('tip.framework')"
                 :no-data-text="i18n.t('data.no_data')"

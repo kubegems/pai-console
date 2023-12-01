@@ -30,6 +30,7 @@
     <template #action>
       <v-flex class="float-right">
         <v-sheet class="text-body-1 text--darken-1 primary white--text">
+          <BaseAggChartOperator v-model="operator" reverse />
           <BaseDatetimePicker v-model="date" color="primary" :default-value="30" @change="datetimeChanged" />
         </v-sheet>
       </v-flex>
@@ -147,8 +148,9 @@
     NODE_NETWORK_IN_PROMQL,
     NODE_NETWORK_OUT_PROMQL,
   } from '@kubegems/libs/constants/prometheus';
+  import { constructPromQLByOperator } from '@kubegems/libs/utils/prometheus';
   import moment from 'moment';
-  import { onUnmounted, reactive, ref } from 'vue';
+  import { onUnmounted, reactive, ref, watch } from 'vue';
   import { useRequest } from 'vue-request';
 
   import { NodeSummary, Region } from '../../../api/region';
@@ -212,6 +214,17 @@
     _cancel = cancel;
   };
 
+  const operator = ref('default');
+  watch(
+    () => operator.value,
+    () => {
+      loadData();
+    },
+    {
+      deep: true,
+    },
+  );
+
   const loadData = async (): Promise<void> => {
     params.start = moment(params.start).utc().add(30, 'seconds').format();
     params.end = moment(params.end).utc().add(30, 'seconds').format();
@@ -225,7 +238,7 @@
   };
 
   const getParams = (query: string, start: number, end: number): { [key: string]: any } => {
-    query = query.replaceAll('%', '');
+    query = constructPromQLByOperator(operator.value, query, params.start, params.end);
     let _params = Object.assign(params, { query: query, noprocessing: true });
     if (start && end) {
       _params = Object.assign(_params, { start: moment(start).utc().format(), end: moment(end).utc().format() });

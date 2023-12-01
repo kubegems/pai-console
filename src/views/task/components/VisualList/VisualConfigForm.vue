@@ -76,7 +76,6 @@
                 <v-autocomplete
                   v-model="mountVolume"
                   color="primary"
-                  hide-selected
                   :items="mountItems"
                   :label="i18nLocal.t('tip.volume')"
                   :no-data-text="i18n.t('data.no_data')"
@@ -107,7 +106,6 @@
                   v-if="obj.portExposure"
                   v-model="obj.portExposure.selector"
                   color="primary"
-                  hide-selected
                   item-text="pai.kubegems.io/role-name"
                   :items="roleItems"
                   :label="i18nLocal.t('tip.job_role')"
@@ -126,7 +124,6 @@
                   v-if="obj.portExposure"
                   v-model="obj.portExposure.ports"
                   color="primary"
-                  hide-selected
                   :items="portItems"
                   :label="i18nLocal.t('tip.port')"
                   multiple

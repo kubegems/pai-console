@@ -37,7 +37,7 @@ export class SkuConfig {
     Object.assign(this, config);
   }
 
-  flops = '0';
+  flops = 0;
   accelerator: string;
   price = 0;
 }

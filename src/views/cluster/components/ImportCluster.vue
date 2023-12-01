@@ -41,7 +41,6 @@
               <v-autocomplete
                 v-model="obj.clusterName"
                 color="primary"
-                hide-selected
                 :items="clusterItems"
                 :label="i18nLocal.t('tip.cluster')"
                 :no-data-text="i18n.t('data.no_data')"

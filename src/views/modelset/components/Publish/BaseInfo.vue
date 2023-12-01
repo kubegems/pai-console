@@ -24,7 +24,6 @@
           <v-autocomplete
             v-model="obj.config.extraInfo.taskType"
             color="primary"
-            hide-selected
             :items="taskItems"
             :label="i18nLocal.t('tip.task_type')"
             :no-data-text="i18n.t('data.no_data')"
@@ -41,7 +40,6 @@
           <v-autocomplete
             v-model="obj.config.extraInfo.framework"
             color="primary"
-            hide-selected
             :items="modelItems"
             :label="i18nLocal.t('tip.model_type')"
             :no-data-text="i18n.t('data.no_data')"

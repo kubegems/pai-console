@@ -32,7 +32,6 @@
               <v-autocomplete
                 v-model="roles"
                 color="primary"
-                hide-selected
                 :items="labelItems"
                 :label="i18nLocal.t('tip.role')"
                 multiple

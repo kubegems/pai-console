@@ -33,7 +33,6 @@
           <v-autocomplete
             v-model="dataType"
             color="primary"
-            hide-selected
             :items="datasetTypeItems"
             :label="i18nLocal.t('tip.dataset_type')"
             :no-data-text="i18n.t('data.no_data')"

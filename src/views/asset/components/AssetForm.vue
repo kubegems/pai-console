@@ -81,7 +81,6 @@
                 <v-autocomplete
                   v-model="gpu"
                   color="primary"
-                  hide-selected
                   :items="assetType === 'sgpu' ? sgpuSpceItems : gpuSpecItems"
                   :label="i18nLocal.t('tip.gpu_type')"
                   :no-data-text="i18n.t('data.no_data')"
@@ -100,7 +99,6 @@
                   v-if="assetType === 'sgpu'"
                   v-model="sgpuMemory"
                   color="primary"
-                  hide-selected
                   :items="sgpuMemoryItems"
                   :label="i18nLocal.t('tip.gpu_memory')"
                   :no-data-text="i18n.t('data.no_data')"
@@ -120,7 +118,6 @@
                   v-else
                   v-model="gpuCore"
                   color="primary"
-                  hide-selected
                   :items="gpuCoreItems"
                   :label="`GPU ${i18nLocal.t('tip.core')}`"
                   :no-data-text="i18n.t('data.no_data')"
@@ -136,7 +133,6 @@
               <v-autocomplete
                 v-model="cpu"
                 color="primary"
-                hide-selected
                 :items="cpuSpecItems"
                 :label="i18nLocal.t('tip.cpu_type')"
                 :no-data-text="i18n.t('data.no_data')"
@@ -151,7 +147,6 @@
               <v-autocomplete
                 v-model="cpuSku"
                 color="primary"
-                hide-selected
                 :items="cpuSkuItems"
                 :label="i18nLocal.t('tip.spec')"
                 :no-data-text="i18n.t('data.no_data')"
@@ -178,7 +173,7 @@
             </v-col>
             <v-col cols="4">
               <v-text-field
-                v-model="obj.config.flops"
+                v-model.number="obj.config.flops"
                 :label="i18nLocal.t('tip.flops')"
                 required
                 :rules="objRules.flops"

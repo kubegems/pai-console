@@ -32,7 +32,6 @@
               <v-autocomplete
                 v-model="obj.config.priority"
                 color="primary"
-                hide-selected
                 :items="priorityItems"
                 :label="i18nLocal.t('tip.priority')"
                 :no-data-text="i18n.t('data.no_data')"

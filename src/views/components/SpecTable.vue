@@ -254,15 +254,24 @@
 
   const selected = ref([]);
   const instanceItems = ref([]);
-  const headers = [
-    // { text: i18nLocal.t('table.instance_spec'), align: 'start', value: 'name', width: '160' },
-    { text: i18nLocal.t('table.cpu'), value: 'cpu', width: '90' },
-    { text: i18nLocal.t('table.memory'), value: 'memory' },
-    { text: i18nLocal.t('table.gpu_memory'), value: 'gpuMemory' },
-    { text: i18nLocal.t('table.gpu_spec'), value: 'gpuMode' },
-    { text: i18nLocal.t('table.cpu_spec'), value: 'cpuMode' },
-    { text: i18nLocal.t('table.price'), value: 'price' },
-  ];
+  const headers = computed(() => {
+    if (filterType.value === 'cpu') {
+      return [
+        { text: i18nLocal.t('table.cpu'), value: 'cpu', width: '150' },
+        { text: i18nLocal.t('table.memory'), value: 'memory' },
+        { text: i18nLocal.t('table.cpu_spec'), value: 'cpuMode' },
+        { text: i18nLocal.t('table.price'), value: 'price' },
+      ];
+    }
+    return [
+      { text: i18nLocal.t('table.cpu'), value: 'cpu', width: '90' },
+      { text: i18nLocal.t('table.memory'), value: 'memory' },
+      { text: i18nLocal.t('table.gpu_memory'), value: 'gpuMemory' },
+      { text: i18nLocal.t('table.gpu_spec'), value: 'gpuMode' },
+      { text: i18nLocal.t('table.cpu_spec'), value: 'cpuMode' },
+      { text: i18nLocal.t('table.price'), value: 'price' },
+    ];
+  });
 
   const filterType = ref('');
   const setFilterType = (_type: string) => {

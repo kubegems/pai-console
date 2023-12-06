@@ -83,12 +83,14 @@
       </div>
 
       <BaseAreaChart
+        v-if="chartValues && chartValues.length > 0"
         :class="`clear-zoom-${store.state.Scale.toString().replaceAll('.', '-')}`"
         :extend-height="52"
         :global-plugins-check="false"
         :metrics="chartValues"
         :precision="['job', 'gpu'].indexOf(type) > -1 ? 0 : 2"
         sample
+        time-type="timeseries"
         title=""
         type=""
         :unit="unit"
@@ -208,6 +210,7 @@
       noprocessing: true,
       start: moment().utc().add(-1, 'days').format(),
       end: moment().utc().format(),
+      step: 3600,
     });
     if (!data?.[0]) return;
     data[0].metric['name'] = 'Used';
@@ -219,7 +222,11 @@
   watch(
     () => props.region,
     (newValue) => {
-      if (newValue) getMetrics();
+      if (newValue)
+        var _t = setTimeout(() => {
+          getMetrics();
+          clearTimeout(_t);
+        }, 500);
     },
     { immediate: true, deep: true },
   );

@@ -222,11 +222,7 @@
   watch(
     () => props.region,
     (newValue) => {
-      if (newValue)
-        var _t = setTimeout(() => {
-          getMetrics();
-          clearTimeout(_t);
-        }, 500);
+      if (newValue) getMetrics();
     },
     { immediate: true, deep: true },
   );

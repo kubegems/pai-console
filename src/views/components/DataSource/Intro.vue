@@ -24,6 +24,7 @@
 <script lang="ts" setup>
   import { computed } from 'vue';
 
+  // @ts-ignore
   import HuggingFace from './huggingface.md';
 
   const props = withDefaults(

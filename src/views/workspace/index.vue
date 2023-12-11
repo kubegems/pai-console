@@ -311,7 +311,7 @@
   });
   const scrolled = async (e): Promise<void> => {
     offsetTop.value = e.target.scrollTop;
-    if (e.target.scrollTop + document.getElementById('workspace__set').clientHeight >= e.target.scrollHeight - 1) {
+    if (e.target.scrollTop + document.getElementById('workspace__set').clientHeight >= e.target.scrollHeight - 10) {
       if (pagination.pageCount <= pagination.page) return;
       pagination.page += 1;
       state.loading = true;

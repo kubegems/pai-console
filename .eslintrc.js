@@ -194,6 +194,7 @@ module.exports = defineConfig({
     'vue/no-v-html': ['off'],
     '@typescript-eslint/no-this-alias': ['off'],
     '@typescript-eslint/no-explicit-any': ['off'],
+    '@typescript-eslint/ban-ts-comment': ['off'],
     // 'sort-imports': [
     //   'error',
     //   {

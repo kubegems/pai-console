@@ -199,7 +199,7 @@
   };
 
   const getModelsetList = async (params: KubePaginationRequest = pagination, append = false): Promise<void> => {
-    pagination.total = 0;
+    if (!append) pagination.total = 0;
     const labelSelector: string =
       tab.value === 0
         ? null
@@ -390,7 +390,7 @@
   });
   const scrolled = async (e): Promise<void> => {
     offsetTop.value = e.target.scrollTop;
-    if (e.target.scrollTop + document.getElementById('model__set').clientHeight >= e.target.scrollHeight - 1) {
+    if (e.target.scrollTop + document.getElementById('model__set').clientHeight >= e.target.scrollHeight - 10) {
       if (pagination.pageCount <= pagination.page) return;
       pagination.page += 1;
       state.loading = true;

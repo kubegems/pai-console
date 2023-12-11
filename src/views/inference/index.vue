@@ -176,7 +176,7 @@
         <template #item.address="{ item }">
           <div v-for="(port, index) in getAddresses(item)" :key="index" class="my-1">
             <BaseCollapseChips
-              :chips="{ [port.port.toString()]: port && port.access && port.access.host ? port.access.host : '' }"
+              :chips="{ [port && port.access && port.access.host ? port.access.host : '']: port.port.toString() }"
               icon="mdi-alpha-p-circle"
               single-line
             >

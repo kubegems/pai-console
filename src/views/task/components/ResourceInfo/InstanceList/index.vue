@@ -35,10 +35,10 @@
       <template #item.instanceId="{ item }">
         {{ item.metadata.name }}
 
-        <v-btn color="primary" icon small @click="openContainerLog(item)">
+        <v-btn color="primary" icon small @click.stop="openContainerLog(item)">
           <v-icon color="primary" small>mdi-file-document</v-icon>
         </v-btn>
-        <v-btn color="primary" icon small @click="openTerminal(item)">
+        <v-btn color="primary" icon small @click.stop="openTerminal(item)">
           <v-icon color="primary" small>mdi-console</v-icon>
         </v-btn>
       </template>

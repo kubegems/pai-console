@@ -45,9 +45,9 @@
   import { POD_STATUS_COLOR } from '@kubegems/libs/constants/resource';
   import { beautifyFloatNum, beautifyStorageUnit, deepCopy } from '@kubegems/libs/utils/helpers';
   import { ref, watch } from 'vue';
-  import { VueOkrTree } from 'vue-okr-tree';
+  import { VueOkrTree } from 'vue-okr-tree/lib/vue-okr-tree.umd.min.js';
 
-  import 'vue-okr-tree/dist/vue-okr-tree.css';
+  import 'vue-okr-tree/lib/vue-okr-tree.css';
 
   import { SetBase } from '../../../api/base';
   import { Job } from '../../../api/job';

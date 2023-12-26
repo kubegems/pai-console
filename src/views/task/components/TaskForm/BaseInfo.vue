@@ -22,6 +22,19 @@
       <v-row>
         <v-col cols="6">
           <v-text-field
+            v-model="obj.displayName"
+            :label="i18nLocal.t('tip.display_name')"
+            required
+            :rules="objRules.displayName"
+            @input="
+              () => {
+                if (!edit) obj.name = obj.displayName;
+              }
+            "
+          />
+        </v-col>
+        <v-col cols="6">
+          <v-text-field
             v-model="obj.name"
             :label="i18nLocal.t('tip.name')"
             :readonly="edit"
@@ -46,7 +59,7 @@
     <v-card-text class="pa-2">
       <v-row>
         <v-col cols="4">
-          <v-switch v-model="obj.config.preempt" hide-details :label="i18nLocal.t('tip.preempt')">
+          <v-switch v-model="obj.config.preempt" hide-details :label="i18nLocal.t('tip.preempt')" :readonly="edit">
             <template #label>
               {{ i18nLocal.t('tip.preempt') }}
               <v-menu
@@ -110,6 +123,7 @@
   const obj = ref<Job>(props.job);
   obj.value.region = store.getters.Region().RegionName;
   const objRules = {
+    displayName: [required],
     name: [required, name],
     description: [],
     region: [required],

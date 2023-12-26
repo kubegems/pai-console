@@ -96,7 +96,7 @@
         <template #item.name="{ item }">
           <div>
             <a class="text-subtitle-2" @click.stop="toDevelopJobDetail(item)">
-              {{ item.name }}
+              {{ item.displayName || item.name }}
             </a>
           </div>
           <div class="text-caption kubegems__text">
@@ -214,11 +214,6 @@
                   </v-btn>
                 </v-flex>
                 <v-flex>
-                  <v-btn color="primary" small text @click="remarkDevelopJob(item)">
-                    {{ i18nLocal.t('operate.remark') }}
-                  </v-btn>
-                </v-flex>
-                <v-flex v-if="item.config.paused">
                   <v-btn color="primary" small text @click="updateDevelopJob(item)">
                     {{ i18n.t('operate.edit') }}
                   </v-btn>
@@ -258,7 +253,6 @@
 
     <DevelopForm ref="task" @refresh="getDevelopJobList" />
     <ResourceYaml ref="yamlPanel" :item="yaml" />
-    <DescriptionForm ref="descriptionForm" @refresh="getDevelopJobList" />
   </v-container>
 </template>
 
@@ -278,7 +272,6 @@
   import { Instance } from '../../api/instance';
   import { Job, Port, Role } from '../../api/job';
   import { usePreCheck, useQueueCheck } from '../../hooks/precheck';
-  import DescriptionForm from '../task/components/DescriptionForm.vue';
   import TaskStatusTip from '../task/components/TaskStatusTip.vue';
   import DevelopForm from './components/DevelopForm/index.vue';
   import { useI18n } from './i18n';
@@ -670,12 +663,6 @@
     } else {
       return item?.config?.roles?.[index]?.sku;
     }
-  };
-
-  const descriptionForm = ref(null);
-  const remarkDevelopJob = (item: Job) => {
-    descriptionForm.value.init(item);
-    descriptionForm.value.open();
   };
 </script>
 

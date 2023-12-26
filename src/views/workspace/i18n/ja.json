@@ -11,7 +11,8 @@
     "workspace_password": "ワークスペースのパスワード",
     "workspace_conf": "ワークスペース設定",
     "workspace_mount": "workspace_mount_path",
-    "view_my": "私のワークスペース"
+    "view_my": "私のワークスペース",
+    "display_name": "表示名"
   },
   "ruler": {
     "gt_zero": "フォーマットエラー（正の数）",

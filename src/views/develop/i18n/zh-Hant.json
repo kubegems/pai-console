@@ -64,7 +64,8 @@
     "enabled": "啟用",
     "batch_select_stop_c": "請勾選暫停中的{0}",
     "batch_select_start_c": "請勾選運行中的{0}",
-    "remark": "備註"
+    "remark": "備註",
+    "display_name": "顯示名稱"
   },
   "filter": {
     "name": "名稱",

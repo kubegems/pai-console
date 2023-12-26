@@ -21,7 +21,8 @@
     "commit": "Git Commit號",
     "code_capacity": "程式碼容量",
     "auth": "認證",
-    "view_my": "我的程式碼集"
+    "view_my": "我的程式碼集",
+    "display_name": "顯示名稱"
   },
   "ruler": {
     "gt_zero": "格式錯誤（正數）",

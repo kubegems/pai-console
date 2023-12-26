@@ -124,6 +124,28 @@
         </v-row>
       </v-card-text>
     </template>
+
+    <template v-else-if="source === 'Git'">
+      <BaseSubTitle :title="i18nLocal.t('tip.git_conf')" />
+      <v-card-text class="pa-2">
+        <v-row>
+          <v-col>
+            <v-text-field v-model.trim="obj.downloaders[0].config.url" label="URL" required :rules="objRules.url" />
+          </v-col>
+          <v-col cols="12">
+            <v-text-field
+              v-model.trim="obj.downloaders[0].config.token"
+              :append-icon="state.showModelXToken ? 'mdi-eye' : 'mdi-eye-off'"
+              label="Token"
+              required
+              :rules="objRules.modelxToken"
+              :type="state.showModelXToken ? 'text' : 'password'"
+              @click:append="state.showModelXToken = !state.showModelXToken"
+            />
+          </v-col>
+        </v-row>
+      </v-card-text>
+    </template>
   </v-form>
 </template>
 
@@ -189,6 +211,12 @@
         icon: 'modelx',
         desc: i18nLocal.t('tip.modelx_desc'),
       },
+      {
+        text: i18nLocal.t('tip.from_git'),
+        value: 'Git',
+        icon: 'git',
+        desc: i18nLocal.t('tip.git_desc'),
+      },
     ];
     if (props.set.kind === 'dataset') {
       items.push({
@@ -251,6 +279,10 @@
     } else if (item.value === 'ModelX') {
       obj.value.downloaders = [
         new Downloader({ name: 'modelx', kind: 'ModelX', config: new ModelXConfig({ urls: '', token: '' }) }),
+      ];
+    } else if (item.value === 'Git') {
+      obj.value.downloaders = [
+        new Downloader({ name: 'git', kind: 'Git', config: new ModelXConfig({ urls: '', token: '' }) }),
       ];
     } else {
       obj.value.downloaders = [];

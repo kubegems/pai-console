@@ -104,7 +104,10 @@
     "al": "全部",
     "share_gpu": "共享GPU",
     "mount_count_exceed": "掛載數量超出上限值",
-    "mount_count": "掛載數量"
+    "mount_count": "掛載數量",
+    "from_git": "來自Git",
+    "git_desc": "從Git獲取",
+    "git_conf": "Git配置"
   },
   "table": {
     "instance_spec": "實例規格",

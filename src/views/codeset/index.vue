@@ -65,7 +65,7 @@
                   </v-card>
                 </v-menu>
                 <div class="text-h6 primary--text">
-                  {{ item.name }}
+                  {{ item.displayName || item.name }}
                 </div>
                 <div class="mb-1 text-caption">
                   {{ item.config ? item.config.addr || '-' : '-' }}

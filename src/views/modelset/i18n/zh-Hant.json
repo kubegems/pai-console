@@ -44,7 +44,8 @@
     "memory": "記憶體",
     "gpu_memory": "顯存",
     "needGpu": "GPU",
-    "public_modelset": "公開模型集"
+    "public_modelset": "公開模型集",
+    "display_name": "顯示名稱"
   },
   "ruler": {
     "gt_zero": "格式錯誤（正數）",

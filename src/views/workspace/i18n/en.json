@@ -11,7 +11,8 @@
     "workspace_password": "workspace_password",
     "workspace_conf": "workspace_configuration",
     "workspace_mount": "workspace_mount_path",
-    "view_my": "My workspace"
+    "view_my": "My workspace",
+    "display_name": "DisplayName"
   },
   "ruler": {
     "gt_zero": "Format error (positive number)",

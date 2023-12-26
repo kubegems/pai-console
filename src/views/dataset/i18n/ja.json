@@ -33,7 +33,8 @@
     "dataset_capacity": "データセットの容量",
     "shared_dataset": "共有データセット",
     "view_my": "私のデータセット",
-    "public_dataset": "公開データセット"
+    "public_dataset": "公開データセット",
+    "display_name": "表示名"
   },
   "ruler": {
     "gt_zero": "書式エラー（正の数）",

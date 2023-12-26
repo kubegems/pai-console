@@ -287,13 +287,15 @@
     { sku: 'P4', prefix: 'T.P4' },
     { sku: 'P100', prefix: 'T.P100' },
     { sku: 'P800', prefix: 'T.P800' },
+    { sku: 'H100', prefix: 'T.H100' },
+    { sku: 'H800', prefix: 'T.H800' },
     { sku: 'T4', prefix: 'T.T4' },
   ];
 
-  const _cpuSequence = [1, 2, 4, 8, 12, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112];
+  const _cpuSequence = [1, 2, 4, 8, 12, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160];
   const _memorySequence = [
     2, 4, 8, 12, 16, 24, 32, 40, 48, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320, 384, 448, 512, 576, 640, 768, 896,
-    1024,
+    1024, 1536, 1920,
   ];
   const generateSkuWithGpu = (): any[] => {
     const result = [];

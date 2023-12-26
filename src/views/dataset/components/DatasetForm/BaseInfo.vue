@@ -22,6 +22,19 @@
       <v-row>
         <v-col cols="6">
           <v-text-field
+            v-model="obj.displayName"
+            :label="i18nLocal.t('tip.display_name')"
+            required
+            :rules="objRules.displayName"
+            @input="
+              () => {
+                if (!edit) obj.name = obj.displayName;
+              }
+            "
+          />
+        </v-col>
+        <v-col cols="6">
+          <v-text-field
             v-model.trim="obj.name"
             :label="i18nLocal.t('tip.dataset_name')"
             :readonly="edit"
@@ -142,6 +155,7 @@
   const obj = ref<Dataset>(props.set);
   const objRules = {
     name: [required, name],
+    displayName: [required],
     description: [],
     dataType: [required],
     targetPath: [required, (v) => new RegExp('^/').test(v) || i18nLocal.t('ruler.abs_path')],

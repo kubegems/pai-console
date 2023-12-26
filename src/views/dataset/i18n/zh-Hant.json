@@ -33,7 +33,8 @@
     "dataset_capacity": "數据集容量",
     "share_dataset": "共亯數据集",
     "view_my": "我的數据集",
-    "public_dataset": "公開數據集"
+    "public_dataset": "公開數據集",
+    "display_name": "顯示名稱"
   },
   "ruler": {
     "gt_zero": "格式錯誤（正數）",

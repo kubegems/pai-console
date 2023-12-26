@@ -21,7 +21,8 @@
     "commit": "Gitコミット番号",
     "code_capacity": "コード容量",
     "auth": "認証",
-    "view_my": "私のコードブック"
+    "view_my": "私のコードブック",
+    "display_name": "表示名"
   },
   "ruler": {
     "gt_zero": "書式エラー（正の数）",

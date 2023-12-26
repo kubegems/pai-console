@@ -163,7 +163,8 @@
     "working_dir": "現在の作業ディレクトリ",
     "batch_select_stop_c": "一時停止中の {0} を確認してください",
     "batch_select_start_c": "実行中の {0} を確認してください",
-    "remark": "述べる"
+    "remark": "述べる",
+    "display_name": "表示名"
   },
   "tab": {
     "task_info": "タスク情報",

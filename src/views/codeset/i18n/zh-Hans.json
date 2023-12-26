@@ -21,7 +21,8 @@
     "commit": "Git Commit号",
     "code_capacity": "代码容量",
     "auth": "认证",
-    "view_my": "我的代码集"
+    "view_my": "我的代码集",
+    "display_name": "显示名称"
   },
   "ruler": {
     "gt_zero": "格式错误(正数)",

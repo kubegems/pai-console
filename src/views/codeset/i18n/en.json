@@ -21,7 +21,8 @@
     "commit": "Git Commit number",
     "code_capacity": "Code capacity",
     "auth": "Authentication",
-    "view_my": "My codebook"
+    "view_my": "My codebook",
+    "display_name": "DisplayName"
   },
   "ruler": {
     "gt_zero": "Format error (positive number)",

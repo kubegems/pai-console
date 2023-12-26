@@ -34,6 +34,19 @@
           <v-row>
             <v-col cols="6">
               <v-text-field
+                v-model="obj.displayName"
+                :label="i18nLocal.t('tip.display_name')"
+                required
+                :rules="objRules.displayName"
+                @input="
+                  () => {
+                    if (!state.edit) obj.name = obj.displayName;
+                  }
+                "
+              />
+            </v-col>
+            <v-col cols="6">
+              <v-text-field
                 v-model.trim="obj.name"
                 :label="i18nLocal.t('tip.code_name')"
                 :readonly="state.edit"
@@ -147,6 +160,7 @@
   const obj = ref<Codeset>(new Codeset());
   const objRules = {
     name: [required, name],
+    displayName: [required],
     description: [],
     repo: [required],
     username: [required],

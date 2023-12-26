@@ -44,7 +44,8 @@
     "memory": "memory",
     "gpu_memory": "video_memory",
     "needGpu": "GPU",
-    "public_modelset": "Public Modelset"
+    "public_modelset": "Public Modelset",
+    "display_name": "DisplayName"
   },
   "ruler": {
     "gt_zero": "Format error (positive number)",

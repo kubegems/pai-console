@@ -96,7 +96,7 @@
         <template #item.name="{ item }">
           <div>
             <a class="text-subtitle-2" @click.stop="toInferenceDetail(item)">
-              {{ item.name }}
+              {{ item.displayName || item.name }}
             </a>
           </div>
           <v-menu
@@ -205,11 +205,6 @@
                   </v-btn>
                 </v-flex>
                 <v-flex>
-                  <v-btn color="primary" small text @click="remarkInference(item)">
-                    {{ i18nLocal.t('operate.remark') }}
-                  </v-btn>
-                </v-flex>
-                <v-flex v-if="item.config.paused">
                   <v-btn color="primary" small text @click="updateInference(item)">
                     {{ i18n.t('operate.edit') }}
                   </v-btn>
@@ -249,7 +244,6 @@
 
     <InferenceFrom ref="task" @refresh="getInferenceList" />
     <ResourceYaml ref="yamlPanel" :item="yaml" />
-    <DescriptionForm ref="descriptionForm" @refresh="getInferenceList" />
   </v-container>
 </template>
 
@@ -269,7 +263,6 @@
   import { Instance } from '../../api/instance';
   import { Job, Port, Role } from '../../api/job';
   import { usePreCheck, useQueueCheck } from '../../hooks/precheck';
-  import DescriptionForm from '../task/components/DescriptionForm.vue';
   import TaskStatusTip from '../task/components/TaskStatusTip.vue';
   import InferenceFrom from './components/InferenceForm/index.vue';
   import { useI18n } from './i18n';
@@ -653,12 +646,6 @@
     } else {
       return item?.config?.roles?.[index]?.sku;
     }
-  };
-
-  const descriptionForm = ref(null);
-  const remarkInference = (item: Job) => {
-    descriptionForm.value.init(item);
-    descriptionForm.value.open();
   };
 </script>
 

@@ -108,7 +108,10 @@
     "al": "All",
     "share_gpu": "Share GPU",
     "mount_count_exceed": "The number of mounts exceeds the upper limit",
-    "mount_count": "Number of mounts"
+    "mount_count": "Number of mounts",
+    "from_git": "From Git",
+    "git_desc": "Get from Git",
+    "git_conf": "Git configuration"
   },
   "table": {
     "instance_spec": "instance_spec",

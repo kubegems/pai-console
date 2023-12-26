@@ -32,7 +32,7 @@
     </template>
     <template #action>
       <v-btn
-        v-if="state.step === 2"
+        v-if="state.step === 2 || state.totalStep === 1"
         class="float-right mx-2"
         color="primary"
         :loading="store.state.Circular"
@@ -96,6 +96,7 @@
   const init = async (item: Job): Promise<void> => {
     state.edit = true;
     const data = await new Job(item).getJob();
+    obj.value = data;
     if (data.config.paused) {
       data.config.roles.forEach((d, index) => {
         if (!d.env) d.env = [];
@@ -107,16 +108,12 @@
           (v) => ['modelset', 'codeset', 'dataset', 'workspace'].indexOf(v.kind) > -1,
         );
       });
-      obj.value = data;
+      components.value = [BaseInfo, InstanceConf, Confirm];
+      state.totalStep = 3;
     } else {
-      store.commit('SET_SNACKBAR', {
-        text: i18nLocal.t('tip.no_edit'),
-        color: 'warning',
-      });
-      state.dialog = false;
-      return;
+      components.value = [BaseInfo];
+      state.totalStep = 1;
     }
-    obj.value = data;
   };
   defineExpose({
     open,

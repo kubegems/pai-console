@@ -73,6 +73,9 @@
     "mount_path_repeat": "挂载路径重复",
     "last_update_at": "更新时间",
 
+    "from_git": "来自Git",
+    "git_desc": "从Git获取",
+    "git_conf": "Git配置",
     "from_url": "来自URI",
     "from_etl": "来自大数据ETL",
     "from_output": "来自训练任务输出",
@@ -139,7 +142,8 @@
     "author": "作者",
     "public_set": "是否公开",
     "source": "来源",
-    "gpu_memory": "显存"
+    "gpu_memory": "显存",
+    "display_name": "显示名称"
   },
   "operate": {
     "mount_c": "数据挂载配置",

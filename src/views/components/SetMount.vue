@@ -263,7 +263,8 @@
             >
               <template #activator="{ on }">
                 <div class="table__name" v-on="on">
-                  {{ item.name }}
+                  <div>{{ item.displayName }}</div>
+                  <div class="text-caption">{{ item.name }}</div>
                 </div>
               </template>
               <v-card>
@@ -271,7 +272,8 @@
               </v-card>
             </v-menu>
             <div v-else class="table__name">
-              {{ item.name }}
+              <div>{{ item.displayName }}</div>
+              <div class="text-caption">{{ item.name }}</div>
             </div>
           </template>
           <template #item.targetPath="{ item }">

@@ -88,15 +88,15 @@
         >
           <template #activator="{ on }">
             <div class="float-left card__name" v-on="on">
-              {{ item.name }}
+              {{ item.displayName || item.name }}
             </div>
           </template>
           <v-card>
-            <v-card-text class="pa-3 text-body-2"> {{ item.name }} </v-card-text>
+            <v-card-text class="pa-3 text-body-2"> {{ item.displayName || item.name }} </v-card-text>
           </v-card>
         </v-menu>
         <div v-else class="float-left card__name">
-          {{ item.name }}
+          {{ item.displayName || item.name }}
         </div>
 
         <div class="float-left text-caption status">

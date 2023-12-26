@@ -163,7 +163,8 @@
     "working_dir": "Current working directory",
     "batch_select_stop_c": "Please check the paused {0}",
     "batch_select_start_c": "Please check the running {0}",
-    "remark": "Remark"
+    "remark": "Remark",
+    "display_name": "DisplayName"
   },
   "tab": {
     "task_info": "Task Information",

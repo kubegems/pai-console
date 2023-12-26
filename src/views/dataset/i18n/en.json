@@ -33,7 +33,8 @@
     "dataset_capacity": "The capacity of the dataset",
     "shared_dataset": "Shared dataset",
     "view_my": "My dataset",
-    "public_dataset": "Public dataset"
+    "public_dataset": "Public dataset",
+    "display_name": "DisplayName"
   },
   "ruler": {
     "gt_zero": "Format error (positive number)",

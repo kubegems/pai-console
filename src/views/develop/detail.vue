@@ -21,6 +21,10 @@
     <BaseBreadcrumb>
       <template #extend>
         <v-flex class="kubegems__full-right">
+          <v-btn color="primary" small text @click="refresh">
+            <v-icon small>mdi-refresh</v-icon>
+            {{ i18n.t('operate.refresh') }}
+          </v-btn>
           <v-menu left>
             <template #activator="{ on }">
               <v-btn icon>
@@ -82,8 +86,7 @@
   import { useGlobalI18n } from '@kubegems/extension/i18n';
   import { useParams, useQuery, useRouter } from '@kubegems/extension/router';
   import { useStore } from '@kubegems/extension/store';
-  import { onMounted, onUnmounted, reactive, ref, watch } from 'vue';
-  import { useRequest } from 'vue-request';
+  import { onMounted, reactive, ref, watch } from 'vue';
 
   import { Job } from '../../api/job';
   import TrainProcessDAG from '../components/TrainProcessDAG/index.vue';
@@ -143,21 +146,13 @@
     }).getJob({ noprocessing: state.noprocessing });
   };
 
-  type cancelHandle = () => void;
-  let _cancel: cancelHandle = void 0;
   onMounted(async () => {
-    if (_cancel) _cancel();
-    const { cancel } = useRequest(getJobDetail, {
-      pollingInterval: 1000 * 30,
-      onSuccess: () => {
-        state.noprocessing = true;
-      },
-    });
-    _cancel = cancel;
+    getJobDetail();
   });
-  onUnmounted(() => {
-    if (_cancel) _cancel();
-  });
+
+  const refresh = () => {
+    getJobDetail();
+  };
 
   const develop = ref(null);
   const updateDevelop = (): void => {

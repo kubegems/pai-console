@@ -4,6 +4,7 @@
 # editor
 .idea/
 .DS_Store
+**/*.DS_Store
 
 node_modules
 .env.local

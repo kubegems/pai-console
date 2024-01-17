@@ -7,7 +7,8 @@
     "creator": "creator",
     "update_at": "update_time",
     "reclaimable": "Reclaimable resources",
-    "type": "Type"
+    "type": "Type",
+    "sku_limit": "SKU Limit"
   },
   "filter": {
     "name": "name"

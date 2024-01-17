@@ -101,7 +101,7 @@
 
         <div class="float-left text-caption status">
           <JobStatusTip
-            v-if="getStatus(item) !== 'Succeeded'"
+            v-if="getStatus(item) !== 'Succeeded' && getDownloader(item)"
             :downloader="getDownloader(item)"
             :name="item.name"
             :tenant="item.tenant"

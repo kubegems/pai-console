@@ -86,8 +86,7 @@
   import { useGlobalI18n } from '@kubegems/extension/i18n';
   import { useParams, useQuery, useRouter } from '@kubegems/extension/router';
   import { useStore } from '@kubegems/extension/store';
-  import { onMounted, onUnmounted, reactive, ref, watch } from 'vue';
-  import { useRequest } from 'vue-request';
+  import { onMounted, reactive, ref, watch } from 'vue';
 
   import { Instance } from '../../api/instance';
   import { Job } from '../../api/job';
@@ -157,21 +156,9 @@
     });
   };
 
-  type cancelHandle = () => void;
-  let _cancel: cancelHandle = void 0;
   onMounted(async () => {
     await getInstanceList();
-    if (_cancel) _cancel();
-    const { cancel } = useRequest(getJobDetail, {
-      pollingInterval: 1000 * 30,
-      onSuccess: () => {
-        state.noprocessing = true;
-      },
-    });
-    _cancel = cancel;
-  });
-  onUnmounted(() => {
-    if (_cancel) _cancel();
+    getJobDetail();
   });
 
   const refresh = () => {

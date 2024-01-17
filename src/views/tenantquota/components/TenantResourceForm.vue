@@ -20,7 +20,7 @@
     v-model="state.dialog"
     icon="mdi-all-inclusive"
     :title="i18nLocal.t('tip.tenant_resource')"
-    :width="500"
+    :width="800"
     @reset="reset"
   >
     <template #content>
@@ -29,7 +29,7 @@
 
         <v-card-text class="pa-2">
           <v-row>
-            <v-col cols="12">
+            <v-col cols="6">
               <v-autocomplete
                 v-model="obj.name"
                 color="primary"
@@ -46,7 +46,7 @@
                 </template>
               </v-autocomplete>
             </v-col>
-            <v-col cols="12">
+            <v-col cols="6">
               <v-text-field
                 v-model.trim="obj.spec.resources.limits.cpu"
                 :label="i18nLocal.t('tip.cpu')"
@@ -54,7 +54,7 @@
                 :rules="objRules.cpu"
               />
             </v-col>
-            <v-col cols="12">
+            <v-col cols="6">
               <v-text-field
                 v-model.trim="obj.spec.resources.limits.memory"
                 :label="i18nLocal.t('tip.memory')"
@@ -62,7 +62,7 @@
                 :rules="objRules.memory"
               />
             </v-col>
-            <v-col cols="12">
+            <v-col cols="6">
               <v-text-field
                 v-model.trim="obj.spec.resources.limits['nvidia.com/gpu']"
                 :label="i18nLocal.t('tip.gpu')"
@@ -71,12 +71,31 @@
                 type="number"
               />
             </v-col>
-            <v-col cols="12">
+            <v-col cols="6">
               <v-text-field
                 v-model.trim="obj.spec.resources.limits.storage"
                 :label="i18nLocal.t('tip.storage')"
                 required
                 :rules="objRules.storage"
+              />
+            </v-col>
+          </v-row>
+        </v-card-text>
+
+        <BaseSubTitle :title="i18n.t('form.definition', [i18nLocal.t('table.sku_limit')])" />
+
+        <v-card-text class="pa-2">
+          <v-chip-group v-model="skuSelectIndex" active-class="primary--text" column multiple>
+            <v-chip v-for="(item, index) in skuItems" :key="index" filter outlined> {{ item.originalName }} </v-chip>
+          </v-chip-group>
+
+          <v-row>
+            <v-col v-for="(item, index) in skuSelectIndex" :key="index" cols="6">
+              <v-text-field
+                v-model.trim="obj.spec.resources.limits[`sku/${skuItems[item].originalName}`]"
+                :label="skuItems[item].originalName"
+                required
+                type="number"
               />
             </v-col>
           </v-row>
@@ -98,6 +117,7 @@
   import { deepCopy, sizeOfCpu, sizeOfStorage } from '@kubegems/libs/utils/helpers';
   import { reactive, ref } from 'vue';
 
+  import { Instance } from '../../../api/instance';
   import { Region } from '../../../api/region';
   import { TenantResource } from '../../../api/tenant';
   import { useI18n } from '../i18n';
@@ -105,9 +125,13 @@
   const props = withDefaults(
     defineProps<{
       resource?: { cpu: number; memory: number; gpu: number; storage: number };
+      skuItems?: Instance[];
     }>(),
     {
       resource: void 0,
+      skuItems: () => {
+        return [];
+      },
     },
   );
 
@@ -181,17 +205,35 @@
       data.spec.resources.limits = { cpu: void 0, memory: void 0, 'nvidia.com/gpu': void 0, storage: void 0 };
     }
     obj.value = new TenantResource(data);
+    Object.keys(data.spec.resources.limits || {}).forEach((item) => {
+      if (item.startsWith('sku/')) {
+        const skuName = item.split('/')[1];
+        const index = props.skuItems.findIndex((i) => i.originalName === skuName);
+        if (index !== -1) {
+          skuSelectIndex.value.push(index);
+        }
+      }
+    });
   };
   defineExpose({
     open,
     init,
   });
 
+  const skuSelectIndex = ref([]);
+
   const form = ref(null);
   const emit = defineEmits(['refresh']);
   const confirm = async (): Promise<void> => {
     if (form.value.validate(true)) {
       obj.value.region = store.getters.Region().RegionName;
+      Object.keys(obj.value.spec.resources.limits).forEach((item) => {
+        if (item !== 'cpu' && item !== 'memory' && item !== 'nvidia.com/gpu' && item !== 'storage') {
+          if (skuSelectIndex.value.indexOf(props.skuItems.findIndex((i) => `sku/${i.originalName}` === item)) === -1) {
+            delete obj.value.spec.resources.limits[item];
+          }
+        }
+      });
       if (state.edit) {
         await new TenantResource(obj.value).updateTenantResource();
       } else {
@@ -219,5 +261,6 @@
         },
       },
     });
+    skuSelectIndex.value = [];
   };
 </script>

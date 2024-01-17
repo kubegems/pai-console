@@ -13,7 +13,8 @@
     "cpu": "CPU",
     "gpu": "GPU",
     "memory": "内存",
-    "storage": "存储"
+    "storage": "存储",
+    "sku_limit": "SKU限额"
   },
   "filter": {
     "name": "名称"

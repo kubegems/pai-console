@@ -301,7 +301,7 @@
   const getInstanceList = async () => {
     const data = await new Instance({
       region: props.job.region || store.getters.Region().RegionName,
-    }).getInstanceInfoList();
+    }).getInstanceInfoListByTenant(store.getters.Tenant().TenantName);
     data.sort((a, b) => {
       return (a.name as any) - (b.name as any);
     });

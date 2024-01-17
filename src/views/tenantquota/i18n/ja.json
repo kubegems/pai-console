@@ -7,7 +7,8 @@
     "creator": "作成者",
     "update_at": "update_time",
     "reclaimable": "回収可能なリソース",
-    "type": "タイプ"
+    "type": "タイプ",
+    "sku_limit": "SKU制限"
   },
   "filter": {
     "name": "名前"

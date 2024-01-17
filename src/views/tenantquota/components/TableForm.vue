@@ -68,6 +68,12 @@
         {{ item.spec.resources.limits ? item.spec.resources.limits.storage : '-' }}
       </template>
 
+      <template #item.skuLimits="{ item }">
+        <v-chip v-for="(value, sku) in getSkuLimits(item)" :key="sku" class="ma-1" color="primary" small>
+          {{ sku }} * {{ value }}
+        </v-chip>
+      </template>
+
       <template #item.action="{ item, index }">
         <v-flex :id="`r-queue${index}`" />
         <v-menu :attach="`#r-queue${index}`" left>
@@ -97,16 +103,24 @@
       </template>
     </v-data-table>
 
-    <TenantResourceForm ref="tenantResource" :region="region" :resource="resource" @refresh="getTenantResourceList" />
+    <TenantResourceForm
+      ref="tenantResource"
+      :region="region"
+      :resource="resource"
+      :sku-items="skuItems"
+      @refresh="getTenantResourceList"
+    />
   </v-card>
 </template>
 
 <script lang="ts" setup>
   import { useGlobalI18n } from '@kubegems/extension/i18n';
   import { useStore } from '@kubegems/extension/store';
+  import { deepCopy } from '@kubegems/libs/utils/helpers';
   import { onUnmounted, reactive, ref, watch } from 'vue';
   import { useRequest } from 'vue-request';
 
+  import { Instance } from '../../../api/instance';
   import { Region } from '../../../api/region';
   import { TenantResource } from '../../../api/tenant';
   import { usePreCheck } from '../../../hooks/precheck';
@@ -117,10 +131,14 @@
     defineProps<{
       resource?: { cpu: number; memory: number; gpu: number; storage: number };
       region?: Region;
+      skuItems?: Instance[];
     }>(),
     {
       resource: void 0,
       region: void 0,
+      skuItems: () => {
+        return [];
+      },
     },
   );
 
@@ -141,6 +159,7 @@
     { text: i18nLocal.t('table.cpu'), value: 'cpu', align: 'start' },
     { text: i18nLocal.t('table.memory'), value: 'memory', align: 'start' },
     { text: i18nLocal.t('table.storage'), value: 'storage', align: 'start' },
+    { text: i18nLocal.t('table.sku_limit'), value: 'skuLimits', align: 'start' },
     { text: '', value: 'action', align: 'center', width: 20 },
   ];
 
@@ -153,6 +172,15 @@
       noprocessing: params.noprocessing,
     });
     items.value = data;
+  };
+
+  const getSkuLimits = (item: TenantResource) => {
+    const limits = deepCopy(item.spec?.resources?.limits || {});
+    delete limits.cpu;
+    delete limits.memory;
+    delete limits.storage;
+    delete limits['nvidia.com/gpu'];
+    return limits;
   };
 
   type cancelHandle = () => void;

@@ -96,7 +96,7 @@
         <template #item.name="{ item }">
           <div>
             <a class="text-subtitle-2" @click.stop="toTaskDetail(item)">
-              {{ item.displayName }}
+              {{ item.displayName || item.name }}
             </a>
             <v-btn v-if="item.visualConfig" color="primary" icon small @click="toBoard(item.visualConfig)">
               <BaseLogo

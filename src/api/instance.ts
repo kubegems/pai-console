@@ -91,4 +91,11 @@ export class Instance extends Base {
     const data: { [key: string]: any } = await axios(`pai/regions/${this.region}/sku-infos`, { params: params });
     return data as Instance[];
   }
+
+  public async getInstanceInfoListByTenant(tenant: string, params: KubeRequest = {}): Promise<Instance[]> {
+    const data: { [key: string]: any } = await axios(`pai/tenants/${tenant}/regions/${this.region}/sku-infos`, {
+      params: params,
+    });
+    return data as Instance[];
+  }
 }

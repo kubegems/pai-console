@@ -7,7 +7,8 @@
     "creator": "創建者",
     "update_at": "更新時間",
     "reclaimable": "回收資源",
-    "type": "類型"
+    "type": "類型",
+    "sku_limit": "SKU限額"
   },
   "filter": {
     "name": "名稱"

@@ -56,15 +56,18 @@
       </v-col>
     </v-row>
 
-    <TableForm :region="region" :resource="resource" />
+    <TableForm :region="region" :resource="resource" :sku-items="skuItems" />
   </v-container>
 </template>
 
 <script lang="ts" setup>
+  import { convertResponse2List } from '@kubegems/api/utils';
   import { useGlobalI18n } from '@kubegems/extension/i18n';
+  import { useStore } from '@kubegems/extension/store';
   import { sizeOfCpu, sizeOfStorage } from '@kubegems/libs/utils/helpers';
   import { ref, watch } from 'vue';
 
+  import { Instance } from '../../api/instance';
   import { Region } from '../../api/region';
   import RegionSelect from '../components/RegionSelect.vue';
   import ResourceCard from './components/ResourceCard.vue';
@@ -73,6 +76,7 @@
 
   const i18n = useGlobalI18n();
   const i18nLocal = useI18n();
+  const store = useStore();
 
   const resource = ref<{ cpu: number; memory: number; gpu: number; storage: number }>({
     cpu: 0,
@@ -89,6 +93,17 @@
     resource.value.storage = sizeOfStorage(data?.storage, 'Gi');
   };
 
+  const skuItems = ref([]);
+  const getSkus = async () => {
+    const data = await new Instance({
+      region: store.getters.Region().RegionName,
+    }).getInstanceList({
+      page: 1,
+      size: 500,
+    });
+    skuItems.value = convertResponse2List(data);
+  };
+
   const region = ref<Region>(void 0);
   watch(
     () => region.value,
@@ -101,6 +116,7 @@
           storage: 0,
         };
         getResource();
+        getSkus();
       }
     },
     { deep: true, immediate: true },

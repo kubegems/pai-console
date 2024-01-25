@@ -49,7 +49,8 @@
     "total": "总{0}",
     "no_limit": "无限制",
     "storage": "存储",
-    "tenant_resource": "租户资源"
+    "tenant_resource": "租户资源",
+    "sgpu": "共享GPU"
   },
   "operate": {
     "auto_generate": "自动生成权重",

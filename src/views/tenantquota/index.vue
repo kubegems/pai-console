@@ -101,7 +101,9 @@
       page: 1,
       size: 500,
     });
-    skuItems.value = convertResponse2List(data);
+    skuItems.value = convertResponse2List(data).filter((item) => {
+      return item.enabled;
+    });
   };
 
   const region = ref<Region>(void 0);

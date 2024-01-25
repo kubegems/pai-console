@@ -42,7 +42,8 @@
     "now_weight": "Current weight",
     "no_limit": "Unlimited",
     "storage": "Storage",
-    "tenant_resource": "Tenant Resource"
+    "tenant_resource": "Tenant Resource",
+    "sgpu": "Shared GPU"
   },
   "operate": {
     "auto_generate": "Automatically generate weights",

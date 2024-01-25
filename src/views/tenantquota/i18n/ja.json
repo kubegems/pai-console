@@ -42,7 +42,8 @@
     "now_weight": "現在の体重",
     "no_limit": "無制限",
     "storage": "ストレージ",
-    "tenant_resource": "テナントのリソース"
+    "tenant_resource": "テナントのリソース",
+    "sgpu": "共有GPU"
   },
   "operate": {
     "auto_generate": "自動的にウェイトを生成する",

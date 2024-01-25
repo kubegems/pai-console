@@ -146,7 +146,7 @@
       obj.value.config.kind = 'inference';
       if (state.edit) {
         obj.value.config.roles.forEach((r, index) => {
-          r.volumeMountSets = r.volumeMountSets.concat(_unique(state.otherVolumeMount[index]));
+          r.volumeMountSets = r.volumeMountSets.concat(_unique(state.otherVolumeMount[index] || []));
         });
         await new Job(obj.value).updateJob();
       } else {

@@ -42,7 +42,8 @@
     "now_weight": "當前權重",
     "no_limit": "無限制",
     "storage": "存儲",
-    "tenant_resource": "租戶資源"
+    "tenant_resource": "租戶資源",
+    "sgpu": "共享GPU"
   },
   "operate": {
     "auto_generate": "自動生成權重",

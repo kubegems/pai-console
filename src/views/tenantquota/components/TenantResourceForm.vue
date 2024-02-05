@@ -192,18 +192,18 @@
     cpu: [
       required,
       (v) => !!new RegExp('^\\d+[m]?$').test(v) || i18nLocal.t('ruler.cpu_format_rule'),
-      (v) => sizeOfCpu(v) <= sizeOfCpu(props.resource.cpu) || i18nLocal.t('ruler.cpu_max_rule'),
+      (v) => sizeOfCpu(v) < sizeOfCpu(props.resource.cpu) || i18nLocal.t('ruler.cpu_max_rule'),
     ],
     memory: [
       required,
       (v) => !!new RegExp('(^\\d+[M|G|T]i$)|(^0$)').test(v) || i18nLocal.t('ruler.memory_format_rule'),
-      (v) => sizeOfStorage(v) <= sizeOfStorage(`${props.resource.memory}Gi`) || i18nLocal.t('ruler.memory_max_rule'),
+      (v) => sizeOfStorage(v) < sizeOfStorage(`${props.resource.memory}Gi`) || i18nLocal.t('ruler.memory_max_rule'),
     ],
-    gpu: [required, (v) => v <= props.resource.gpu || i18nLocal.t('ruler.gpu_max_rule')],
+    gpu: [required, (v) => v < props.resource.gpu || i18nLocal.t('ruler.gpu_max_rule')],
     storage: [
       required,
       (v) => !!new RegExp('(^\\d+[M|G|T]i$)|(^0$)').test(v) || i18nLocal.t('ruler.memory_format_rule'),
-      (v) => sizeOfStorage(v) <= sizeOfStorage(`${props.resource.storage}Gi`) || i18nLocal.t('ruler.storage_max_rule'),
+      (v) => sizeOfStorage(v) < sizeOfStorage(`${props.resource.storage}Gi`) || i18nLocal.t('ruler.storage_max_rule'),
     ],
   };
 

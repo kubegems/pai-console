@@ -29,28 +29,28 @@
       <v-col cols="2">
         <ResourceCard
           icon="mdi-cpu-64-bit"
-          :subtitle="`${resource.cpu} core`"
+          :subtitle="`${resource.cpu || 0} core`"
           :title="i18nLocal.t('tip.total', ['CPU']).toString()"
         />
       </v-col>
       <v-col cols="2">
         <ResourceCard
           icon="mdi-nas"
-          :subtitle="`${resource.memory.toFixed(1)} Gi`"
+          :subtitle="`${resource.memory ? resource.memory.toFixed(1) : 0} Gi`"
           :title="i18nLocal.t('tip.total', [i18n.t('resource.memory')]).toString()"
         />
       </v-col>
       <v-col cols="2">
         <ResourceCard
           icon="mdi-expansion-card"
-          :subtitle="`${resource.gpu}`"
+          :subtitle="`${resource.gpu || 0}`"
           :title="i18nLocal.t('tip.total', ['GPU']).toString()"
         />
       </v-col>
       <v-col cols="2">
         <ResourceCard
           icon="mdi-database"
-          :subtitle="`${resource.storage} Gi`"
+          :subtitle="`${resource.storage || 0} Gi`"
           :title="i18nLocal.t('tip.total', [i18n.t('resource.storage')]).toString()"
         />
       </v-col>

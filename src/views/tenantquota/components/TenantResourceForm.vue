@@ -20,7 +20,7 @@
     v-model="state.dialog"
     icon="mdi-all-inclusive"
     :title="i18nLocal.t('tip.tenant_resource')"
-    :width="800"
+    :width="1200"
     @reset="reset"
   >
     <template #content>
@@ -89,37 +89,43 @@
           <v-chip-group v-model="skuCPUSelectIndex" active-class="primary--text" column multiple>
             <v-chip v-for="(item, index) in cpuItems" :key="index" filter outlined> {{ item.originalName }} </v-chip>
           </v-chip-group>
+          <v-row class="mb-2 px-2 mt-0">
+            <v-col v-for="(item, index) in skuCPUSelectIndex" :key="`c${index}`" cols="3">
+              <v-text-field
+                v-model.trim="obj.spec.resources.limits[`sku/${cpuItems[item].originalName}`]"
+                hide-details
+                :label="cpuItems[item].originalName"
+                required
+                type="number"
+              />
+            </v-col>
+          </v-row>
           <label>GPU</label>
           <v-chip-group v-model="skuGPUSelectIndex" active-class="primary--text" column multiple>
             <v-chip v-for="(item, index) in gpuItems" :key="index" filter outlined> {{ item.originalName }} </v-chip>
           </v-chip-group>
+          <v-row class="mb-2 px-2 mt-0">
+            <v-col v-for="(item, index) in skuGPUSelectIndex" :key="`g${index}`" cols="3">
+              <v-text-field
+                v-model.trim="obj.spec.resources.limits[`sku/${gpuItems[item].originalName}`]"
+                hide-details
+                :label="gpuItems[item].originalName"
+                required
+                type="number"
+              />
+            </v-col>
+          </v-row>
           <label>{{ i18nLocal.t('tip.sgpu') }}</label>
           <v-chip-group v-model="skuSGPUSelectIndex" active-class="primary--text" column multiple>
             <v-chip v-for="(item, index) in shareGpuItems" :key="index" filter outlined>
               {{ item.originalName }}
             </v-chip>
           </v-chip-group>
-
-          <v-row>
-            <v-col v-for="(item, index) in skuCPUSelectIndex" :key="`c${index}`" cols="6">
-              <v-text-field
-                v-model.trim="obj.spec.resources.limits[`sku/${cpuItems[item].originalName}`]"
-                :label="cpuItems[item].originalName"
-                required
-                type="number"
-              />
-            </v-col>
-            <v-col v-for="(item, index) in skuGPUSelectIndex" :key="`g${index}`" cols="6">
-              <v-text-field
-                v-model.trim="obj.spec.resources.limits[`sku/${gpuItems[item].originalName}`]"
-                :label="gpuItems[item].originalName"
-                required
-                type="number"
-              />
-            </v-col>
-            <v-col v-for="(item, index) in skuSGPUSelectIndex" :key="`sg${index}`" cols="6">
+          <v-row class="mb-2 px-2 mt-0">
+            <v-col v-for="(item, index) in skuSGPUSelectIndex" :key="`sg${index}`" cols="3">
               <v-text-field
                 v-model.trim="obj.spec.resources.limits[`sku/${shareGpuItems[item].originalName}`]"
+                hide-details
                 :label="shareGpuItems[item].originalName"
                 required
                 type="number"

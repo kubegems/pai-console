@@ -46,23 +46,6 @@
         </template>
         <v-card>
           <v-card-text class="pa-2">
-            <template v-if="applyFor === 'self'">
-              <v-flex v-if="item.public">
-                <v-btn color="error" small text @click="privateSet(item)">
-                  {{ i18nLocal.t('operate.private') }}
-                </v-btn>
-              </v-flex>
-              <v-flex v-else>
-                <v-btn color="primary" small text @click="publicSet(item)">
-                  {{ i18nLocal.t('operate.open') }}
-                </v-btn>
-              </v-flex>
-              <v-flex v-if="kind === 'modelset'">
-                <v-btn color="primary" small text @click="publishSet(item)">
-                  {{ i18nLocal.t('operate.publish') }}
-                </v-btn>
-              </v-flex>
-            </template>
             <v-flex>
               <v-btn color="primary" small text @click="editSet(item)">
                 {{ i18n.t('operate.edit') }}
@@ -87,17 +70,17 @@
           right
         >
           <template #activator="{ on }">
-            <div class="float-left card__name" v-on="on">
+            <a class="float-left card__name" v-on="on" @click.stop="toDetail(item)">
               {{ item.displayName || item.name }}
-            </div>
+            </a>
           </template>
           <v-card>
             <v-card-text class="pa-3 text-body-2"> {{ item.displayName || item.name }} </v-card-text>
           </v-card>
         </v-menu>
-        <div v-else class="float-left card__name">
+        <a v-else class="float-left card__name" @click.stop="toDetail(item)">
           {{ item.displayName || item.name }}
-        </div>
+        </a>
 
         <div class="float-left text-caption status">
           <JobStatusTip
@@ -185,16 +168,6 @@
             <span class="mx-2" />
           </v-list-item-subtitle>
         </template>
-
-        <template
-          v-if="getStatus(item) === 'Succeeded' || getStatus(item) === 'Stopped' || getStatus(item) === 'Paused'"
-        >
-          <v-list-item-subtitle class="text-body-2 text--lighten-4 card__desc text-end">
-            <v-btn color="primary" small text @click="viewSet(item)">
-              {{ i18nLocal.t('operate.view') }}
-            </v-btn>
-          </v-list-item-subtitle>
-        </template>
       </v-card-actions>
 
       <v-progress-linear
@@ -243,10 +216,7 @@
     }
   };
 
-  const emit = defineEmits(['viewSet', 'editSet', 'removeSet', 'publicSet', 'publishSet', 'privateSet']);
-  const viewSet = (item: SetBase): void => {
-    emit('viewSet', item);
-  };
+  const emit = defineEmits(['toDetail', 'editSet', 'removeSet']);
 
   const editSet = (item: SetBase): void => {
     emit('editSet', item);
@@ -256,16 +226,8 @@
     emit('removeSet', item);
   };
 
-  const publicSet = (item: SetBase): void => {
-    emit('publicSet', item);
-  };
-
-  const publishSet = (item: SetBase): void => {
-    emit('publishSet', item);
-  };
-
-  const privateSet = (item: SetBase): void => {
-    emit('privateSet', item);
+  const toDetail = (item: SetBase): void => {
+    emit('toDetail', item);
   };
 
   const getStatus = (item: SetBase): string => {

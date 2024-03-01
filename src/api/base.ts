@@ -18,6 +18,7 @@
 import { Vector } from '@kubegems/api/typed/prometheus';
 import { useStore } from '@kubegems/extension/store';
 import { JUICEFS_TOTAL_BYTES_PROMQL, JUICEFS_TOTAL_FILES_PROMQL } from '@kubegems/libs/constants/prometheus';
+import axios from 'axios';
 
 const store = useStore();
 
@@ -118,11 +119,35 @@ export class Downloader {
 
   name: string;
   kind: string;
-  config: UriConfig | HuggingfaceConfig | ModelXConfig;
+  config: UriConfig | HuggingfaceConfig | MohaConfig;
   message: string;
   phase: string;
   startTimestamp: Date;
 
+  [others: string]: any;
+}
+
+export class S3Object {
+  constructor(object?: { [key: string]: any }) {
+    Object.assign(this, object);
+  }
+
+  contentType: string;
+  etag: string;
+  lastModified: Date;
+  name = '';
+  size = 0;
+  storageClass: string;
+  [others: string]: any;
+}
+
+export class S3Bucket {
+  constructor(object?: { [key: string]: any }) {
+    Object.assign(this, object);
+  }
+
+  objectsCount = 0;
+  size = 0;
   [others: string]: any;
 }
 
@@ -166,5 +191,41 @@ export class SetBase extends Base {
       countVectorMap[v.metric.bucket] = v.value[1];
     });
     return { count: countVectorMap, size: sizeVectorMap };
+  }
+
+  public async getBucket(params: KubeRequest = {}): Promise<S3Bucket> {
+    const data: { [key: string]: any } = await axios(
+      `pai/tenants/${this.tenant}/regions/${this.region}/${this.kind}/${this.name}/usage`,
+      {
+        params: params,
+      },
+    );
+    return data as S3Bucket;
+  }
+
+  public async getObjectList(prefix = '', params: KubeRequest = {}): Promise<S3Object[]> {
+    const data: { [key: string]: any } = await axios(
+      `pai/tenants/${this.tenant}/regions/${this.region}/${this.kind}/${this.name}/object`,
+      {
+        params: Object.assign({ prefix: prefix }, params),
+      },
+    );
+    return data as S3Object[];
+  }
+
+  public async removeObjects(params: KubeRequest = {}): Promise<void> {
+    await axios.delete(`pai/tenants/${this.tenant}/regions/${this.region}/${this.kind}/${this.name}/object`, {
+      params: params,
+    });
+  }
+
+  public async getObjectContent(object: string, params: KubeRequest = {}): Promise<any> {
+    const data: { [key: string]: any } = await axios(
+      `pai/tenants/${this.tenant}/regions/${this.region}/${this.kind}/${this.name}/object/${object}`,
+      {
+        params: params,
+      },
+    );
+    return data as any;
   }
 }

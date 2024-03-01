@@ -64,9 +64,9 @@
                     </v-card-text>
                   </v-card>
                 </v-menu>
-                <div class="text-h6 primary--text">
+                <a class="text-h6 primary--text" @click.stop="toDetail(item)">
                   {{ item.displayName || item.name }}
-                </div>
+                </a>
                 <div class="mb-2 text-caption">
                   {{ moment(item.updatedAt).format('YYYY-MM-DD HH:mm:ss') }} By {{ item.creator }}
                 </div>
@@ -103,14 +103,6 @@
                       </v-card-text>
                     </v-card>
                   </v-menu>
-                  <v-spacer />
-                  <v-spacer />
-                  <v-spacer />
-                  <v-list-item-subtitle class="text-body-2 text--lighten-4 card__desc text-end">
-                    <v-btn class="px-1" color="primary" small text @click="viewSet(item)">
-                      {{ i18nLocal.t('operate.view_c', [i18nLocal.t('resource.workspace')]) }}
-                    </v-btn>
-                  </v-list-item-subtitle>
                 </v-card-actions>
 
                 <v-progress-linear
@@ -184,14 +176,13 @@
     <BaseQueuePremission v-else />
 
     <WorkspaceForm ref="workspaceset" @refresh="getWorkspacesetList({ page: 1, size: 20 })" />
-    <ViewSet ref="viewer" />
   </v-container>
 </template>
 
 <script lang="ts" setup>
   import { convertResponse2Pagination } from '@kubegems/api/utils';
   import { useGlobalI18n } from '@kubegems/extension/i18n';
-  import { useQuery } from '@kubegems/extension/router';
+  import { useQuery, useRouter } from '@kubegems/extension/router';
   import { useStore } from '@kubegems/extension/store';
   import config from '@kubegems/libs/constants/global';
   import { beautifyFloatNum, beautifyStorageUnit, sizeOfStorage } from '@kubegems/libs/utils/helpers';
@@ -202,13 +193,13 @@
   import { SetBase } from '../../api/base';
   import { Workspace } from '../../api/workspace';
   import { usePreCheck, useQueueCheck } from '../../hooks/precheck';
-  import ViewSet from '../components/ViewSet.vue';
   import WorkspaceForm from './components/WorkspaceForm.vue';
   import { useI18n } from './i18n';
 
   const i18nLocal = useI18n();
   const i18n = useGlobalI18n();
   const store = useStore();
+  const router = useRouter();
 
   let pagination: Pagination<Workspace> = reactive<Pagination<Workspace>>({
     page: 1,
@@ -241,15 +232,9 @@
       pagination = Object.assign(pagination, convertResponse2Pagination(data));
     }
 
-    const metrics = await new SetBase().getSetBucketMetrics(
-      pagination.items.map((p) => {
-        return p.status.bucket;
-      }),
-      { noprocessing: true },
-    );
     pagination.items.forEach((p) => {
-      p.status.size = beautifyStorageUnit(parseFloat(metrics.size[p.status.bucket] || '0'));
-      p.status.count = beautifyFloatNum(parseInt(metrics.count[p.status.bucket] || '0'), 0);
+      p.status.sizeShow = beautifyStorageUnit(parseFloat(p.status?.size || '0'));
+      p.status.countShow = beautifyFloatNum(parseInt(p.status?.objectsCount || '0'), 0);
       p.status.progress = (sizeOfStorage(p.status.size) / sizeOfStorage(p?.config?.capacity || '0')) * 100;
       p.status.color = p.status.progress > 90 ? 'red darken-1' : p.status.progress > 80 ? 'orange' : 'primary';
     });
@@ -328,10 +313,8 @@
     });
   };
 
-  const viewer = ref(null);
-  const viewSet = (item: Workspace): void => {
-    viewer.value.open();
-    viewer.value.init(item, `${i18nLocal.t('resource.workspace')} ${item.name}`);
+  const toDetail = (item: SetBase) => {
+    router.push({ name: 'pai-workspace-detail', params: { name: item.name } });
   };
 </script>
 
@@ -383,7 +366,7 @@
     }
 
     &__content {
-      max-height: 82px;
+      max-height: 100px;
       overflow: auto;
       white-space: normal;
       word-break: break-word;

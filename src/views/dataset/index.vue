@@ -71,10 +71,8 @@
               :item="item"
               kind="dataset"
               @editSet="editDataset"
-              @privateSet="privateDataset"
-              @publicSet="openDataset"
               @removeSet="removeDataset"
-              @viewSet="viewSet"
+              @toDetail="toDetail"
             />
           </v-col>
           <v-col class="pt-0" cols="3">
@@ -139,15 +137,15 @@
     <BaseQueuePremission v-else />
 
     <DatasetForm ref="dataset" @refresh="getDatasetList({ page: 1, size: 16, noprocessing: false })" />
-    <ViewSet ref="viewer" />
-    <ShareSet ref="share" @viewSet="viewSet" />
+
+    <ShareSet ref="share" />
   </v-container>
 </template>
 
 <script lang="ts" setup>
   import { convertResponse2List, convertResponse2Pagination } from '@kubegems/api/utils';
   import { useGlobalI18n } from '@kubegems/extension/i18n';
-  import { useQuery } from '@kubegems/extension/router';
+  import { useQuery, useRouter } from '@kubegems/extension/router';
   import { useStore } from '@kubegems/extension/store';
   import config from '@kubegems/libs/constants/global';
   import { PAI_DATASET_CATALOG_KEY } from '@kubegems/libs/constants/label';
@@ -163,13 +161,13 @@
   import { usePreCheck, useQueueCheck } from '../../hooks/precheck';
   import SetCard from '../components/SetCard.vue';
   import ShareSet from '../components/ShareSet.vue';
-  import ViewSet from '../components/ViewSet.vue';
   import DatasetForm from './components/DatasetForm/index.vue';
   import { useI18n } from './i18n';
 
   const i18nLocal = useI18n();
   const store = useStore();
   const i18n = useGlobalI18n();
+  const router = useRouter();
 
   const tab = ref(0);
   const tabItems = [
@@ -227,15 +225,9 @@
     } else {
       pagination = Object.assign(pagination, convertResponse2Pagination(data));
     }
-    const metrics = await new SetBase().getSetBucketMetrics(
-      pagination.items.map((p) => {
-        return p.status.bucket;
-      }),
-      { noprocessing: true },
-    );
     pagination.items.forEach((p) => {
-      p.status.size = beautifyStorageUnit(parseFloat(metrics.size[p.status.bucket] || '0'));
-      p.status.count = beautifyFloatNum(parseInt(metrics.count[p.status.bucket] || '0'), 0);
+      p.status.sizeShow = beautifyStorageUnit(parseFloat(p.status?.size || '0'));
+      p.status.countShow = beautifyFloatNum(parseInt(p.status?.objectsCount || '0'), 0);
       p.status.progress = (sizeOfStorage(p.status.size) / sizeOfStorage(p?.config?.capacity || '0')) * 100;
       p.status.color = p.status.progress > 90 ? 'red darken-1' : p.status.progress > 80 ? 'orange' : 'primary';
       p.key = randomString(6);
@@ -334,48 +326,6 @@
     });
   };
 
-  const openDataset = (item: Dataset): void => {
-    store.commit('SET_CONFIRM', {
-      title: i18nLocal.t('operate.open_c', [i18nLocal.t('resource.dataset')]),
-      content: {
-        text: `${i18nLocal.t('operate.open_c', [i18nLocal.t('resource.dataset')])} ${item.name}`,
-        type: 'confirm',
-      },
-      param: { item },
-      doFunc: async (param) => {
-        if (param.item.name.length > 0) {
-          param.item.public = true;
-          await new Dataset(param.item).updateDataset();
-          getDatasetList();
-        }
-      },
-    });
-  };
-
-  const privateDataset = (item: Dataset): void => {
-    store.commit('SET_CONFIRM', {
-      title: i18nLocal.t('operate.private_c', [i18nLocal.t('resource.dataset')]),
-      content: {
-        text: `${i18nLocal.t('operate.private_c', [i18nLocal.t('resource.dataset')])} ${item.name}`,
-        type: 'confirm',
-      },
-      param: { item },
-      doFunc: async (param) => {
-        if (param.item.name.length > 0) {
-          param.item.public = false;
-          await new Dataset(param.item).updateDataset();
-          getDatasetList();
-        }
-      },
-    });
-  };
-
-  const viewer = ref(null);
-  const viewSet = (item: Dataset): void => {
-    viewer.value.open();
-    viewer.value.init(item, `${i18nLocal.t('resource.dataset')} ${item.name}`);
-  };
-
   const share = ref(null);
   const viewShareSet = (): void => {
     share.value.open(i18nLocal.t('tip.share_dataset'), 'dataset');
@@ -402,6 +352,10 @@
       top: 0,
       behavior: 'smooth',
     });
+  };
+
+  const toDetail = (item: SetBase) => {
+    router.push({ name: 'pai-dataset-detail', params: { name: item.name } });
   };
 </script>
 

@@ -34,8 +34,6 @@
         }"
       />
     </v-card-text>
-
-    <ViewSet ref="viewer" />
   </v-card>
 </template>
 
@@ -52,7 +50,6 @@
   import { SetBase } from '../../../api/base';
   import { Job } from '../../../api/job';
   import { useI18n } from '../i18n';
-  import ViewSet from '../ViewSet.vue';
 
   const props = withDefaults(
     defineProps<{
@@ -202,17 +199,6 @@
               <v-spacer />
               <v-spacer />
               <v-spacer />
-              <v-list-item-subtitle class="text-body-2 text--lighten-4 dag_card__desc text-end">
-                <button
-                  type="button"
-                  class="v-btn v-btn--text theme--light v-size--small primary--text px-1"
-                  onClick={(e) => {
-                    viewSet(item, e);
-                  }}
-                >
-                  <span class="v-btn__content">{i18nLocal.t('operate.view')}</span>
-                </button>
-              </v-list-item-subtitle>
             </v-card-actions>
           ) : ['output'].indexOf(item.kind) > -1 ? (
             <v-card-actions class="px-0"></v-card-actions>
@@ -268,12 +254,6 @@
         )}
       </div>
     );
-  };
-
-  const viewer = ref(null);
-  const viewSet = (item: SetBase, e: Event): void => {
-    viewer.value.open(e);
-    viewer.value.init(item, i18nLocal.t(`tip.${item.kind}`) + ' ' + item.name);
   };
 
   watch(

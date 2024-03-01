@@ -52,7 +52,6 @@
             :kind="tab === 0 ? 'modelset' : 'dataset'"
             @editSet="editSet"
             @removeSet="removeSet"
-            @viewSet="viewSet"
           />
         </v-col>
         <v-col class="pt-0" cols="3">
@@ -117,7 +116,6 @@
       <v-icon>mdi-chevron-double-up</v-icon>
     </v-btn>
 
-    <ViewSet ref="viewer" />
     <ModelForm ref="model" share @refresh="getPublicSetList" />
     <DatasetForm ref="dataset" share @refresh="getPublicSetList" />
   </v-container>
@@ -140,7 +138,6 @@
   import { AsyncTask } from '../../api/task';
   import RegionSelect from '../components/RegionSelect.vue';
   import SetCard from '../components/SetCard.vue';
-  import ViewSet from '../components/ViewSet.vue';
   import DatasetForm from '../dataset/components/DatasetForm/index.vue';
   import ModelForm from '../modelset/components/ModelForm/index.vue';
   import { useI18n } from './i18n';
@@ -342,12 +339,6 @@
       top: 0,
       behavior: 'smooth',
     });
-  };
-
-  const viewer = ref(null);
-  const viewSet = (item: Dataset): void => {
-    viewer.value.open();
-    viewer.value.init(item, `${i18nLocal.t('resource.model')} ${item.name}`);
   };
 
   const editSet = (item: SetBase) => {

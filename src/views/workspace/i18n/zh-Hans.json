@@ -12,7 +12,12 @@
     "workspace_conf": "工作空间配置",
     "workspace_mount": "工作空间挂载路径",
     "view_my": "我的工作空间",
-    "display_name": "显示名称"
+    "display_name": "显示名称",
+    "init_python": "初始化Python环境",
+    "copy_python": "复制Python环境",
+    "python_version": "Python版本",
+    "main": "主版本",
+    "reset_force": "强制重置数据"
   },
   "ruler": {
     "gt_zero": "格式错误(正数)",
@@ -23,5 +28,15 @@
   },
   "filter": {
     "name": "名称"
+  },
+  "tab": {
+    "base_info": "基本信息",
+    "file_manager": "文件管理",
+    "monitor": "监控",
+    "client": "客户端",
+    "data": "数据管理",
+    "task": "任务",
+    "setting": "设置",
+    "python": "Python环境"
   }
 }

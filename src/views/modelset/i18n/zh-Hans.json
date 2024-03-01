@@ -11,7 +11,7 @@
     "private_c": "私有化{0}"
   },
   "resource": {
-    "model": "模型集"
+    "model": "模型"
   },
   "tip": {
     "now_select": "当前选择",
@@ -25,7 +25,7 @@
     "version": "版本",
     "model_registry": "模型仓库",
     "other": "其他",
-    "modelx_desc": "基于Kubegems ModelX模型管理插件进行模型管理",
+    "moha_desc": "XiaoShi Moha模型管理插件进行模型管理",
     "other_desc": "其他第三方模型管理方式，例如xxxx",
     "self": "自建模型集",
     "self_desc": "从0开始创建自己的模型集",
@@ -56,7 +56,14 @@
   },
   "tab": {
     "other": "其他",
-    "all": "全部"
+    "all": "全部",
+    "base_info": "基本信息",
+    "file_manager": "文件管理",
+    "monitor": "监控",
+    "client": "客户端",
+    "data": "数据管理",
+    "task": "任务",
+    "setting": "设置"
   },
   "filter": {
     "name": "名称"

@@ -143,7 +143,8 @@
     "public_set": "是否公开",
     "source": "来源",
     "gpu_memory": "显存",
-    "display_name": "显示名称"
+    "display_name": "显示名称",
+    "limit": "限制"
   },
   "operate": {
     "mount_c": "数据挂载配置",

@@ -85,53 +85,9 @@
         <BaseSubTitle :title="i18n.t('form.definition', [i18nLocal.t('table.sku_limit')])" />
 
         <v-card-text class="pa-2">
-          <label>CPU</label>
-          <v-chip-group v-model="skuCPUSelectIndex" active-class="primary--text" column multiple>
-            <v-chip v-for="(item, index) in cpuItems" :key="index" filter outlined> {{ item.originalName }} </v-chip>
-          </v-chip-group>
-          <v-row class="mb-2 px-2 mt-0">
-            <v-col v-for="(item, index) in skuCPUSelectIndex" :key="`c${index}`" cols="3">
-              <v-text-field
-                v-model.trim="obj.spec.resources.limits[`sku/${cpuItems[item].originalName}`]"
-                hide-details
-                :label="cpuItems[item].originalName"
-                required
-                type="number"
-              />
-            </v-col>
-          </v-row>
-          <label>GPU</label>
-          <v-chip-group v-model="skuGPUSelectIndex" active-class="primary--text" column multiple>
-            <v-chip v-for="(item, index) in gpuItems" :key="index" filter outlined> {{ item.originalName }} </v-chip>
-          </v-chip-group>
-          <v-row class="mb-2 px-2 mt-0">
-            <v-col v-for="(item, index) in skuGPUSelectIndex" :key="`g${index}`" cols="3">
-              <v-text-field
-                v-model.trim="obj.spec.resources.limits[`sku/${gpuItems[item].originalName}`]"
-                hide-details
-                :label="gpuItems[item].originalName"
-                required
-                type="number"
-              />
-            </v-col>
-          </v-row>
-          <label>{{ i18nLocal.t('tip.sgpu') }}</label>
-          <v-chip-group v-model="skuSGPUSelectIndex" active-class="primary--text" column multiple>
-            <v-chip v-for="(item, index) in shareGpuItems" :key="index" filter outlined>
-              {{ item.originalName }}
-            </v-chip>
-          </v-chip-group>
-          <v-row class="mb-2 px-2 mt-0">
-            <v-col v-for="(item, index) in skuSGPUSelectIndex" :key="`sg${index}`" cols="3">
-              <v-text-field
-                v-model.trim="obj.spec.resources.limits[`sku/${shareGpuItems[item].originalName}`]"
-                hide-details
-                :label="shareGpuItems[item].originalName"
-                required
-                type="number"
-              />
-            </v-col>
-          </v-row>
+          <div>
+            <SkuConfig :key="skuKey" ref="skuConfig" :sku-items="skuItemsCopy" />
+          </div>
         </v-card-text>
       </v-form>
     </template>
@@ -147,13 +103,14 @@
   import { useGlobalI18n } from '@kubegems/extension/i18n';
   import { required } from '@kubegems/extension/ruler';
   import { useStore } from '@kubegems/extension/store';
-  import { deepCopy, sizeOfCpu, sizeOfStorage } from '@kubegems/libs/utils/helpers';
-  import { computed, reactive, ref } from 'vue';
+  import { deepCopy, randomString, sizeOfCpu, sizeOfStorage } from '@kubegems/libs/utils/helpers';
+  import { reactive, ref, watch } from 'vue';
 
   import { Instance } from '../../../api/instance';
   import { Region } from '../../../api/region';
   import { TenantResource } from '../../../api/tenant';
   import { useI18n } from '../i18n';
+  import SkuConfig from './SkuConfig.vue';
 
   const props = withDefaults(
     defineProps<{
@@ -198,41 +155,20 @@
     cpu: [
       required,
       (v) => !!new RegExp('^\\d+[m]?$').test(v) || i18nLocal.t('ruler.cpu_format_rule'),
-      (v) => sizeOfCpu(v) < sizeOfCpu(props.resource.cpu) || i18nLocal.t('ruler.cpu_max_rule'),
+      (v) => sizeOfCpu(v) <= sizeOfCpu(props.resource.cpu) || i18nLocal.t('ruler.cpu_max_rule'),
     ],
     memory: [
       required,
       (v) => !!new RegExp('(^\\d+[M|G|T]i$)|(^0$)').test(v) || i18nLocal.t('ruler.memory_format_rule'),
-      (v) => sizeOfStorage(v) < sizeOfStorage(`${props.resource.memory}Gi`) || i18nLocal.t('ruler.memory_max_rule'),
+      (v) => sizeOfStorage(v) <= sizeOfStorage(`${props.resource.memory}Gi`) || i18nLocal.t('ruler.memory_max_rule'),
     ],
-    gpu: [required, (v) => v < props.resource.gpu || i18nLocal.t('ruler.gpu_max_rule')],
+    gpu: [required, (v) => v <= (props.resource.gpu || 0) || i18nLocal.t('ruler.gpu_max_rule')],
     storage: [
       required,
       (v) => !!new RegExp('(^\\d+[M|G|T]i$)|(^0$)').test(v) || i18nLocal.t('ruler.memory_format_rule'),
-      (v) => sizeOfStorage(v) < sizeOfStorage(`${props.resource.storage}Gi`) || i18nLocal.t('ruler.storage_max_rule'),
+      (v) => sizeOfStorage(v) <= sizeOfStorage(`${props.resource.storage}Gi`) || i18nLocal.t('ruler.storage_max_rule'),
     ],
   };
-
-  const cpuItems = computed(() => {
-    return props.skuItems.filter((item) => {
-      return item.originalName.startsWith('i.') || item.originalName.startsWith('a.');
-    });
-  });
-
-  const gpuItems = computed(() => {
-    return props.skuItems.filter((item) => {
-      return (
-        (item.originalName.startsWith('g.') || item.originalName.startsWith('t.')) &&
-        item.originalName.indexOf('-s') === -1
-      );
-    });
-  });
-
-  const shareGpuItems = computed(() => {
-    return props.skuItems.filter((item) => {
-      return item.originalName.indexOf('-s') > -1;
-    });
-  });
 
   const tenantItems = ref([]);
   const open = async (): Promise<void> => {
@@ -252,32 +188,35 @@
 
     state.dialog = true;
   };
+
+  const skuItemsCopy = ref([]);
+  watch(
+    () => props.skuItems,
+    (val) => {
+      if (val && val.length) skuItemsCopy.value = deepCopy(val);
+    },
+    { deep: true, immediate: true },
+  );
+
+  const skuKey = ref(randomString(6));
   const init = async (item: TenantResource): Promise<void> => {
+    skuKey.value = randomString(6);
     state.edit = true;
     const data = deepCopy(item);
     if (!data.spec.resources.limits) {
       data.spec.resources.limits = { cpu: void 0, memory: void 0, 'nvidia.com/gpu': void 0, storage: void 0 };
     }
     obj.value = new TenantResource(data);
+    skuItemsCopy.value.forEach((item) => {
+      item.limit = -1;
+    });
     Object.keys(data.spec.resources.limits || {}).forEach((item) => {
-      if (item.startsWith('sku/')) {
+      if (item?.startsWith('sku/')) {
         const skuName = item.split('/')[1];
-        if (skuName.startsWith('i.') || skuName.startsWith('a.')) {
-          const index = cpuItems.value.findIndex((i) => i.originalName === skuName);
-          if (index !== -1) {
-            skuCPUSelectIndex.value.push(index);
-          }
-        } else if ((skuName.startsWith('g.') || skuName.startsWith('t.')) && skuName.indexOf('-s') === -1) {
-          const index = gpuItems.value.findIndex((i) => i.originalName === skuName);
-          if (index !== -1) {
-            skuGPUSelectIndex.value.push(index);
-          }
-        } else if (skuName.indexOf('-s') > -1) {
-          const index = shareGpuItems.value.findIndex((i) => i.originalName === skuName);
-          if (index !== -1) {
-            skuSGPUSelectIndex.value.push(index);
-          }
-        }
+        const _item = skuItemsCopy.value.find((i) => {
+          return i.originalName === skuName;
+        });
+        _item.limit = data.spec.resources.limits[item];
       }
     });
   };
@@ -286,25 +225,22 @@
     init,
   });
 
-  const skuCPUSelectIndex = ref([]);
-  const skuGPUSelectIndex = ref([]);
-  const skuSGPUSelectIndex = ref([]);
-
   const form = ref(null);
   const emit = defineEmits(['refresh']);
+
+  const skuConfig = ref(void 0);
   const confirm = async (): Promise<void> => {
     if (form.value.validate(true)) {
       obj.value.region = store.getters.Region().RegionName;
       Object.keys(obj.value.spec.resources.limits).forEach((item) => {
         if (item !== 'cpu' && item !== 'memory' && item !== 'nvidia.com/gpu' && item !== 'storage') {
-          if (
-            skuCPUSelectIndex.value.indexOf(cpuItems.value.findIndex((i) => `sku/${i.originalName}` === item)) === -1 &&
-            skuGPUSelectIndex.value.indexOf(gpuItems.value.findIndex((i) => `sku/${i.originalName}` === item)) === -1 &&
-            skuSGPUSelectIndex.value.indexOf(shareGpuItems.value.findIndex((i) => `sku/${i.originalName}` === item)) ===
-              -1
-          ) {
-            delete obj.value.spec.resources.limits[item];
-          }
+          delete obj.value.spec.resources.limits[item];
+        }
+      });
+      const limits = skuConfig.value?.getSkuItems();
+      limits?.forEach((item) => {
+        if (item.limit > -1) {
+          obj.value.spec.resources.limits[`sku/${item.originalName}`] = item.limit;
         }
       });
       if (state.edit) {
@@ -334,8 +270,5 @@
         },
       },
     });
-    skuCPUSelectIndex.value = [];
-    skuGPUSelectIndex.value = [];
-    skuSGPUSelectIndex.value = [];
   };
 </script>

@@ -1,0 +1,73 @@
+{
+  "tip": {
+    "deepspeed": "DeepSpeed is a deep learning optimization library that makes distributed training and inference easy, efficient, and effective.",
+    "llmfactory": "Easy and Efficient LLM Fine-tuning",
+    "mindspore": "MindSpore is a new open source deep learning training/inference framework that could be used for mobile, edge and cloud scenarios.",
+    "megatron": "Ongoing research training transformer models at scale",
+    "introduction": "Introduction",
+    "image": "Image",
+    "no_docs": "No documentation yet",
+    "tuning_image": "Large model tuning framework",
+    "tuning_task": "Large model tuning tasks",
+    "colossalai": "Making large AI models cheaper, faster and more accessible",
+    "basic": "Basic Info",
+    "name": "Name",
+    "desc": "Description",
+    "conf": "Instacne Config",
+    "display_name": "Display name",
+    "shmSize": "Share memory",
+    "working_dir": "Working dir",
+    "advanced": "Advanced",
+    "enabled": "Enabled",
+    "spec": "Resource specification",
+    "data_conf": "Data Config",
+    "sku_required": "Please add specifications",
+    "view_my": "My Job",
+    "tuning_params": "Tuning Config",
+    "job": "Task",
+    "batch_select_stop_c": "Please check the paused {0}",
+    "batch_select_start_c": "Please check the running {0}",
+    "task_conf": "Task configuration",
+    "env": "Environment variables",
+    "role_name": "Job role name",
+    "replicas": "Replicas",
+    "role": "Role",
+    "enable_rdma": "Enable RDMA",
+    "create": "Create a large model tuning task based on {0}",
+    "update": "Update large model tuning task based on {0}"
+  },
+  "tab": {
+    "task_info": "Task Information",
+    "task_monitor": "monitoring",
+    "train_process": "training_process",
+    "env": "environment_variables",
+    "volume": "volume",
+    "visual": "Visualization"
+  },
+  "filter": {
+    "name": "name",
+    "status": "status",
+    "creator": "creator"
+  },
+  "table": {
+    "name": "Name",
+    "framework": "Framework",
+    "model": "Pre-training model",
+    "spec": "Resource specification",
+    "creator": "Creator",
+    "status": "Status"
+  },
+  "operate": {
+    "stop": "pause",
+    "stop_c": "pause {0}",
+    "change_priority": "adjust_priority",
+    "start": "start",
+    "start_c": "start{0}",
+    "multi": "Distributed training",
+    "single": "Single training",
+    "view": "view",
+    "visual": "Visualization",
+    "add_visual": "Add one view",
+    "remark": "Remark"
+  }
+}

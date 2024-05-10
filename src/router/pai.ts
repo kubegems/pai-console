@@ -166,7 +166,7 @@ export const pai: RouteConfig[] = [
           {
             path: `${prefix}/workspace`,
             name: 'pai-workspace',
-            component: () => import('@/views/workspace/index.vue'),
+            component: () => import('@/views/space/index.vue'),
             meta: {
               requireAuth: true,
               title: 'routerbar.pai.workspace',

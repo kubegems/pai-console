@@ -17,7 +17,15 @@
     "audio": "音频",
     "video": "视频",
     "common": "通用",
-    "all": "全部"
+    "all": "全部",
+    "base_info": "基本信息",
+    "file_manager": "文件管理",
+    "monitor": "监控",
+    "client": "客户端",
+    "data": "缓存",
+    "task": "任务",
+    "setting": "设置",
+    "transfer": "数据传输"
   },
   "tip": {
     "dataset_source": "数据集来源",

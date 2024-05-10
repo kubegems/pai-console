@@ -1,0 +1,53 @@
+{
+  "resource": {
+    "modelset": "模型集",
+    "dataset": "數據集",
+    "condatemplate": "Conda模版",
+    "image": "鏡像",
+    "tuning": "大模型調優",
+    "codeset": "代碼集",
+    "tuning_image": "大模型調優框架"
+  },
+  "table": {
+    "description": "鏡像描述",
+    "base": "基礎鏡像",
+    "version": "Python 版本",
+    "framework": "框架",
+    "address": "鏡像位址",
+    "name": "名稱",
+    "for": "適用於",
+    "processor": "處理器",
+    "os": "作業系統",
+    "cuda": "Cuda版本"
+  },
+  "tip": {
+    "generic": "一般",
+    "training": "訓練",
+    "modeling": "建模",
+    "inference": "推理",
+    "dataclean": "資料清洗",
+    "tuning_matadata": "大模型調優框架元數據",
+    "tuning_icon": "大模型調優框架圖標",
+    "tuning_md": "大模型調優說明文檔",
+    "tuning_md_url": "大模型調優說明文件位址",
+    "tuning_desc": "大模型調優框架描述",
+    "image_address": "鏡像地址",
+    "tuning_params": "大模型調優框架參數Schema",
+    "schema_error": "Schema格式錯誤",
+    "schema_preview": "Json Schema渲染預覽",
+    "enable_tensorborad": "開啟TensorBoard",
+    "tensorboard_dir": "TensorBoard日誌目錄"
+  },
+  "filter": {
+    "name": "名稱",
+    "for": "適用於"
+  },
+  "operate": {
+    "init_c": "初始化{0} {1}到目前區域"
+  },
+  "ruler": {
+    "image_address": "格式錯誤（不符合鏡像地址規則）",
+    "abs_path": "格式錯誤（絕對路徑）",
+    "image_name": "格式錯誤(以字母開頭，允許使用字母、數字、下劃線、中劃線、點，長度50)"
+  }
+}

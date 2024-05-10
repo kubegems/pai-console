@@ -1,0 +1,93 @@
+{
+  "resource": {
+    "workspace": "ワークスペース",
+    "conda": "Conda 環境"
+  },
+  "tip": {
+    "workspace_name": "ワークスペース名",
+    "workspace_desc": "workspace_description",
+    "workspace_capacity": "ワークスペースの容量",
+    "workspace_addr": "ワークスペースのアドレス",
+    "workspace_username": "ワークスペースのユーザー名",
+    "workspace_password": "ワークスペースのパスワード",
+    "workspace_conf": "ワークスペース設定",
+    "workspace_mount": "workspace_mount_path",
+    "view_my": "私のワークスペース",
+    "display_name": "表示名",
+    "init_python": "Python環境を初期化する",
+    "copy_python": "Conda環境をコピーする",
+    "python_version": "のバージョン",
+    "main": "メジャーバージョン",
+    "reset_force": "データを強制的にリセットする",
+    "requirement_error": "フォーマットエラー (例: tensorflow==2.3.1;fastapi==0.63.0;)",
+    "initing": "初期化中",
+    "pypi": "ピピソース",
+    "workspace_type": "ワークスペースの種類",
+    "conda_name": "Conda 環境名",
+    "conda_desc": "Conda 環境説明",
+    "view_my_conda": "私の Conda 環境",
+    "conda_template_limit": "Conda 環境の制限に達したため、作成できません。",
+    "no_pod": "開始されたコンテナが見つかりません",
+
+    "llmfactory": "簡単かつ効率的な LLM 微調整",
+    "modelscope": "継続的なイノベーションの AI オープンソース エコシステムを構築するために、一緒に共有、共同創造、前進します",
+    "colossalai": "大規模な AI モデルをより安く、より速く、より使いやすくする",
+    "geted": "持っている",
+    "transformers": "Pytorch、TensorFlow、JAX のための最先端の機械学習",
+    "paddlepaddle": "「フライング パドル」コア フレームワーク、ディープ ラーニングと機械学習の高性能スタンドアロン、分散トレーニング、クロスプラットフォーム展開",
+    "introduction": "導入",
+    "show": "拡大する",
+    "hide": "折り畳み",
+    "stable_diffusion": "潜在的なテキストから画像への拡散モデル",
+    "pytorch": "強力な GPU アクセラレーションを備えた Python のテンソルと動的ニューラル ネットワーク",
+    "tensorflow": "誰もが使えるオープンソースの機械学習フレームワーク",
+    "conda_type": "環境タイプ",
+    "custom_env": "カスタム環境",
+    "from_conda": "事前に作成された conda テンプレートから環境をフォークする",
+    "from_custom": "Python 開発環境を最初から構成する",
+    "custom_template": "Conda テンプレートをカスタマイズする",
+    "more": "もっと",
+    "per_page": "ページあたりの数量",
+    "no_docs": "まだドキュメントがありません",
+    "select_one_template": "conda テンプレートを選択してください",
+    "template_metadata": "テンプレートのメタデータ",
+    "template_icon": "テンプレートアイコン",
+    "template_md_url": "テンプレート説明文書のアドレス",
+    "template_md": "テンプレートのドキュメント"
+  },
+  "ruler": {
+    "gt_zero": "フォーマットエラー（正の数）",
+    "capacity_rule": "間違った形式 (例: 10Gi/10Ti)"
+  },
+  "operate": {
+    "view_c": "view {0}",
+    "copy_from_conda": "Fork",
+    "init": "初期化",
+    "share": "共有",
+    "reset": "リセット"
+  },
+  "filter": {
+    "name": "名前"
+  },
+  "tab": {
+    "base_info": "基本情報",
+    "file_manager": "ファイル管理",
+    "monitor": "モニター",
+    "client": "クライアント",
+    "data": "データ管理",
+    "task": "タスク",
+    "setting": "設定",
+    "python": "Python環境",
+    "transfer": "データ送信",
+    "personal": "パーソナルスペース",
+    "condatemplate": "Conda テンプレート"
+  },
+  "table": {
+    "name": "名前",
+    "size": "容量",
+    "objects": "オブジェクトの数",
+    "requires": "頼る",
+    "status": "州",
+    "version": "Pythonのバージョン"
+  }
+}

@@ -17,7 +17,15 @@
     "audio": "音訊",
     "video": "視頻",
     "common": "通用",
-    "all": "全部"
+    "all": "全部",
+    "base_info": "基本訊息",
+    "file_manager": "文件管理",
+    "monitor": "監控",
+    "client": "客戶端",
+    "data": "快取",
+    "task": "任務",
+    "setting": "設定",
+    "transfer": "資料傳輸"
   },
   "tip": {
     "dataset_source": "數据集來源",

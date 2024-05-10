@@ -9,8 +9,8 @@ import * as zhHant from './zh-Hant.json';
 const store = useStore();
 
 const i18n = new VueI18n({
-  locale: store.state.Locale,
-  fallbackLocale: store.state.Locale,
+  locale: store.state.Locale || 'zh-Hans',
+  fallbackLocale: store.state.Locale || 'zh-Hans',
   messages: { 'zh-Hans': zhHans, en: en, ja: ja, 'zh-Hant': zhHant },
 });
 

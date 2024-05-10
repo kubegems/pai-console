@@ -1,0 +1,73 @@
+{
+  "tip": {
+    "deepspeed": "DeepSpeed は、分散トレーニングと推論をシンプル、効率的、効果的に行う深層学習最適化ライブラリです。",
+    "llmfactory": "簡単かつ効率的な LLM 微調整",
+    "mindspore": "MindSpore は、モバイル、エッジ、クラウドのシナリオ向けの新しいオープンソースの深層学習トレーニング/推論フレームワークです。",
+    "megatron": "大規模変圧器モデルのトレーニングに関する継続的な研究",
+    "introduction": "導入",
+    "image": "鏡",
+    "no_docs": "まだドキュメントがありません",
+    "tuning_image": "大規模モデルのチューニング フレームワーク",
+    "tuning_task": "大規模モデルのチューニングタスク",
+    "colossalai": "大規模な AI モデルをより安く、より速く、より使いやすくする",
+    "basic": "基本情報",
+    "name": "インスタンス名",
+    "desc": "導入",
+    "conf": "インスタンス構成",
+    "display_name": "表示名",
+    "shmSize": "共有メモリ",
+    "working_dir": "現在の作業ディレクトリ",
+    "advanced": "高度な構成",
+    "enabled": "有効にする",
+    "spec": "インスタンスの仕様",
+    "data_conf": "データ管理",
+    "sku_required": "仕様を追加してください",
+    "view_my": "私の仕事",
+    "tuning_params": "チューニング構成",
+    "job": "タスク",
+    "batch_select_stop_c": "一時停止中の {0} を確認してください",
+    "batch_select_start_c": "実行中の {0} を確認してください",
+    "task_conf": "タスクの構成",
+    "env": "環境変数",
+    "role_name": "タスクの役割名",
+    "replicas": "部数",
+    "role": "使命の役割",
+    "enable_rdma": "RDMA を有効にする",
+    "create": "{0} に基づいて大規模なモデル調整タスクを作成します",
+    "update": "{0} に基づいて大規模モデル調整タスクを更新します"
+  },
+  "tab": {
+    "task_info": "タスク情報",
+    "task_monitor": "モニタリング",
+    "train_process": "トレーニングプロセス",
+    "env": "環境変数",
+    "volume": "ボリューム",
+    "visual": "視覚化"
+  },
+  "filter": {
+    "name": "名前",
+    "status": "ステータス",
+    "creator": "作成者"
+  },
+  "table": {
+    "name": "ミッション名",
+    "framework": "チューニングフレームワーク",
+    "model": "事前訓練されたモデル",
+    "spec": "リソース仕様",
+    "creator": "クリエイター",
+    "status": "州"
+  },
+  "operate": {
+    "stop": "一時停止",
+    "stop_c": "一時停止{0}",
+    "change_priority": "adjust_priority",
+    "start": "スタート",
+    "start_c": "start{0}",
+    "multi": "分散トレーニング",
+    "single": "単一トレーニング",
+    "view": "view",
+    "visual": "可視化",
+    "add_visual": "ビューを作成する",
+    "remark": "述べる"
+  }
+}

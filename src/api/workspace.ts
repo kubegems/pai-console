@@ -16,6 +16,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 import axios from 'axios';
+import { Base64 } from 'js-base64';
 
 import { SetBase } from './base';
 
@@ -40,7 +41,7 @@ export class Workspace extends SetBase {
   }
 
   public async getWorkspaceByAdmin(params: KubeRequest = {}): Promise<Workspace> {
-    const data: { [key: string]: any } = await axios(`pai/workspaces/${this.name}`, {
+    const data: { [key: string]: any } = await axios(`pai/workspaces/${Base64.encode(this.name)}`, {
       params: params,
     });
     return data as Workspace;
@@ -52,12 +53,12 @@ export class Workspace extends SetBase {
   }
 
   public async updateWorkspaceByAdmin(): Promise<Workspace> {
-    const data: { [key: string]: any } = await axios.put(`pai/workspaces/${this.name}`, this);
+    const data: { [key: string]: any } = await axios.put(`pai/workspaces/${Base64.encode(this.name)}`, this);
     return data as Workspace;
   }
 
   public async deleteWorkspaceByAdmin(): Promise<void> {
-    await axios.delete(`pai/workspaces/${this.name}`);
+    await axios.delete(`pai/workspaces/${Base64.encode(this.name)}`);
   }
 
   public async getWorkspaceList(params: KubePaginationRequest): Promise<KubePaginationResponse<Workspace[]>> {
@@ -69,7 +70,7 @@ export class Workspace extends SetBase {
 
   public async getWorkspace(params: KubeRequest = {}): Promise<Workspace> {
     const data: { [key: string]: any } = await axios(
-      `pai/tenants/${this.tenant}/regions/${this.region}/workspaces/${this.name}`,
+      `pai/tenants/${this.tenant}/regions/${this.region}/workspaces/${Base64.encode(this.name)}`,
       {
         params: params,
       },
@@ -87,13 +88,13 @@ export class Workspace extends SetBase {
 
   public async updateWorkspace(): Promise<Workspace> {
     const data: { [key: string]: any } = await axios.put(
-      `pai/tenants/${this.tenant}/regions/${this.region}/workspaces/${this.name}`,
+      `pai/tenants/${this.tenant}/regions/${this.region}/workspaces/${Base64.encode(this.name)}`,
       this,
     );
     return data as Workspace;
   }
 
   public async deleteWorkspace(): Promise<void> {
-    await axios.delete(`pai/tenants/${this.tenant}/regions/${this.region}/workspaces/${this.name}`);
+    await axios.delete(`pai/tenants/${this.tenant}/regions/${this.region}/workspaces/${Base64.encode(this.name)}`);
   }
 }

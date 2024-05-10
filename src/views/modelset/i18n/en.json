@@ -8,10 +8,11 @@
     "open_c": "public{0}",
     "recache_c": "re-cache {0}",
     "private": "privatization",
-    "private_c": "privatization {0}"
+    "private_c": "privatization {0}",
+    "reload": "Reload"
   },
   "resource": {
-    "model": "model set"
+    "model": "model"
   },
   "tip": {
     "now_select": "Current selection",
@@ -25,7 +26,7 @@
     "version": "version",
     "model_registry": "model_repository",
     "other": "other",
-    "modelx_desc": "Model management based on the Kubegems ModelX model management plugin",
+    "moha_desc": "Model management based on the XiaoShi Moha model management plugin",
     "other_desc": "Other third-party model management methods, e,g, xxxx",
     "self": "Self-built model sets",
     "self_desc": "Create your own model set from 0",
@@ -45,7 +46,14 @@
     "gpu_memory": "video_memory",
     "needGpu": "GPU",
     "public_modelset": "Public Modelset",
-    "display_name": "DisplayName"
+    "display_name": "DisplayName",
+    "terminal": "Terminal",
+    "no_terminal": "There is currently no terminal",
+    "init_terminal": "Initialize terminal",
+    "close_c": "Close {0}",
+    "container_lost": "Container disconnected",
+    "initing": "Initializing",
+    "container_init": "Container starting..."
   },
   "ruler": {
     "gt_zero": "Format error (positive number)",
@@ -56,7 +64,16 @@
   },
   "tab": {
     "other": "Other",
-    "all": "all"
+    "all": "all",
+    "base_info": "Basic Information",
+    "file_manager": "File management",
+    "monitor": "Monitor",
+    "client": "Client",
+    "data": "Cache",
+    "task": "Task",
+    "setting": "Setting",
+    "publish": "Publish",
+    "transfer": "Data transmission"
   },
   "filter": {
     "name": "name"

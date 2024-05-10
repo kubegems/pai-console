@@ -33,7 +33,7 @@
       :sort-by="['gpuMode']"
     >
       <template #top>
-        <div class="mb-2 xiaoshi__relative">
+        <div class="mb-2 kubegems__relative">
           <div>
             <div class="mr-2 filter__label text-body-2 float-left">{{ i18nLocal.t('tip.typed') }}</div>
             <div class="select">
@@ -178,7 +178,7 @@
         <div class="float-left table__gpu">
           {{ getGpuInfo(item).name }}
         </div>
-        <div class="xiaoshi__clear-float" />
+        <div class="kubegems__clear-float" />
       </template>
       <template #item.cpuMode="{ item }">
         <div v-if="getCpuIcon(item.cpuMode)" class="float-left">
@@ -187,7 +187,7 @@
         <div class="float-left table__cpu">
           {{ item.cpuMode }}
         </div>
-        <div class="xiaoshi__clear-float" />
+        <div class="kubegems__clear-float" />
       </template>
       <template #item.price="{ item }">
         <span class="orange--text"> ¥ {{ item.config.price }} </span>

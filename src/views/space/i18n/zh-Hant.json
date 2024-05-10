@@ -1,0 +1,93 @@
+{
+  "resource": {
+    "workspace": "工作空間",
+    "conda": "Conda環境"
+  },
+  "tip": {
+    "workspace_name": "工作空間名稱",
+    "workspace_desc": "工作空間描述",
+    "workspace_capacity": "工作空間容量",
+    "workspace_addr": "工作空間地址",
+    "workspace_username": "工作空間用戶名",
+    "workspace_password": "工作空間密碼",
+    "workspace_conf": "工作空間配寘",
+    "workspace_mount": "工作空間掛載路徑",
+    "view_my": "我的工作空間",
+    "display_name": "顯示名稱",
+    "init_python": "初始化Python環境",
+    "copy_python": "複製Conda環境",
+    "python_version": "版本",
+    "main": "版本",
+    "reset_force": "強制重置數據",
+    "requirement_error": "格式錯誤(例：tensorflow==2.3.1;fastapi==0.63.0;)",
+    "initing": "正在初始化",
+    "pypi": "Pypi源",
+    "workspace_type": "工作空間類型",
+    "conda_name": "Conda環境名稱",
+    "conda_desc": "Conda環境描述",
+    "view_my_conda": "我的Conda環境",
+    "conda_template_limit": "已達到Conda環境上限，無法創建",
+    "no_pod": "無法找到啟動的容器",
+
+    "llmfactory": "輕鬆高效的LLM微調",
+    "modelscope": "分享 · 共創 · 共進，建構持續創新的 AI 開源生態",
+    "colossalai": "讓大型人工智慧模型更便宜、更快、更容易使用",
+    "geted": "已擁有",
+    "transformers": "適用於 Pytorch、TensorFlow 和 JAX 的最先進的機器學習",
+    "paddlepaddle": "『飛槳』核心框架，深度學習&機器學習高效能單機、分散式訓練和跨平台部署",
+    "introduction": "簡介",
+    "show": "展開",
+    "hide": "收折",
+    "stable_diffusion": "潛在文字到圖像的擴散模型",
+    "pytorch": "Python 中的張量和動態神經網絡，具有強大的 GPU 加速功能",
+    "tensorflow": "適合所有人的開源機器學習框架",
+    "conda_type": "環境類型",
+    "custom_env": "自訂環境",
+    "from_conda": "從預製的conda模版中Fork環境",
+    "from_custom": "從0開始設定python開發環境",
+    "custom_template": "自訂Conda Template",
+    "more": "更多",
+    "per_page": "每頁數量",
+    "no_docs": "暫無說明文檔",
+    "select_one_template": "請選擇一個conda模版",
+    "template_metadata": "模版元數據",
+    "template_icon": "模版圖標",
+    "template_md_url": "模版說明文件地址",
+    "template_md": "模版說明文檔"
+  },
+  "ruler": {
+    "gt_zero": "格式錯誤（正數）",
+    "capacity_rule": "格式錯誤(例：10Gi/10Ti)"
+  },
+  "operate": {
+    "view_c": "瀏覽{0}",
+    "copy_from_conda": "Fork",
+    "init": "一鍵初始化",
+    "share": "分享",
+    "reset": "重置"
+  },
+  "filter": {
+    "name": "名稱"
+  },
+  "tab": {
+    "base_info": "基本訊息",
+    "file_manager": "文件管理",
+    "monitor": "監控",
+    "client": "客戶端",
+    "data": "資料管理",
+    "task": "任務",
+    "setting": "設定",
+    "python": "Python環境",
+    "transfer": "資料傳輸",
+    "personal": "個人空間",
+    "condatemplate": "Conda模版"
+  },
+  "table": {
+    "name": "名稱",
+    "size": "容量",
+    "objects": "物件數",
+    "requires": "依賴",
+    "status": "狀態",
+    "version": "Python版本"
+  }
+}

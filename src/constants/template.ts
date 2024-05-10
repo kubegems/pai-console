@@ -1,0 +1,11 @@
+export const LLAMAFACTORY = 'https://raw.githubusercontent.com/hiyouga/LLaMA-Factory/main/README.md';
+export const MODELSCOPE = 'https://raw.githubusercontent.com/modelscope/modelscope/master/README.md';
+export const COLOSSALAI = 'https://raw.githubusercontent.com/hpcaitech/ColossalAI/main/README.md';
+export const TRANSFORMERS = 'https://raw.githubusercontent.com/huggingface/transformers/main/README.md';
+export const PADDLEPADDLE = 'https://raw.githubusercontent.com/PaddlePaddle/Paddle/develop/README.md';
+export const STABLEDIFFUSION = 'https://raw.githubusercontent.com/CompVis/stable-diffusion/main/README.md';
+export const TENSORFLOW = 'https://raw.githubusercontent.com/tensorflow/tensorflow/master/README.md';
+export const PYTORCH = 'https://raw.githubusercontent.com/pytorch/pytorch/main/README.md';
+export const DEEPSPEED = 'https://raw.githubusercontent.com/microsoft/DeepSpeed/master/README.md';
+export const MEGATRON = 'https://raw.githubusercontent.com/NVIDIA/Megatron-LM/master/README.md';
+export const MINDSPORE = 'https://raw.githubusercontent.com/mindspore-ai/mindspore/master/README.md';

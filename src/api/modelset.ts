@@ -16,6 +16,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 import axios from 'axios';
+import { Base64 } from 'js-base64';
 
 import { SetBase } from './base';
 
@@ -64,9 +65,12 @@ export class Modelset extends SetBase {
   }
 
   public async getPublicModelset(params: KubeRequest = {}): Promise<Modelset> {
-    const data: { [key: string]: any } = await axios(`pai/regions/${this.region}/modelsets/${this.name}`, {
-      params: params,
-    });
+    const data: { [key: string]: any } = await axios(
+      `pai/regions/${this.region}/modelsets/${Base64.encode(this.name)}`,
+      {
+        params: params,
+      },
+    );
     return data as Modelset;
   }
 
@@ -78,7 +82,7 @@ export class Modelset extends SetBase {
   }
 
   public async getModelsetByAdmin(params: KubeRequest = {}): Promise<Modelset> {
-    const data: { [key: string]: any } = await axios(`pai/modelsets/${this.name}`, {
+    const data: { [key: string]: any } = await axios(`pai/modelsets/${Base64.encode(this.name)}`, {
       params: params,
     });
     return data as Modelset;
@@ -90,12 +94,12 @@ export class Modelset extends SetBase {
   }
 
   public async updateModelsetByAdmin(): Promise<Modelset> {
-    const data: { [key: string]: any } = await axios.put(`pai/modelsets/${this.name}`, this);
+    const data: { [key: string]: any } = await axios.put(`pai/modelsets/${Base64.encode(this.name)}`, this);
     return data as Modelset;
   }
 
   public async deleteModelsetByAdmin(): Promise<void> {
-    await axios.delete(`pai/modelsets/${this.name}`);
+    await axios.delete(`pai/modelsets/${Base64.encode(this.name)}`);
   }
 
   public async getModelsetList(params: KubePaginationRequest): Promise<KubePaginationResponse<Modelset[]>> {
@@ -107,7 +111,7 @@ export class Modelset extends SetBase {
 
   public async getModelset(params: KubeRequest = {}): Promise<Modelset> {
     const data: { [key: string]: any } = await axios(
-      `pai/tenants/${this.tenant}/regions/${this.region}/modelsets/${this.name}`,
+      `pai/tenants/${this.tenant}/regions/${this.region}/modelsets/${Base64.encode(this.name)}`,
       {
         params: params,
       },
@@ -125,19 +129,19 @@ export class Modelset extends SetBase {
 
   public async updateModelset(): Promise<Modelset> {
     const data: { [key: string]: any } = await axios.put(
-      `pai/tenants/${this.tenant}/regions/${this.region}/modelsets/${this.name}`,
+      `pai/tenants/${this.tenant}/regions/${this.region}/modelsets/${Base64.encode(this.name)}`,
       this,
     );
     return data as Modelset;
   }
 
   public async deleteModelset(): Promise<void> {
-    await axios.delete(`pai/tenants/${this.tenant}/regions/${this.region}/modelsets/${this.name}`);
+    await axios.delete(`pai/tenants/${this.tenant}/regions/${this.region}/modelsets/${Base64.encode(this.name)}`);
   }
 
   public async reCacheModelsetByAdmin(): Promise<Modelset> {
     const data: { [key: string]: any } = await axios.post(
-      `pai/tenants/${this.tenant}/regions/${this.region}/modelsets/${this.name}:recache`,
+      `pai/tenants/${this.tenant}/regions/${this.region}/modelsets/${Base64.encode(this.name)}:recache`,
       this,
     );
     return data as Modelset;

@@ -46,23 +46,6 @@
         </template>
         <v-card>
           <v-card-text class="pa-2">
-            <template v-if="applyFor === 'self'">
-              <v-flex v-if="item.public">
-                <v-btn color="error" small text @click="privateSet(item)">
-                  {{ i18nLocal.t('operate.private') }}
-                </v-btn>
-              </v-flex>
-              <v-flex v-else>
-                <v-btn color="primary" small text @click="publicSet(item)">
-                  {{ i18nLocal.t('operate.open') }}
-                </v-btn>
-              </v-flex>
-              <v-flex v-if="kind === 'modelset'">
-                <v-btn color="primary" small text @click="publishSet(item)">
-                  {{ i18nLocal.t('operate.publish') }}
-                </v-btn>
-              </v-flex>
-            </template>
             <v-flex>
               <v-btn color="primary" small text @click="editSet(item)">
                 {{ i18n.t('operate.edit') }}
@@ -88,7 +71,14 @@
         >
           <template #activator="{ on }">
             <div class="float-left card__name" v-on="on">
-              {{ item.displayName || item.name }}
+              <a
+                v-if="(kind === 'dataset' || kind === 'modelset' || kind === 'workspace') && applyFor === 'self'"
+                @click="toDetail(item)"
+                >{{ item.displayName || item.name }}</a
+              >
+              <span v-else>
+                {{ item.displayName || item.name }}
+              </span>
             </div>
           </template>
           <v-card>
@@ -96,7 +86,14 @@
           </v-card>
         </v-menu>
         <div v-else class="float-left card__name">
-          {{ item.displayName || item.name }}
+          <a
+            v-if="(kind === 'dataset' || kind === 'modelset' || kind === 'workspace') && applyFor === 'self'"
+            @click="toDetail(item)"
+            >{{ item.displayName || item.name }}</a
+          >
+          <span v-else>
+            {{ item.displayName || item.name }}
+          </span>
         </div>
 
         <div class="float-left text-caption status">
@@ -154,18 +151,18 @@
           <template #activator="{ on }">
             <v-list-item-subtitle class="text-body-2 text--lighten-4 card__desc card__desc__wd" v-on="on">
               <v-icon color="orange" small>mdi-chart-donut</v-icon>
-              Size: {{ item.status.size || 0 }}
+              Size: {{ item.status.sizeShow || 0 }}
               <span class="mx-2" />
             </v-list-item-subtitle>
             <v-list-item-subtitle class="text-body-2 text--lighten-4 card__desc card__desc__wd" v-on="on">
               <v-icon color="orange" small>mdi-bucket</v-icon>
-              Objects: {{ item.status.count || 0 }}
+              Objects: {{ item.status.countShow || 0 }}
               <span class="mx-2" />
             </v-list-item-subtitle>
           </template>
           <v-card>
             <v-card-text class="pa-3 text-body-2">
-              {{ i18n.t('used') }}: {{ item.status.size }} /
+              {{ i18n.t('used') }}: {{ item.status.sizeShow }} /
               {{ item.config && item.config.capacity ? item.config.capacity : 0 }} ({{
                 item.status.progress ? item.status.progress.toFixed(2) : 0
               }}%)
@@ -176,23 +173,13 @@
         <template v-else>
           <v-list-item-subtitle class="text-body-2 text--lighten-4 card__desc">
             <v-icon color="orange" small>mdi-chart-donut</v-icon>
-            Size: {{ item.status.size || 0 }}
+            Size: {{ item.status.sizeShow || 0 }}
             <span class="mx-2" />
           </v-list-item-subtitle>
           <v-list-item-subtitle class="text-body-2 text--lighten-4 card__desc">
             <v-icon color="orange" small>mdi-bucket</v-icon>
-            Objects: {{ item.status.count || 0 }}
+            Objects: {{ item.status.countShow || 0 }}
             <span class="mx-2" />
-          </v-list-item-subtitle>
-        </template>
-
-        <template
-          v-if="getStatus(item) === 'Succeeded' || getStatus(item) === 'Stopped' || getStatus(item) === 'Paused'"
-        >
-          <v-list-item-subtitle class="text-body-2 text--lighten-4 card__desc text-end">
-            <v-btn color="primary" small text @click="viewSet(item)">
-              {{ i18nLocal.t('operate.view') }}
-            </v-btn>
           </v-list-item-subtitle>
         </template>
       </v-card-actions>
@@ -238,16 +225,14 @@
   const getIcon = (item: any): string => {
     if (props.kind === 'modelset') {
       return item?.labels[PAI_MODALSET_CATALOG_KEY] || 'modelgeneric';
-    } else {
+    } else if (props.kind === 'dataset') {
       return item?.labels[PAI_DATASET_CATALOG_KEY] || 'mdi:database';
+    } else {
+      return 'mdi:home';
     }
   };
 
-  const emit = defineEmits(['viewSet', 'editSet', 'removeSet', 'publicSet', 'publishSet', 'privateSet']);
-  const viewSet = (item: SetBase): void => {
-    emit('viewSet', item);
-  };
-
+  const emit = defineEmits(['editSet', 'removeSet', 'toDetail']);
   const editSet = (item: SetBase): void => {
     emit('editSet', item);
   };
@@ -256,16 +241,8 @@
     emit('removeSet', item);
   };
 
-  const publicSet = (item: SetBase): void => {
-    emit('publicSet', item);
-  };
-
-  const publishSet = (item: SetBase): void => {
-    emit('publishSet', item);
-  };
-
-  const privateSet = (item: SetBase): void => {
-    emit('privateSet', item);
+  const toDetail = (item: SetBase): void => {
+    emit('toDetail', item);
   };
 
   const getStatus = (item: SetBase): string => {
@@ -277,9 +254,9 @@
     return 'Unknown';
   };
 
-  const getDownloader = (item: SetBase): Downloader => {
-    const [download] = item.downloaders;
-    return download || void 0;
+  const getDownloader = (item: SetBase): Downloader[] => {
+    const downloads = item.downloaders;
+    return downloads?.filter((d) => d?.phase !== 'Succeeded' && d?.kind !== 'ModelPub') || [];
   };
 </script>
 

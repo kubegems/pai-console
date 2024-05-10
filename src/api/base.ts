@@ -18,6 +18,8 @@
 import { Vector } from '@kubegems/api/typed/prometheus';
 import { useStore } from '@kubegems/extension/store';
 import { JUICEFS_TOTAL_BYTES_PROMQL, JUICEFS_TOTAL_FILES_PROMQL } from '@kubegems/libs/constants/prometheus';
+import axios from 'axios';
+import { Base64 } from 'js-base64';
 
 const store = useStore();
 
@@ -67,6 +69,7 @@ export class SetConfig {
     fromHuggingface?: HuggingfaceSet;
     fromURL?: UrlSet;
   };
+  [others: string]: any;
 }
 
 export class SetStatus {
@@ -76,8 +79,61 @@ export class SetStatus {
 
   bucket: string;
   host: string;
-  password: string;
-  username: string;
+  password?: string;
+  username?: string;
+  readOnlyPassword?: string;
+  readOnlyUserName?: string;
+  readWritePassword?: string;
+  readWriteUserName?: string;
+  objectsCount = 0;
+  size = 0;
+  [others: string]: any;
+}
+
+export class CopyPythonConfig {
+  constructor(config?: { [key: string]: any }) {
+    Object.assign(this, config);
+  }
+
+  origin: string;
+  image: string;
+  current: string;
+  tenant: string;
+  [others: string]: any;
+}
+
+export class PythonEnvConfig {
+  constructor(config?: { [key: string]: any }) {
+    Object.assign(this, config);
+  }
+
+  requires: string;
+  image: string;
+  version: string;
+  reset: string;
+  'pip-server' = 'https://mirrors.aliyun.com/pypi/simple/';
+  [others: string]: any;
+}
+
+export class ModelPubConfig {
+  constructor(config?: { [key: string]: any }) {
+    Object.assign(this, config);
+  }
+
+  image: string;
+  [others: string]: any;
+}
+
+export class S3CopyDataConfig {
+  constructor(config?: { [key: string]: any }) {
+    Object.assign(this, config);
+  }
+
+  bucket: string;
+  endpoint: string;
+  accessKey: string;
+  secretKey: string;
+  image: string;
   [others: string]: any;
 }
 
@@ -118,11 +174,53 @@ export class Downloader {
 
   name: string;
   kind: string;
-  config: UriConfig | HuggingfaceConfig | ModelXConfig;
-  message: string;
-  phase: string;
-  startTimestamp: Date;
+  config:
+    | UriConfig
+    | HuggingfaceConfig
+    | ModelXConfig
+    | S3CopyDataConfig
+    | ModelPubConfig
+    | PythonEnvConfig
+    | CopyPythonConfig;
+  message = '';
+  phase = '';
+  startTimestamp: Date = new Date();
 
+  [others: string]: any;
+}
+
+export class S3Object {
+  constructor(object?: { [key: string]: any }) {
+    Object.assign(this, object);
+  }
+
+  contentType: string;
+  etag: string;
+  lastModified: Date;
+  name = '';
+  size = 0;
+  storageClass: string;
+  [others: string]: any;
+}
+
+export class S3Bucket {
+  constructor(object?: { [key: string]: any }) {
+    Object.assign(this, object);
+  }
+
+  objectsCount = 0;
+  size = 0;
+  [others: string]: any;
+}
+
+export class DataModel {
+  constructor(d?: { [key: string]: any }) {
+    Object.assign(this, d);
+  }
+
+  cacheSize = 10;
+  on = false;
+  writeCache = false;
   [others: string]: any;
 }
 
@@ -134,7 +232,7 @@ export class SetBase extends Base {
 
   config: SetConfig = new SetConfig();
   downloaders: Downloader[] = [];
-  kind?: string;
+  kind: string;
   status: SetStatus = new SetStatus();
   region: string;
   tenant: string;
@@ -166,5 +264,62 @@ export class SetBase extends Base {
       countVectorMap[v.metric.bucket] = v.value[1];
     });
     return { count: countVectorMap, size: sizeVectorMap };
+  }
+
+  public async getBucket(params: KubeRequest = {}): Promise<S3Bucket> {
+    const data: { [key: string]: any } = await axios(
+      `pai/tenants/${this.tenant}/regions/${this.region}/${this.kind}/${Base64.encode(this.name)}/usage`,
+      {
+        params: params,
+      },
+    );
+    return data as S3Bucket;
+  }
+
+  public async getObjectList(prefix = '', params: KubeRequest = {}): Promise<S3Object[]> {
+    const data: { [key: string]: any } = await axios(
+      `pai/tenants/${this.tenant}/regions/${this.region}/${this.kind}/${Base64.encode(this.name)}/object`,
+      {
+        params: Object.assign({ prefix: prefix }, params),
+      },
+    );
+    return data as S3Object[];
+  }
+
+  public async removeObjects(params: KubeRequest = {}): Promise<void> {
+    await axios.delete(
+      `pai/tenants/${this.tenant}/regions/${this.region}/${this.kind}/${Base64.encode(this.name)}/object`,
+      {
+        params: params,
+      },
+    );
+  }
+
+  public async getObjectContent(object: string, params: KubeRequest = {}): Promise<any> {
+    const data: { [key: string]: any } = await axios(
+      `pai/tenants/${this.tenant}/regions/${this.region}/${this.kind}/${Base64.encode(this.name)}/object/${object}`,
+      {
+        params: params,
+      },
+    );
+    return data as any;
+  }
+
+  public async getDataManager(params: KubeRequest = {}): Promise<DataModel> {
+    const data: { [key: string]: any } = await axios(
+      `pai/tenants/${this.tenant}/regions/${this.region}/${this.kind}/${Base64.encode(this.name)}/data-manager`,
+      {
+        params: params,
+      },
+    );
+    return data as DataModel;
+  }
+
+  public async addDataManager(body: KubeRequest = {}): Promise<DataModel> {
+    const data: { [key: string]: any } = await axios.post(
+      `pai/tenants/${this.tenant}/regions/${this.region}/${this.kind}/${Base64.encode(this.name)}/data-manager`,
+      body,
+    );
+    return data as DataModel;
   }
 }

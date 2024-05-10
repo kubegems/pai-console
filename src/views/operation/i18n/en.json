@@ -1,0 +1,53 @@
+{
+  "resource": {
+    "modelset": "Modelset",
+    "dataset": "Dataset",
+    "condatemplate": "Conda Template",
+    "image": "Image",
+    "tuning": "Large model tuning",
+    "codeset": "Codeset",
+    "tuning_image": "Large model tuning framework"
+  },
+  "table": {
+    "description": "Description",
+    "base": "Base image",
+    "version": "Python Version",
+    "framework": "Framework",
+    "address": "Image address",
+    "name": "Name",
+    "for": "For",
+    "processor": "Processor",
+    "os": "OS",
+    "cuda": "Cuda version"
+  },
+  "tip": {
+    "generic": "Universal",
+    "training": "Train",
+    "modeling": "Model",
+    "inference": "Inference",
+    "dataclean": "Data Clean",
+    "tuning_matadata": "Large model tuning framework metadata",
+    "tuning_icon": "Large model tuning framework icon",
+    "tuning_md": "Large model tuning documentation",
+    "tuning_md_url": "Large model tuning documentation address",
+    "tuning_desc": "Large model tuning framework description",
+    "image_address": "Image address",
+    "tuning_params": "Large model tuning framework parameter Schema",
+    "schema_error": "Schema format error",
+    "schema_preview": "Json Schema rendering preview",
+    "enable_tensorborad": "Enable TensorBoard",
+    "tensorboard_dir": "TensorBoard log directory"
+  },
+  "filter": {
+    "name": "Name",
+    "for": "For"
+  },
+  "operate": {
+    "init_c": "Initialize {0} {1} to the current area"
+  },
+  "ruler": {
+    "image_address": "Format error (does not match image address rules)",
+    "abs_path": "Format error (absolute path)",
+    "image_name": "Format error (starts with a letter, allows letters, numbers, underlines, underscores, dots, length 50)"
+  }
+}

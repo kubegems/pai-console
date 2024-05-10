@@ -1,0 +1,53 @@
+{
+  "resource": {
+    "modelset": "モデルセット",
+    "dataset": "データセット",
+    "condatemplate": "Conda テンプレート",
+    "image": "鏡",
+    "tuning": "大規模モデルのチューニング",
+    "codeset": "コードセット",
+    "tuning_image": "大規模モデルのチューニング フレームワーク"
+  },
+  "table": {
+    "description": "画像の説明",
+    "base": "ベースイメージ",
+    "version": "Pythonのバージョン",
+    "framework": "フレーム",
+    "address": "ミラーアドレス",
+    "name": "名前",
+    "for": "適用対象",
+    "processor": "プロセッサー",
+    "os": "オペレーティング·システム",
+    "cuda": "Cudaのバージョン"
+  },
+  "tip": {
+    "generic": "ユニバーサル",
+    "training": "電車",
+    "modeling": "モデリング",
+    "inference": "推論",
+    "dataclean": "データクリーニング",
+    "tuning_matadata": "大規模モデル調整フレームワークのメタデータ",
+    "tuning_icon": "大規模モデルのチューニング フレームワークのアイコン",
+    "tuning_md": "大規模モデルのチューニングに関するドキュメント",
+    "tuning_md_url": "大規模モデルのチューニングに関するドキュメントのアドレス",
+    "tuning_desc": "大規模モデルのチューニング フレームワークの説明",
+    "image_address": "ミラーアドレス",
+    "tuning_params": "大規模モデルのチューニング フレームワーク パラメーター スキーマ",
+    "schema_error": "スキーマ形式エラー",
+    "schema_preview": "Json スキーマのレンダリング プレビュー",
+    "enable_tensorborad": "TensorBoard を開く",
+    "tensorboard_dir": "TensorBoard ログ ディレクトリ"
+  },
+  "filter": {
+    "name": "名前",
+    "for": "適用対象"
+  },
+  "operate": {
+    "init_c": "{0} {1} を現在の領域に初期化します"
+  },
+  "ruler": {
+    "image_address": "フォーマットエラー（画像アドレスルールに一致しません）",
+    "abs_path": "フォーマットエラー（絶対パス）",
+    "image_name": "フォーマットエラー (文字で始まり、文字、数字、下線、アンダースコア、ドットを使用可能、長さは 50)"
+  }
+}

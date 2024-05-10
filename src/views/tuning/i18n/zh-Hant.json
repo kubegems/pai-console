@@ -1,0 +1,73 @@
+{
+  "tip": {
+    "deepspeed": "DeepSpeed 是一個深度學習最佳化函式庫，讓分散式訓練和推理變得簡單、有效率、有效。",
+    "llmfactory": "輕鬆高效的LLM微調",
+    "mindspore": "MindSpore 是一個新的開源深度學習訓練/推理框架，可用於移動、邊緣和雲端場景。",
+    "megatron": "正在進行的大規模變壓器模型訓練研究",
+    "introduction": "簡介",
+    "image": "鏡像",
+    "no_docs": "暫無說明文檔",
+    "tuning_image": "大模型調優框架",
+    "tuning_task": "大模型調優任務",
+    "colossalai": "讓大型人工智慧模型更便宜、更快、更容易使用",
+    "basic": "基本訊息",
+    "name": "實例名稱",
+    "desc": "簡介",
+    "conf": "實例配置",
+    "display_name": "顯示名稱",
+    "shmSize": "共享記憶體",
+    "working_dir": "目前工作目錄",
+    "advanced": "進階配置",
+    "enabled": "啟用",
+    "spec": "實例規格",
+    "data_conf": "資料管理",
+    "sku_required": "請添加規格",
+    "view_my": "我的任務",
+    "tuning_params": "調優配置",
+    "job": "任務",
+    "batch_select_stop_c": "請勾選暫停中的{0}",
+    "batch_select_start_c": "請勾選運行中的{0}",
+    "task_conf": "任務配置",
+    "env": "環境變數",
+    "role_name": "任務角色名稱",
+    "replicas": "副本數量",
+    "role": "任務角色",
+    "enable_rdma": "啟用RDMA",
+    "create": "建立基於 {0} 的大模型調優任務",
+    "update": "更新基於 {0} 的大模型調優任務"
+  },
+  "tab": {
+    "task_info": "任務資訊",
+    "task_monitor": "監控",
+    "train_process": "訓練流程",
+    "env": "環境變數",
+    "volume": "卷",
+    "visual": "可視化"
+  },
+  "filter": {
+    "name": "名稱",
+    "status": "狀態",
+    "creator": "創建者"
+  },
+  "table": {
+    "name": "任務名稱",
+    "framework": "調優框架",
+    "model": "預訓練模型",
+    "spec": "資源規格",
+    "creator": "創建者",
+    "status": "狀態"
+  },
+  "operate": {
+    "stop": "暫停",
+    "stop_c": "暫停{0}",
+    "change_priority": "調整優先順序",
+    "start": "啟動",
+    "start_c": "啟動{0}",
+    "multi": "分佈式訓練",
+    "single": "單機訓練",
+    "view": "瀏覽",
+    "visual": "可視化",
+    "add_visual": "添加一个視圖",
+    "remark": "備註"
+  }
+}

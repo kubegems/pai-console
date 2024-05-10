@@ -71,11 +71,8 @@
               :item="item"
               kind="modelset"
               @editSet="editModelset"
-              @privateSet="privateModel"
-              @publicSet="openModelset"
-              @publishSet="publishModel"
               @removeSet="removeModelset"
-              @viewSet="viewSet"
+              @toDetail="toDetail"
             />
           </v-col>
           <v-col class="pt-0" cols="3">
@@ -140,16 +137,14 @@
     <BaseQueuePremission v-else />
 
     <ModelForm ref="modelset" @refresh="getModelsetList({ page: 1, size: 16, noprocessing: false })" />
-    <Publish ref="publish" />
-    <ViewSet ref="viewer" />
-    <ShareSet ref="share" @viewSet="viewSet" />
+    <ShareSet ref="share" />
   </v-container>
 </template>
 
 <script lang="ts" setup>
   import { convertResponse2List, convertResponse2Pagination } from '@kubegems/api/utils';
   import { useGlobalI18n } from '@kubegems/extension/i18n';
-  import { useQuery } from '@kubegems/extension/router';
+  import { useParams, useQuery, useRouter } from '@kubegems/extension/router';
   import { useStore } from '@kubegems/extension/store';
   import config from '@kubegems/libs/constants/global';
   import { PAI_MODALSET_CATALOG_KEY } from '@kubegems/libs/constants/label';
@@ -165,14 +160,14 @@
   import { usePreCheck, useQueueCheck } from '../../hooks/precheck';
   import SetCard from '../components/SetCard.vue';
   import ShareSet from '../components/ShareSet.vue';
-  import ViewSet from '../components/ViewSet.vue';
   import ModelForm from './components/ModelForm/index.vue';
-  import Publish from './components/Publish/index.vue';
   import { useI18n } from './i18n';
 
   const i18nLocal = useI18n();
   const i18n = useGlobalI18n();
   const store = useStore();
+  const router = useRouter();
+  const routeParams = useParams();
 
   const tab = ref(0);
   const tabItems = [
@@ -230,17 +225,11 @@
       pagination = Object.assign(pagination, convertResponse2Pagination(data));
     }
 
-    const metrics = await new SetBase().getSetBucketMetrics(
-      pagination.items.map((p) => {
-        return p.status.bucket;
-      }),
-      { noprocessing: true },
-    );
     pagination.items.forEach((p) => {
-      p.status.size = beautifyStorageUnit(parseFloat(metrics.size[p.status.bucket] || '0'));
-      p.status.count = beautifyFloatNum(parseInt(metrics.count[p.status.bucket] || '0'), 0);
+      p.status.sizeShow = beautifyStorageUnit(parseFloat(p.status?.size || '0'));
+      p.status.countShow = beautifyFloatNum(parseInt(p.status?.objectsCount || '0'), 0);
       p.status.progress = (sizeOfStorage(p.status.size) / sizeOfStorage(p?.config?.capacity || '0')) * 100;
-      p.status.color = p.status.progress > 90 ? 'red darken-1' : p.status.progress > 80 ? 'orange' : 'primary';
+      p.status.color = p.status.progress > 90 ? 'error' : p.status.progress > 80 ? 'warning' : 'primary';
       p.key = randomString(6);
     });
     pagination.items = pagination.items.slice();
@@ -337,48 +326,6 @@
     });
   };
 
-  const openModelset = (item: Modelset): void => {
-    store.commit('SET_CONFIRM', {
-      title: i18nLocal.t('operate.open_c', [i18nLocal.t('resource.model')]),
-      content: {
-        text: `${i18nLocal.t('operate.open_c', [i18nLocal.t('resource.model')])} ${item.name}`,
-        type: 'confirm',
-      },
-      param: { item },
-      doFunc: async (param) => {
-        if (param.item.name.length > 0) {
-          param.item.public = true;
-          await new Modelset(param.item).updateModelset();
-          getModelsetList();
-        }
-      },
-    });
-  };
-
-  const privateModel = (item: Modelset): void => {
-    store.commit('SET_CONFIRM', {
-      title: i18nLocal.t('operate.private_c', [i18nLocal.t('resource.model')]),
-      content: {
-        text: `${i18nLocal.t('operate.private_c', [i18nLocal.t('resource.model')])} ${item.name}`,
-        type: 'confirm',
-      },
-      param: { item },
-      doFunc: async (param) => {
-        if (param.item.name.length > 0) {
-          param.item.public = false;
-          await new Modelset(param.item).updateModelset();
-          getModelsetList();
-        }
-      },
-    });
-  };
-
-  const viewer = ref(null);
-  const viewSet = (item: Modelset): void => {
-    viewer.value.open();
-    viewer.value.init(item, `${i18nLocal.t('resource.model')} ${item.name}`);
-  };
-
   const share = ref(null);
   const viewShareSet = (): void => {
     share.value.open(i18nLocal.t('tip.share_modelset'), 'modelset');
@@ -407,10 +354,8 @@
     });
   };
 
-  const publish = ref(null);
-  const publishModel = (item: Modelset): void => {
-    publish.value.init(item);
-    publish.value.open();
+  const toDetail = (item: SetBase) => {
+    router.push({ name: 'pai-modelset-detail', params: { ...routeParams.value, name: item.name } });
   };
 </script>
 

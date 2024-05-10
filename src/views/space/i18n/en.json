@@ -1,0 +1,93 @@
+{
+  "resource": {
+    "workspace": "workspace",
+    "conda": "Conda Environment"
+  },
+  "tip": {
+    "workspace_name": "workspace name",
+    "workspace_desc": "workspace description",
+    "workspace_capacity": "Workspace capacity",
+    "workspace_addr": "workspace address",
+    "workspace_username": "workspace username",
+    "workspace_password": "workspace password",
+    "workspace_conf": "workspacec configuration",
+    "workspace_mount": "workspace mountpath",
+    "view_my": "My workspace",
+    "display_name": "DisplayName",
+    "init_python": "Initialize the Python environment",
+    "copy_python": "Copy the Conda environment",
+    "python_version": "Version",
+    "main": "Version",
+    "reset_force": "Force data reset",
+    "requirement_error": "Format error (example: tensorflow==2.3.1;fastapi==0.63.0;)",
+    "initing": "initializing",
+    "pypi": "Pypi source",
+    "workspace_type": "workspace type",
+    "conda_name": "Conda Environment name",
+    "conda_desc": "Conda Environment description",
+    "view_my_conda": "My Conda Environment",
+    "conda_template_limit": "The Conda environment limit has been reached and cannot be created.",
+    "no_pod": "Unable to find started pod",
+
+    "llmfactory": "Easy and Efficient LLM Fine-tuning",
+    "modelscope": "Share, co-create, and advance together to build an AI open source ecosystem of continuous innovation",
+    "colossalai": "Making large AI models cheaper, faster and more accessible",
+    "geted": "Owned",
+    "transformers": "State-of-the-art Machine Learning for Pytorch, TensorFlow, and JAX.",
+    "paddlepaddle": "PArallel Distributed Deep LEarning: Machine Learning Framework from Industrial Practice",
+    "introduction": "Introduction",
+    "show": "More",
+    "hide": "Hide",
+    "stable_diffusion": "A latent text-to-image diffusion model",
+    "pytorch": "Tensors and Dynamic neural networks in Python with strong GPU acceleration",
+    "tensorflow": "An Open Source Machine Learning Framework for Everyone",
+    "conda_type": "Environment type",
+    "custom_env": "Custom environment",
+    "from_conda": "Fork the environment from a pre-made conda template",
+    "from_custom": "Configure the python development environment from scratch",
+    "custom_template": "Custom Conda Template",
+    "more": "More",
+    "per_page": "Quantity per page",
+    "no_docs": "No documentation yet",
+    "select_one_template": "Please select a conda template",
+    "template_metadata": "Template metadata",
+    "template_icon": "Template icon",
+    "template_md_url": "Template document address",
+    "template_md": "Template documentation"
+  },
+  "ruler": {
+    "gt_zero": "Format error (positive number)",
+    "capacity_rule": "Format error (Example: 10Gi/10Ti)"
+  },
+  "operate": {
+    "view_c": "view {0}",
+    "copy_from_conda": "Fork",
+    "init": "Initialization",
+    "share": "Share",
+    "reset": "Reset"
+  },
+  "filter": {
+    "name": "name"
+  },
+  "tab": {
+    "base_info": "Basic Information",
+    "file_manager": "File management",
+    "monitor": "Monitor",
+    "client": "Client",
+    "data": "Data management",
+    "task": "Task",
+    "setting": "Setting",
+    "python": "Python environment",
+    "transfer": "Data transmission",
+    "personal": "Personal",
+    "condatemplate": "Conda Template"
+  },
+  "table": {
+    "name": "Name",
+    "size": "Capacity",
+    "objects": "Objects",
+    "requires": "Requirement",
+    "status": "Status",
+    "version": "Python Version"
+  }
+}

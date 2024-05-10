@@ -17,7 +17,15 @@
     "audio": "オーディオ",
     "video": "video",
     "common": "共通",
-    "all": "すべて"
+    "all": "すべて",
+    "base_info": "基本情報",
+    "file_manager": "ファイル管理",
+    "monitor": "モニター",
+    "client": "クライアント",
+    "data": "キャッシュ",
+    "task": "タスク",
+    "setting": "設定",
+    "transfer": "データ送信"
   },
   "tip": {
     "dataset_source": "dataset_source",

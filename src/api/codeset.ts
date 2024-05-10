@@ -16,6 +16,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 import axios from 'axios';
+import { Base64 } from 'js-base64';
 
 import { SetBase } from './base';
 
@@ -41,7 +42,7 @@ export class Codeset extends SetBase {
 
   public async getCodeset(params: KubeRequest = {}): Promise<Codeset> {
     const data: { [key: string]: any } = await axios(
-      `pai/tenants/${this.tenant}/regions/${this.region}/codesets/${this.name}`,
+      `pai/tenants/${this.tenant}/regions/${this.region}/codesets/${Base64.encode(this.name)}`,
       {
         params: params,
       },
@@ -59,13 +60,13 @@ export class Codeset extends SetBase {
 
   public async updateCodeset(): Promise<Codeset> {
     const data: { [key: string]: any } = await axios.put(
-      `pai/tenants/${this.tenant}/regions/${this.region}/codesets/${this.name}`,
+      `pai/tenants/${this.tenant}/regions/${this.region}/codesets/${Base64.encode(this.name)}`,
       this,
     );
     return data as Codeset;
   }
 
   public async deleteCodeset(): Promise<void> {
-    await axios.delete(`pai/tenants/${this.tenant}/regions/${this.region}/codesets/${this.name}`);
+    await axios.delete(`pai/tenants/${this.tenant}/regions/${this.region}/codesets/${Base64.encode(this.name)}`);
   }
 }

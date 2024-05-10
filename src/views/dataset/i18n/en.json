@@ -17,7 +17,15 @@
     "audio": "audio",
     "video": "video",
     "common": "common",
-    "all": "all"
+    "all": "all",
+    "base_info": "Basic Information",
+    "file_manager": "File management",
+    "monitor": "Monitor",
+    "client": "Client",
+    "data": "Cache",
+    "task": "Task",
+    "setting": "Setting",
+    "transfer": "Data transmission"
   },
   "tip": {
     "dataset_source": "dataset_source",

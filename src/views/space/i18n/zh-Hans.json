@@ -1,0 +1,95 @@
+{
+  "resource": {
+    "workspace": "工作空间",
+    "conda": "Conda环境"
+  },
+  "tip": {
+    "workspace_name": "工作空间名称",
+    "workspace_desc": "工作空间描述",
+    "workspace_capacity": "工作空间容量",
+    "workspace_addr": "工作空间地址",
+    "workspace_username": "工作空间用户名",
+    "workspace_password": "工作空间密码",
+    "workspace_conf": "工作空间配置",
+    "workspace_mount": "工作空间挂载路径",
+    "view_my": "我的工作空间",
+    "display_name": "显示名称",
+    "init_python": "初始化Python环境",
+    "copy_python": "Fork Conda环境",
+    "python_version": "版本",
+    "main": "版本",
+    "reset_force": "强制重置数据",
+    "requirement_error": "格式错误(示例：tensorflow==2.3.1;fastapi==0.63.0;)",
+    "initing": "正在初始化",
+    "pypi": "Pypi源",
+    "workspace_type": "工作空间类型",
+    "conda_name": "Conda环境名称",
+    "conda_desc": "Conda环境描述",
+    "view_my_conda": "我的Conda环境",
+    "conda_template_limit": "已达到Conda环境上限，无法创建",
+    "env_name": "开发环境名称",
+    "env_desc": "开发环境描述",
+    "no_pod": "无法找到启动的容器",
+
+    "llmfactory": "轻松高效的LLM微调",
+    "modelscope": "共享 · 共创 · 共进，构建持续创新的 AI 开源生态",
+    "colossalai": "使大型人工智能模型更便宜、更快、更容易使用",
+    "geted": "已拥有",
+    "transformers": "适用于 Pytorch、TensorFlow 和 JAX 的最先进的机器学习",
+    "paddlepaddle": "『飞桨』核心框架，深度学习&机器学习高性能单机、分布式训练和跨平台部署",
+    "introduction": "简介",
+    "show": "展开",
+    "hide": "收折",
+    "stable_diffusion": "潜在文本到图像的扩散模型",
+    "pytorch": "Python 中的张量和动态神经网络，具有强大的 GPU 加速功能",
+    "tensorflow": "适合所有人的开源机器学习框架",
+    "conda_type": "环境类型",
+    "custom_env": "自定义环境",
+    "from_conda": "从预制的conda模版中Fork环境",
+    "from_custom": "从0开始配置python开发环境",
+    "custom_template": "自定义Conda Template",
+    "more": "更多",
+    "per_page": "每页数量",
+    "no_docs": "暂无说明文档",
+    "select_one_template": "请选择一个conda模版",
+    "template_metadata": "模版元数据",
+    "template_icon": "模版图标",
+    "template_md_url": "模版说明文档地址",
+    "template_md": "模版说明文档"
+  },
+  "ruler": {
+    "gt_zero": "格式错误(正数)",
+    "capacity_rule": "格式错误(例：10Gi/10Ti)"
+  },
+  "operate": {
+    "view_c": "浏览{0}",
+    "copy_from_conda": "Fork",
+    "init": "一键初始化",
+    "share": "分享",
+    "reset": "重置"
+  },
+  "filter": {
+    "name": "名称"
+  },
+  "tab": {
+    "base_info": "基本信息",
+    "file_manager": "文件管理",
+    "monitor": "监控",
+    "client": "客户端",
+    "data": "数据管理",
+    "task": "任务",
+    "setting": "设置",
+    "python": "Python环境",
+    "transfer": "数据传输",
+    "personal": "个人空间",
+    "condatemplate": "Conda模版"
+  },
+  "table": {
+    "name": "名称",
+    "size": "容量",
+    "objects": "对象数",
+    "requires": "依赖",
+    "status": "状态",
+    "version": "Python版本"
+  }
+}

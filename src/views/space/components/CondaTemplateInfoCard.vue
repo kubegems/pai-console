@@ -30,16 +30,13 @@
             <div class="text--secondary" :style="{ height: '62px' }">{{ getDesc() }}</div>
             <div class="mt-2">
               <v-btn class="px-0" color="primary" small text @click.stop="openIntro">
-                <BaseIcon class="mr-1" height="20px" icon="tabler:info-square-rounded" width="20px" />
                 {{ i18nLocal.t('tip.introduction') }}
               </v-btn>
               <template v-if="admin">
                 <v-btn class="px-0 ml-4" color="primary" small text @click.stop="editCondaTemplate">
-                  <BaseIcon class="mr-1" height="20px" icon="tabler:pencil" width="20px" />
                   {{ i18n.t('operate.edit') }}
                 </v-btn>
                 <v-btn class="px-0 ml-4" color="error" small text @click.stop="deleteCondaTemplate">
-                  <BaseIcon class="mr-1" color="error" height="20px" icon="tabler:trash" width="20px" />
                   {{ i18n.t('operate.delete') }}
                 </v-btn>
               </template>

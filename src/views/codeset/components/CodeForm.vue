@@ -144,6 +144,7 @@
   import { reactive, ref } from 'vue';
 
   import { Codeset } from '../../../api/codeset';
+  import { Template } from '../../../api/template';
   import { useI18n } from '../i18n';
 
   const i18nLocal = useI18n();
@@ -155,9 +156,10 @@
     valid: false,
     edit: false,
     needAuth: false,
+    isTemplate: false,
   });
 
-  const obj = ref<Codeset>(new Codeset());
+  const obj = ref<Codeset | Template>(new Codeset());
   const objRules = {
     name: [required, name],
     displayName: [required],
@@ -178,16 +180,22 @@
     state.edit = false;
     form.value.resetValidation();
     state.needAuth = false;
+    state.isTemplate = false;
     targetPath.value = '/datas/code';
   };
 
-  const open = (): void => {
+  const open = (template = false): void => {
+    state.isTemplate = template;
     state.dialog = true;
   };
-  const init = async (item: Codeset): Promise<void> => {
+  const init = async (item: Codeset | Template): Promise<void> => {
     state.edit = true;
-    const data = await new Codeset(item).getCodeset();
-    obj.value = data;
+    if (state.isTemplate) {
+      obj.value = item.config.apply as Template;
+    } else {
+      const data = await new Codeset(item).getCodeset();
+      obj.value = data;
+    }
     targetPath.value = obj.value.annotations?.[PAI_SET_MOUNT_PATH_KEY];
     state.needAuth = Boolean(obj.value.config.username) && Boolean(obj.value.config.password);
   };
@@ -206,9 +214,33 @@
         [PAI_SET_MOUNT_PATH_KEY]: targetPath.value,
       });
       if (state.edit) {
-        await new Codeset(obj.value).updateCodeset();
+        state.isTemplate
+          ? await new Template({
+              config: { apply: Object.assign(obj.value, { public: true }) },
+              annotations: Object.assign(obj.value.annotations, {
+                'apply-configuration': JSON.stringify(obj.value),
+              }),
+              labels: obj.value.labels,
+              name: obj.value.name,
+              displayName: obj.value.displayName,
+              description: obj.value.description,
+              kind: 'codeset',
+            }).updateTemplate()
+          : await new Codeset(obj.value).updateCodeset();
       } else {
-        await new Codeset(obj.value).addCodeset();
+        state.isTemplate
+          ? await new Template({
+              config: { apply: Object.assign(obj.value, { public: true }) },
+              annotations: Object.assign(obj.value.annotations, {
+                'apply-configuration': JSON.stringify(obj.value),
+              }),
+              labels: obj.value.labels,
+              name: obj.value.name,
+              displayName: obj.value.displayName,
+              description: obj.value.description,
+              kind: 'codeset',
+            }).addTemplate()
+          : await new Codeset(obj.value).addCodeset();
       }
       emit('refresh');
       reset();

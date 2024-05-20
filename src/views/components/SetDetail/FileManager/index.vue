@@ -126,6 +126,7 @@
   import { useI18n } from '../../i18n';
   import Preview from './Preview.vue';
   import Uploader from './Uploader.vue';
+  import { Base64 } from 'js-base64';
 
   const props = withDefaults(
     defineProps<{
@@ -179,13 +180,13 @@
   const getObjects = async (prefix = '', noprocessing = false) => {
     const data = await new SetBase(props.set).getObjectList(prefix || dir.value, { noprocessing: noprocessing });
     items.value = (data || [])
-      .map((d) => {
+      ?.map((d) => {
         if (d.name !== 'DONT_DELETE_ME.txt' && d.name.trim()) {
           d.showName = d.name.replace(prefix || dir.value, '').replace('/', '');
           return d;
         }
       })
-      .filter((d) => Boolean(d));
+      ?.filter((d) => Boolean(d));
     itemsCopy.value = deepCopy(items.value);
   };
 
@@ -319,7 +320,7 @@
       'GET',
       `${window.location.origin}/api/v1/pai/tenants/${props.set?.tenant}/regions/${props.set?.region}/${
         props.set?.kind
-      }/${props.set?.name}/download-object/${item.name}?token=${store.state.JWT || ''}`,
+      }/${Base64.encode(props.set?.name)}/download-object/${item.name}?token=${store.state.JWT || ''}`,
       true,
     );
     xhr.responseType = 'blob';

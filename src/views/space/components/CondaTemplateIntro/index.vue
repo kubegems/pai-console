@@ -45,7 +45,6 @@
     </template>
     <template v-if="!state.inited && meta.admin" #action>
       <v-btn class="float-right mx-2" color="primary" :loading="store.state.Circular" text @click="confirm">
-        <BaseIcon class="mr-1" height="22px" icon="tabler:square-rounded-check" width="22px" />
         {{ i18nLocal.t('operate.init') }}
       </v-btn>
     </template>

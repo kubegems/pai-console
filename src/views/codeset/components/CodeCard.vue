@@ -1,19 +1,14 @@
 <template>
   <v-hover #default="{ hover }">
-    <v-card class="mx-auto pa-4" :elevation="hover ? 5 : -1" outlined :style="{ position: 'relative' }">
-      <v-menu v-if="item.creator === store.state.User.Username" left>
+    <v-card class="mx-auto pa-3" :elevation="hover ? 5 : 0" flat height="100%">
+      <v-menu left>
         <template #activator="{ on }">
-          <v-btn class="float-right" icon v-on="on">
-            <BaseIcon color="primary" height="24px" icon="tabler:settings-cog" width="24px" />
+          <v-btn class="float-right" icon>
+            <v-icon color="primary" small v-on="on"> mdi-cog </v-icon>
           </v-btn>
         </template>
         <v-card>
           <v-card-text class="pa-2">
-            <v-flex v-if="!inited">
-              <v-btn color="primary" small text @click="initCodeset(item)">
-                {{ i18nLocal.t('operate.init') }}
-              </v-btn>
-            </v-flex>
             <v-flex>
               <v-btn color="primary" small text @click="editCodeset(item)">
                 {{ i18n.t('operate.edit') }}
@@ -27,47 +22,34 @@
           </v-card-text>
         </v-card>
       </v-menu>
-      <div class="card__div">
-        <div class="float-left mr-4">
-          <v-avatar
-            class="primary--text font-weight-medium"
-            color="white"
-            rounded
-            :size="56"
-            :style="{ minWidth: `56px`, width: `56px` }"
-          >
-            <BaseLogo default-logo="pai" icon-name="git" :ml="0" :mt="2" :width="48" />
-          </v-avatar>
-        </div>
-        <div class="float-left card__name text-subtitle-2 font-weight-medium mt-1">
-          <span class="card__title text-body-1 text--primary">{{ item.displayName || item.name }}</span>
-
-          <div class="text-body-2 mt-1 card__desc text--secondary">
-            <div class="float-left d-flex" :style="{ lineHeight: '22px' }">
-              <BaseIcon
-                class="mr-1"
-                color="rgba(0,0,0,0.6)"
-                height="20px"
-                icon="tabler:git-branch"
-                :style="{ marginTop: '2px' }"
-                width="20px"
-              />
-              Branch: {{ item.config ? item.config.branch : '-' }}
-            </div>
-            <template v-if="item.instance">
-              <div class="float-left">
-                <v-icon class="xiaoshi__dot">mdi-circle-small</v-icon>
-              </div>
-              <div class="float-left">
-                <v-chip class="success--text lightsuccess font-weight-medium" label small>
-                  {{ i18nLocal.t('tip.geted') }}
-                </v-chip>
-              </div>
-            </template>
-          </div>
-        </div>
-        <div class="xiaoshi__clear-float" />
+      <div class="text-h6 primary--text">
+        {{ item.displayName || item.name }}
       </div>
+      <div class="mb-1 text-caption">
+        {{ item.config ? item.config.addr || '-' : '-' }}
+      </div>
+      <div class="mb-2 text-caption">
+        {{ moment(item.updatedAt).format('YYYY-MM-DD HH:mm:ss') }} By {{ item.creator }}
+      </div>
+      <v-divider />
+      <v-list-item class="px-0" three-line>
+        <v-list-item-avatar class="primary--text mb-0" size="80" tile>
+          <BaseLogo icon-name="mdi:git" :width="70" />
+        </v-list-item-avatar>
+        <v-list-item-content class="card__content">
+          {{ item.description }}
+        </v-list-item-content>
+      </v-list-item>
+
+      <v-card-actions class="px-0">
+        <v-list-item-subtitle class="text-body-2 text--lighten-4 card__desc card__desc__wd">
+          <v-icon color="orange" small>mdi-source-branch</v-icon>
+          Branch: {{ item.config ? item.config.branch : '-' }}
+          <span class="mx-2" />
+        </v-list-item-subtitle>
+        <v-spacer />
+        <v-spacer />
+      </v-card-actions>
     </v-card>
   </v-hover>
 </template>
@@ -79,6 +61,7 @@
   import { Codeset } from '../../../api/codeset';
   import { Template } from '../../../api/template';
   import { useI18n } from '../i18n';
+  import moment from 'moment';
 
   withDefaults(
     defineProps<{

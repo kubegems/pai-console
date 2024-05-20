@@ -77,6 +77,7 @@
 
   import { SetConfig } from '../../../../api/base';
   import { Dataset } from '../../../../api/dataset';
+  import { Template } from '../../../../api/template';
   import DataSource from '../../../components/DataSource/index.vue';
   import Intro from '../../../components/DataSource/Intro.vue';
   import { useI18n } from '../../i18n';
@@ -100,11 +101,12 @@
     step: 0,
     totalStep: 2,
     edit: false,
+    isTemplate: false,
   });
 
   let components = ref([DataSource, BaseInfo]);
 
-  const obj = ref<Dataset>(new Dataset());
+  const obj = ref<Dataset | Template>(new Dataset());
 
   const refresh = (item: Dataset) => {
     obj.value = deepCopy(item);
@@ -115,23 +117,28 @@
     return download?.kind === 'HuggingFace';
   });
 
-  const open = (): void => {
+  const open = (template = false): void => {
+    state.isTemplate = template;
     state.dialog = true;
   };
-  const init = async (item: Dataset): Promise<void> => {
+  const init = async (item: Dataset | Template): Promise<void> => {
     state.edit = true;
-    const data = await new Dataset(item).getDataset();
-    if (!data.config) {
-      data.config = new SetConfig();
+    if (state.isTemplate) {
+      obj.value = item.config.apply as Template;
+    } else {
+      const data = await new Dataset(item).getDataset();
+      if (!data.config) {
+        data.config = new SetConfig();
+      }
+      obj.value = data;
     }
-    obj.value = data;
   };
   defineExpose({
     open,
     init,
   });
 
-  const form = ref(null);
+  const form = ref<any>(void 0);
   const emit = defineEmits(['refresh']);
   const confirm = async (): Promise<void> => {
     if (form.value.validate(true)) {
@@ -139,9 +146,33 @@
       obj.value.region = store.getters.Region().RegionName;
       obj.value.public = props.share;
       if (state.edit) {
-        await new Dataset(obj.value).updateDataset();
+        state.isTemplate
+          ? await new Template({
+              config: { apply: Object.assign(obj.value, { public: true }) },
+              annotations: Object.assign(obj.value.annotations, {
+                'apply-configuration': JSON.stringify(obj.value),
+              }),
+              labels: obj.value.labels,
+              name: obj.value.name,
+              displayName: obj.value.displayName,
+              description: obj.value.description,
+              kind: 'dataset',
+            }).updateTemplate()
+          : await new Dataset(obj.value).updateDataset();
       } else {
-        await new Dataset(obj.value).addDataset();
+        state.isTemplate
+          ? await new Template({
+              config: { apply: Object.assign(obj.value, { public: true }) },
+              annotations: Object.assign(obj.value.annotations, {
+                'apply-configuration': JSON.stringify(obj.value),
+              }),
+              labels: obj.value.labels,
+              name: obj.value.name,
+              displayName: obj.value.displayName,
+              description: obj.value.description,
+              kind: 'dataset',
+            }).addTemplate()
+          : await new Dataset(obj.value).addDataset();
       }
       reset();
       emit('refresh');
@@ -161,6 +192,7 @@
     state.dialog = false;
     state.step = 0;
     state.edit = false;
+    state.isTemplate = false;
     form.value.reset();
     obj.value = new Dataset();
   };

@@ -19,7 +19,7 @@
   <div>
     <div
       id="open__set"
-      :style="{ height: `calc((100vh - 260px) / ${store.state.Scale})`, overflowY: 'auto', overflowX: 'hidden' }"
+      :style="{ height: `calc((100vh - 148px) / ${store.state.Scale})`, overflowY: 'auto', overflowX: 'hidden' }"
     >
       <v-row v-scroll:#open__set="_.debounce(scrolled, 50)" class="mt-0">
         <v-col v-for="(item, index) in pagination.items" :key="index" class="pt-0" cols="4">
@@ -57,7 +57,7 @@
             <v-card
               class="kubegems__full-height kubegems__pointer"
               :elevation="hover ? 5 : -1"
-              :min-height="query.tab === 'condatemplate' ? 134 : 89"
+              :min-height="query.tab === 'condatemplate' ? 134 : 233"
               outlined
               @click="createSet"
             >
@@ -65,14 +65,6 @@
                 <v-list-item class="kubegems__full-height" three-line>
                   <v-list-item-content>
                     <div block class="text-h6 primary--text justify-center d-flex">
-                      <BaseIcon
-                        class="mr-1"
-                        :color="config.theme.THEME_COLOR.primary"
-                        height="28px"
-                        icon="tabler:square-rounded-plus"
-                        :style="{ marginTop: '2px' }"
-                        width="28px"
-                      />
                       {{ i18n.t('operate.create_c', [i18nLocal.t(`resource.${query.tab || 'modelset'}`)]) }}
                     </div>
                   </v-list-item-content>
@@ -91,7 +83,7 @@
     <v-btn
       bottom
       class="card__top"
-      color="white"
+      color="primary"
       direction="left"
       fab
       fixed
@@ -99,14 +91,14 @@
       transition="slide-x-reverse-transition"
       @click="createSet"
     >
-      <img src="/icon/common/plus.png" width="30px" />
+      <v-icon>mdi-plus</v-icon>
     </v-btn>
 
     <v-btn
       v-if="offsetTop"
       bottom
       class="card__top_s"
-      color="white"
+      color="primary"
       direction="left"
       fab
       fixed
@@ -114,7 +106,7 @@
       transition="slide-x-reverse-transition"
       @click="goToTop"
     >
-      <img src="/icon/common/up.png" width="30px" />
+      <v-icon>mdi-chevron-double-up</v-icon>
     </v-btn>
 
     <ModelForm ref="model" share @refresh="getPublicSetList" />

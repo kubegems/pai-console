@@ -74,21 +74,6 @@ export const paiAdmin: RouteConfig[] = [
           tip: 'pai_quota',
         },
       },
-
-      {
-        path: `${prefix}/management/image`,
-        name: `${adminPrefix}-pai-management-image`,
-        component: () => import('./src/views/image/open-list.vue'),
-        meta: {
-          requireAuth: true,
-          title: 'routerbar.pai.management_image',
-          admin: true,
-          icon: 'mdi-box-shadow',
-          show: true,
-          rootName: 'admin-pai',
-          tip: 'pai_management',
-        },
-      },
     ],
   },
   {
@@ -116,17 +101,18 @@ export const paiAdmin: RouteConfig[] = [
         },
       },
       {
-        path: `${prefix}/management/share`,
-        name: `${adminPrefix}-pai-management-shareset`,
-        component: () => import('./src/views/shareset/index.vue'),
+        path: `${prefix}/management/operation`,
+        name: `${adminPrefix}-pai-management-operation`,
+        component: () => import('./src/views/operation/index.vue'),
         meta: {
           requireAuth: true,
-          title: 'routerbar.pai.management_modelx',
+          title: 'routerbar.pai.management_moha',
           admin: true,
-          icon: 'mdi-database',
+          icon: 'mdi-expansion-card',
           show: true,
           rootName: 'admin-pai',
-          tip: 'pai_management',
+          t: 'setting',
+          type: 'condatemplate',
         },
       },
       {

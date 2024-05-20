@@ -45,14 +45,6 @@
                 <v-list-item class="kubegems__full-height" three-line>
                   <v-list-item-content>
                     <div block class="text-h6 primary--text justify-center d-flex">
-                      <BaseIcon
-                        class="mr-1"
-                        :color="config.theme.THEME_COLOR.primary"
-                        height="28px"
-                        icon="tabler:square-rounded-plus"
-                        :style="{ marginTop: '2px' }"
-                        width="28px"
-                      />
                       {{ i18n.t('operate.create_c', [i18nLocal.t(`resource.tuning_image`)]) }}
                     </div>
                   </v-list-item-content>

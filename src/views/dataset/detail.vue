@@ -167,7 +167,7 @@
 
   const inited = computed(() => {
     const _default = dataset.value.downloaders.find((d) => {
-      return d.kind === 'Default';
+      return d.kind === 'Default' || d.kind === 'Git';
     });
     return _default?.phase === 'Succeeded';
   });

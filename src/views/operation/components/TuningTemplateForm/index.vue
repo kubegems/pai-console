@@ -18,7 +18,7 @@
 <template>
   <BaseDialog
     v-model="state.dialog"
-    icon="tabler:affiliate"
+    icon="mdi:checkbox-blank-outline"
     :intro="intro"
     :intro-width="600"
     :title="
@@ -41,13 +41,6 @@
         text
         @click="confirm"
       >
-        <BaseIcon
-          class="mr-1"
-          :color="config.theme.THEME_COLOR.primary"
-          height="22px"
-          icon="tabler:square-rounded-check"
-          width="22px"
-        />
         {{ i18n.t('operate.confirm') }}
       </v-btn>
       <v-btn
@@ -57,13 +50,6 @@
         text
         @click="next"
       >
-        <BaseIcon
-          class="mr-1"
-          :color="config.theme.THEME_COLOR.primary"
-          height="22px"
-          icon="tabler:square-rounded-arrow-right"
-          width="22px"
-        />
         {{ i18n.t('operate.next') }}
       </v-btn>
       <v-btn
@@ -73,13 +59,6 @@
         text
         @click="previous"
       >
-        <BaseIcon
-          class="mr-1"
-          :color="config.theme.THEME_COLOR.primary"
-          height="22px"
-          icon="tabler:square-rounded-arrow-left"
-          width="22px"
-        />
         {{ i18n.t('operate.previous') }}
       </v-btn>
     </template>

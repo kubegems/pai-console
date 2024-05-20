@@ -25,22 +25,6 @@
     "url": "https://github.com/kubegems/pai-console/issues"
   },
   "homepage": "https://github.com/kubegems/pai-console#readme",
-  "husky": {
-    "hooks": {
-      "commit-msg": "commitlint -E HUSKY_GIT_PARAMS"
-    }
-  },
-  "config": {
-    "commitizen": {
-      "path": "./node_modules/cz-conventional-changelog"
-    }
-  },
-  "lint-staged": {
-    "**/*.{js,jsx,vue}": [
-      "pnpm -C . lint --fix",
-      "git add"
-    ]
-  },
   "standard-version": {
     "skip": {
       "tag": true,

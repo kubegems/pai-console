@@ -19,22 +19,15 @@
   <v-container fluid>
     <v-card class="mb-3 rounded" outlined>
       <v-card-text class="pa-3">
-        <v-tabs
-          v-model="tab"
-          active-class="lightprimary primary--text"
-          class="rounded-t"
-          height="40"
-          @change="tabChanged"
-        >
+        <v-tabs v-model="tab" class="rounded-t" height="40" @change="tabChanged">
           <v-tab v-for="item in tabItems" :key="item.tab">
-            <BaseLogo class="mr-2" :icon-name="item.icon" :ml="0" :mt="1" :width="20" />
             {{ item.text }}
           </v-tab>
           <v-spacer />
           <v-spacer />
 
           <div class="kubegems__full-right d-flex">
-            <BaseFilterNew :default="filters[0]" :filters="filters" :width="500" />
+            <BaseFilter1 :default="filters[0]" :filters="filters" :width="500" />
             <div class="d-flex justify-center ml-4">
               <RegionSelect v-model="region" />
             </div>

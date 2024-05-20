@@ -23,25 +23,13 @@
         <v-menu left>
           <template #activator="{ on }">
             <v-btn icon v-on="on">
-              <BaseIcon
-                :color="config.theme.THEME_COLOR.primary"
-                height="22px"
-                icon="tabler:dots-vertical"
-                width="22px"
-              />
+              <v-icon color="primary"> mdi-dots-vertical </v-icon>
             </v-btn>
           </template>
           <v-card>
             <v-card-text class="pa-2">
               <v-flex>
                 <v-btn color="primary" text @click="addImage">
-                  <BaseIcon
-                    class="mr-1"
-                    :color="config.theme.THEME_COLOR.primary"
-                    height="22px"
-                    icon="tabler:square-rounded-plus"
-                    width="22px"
-                  />
                   {{ i18n.t('operate.create_c', [i18nLocal.t('resource.image')]) }}
                 </v-btn>
               </v-flex>
@@ -87,14 +75,6 @@
             {{ item.labels ? item.labels.python : '-' }}
           </template>
           <template #item.os="{ item }">
-            <div class="float-left">
-              <BaseIcon
-                class="mt-1 mr-1"
-                height="20px"
-                :icon="item.labels ? getOSIcon(item.labels.os) : '-'"
-                width="20px"
-              />
-            </div>
             <div class="float-left table__icon">
               {{ item.labels ? item.labels.os : '-' }}
             </div>
@@ -106,13 +86,29 @@
           <template #item.cuda="{ item }">
             {{ item.labels ? item.labels.cuda : '-' }}
           </template>
-          <template #item.action="{ item }">
-            <v-btn class="mx-1" color="primary" icon small @click.stop="updateImage(item)">
-              <BaseIcon :color="config.theme.THEME_COLOR.primary" height="20px" icon="tabler:pencil" width="20px" />
-            </v-btn>
-            <v-btn class="mx-1" color="error" icon small @click.stop="removeImage(item)">
-              <BaseIcon :color="config.theme.THEME_COLOR.error" height="20px" icon="tabler:trash" width="20px" />
-            </v-btn>
+          <template #item.action="{ item, index }">
+            <v-flex :id="`r-openimage${index}`" />
+            <v-menu :attach="`#r-openimage${index}`" left>
+              <template #activator="{ on }">
+                <v-btn icon>
+                  <v-icon color="primary" small v-on="on"> mdi-dots-vertical </v-icon>
+                </v-btn>
+              </template>
+              <v-card>
+                <v-card-text class="pa-2">
+                  <v-flex>
+                    <v-btn color="primary" small text @click="updateImage(item)">
+                      {{ i18n.t('operate.update') }}
+                    </v-btn>
+                  </v-flex>
+                  <v-flex>
+                    <v-btn color="error" small text @click="removeImage(item)">
+                      {{ i18n.t('operate.delete') }}
+                    </v-btn>
+                  </v-flex>
+                </v-card-text>
+              </v-card>
+            </v-menu>
           </template>
         </v-data-table>
         <BasePagination

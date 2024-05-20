@@ -98,8 +98,8 @@
 
         <div class="float-left text-caption status">
           <JobStatusTip
-            v-if="getStatus(item) !== 'Succeeded' && getDownloader(item)"
-            :downloader="getDownloader(item)"
+            v-if="getDownloaders(item).length > 0"
+            :downloaders="getDownloaders(item)"
             :name="item.name"
             :tenant="item.tenant"
           >
@@ -245,16 +245,7 @@
     emit('toDetail', item);
   };
 
-  const getStatus = (item: SetBase): string => {
-    //completed
-    const [download] = item.downloaders;
-    if (download) {
-      return download.phase;
-    }
-    return 'Unknown';
-  };
-
-  const getDownloader = (item: SetBase): Downloader[] => {
+  const getDownloaders = (item: SetBase): Downloader[] => {
     const downloads = item.downloaders;
     return downloads?.filter((d) => d?.phase !== 'Succeeded' && d?.kind !== 'ModelPub') || [];
   };

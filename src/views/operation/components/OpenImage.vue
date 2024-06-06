@@ -75,10 +75,18 @@
             {{ item.labels ? item.labels.python : '-' }}
           </template>
           <template #item.os="{ item }">
+            <div class="float-left">
+              <BaseIcon
+                class="mt-1 mr-1"
+                height="20px"
+                :icon="item.labels ? getOSIcon(item.labels.os) : '-'"
+                width="20px"
+              />
+            </div>
             <div class="float-left table__icon">
               {{ item.labels ? item.labels.os : '-' }}
             </div>
-            <div class="kubegems__clear-float" />
+            <div class="xiaoshi__clear-float" />
           </template>
           <template #item.processor="{ item }">
             {{ item.labels ? item.labels.processor : '-' }}
@@ -132,7 +140,6 @@
   import { useGlobalI18n } from '@kubegems/extension/i18n';
   import { useQuery } from '@kubegems/extension/router';
   import { useStore } from '@kubegems/extension/store';
-  import config from '@kubegems/libs/constants/global';
   import { sleep } from '@kubegems/libs/utils/helpers';
   import { stringifySelector } from '@kubegems/libs/utils/k8s_selector';
   import { ComputedRef, computed, onMounted, reactive, ref, watch } from 'vue';

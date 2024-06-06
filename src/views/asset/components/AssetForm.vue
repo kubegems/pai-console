@@ -595,7 +595,7 @@
   const sgpuSpceItems = ref([]);
   const npu = ref<string>(void 0);
   const npuSpecItems = ref([]);
-  const getResourceItems = async (resourceName: string = void 0, type: string = ''): Promise<void> => {
+  const getResourceItems = async (resourceName: string = void 0, type = ''): Promise<void> => {
     const data = await new Instance({ region: query.value.region }).getInstanceResourceList(
       type === 'gpu' ? { 'gpu-name': resourceName } : type === 'npu' ? { 'npu-name': resourceName } : {},
     );

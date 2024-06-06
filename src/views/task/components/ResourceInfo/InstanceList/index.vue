@@ -193,6 +193,7 @@
     POD_MEMORY_USAGE_PROMQL,
   } from '@kubegems/libs/constants/prometheus';
   import { POD_STATUS_COLOR } from '@kubegems/libs/constants/resource';
+  import { deviceMap, getGPUTotal } from '@kubegems/libs/utils/gpu';
   import { beautifyCpuUnit, beautifyStorageUnit, sizeOfCpu, sizeOfStorage } from '@kubegems/libs/utils/helpers';
   import moment from 'moment';
   import { onUnmounted, reactive, ref, watch } from 'vue';
@@ -202,7 +203,6 @@
   import { useI18n } from '../../../i18n';
   import ContainerItem from './ContainerItem.vue';
   import RemoteShell from './RemoteShell.vue';
-  import { deviceMap, getGPUTotal } from '@kubegems/libs/utils/gpu';
 
   const props = withDefaults(
     defineProps<{

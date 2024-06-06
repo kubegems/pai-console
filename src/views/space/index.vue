@@ -26,7 +26,7 @@
           <v-spacer />
 
           <v-btn icon @click.stop="refresh">
-            <v-icon size="24" color="success">mdi-refresh</v-icon>
+            <v-icon color="success" size="24">mdi-refresh</v-icon>
           </v-btn>
         </v-card-title>
       </v-card>

@@ -16,10 +16,10 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 import { Pod } from '@kubegems/api/typed/pod';
-import axios from 'axios';
-import { useStore } from '@kubegems/extension/store';
 import { Vector } from '@kubegems/api/typed/prometheus';
+import { useStore } from '@kubegems/extension/store';
 import { PAI_JOB_GPU_USE_PROMQL } from '@kubegems/libs/constants/prometheus';
+import axios from 'axios';
 
 import { Base, SetBase } from './base';
 

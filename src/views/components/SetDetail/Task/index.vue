@@ -46,7 +46,7 @@
           small
           @click="openContainerLog(item)"
         >
-          <v-icon class="mr-1" size="20" color="primary">mdi-file-document-outline</v-icon>
+          <v-icon class="mr-1" color="primary" size="20">mdi-file-document-outline</v-icon>
         </v-btn>
       </template>
       <template #item.duration="{ item }">

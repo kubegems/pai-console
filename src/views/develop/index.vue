@@ -285,17 +285,18 @@
   import { Instance } from '../../api/instance';
   import { Job, Port, Role } from '../../api/job';
   import { usePreCheck, useQueueCheck } from '../../hooks/precheck';
+  import { useI18n as useCommonI18n } from '../components/i18n';
+  import JobGPUUsageTip from '../components/JobGPUUsageTip.vue';
   import TaskStatusTip from '../task/components/TaskStatusTip.vue';
   import DevelopForm from './components/DevelopForm/index.vue';
   import { useI18n } from './i18n';
-  import { useI18n as useCommonI18n } from '../components/i18n';
-  import JobGPUUsageTip from '../components/JobGPUUsageTip.vue';
 
   const i18n = useGlobalI18n();
   const i18nLocal = useI18n();
   const router = useRouter();
   const store = useStore();
   const routeParams = useParams();
+  const i18nCommonLocal = useCommonI18n();
 
   const headers = [
     { text: i18nLocal.t('table.name'), value: 'name', align: 'start' },

@@ -111,8 +111,8 @@
                   'mr-2': true,
                 }"
                 color="warning"
-                :style="{ marginTop: '0px' }"
                 size="24px"
+                :style="{ marginTop: '0px' }"
                 >mdi-refresh</v-icon
               >
               <span v-if="jobStatus === 'Failed' && jobPaused">
@@ -144,7 +144,7 @@
             >
               <template #append>
                 <v-btn icon :loading="state.loading" @click.stop="sendMessage">
-                  <v-icon size="22" color="primary">mdi-send</v-icon>
+                  <v-icon color="primary" size="22">mdi-send</v-icon>
                 </v-btn>
               </template>
             </v-textarea>

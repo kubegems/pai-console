@@ -57,7 +57,7 @@
             <v-card
               class="kubegems__full-height kubegems__pointer"
               :elevation="hover ? 5 : -1"
-              :min-height="query.tab === 'condatemplate' ? 134 : 233"
+              :min-height="query.tab === 'condatemplate' ? 241 : 233"
               outlined
               @click="createSet"
             >

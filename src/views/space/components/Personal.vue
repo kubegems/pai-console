@@ -19,10 +19,10 @@
   <div
     id="workspace__set"
     class="card"
-    :style="{ height: `calc((100vh - 164px) / ${store.state.Scale})`, overflowY: 'auto', overflowX: 'hidden' }"
+    :style="{ height: `calc((100vh - 260px) / ${store.state.Scale})`, overflowY: 'auto', overflowX: 'hidden' }"
   >
     <v-row v-scroll:#workspace__set="_.debounce(scrolled, 50)" class="mt-3">
-      <v-col v-for="(item, index) in pagination.items" :key="index" class="pt-0" cols="4">
+      <v-col v-for="(item, index) in pagination.items" :key="index" class="pt-0" cols="3">
         <SetCard
           :key="item.key || `workspace_${index}`"
           apply-for="self"
@@ -33,12 +33,12 @@
           @toDetail="toDetail"
         />
       </v-col>
-      <v-col class="pt-0" cols="4">
+      <v-col class="pt-0" cols="3">
         <v-hover #default="{ hover }">
           <v-card
             class="kubegems__full-height kubegems__pointer"
             :elevation="hover ? 5 : -1"
-            min-height="89"
+            min-height="241"
             outlined
             @click="createWorkspaceset"
           >

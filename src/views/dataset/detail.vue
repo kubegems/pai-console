@@ -74,7 +74,6 @@
   import { useGlobalI18n } from '@kubegems/extension/i18n';
   import { useParams, useQuery, useRouter } from '@kubegems/extension/router';
   import { useStore } from '@kubegems/extension/store';
-  import config from '@kubegems/libs/constants/global';
   import { randomString } from '@kubegems/libs/utils/helpers';
   import { computed, onMounted, reactive, ref, watch } from 'vue';
 

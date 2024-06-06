@@ -116,6 +116,7 @@
   import { useQuery, useRouter } from '@kubegems/extension/router';
   import { useStore } from '@kubegems/extension/store';
   import { beautifyFileUnit, deepCopy, randomString } from '@kubegems/libs/utils/helpers';
+  import { Base64 } from 'js-base64';
   import moment from 'moment';
   import { ComputedRef, computed, reactive, ref, watch } from 'vue';
 
@@ -126,7 +127,6 @@
   import { useI18n } from '../../i18n';
   import Preview from './Preview.vue';
   import Uploader from './Uploader.vue';
-  import { Base64 } from 'js-base64';
 
   const props = withDefaults(
     defineProps<{

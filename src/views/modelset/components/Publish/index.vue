@@ -147,7 +147,7 @@
 
   const loading = ref(false);
   const timeInterval = ref<any>(void 0);
-  const initTerminal = async (create: boolean = true) => {
+  const initTerminal = async (create = true) => {
     obj.value.kind = 'ModelPub';
     obj.value.name = `${props.set.name}-publish-${randomString(6)}`;
     obj.value.storageSetKind = props.set.kind || 'modelset';

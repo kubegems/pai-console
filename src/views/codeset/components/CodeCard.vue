@@ -1,7 +1,7 @@
 <template>
   <v-hover #default="{ hover }">
     <v-card class="mx-auto pa-3" :elevation="hover ? 5 : 0" flat height="100%">
-      <v-menu left>
+      <v-menu v-if="item.creator === store.state.User.Username" left>
         <template #activator="{ on }">
           <v-btn class="float-right" icon>
             <v-icon color="primary" small v-on="on"> mdi-cog </v-icon>
@@ -9,6 +9,11 @@
         </template>
         <v-card>
           <v-card-text class="pa-2">
+            <v-flex v-if="!inited">
+              <v-btn color="primary" small text @click="initCodeset(item)">
+                {{ i18nLocal.t('operate.init') }}
+              </v-btn>
+            </v-flex>
             <v-flex>
               <v-btn color="primary" small text @click="editCodeset(item)">
                 {{ i18n.t('operate.edit') }}
@@ -57,11 +62,11 @@
 <script lang="ts" setup>
   import { useGlobalI18n } from '@kubegems/extension/i18n';
   import { useStore } from '@kubegems/extension/store';
+  import moment from 'moment';
 
   import { Codeset } from '../../../api/codeset';
   import { Template } from '../../../api/template';
   import { useI18n } from '../i18n';
-  import moment from 'moment';
 
   withDefaults(
     defineProps<{

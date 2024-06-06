@@ -59,7 +59,7 @@
     <div
       id="conda__space"
       class="card"
-      :style="{ height: `calc((100vh - 402px) / ${store.state.Scale})`, overflowY: 'auto', overflowX: 'hidden' }"
+      :style="{ height: `calc((100vh - 502px) / ${store.state.Scale})`, overflowY: 'auto', overflowX: 'hidden' }"
     >
       <v-row v-scroll:#conda__space="_.debounce(scrolled, 50)" class="mt-3">
         <v-col v-for="(item, index) in pagination.items" :key="index" class="pt-0" cols="6">
@@ -129,8 +129,8 @@
                             'ml-1': true,
                           }"
                           color="warning"
-                          :style="{ marginTop: '4px' }"
                           size="20px"
+                          :style="{ marginTop: '4px' }"
                           >mdi-refresh</v-icon
                         >
                       </template>
@@ -159,14 +159,14 @@
 
                   <div class="text-body-2 mt-1 card__desc text--secondary">
                     <div class="float-left d-flex">
-                      <v-icon class="mr-1" :style="{ marginTop: '2px' }" size="20">mdi-language-python</v-icon>
+                      <v-icon class="mr-1" size="20" :style="{ marginTop: '2px' }">mdi-language-python</v-icon>
                       Python: {{ getPythonVersion(item) ? getPythonVersion(item).config.version : '-' }}
                     </div>
                     <div class="float-left">
                       <v-icon class="kubegems__dot">mdi-circle-small</v-icon>
                     </div>
                     <div class="float-left d-flex">
-                      <v-icon class="mr-1" :style="{ marginTop: '2px' }" size="20"
+                      <v-icon class="mr-1" size="20" :style="{ marginTop: '2px' }"
                         >mdi-format-list-bulleted-square</v-icon
                       >
                       Requires:&nbsp;<Collapse :chips="getConvertRequireItems(item)" icon="logos:python" />
@@ -175,7 +175,7 @@
                       <v-icon class="kubegems__dot">mdi-circle-small</v-icon>
                     </div>
                     <div class="float-left d-flex">
-                      <v-icon class="mr-1" :style="{ marginTop: '2px' }" size="20">mdi-chart-donut</v-icon>
+                      <v-icon class="mr-1" size="20" :style="{ marginTop: '2px' }">mdi-chart-donut</v-icon>
                       Size: {{ item.status.sizeShow }}
                     </div>
                     <template v-if="item.public">

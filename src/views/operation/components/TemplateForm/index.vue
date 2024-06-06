@@ -89,7 +89,6 @@
 <script lang="ts" setup>
   import { useGlobalI18n } from '@kubegems/extension/i18n';
   import { useStore } from '@kubegems/extension/store';
-  import config from '@kubegems/libs/constants/global';
   import { KUBEGEMS_GROUP } from '@kubegems/libs/constants/gvk';
   import { retrieveFromSchema } from '@kubegems/libs/utils/schema';
   import { deleteValue, setValue } from '@kubegems/libs/utils/yaml';

@@ -34,9 +34,9 @@
             'kubegems__waiting-circle-flashing': true,
             'mr-2': true,
           }"
-          :style="{ marginTop: '0px' }"
           color="warning"
           size="24"
+          :style="{ marginTop: '0px' }"
         >
           mdi-refresh
         </v-icon>

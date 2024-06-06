@@ -96,9 +96,9 @@
   import ResourceInfo from '../task/components/ResourceInfo/index.vue';
   import TaskMonitor from '../task/components/TaskMonitor.vue';
   import VolumeList from '../task/components/VolumeList.vue';
+  import GatewaySet from './components/GatewaySet.vue';
   import InferenceFrom from './components/InferenceForm/index.vue';
   import { useI18n } from './i18n';
-  import GatewaySet from './components/GatewaySet.vue';
 
   const i18nLocal = useI18n();
   const i18n = useGlobalI18n();

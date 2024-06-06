@@ -114,7 +114,6 @@
   import { onMounted, reactive, ref } from 'vue';
 
   import { JobByTemplate, JobTemplate } from '../../api/jobtemplate';
-  import { useLogoImage } from './hooks/hook';
   import { useI18n } from './i18n';
 
   const routeParams = useParams();

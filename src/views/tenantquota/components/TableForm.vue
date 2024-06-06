@@ -136,6 +136,7 @@
 <script lang="ts" setup>
   import { useGlobalI18n } from '@kubegems/extension/i18n';
   import { useStore } from '@kubegems/extension/store';
+  import { deviceMap } from '@kubegems/libs/utils/gpu';
   import { deepCopy } from '@kubegems/libs/utils/helpers';
   import { onUnmounted, reactive, ref, watch } from 'vue';
   import { useRequest } from 'vue-request';
@@ -146,7 +147,6 @@
   import { usePreCheck } from '../../../hooks/precheck';
   import { useI18n } from '../i18n';
   import TenantResourceForm from './TenantResourceForm.vue';
-  import { deviceMap } from '@kubegems/libs/utils/gpu';
 
   const props = withDefaults(
     defineProps<{

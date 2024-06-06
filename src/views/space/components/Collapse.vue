@@ -50,37 +50,30 @@
 </template>
 
 <script lang="ts" setup>
-  import config from '@kubegems/libs/constants/global';
   import { ref, watch } from 'vue';
 
   const props = withDefaults(
     defineProps<{
       chips?: any;
-      color?: string;
       count?: number;
       delimiter?: string;
       emptyText?: string;
       id?: string;
       itemText?: string;
       itemValue?: string;
-      icon?: string;
       emptyLineSpace?: number;
       all?: boolean;
-      showLogo?: boolean;
     }>(),
     {
       chips: [],
-      color: 'primary',
       count: 1,
       delimiter: '',
       emptyText: '-',
       id: '',
       itemText: 'text',
       itemValue: 'value',
-      icon: undefined,
       emptyLineSpace: 0,
       all: false,
-      showLogo: false,
     },
   );
 

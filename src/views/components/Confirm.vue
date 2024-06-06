@@ -104,13 +104,13 @@
 </template>
 
 <script lang="ts" setup>
+  import { gpuFilterCondition } from '@kubegems/libs/utils/gpu';
   import moment from 'moment';
   import { ComputedRef, computed, onMounted, reactive, ref, watch } from 'vue';
 
   import { Instance, SkuResource } from '../../api/instance';
   import { Job, Role } from '../../api/job';
   import { useI18n } from './i18n';
-  import { gpuFilterCondition } from '@kubegems/libs/utils/gpu';
 
   const i18nLocal = useI18n();
 

@@ -78,7 +78,6 @@
   import { useGlobalI18n } from '@kubegems/extension/i18n';
   import { useMeta } from '@kubegems/extension/router';
   import { useStore } from '@kubegems/extension/store';
-  import config from '@kubegems/libs/constants/global';
   import { PAI_CONDA_CATALOG_KEY, PAI_WORKSPACE_CATALOG_KEY } from '@kubegems/libs/constants/label';
   import { deepCopy } from '@kubegems/libs/utils/helpers';
   import { reactive, ref } from 'vue';

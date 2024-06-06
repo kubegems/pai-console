@@ -64,6 +64,7 @@
   import { convertResponse2List } from '@kubegems/api/utils';
   import { useGlobalI18n } from '@kubegems/extension/i18n';
   import { useStore } from '@kubegems/extension/store';
+  import { getGPUTotal } from '@kubegems/libs/utils/gpu';
   import { sizeOfCpu, sizeOfStorage } from '@kubegems/libs/utils/helpers';
   import { ref, watch } from 'vue';
 
@@ -73,7 +74,6 @@
   import ResourceCard from './components/ResourceCard.vue';
   import TableForm from './components/TableForm.vue';
   import { useI18n } from './i18n';
-  import { getGPUTotal } from '@kubegems/libs/utils/gpu';
 
   const i18n = useGlobalI18n();
   const i18nLocal = useI18n();

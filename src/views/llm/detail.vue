@@ -78,18 +78,17 @@
   import { useGlobalI18n } from '@kubegems/extension/i18n';
   import { useMeta, useParams, useQuery, useRouter } from '@kubegems/extension/router';
   import { useStore } from '@kubegems/extension/store';
-  import config from '@kubegems/libs/constants/global';
   import { onMounted, reactive, ref, watch } from 'vue';
 
   import { Job } from '../../api/job';
   import TrainProcessDAG from '../components/TrainProcessDAG/index.vue';
+  import BasicInfo from '../task/components/BasicInfo.vue';
   import ResourceInfo from '../task/components/ResourceInfo/index.vue';
   import TaskMonitor from '../task/components/TaskMonitor.vue';
   import Evaluation from './components/Evaluation/index.vue';
   import OutputFile from './components/OutputFile.vue';
   import Visual from './components/Visual.vue';
   import { useI18n } from './i18n';
-  import BasicInfo from '../task/components/BasicInfo.vue';
 
   const i18nLocal = useI18n();
   const i18n = useGlobalI18n();

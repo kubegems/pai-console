@@ -95,6 +95,7 @@
     PAI_SET_COUNT_PROMQL,
     PAI_SET_FILES_PROMQL,
   } from '@kubegems/libs/constants/prometheus';
+  import { deviceMap } from '@kubegems/libs/utils/gpu';
   import { sizeOfCpu, sizeOfStorage, sum } from '@kubegems/libs/utils/helpers';
   import { ref, watch } from 'vue';
 
@@ -104,7 +105,6 @@
   import FileCard from './FileCard.vue';
   import ResourceCard from './ResourceCard.vue';
   import SetCard from './SetCard.vue';
-  import { deviceMap } from '@kubegems/libs/utils/gpu';
 
   const props = withDefaults(
     defineProps<{

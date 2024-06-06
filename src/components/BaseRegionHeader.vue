@@ -25,7 +25,6 @@
           v-model="state.menu"
           bottom
           :close-on-content-click="false"
-          content-class="header__menu"
           max-height="350px"
           :min-width="state.width"
           nudge-bottom="5px"
@@ -163,12 +162,6 @@
 </script>
 
 <style lang="scss" scoped>
-  .header {
-    &__menu {
-      z-index: auto !important;
-    }
-  }
-
   .select {
     &__left {
       float: left;

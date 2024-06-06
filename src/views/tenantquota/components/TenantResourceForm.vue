@@ -126,6 +126,7 @@
   import { useGlobalI18n } from '@kubegems/extension/i18n';
   import { required } from '@kubegems/extension/ruler';
   import { useStore } from '@kubegems/extension/store';
+  import { deviceMap } from '@kubegems/libs/utils/gpu';
   import { deepCopy, randomString, sizeOfCpu, sizeOfStorage } from '@kubegems/libs/utils/helpers';
   import { reactive, ref, watch, computed } from 'vue';
 
@@ -134,7 +135,6 @@
   import { TenantResource } from '../../../api/tenant';
   import { useI18n } from '../i18n';
   import SkuConfig from './SkuConfig.vue';
-  import { deviceMap } from '@kubegems/libs/utils/gpu';
 
   const props = withDefaults(
     defineProps<{

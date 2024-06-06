@@ -271,12 +271,12 @@
 
 <script lang="ts" setup>
   import { useGlobalI18n } from '@kubegems/extension/i18n';
+  import { gpuFilterCondition } from '@kubegems/libs/utils/gpu';
   import { beautifyStorageUnit, deepCopy, sizeOfStorage } from '@kubegems/libs/utils/helpers';
   import { ComputedRef, computed, onMounted, ref } from 'vue';
 
   import { Instance, SkuResource } from '../../../api/instance';
   import { useI18n } from '../../components/i18n';
-  import { gpuFilterCondition } from '@kubegems/libs/utils/gpu';
 
   const props = withDefaults(
     defineProps<{

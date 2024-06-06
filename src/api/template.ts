@@ -31,7 +31,7 @@ export class Template extends Base {
   kind: string;
   labels: { [key: string]: string } = {};
   annotations: { [key: string]: string } = {};
-  displayName: string = '';
+  displayName = '';
   [others: string]: any;
 
   public async getTemplateList(params: KubePaginationRequest): Promise<KubePaginationResponse<Template[]>> {

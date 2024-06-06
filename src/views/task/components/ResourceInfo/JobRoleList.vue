@@ -59,13 +59,13 @@
 </template>
 
 <script lang="ts" setup>
+  import { useGlobalI18n } from '@kubegems/extension/i18n';
+  import { gpuFilterCondition } from '@kubegems/libs/utils/gpu';
   import { computed } from 'vue';
 
   import { Job, Role } from '../../../../api/job';
-  import { useI18n } from '../../i18n';
-  import { gpuFilterCondition } from '@kubegems/libs/utils/gpu';
-  import { useGlobalI18n } from '@kubegems/extension/i18n';
   import SkuInfo from '../../../develop/components/SkuInfo.vue';
+  import { useI18n } from '../../i18n';
 
   const props = withDefaults(
     defineProps<{

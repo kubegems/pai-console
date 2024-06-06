@@ -272,6 +272,7 @@
     // NODE_ALL_GPU_USED_PROMQL,
     NODE_LOAD_PROMQL,
   } from '@kubegems/libs/constants/prometheus';
+  import { deviceMap } from '@kubegems/libs/utils/gpu';
   import { deepCopy, sizeOfCpu, sizeOfStorage } from '@kubegems/libs/utils/helpers';
   import { onMounted, reactive, ref } from 'vue';
 
@@ -283,7 +284,6 @@
   import SetShareGPU from './components/SetShareGPU.vue';
   import ShareGPUTip from './components/ShareGPUTip.vue';
   import { useI18n } from './i18n';
-  import { deviceMap } from '@kubegems/libs/utils/gpu';
 
   const i18n = useGlobalI18n();
   const i18nLocal = useI18n();

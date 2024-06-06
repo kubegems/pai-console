@@ -98,7 +98,7 @@
   const obj = ref<any>({});
   const content = ref('');
   const hasMD = ref(false);
-  const open = (item: Template, _inited: boolean = false) => {
+  const open = (item: Template, _inited = false) => {
     obj.value = deepCopy(item);
     state.dialog = true;
     state.inited = _inited;

@@ -39,7 +39,8 @@
     "address": "访问地址"
   },
   "resource": {
-    "task": "推理服务"
+    "task": "推理服务",
+    "hpa": "弹性伸缩策略"
   },
   "filter": {
     "name": "名称",
@@ -162,7 +163,36 @@
     "batch_select_stop_c": "请勾选暂停中的{0}",
     "batch_select_start_c": "请勾选运行中的{0}",
     "remark": "备注",
-    "display_name": "显示名称"
+    "display_name": "显示名称",
+
+    "limit_min_rule": "小于最小限制 0",
+    "number_rule": "数字格式错误(正整数)",
+    "limit_max_rule": "大于最大限制 100",
+    "cpu_trigger": "CPU使用率阀值",
+    "memory_trigger": "内存使用率阀值",
+    "gpu_trigger": "GPU使用率阀值",
+    "auto_scale_policy": "弹性伸缩策略",
+    "trigger_val": "触发阀值",
+    "min_gte_max_rule": "最小副本数超过最大副本数",
+    "replicas_lte_rule": "副本数小于0",
+    "min_replicas": "最小副本数",
+    "max_replicas": "最大副本数",
+    "replicas_range": "副本弹性伸缩范围",
+    "status": "状态",
+    "last_at": "上次更新时间",
+    "original_replicas": "原始副本数",
+    "no_metrics": "暂无监控数据",
+    "gateway_set": "网关配置",
+    "size_body_rule": "格式错误(示例:1k,1m,1g)",
+    "gateway_tip": "修改后重启才会生效",
+    "task_set": "任务配置",
+    "proxy_buffering": "启用代理缓冲",
+    "enable_cors": "启用跨源资源共享",
+    "proxy_connect_timeout": "连接超时",
+    "proxy_send_timeout": "发送超时",
+    "proxy_read_timeout": "接收超时",
+    "proxy_body_size": "响应最大限制",
+    "update_success": "更新成功"
   },
   "tab": {
     "task_info": "任务信息",
@@ -170,7 +200,9 @@
     "train_process": "训练流程",
     "env": "环境变量",
     "volume": "卷",
-    "visual": "可视化"
+    "visual": "可视化",
+    "auto_scale_policy": "弹性伸缩策略",
+    "gateway_set": "网关配置"
   },
   "operate": {
     "stop": "暂停",
@@ -178,6 +210,7 @@
     "start": "启动",
     "start_c": "启动{0}",
     "view": "浏览",
-    "remark": "备注"
+    "remark": "备注",
+    "add_hpa": "创建弹性伸缩策略"
   }
 }

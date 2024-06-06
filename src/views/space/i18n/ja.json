@@ -53,7 +53,8 @@
     "template_metadata": "テンプレートのメタデータ",
     "template_icon": "テンプレートアイコン",
     "template_md_url": "テンプレート説明文書のアドレス",
-    "template_md": "テンプレートのドキュメント"
+    "template_md": "テンプレートのドキュメント",
+    "public": "すでに公開されています"
   },
   "ruler": {
     "gt_zero": "フォーマットエラー（正の数）",
@@ -64,7 +65,8 @@
     "copy_from_conda": "Fork",
     "init": "初期化",
     "share": "共有",
-    "reset": "リセット"
+    "reset": "リセット",
+    "cancel_share": "共有を解除する"
   },
   "filter": {
     "name": "名前"

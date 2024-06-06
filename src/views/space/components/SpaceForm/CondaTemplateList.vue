@@ -1,6 +1,6 @@
 <!--
- * xiaoshi
- * Copyright (C) 2024  xiaoshiai.cn
+ * kubegems-pai
+ * Copyright (C) 2023  kubegems.io
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -58,12 +58,11 @@
   import { convertResponse2List } from '@kubegems/api/utils';
   import { useGlobalI18n } from '@kubegems/extension/i18n';
   import { useStore } from '@kubegems/extension/store';
-  import { PAI_CONDA_CATALOG_KEY } from '@kubegems/libs/constants/label';
   import { beautifyFloatNum, beautifyStorageUnit } from '@kubegems/libs/utils/helpers';
-  import { stringifySelector } from '@kubegems/libs/utils/k8s_selector';
   import { computed, onMounted, ref, watch } from 'vue';
 
   import { Conda } from '../../../../api/conda';
+  import { Template } from '../../../../api/template';
   import { Workspace } from '../../../../api/workspace';
   import { useI18n } from '../../i18n';
   import Collapse from '../Collapse.vue';
@@ -81,47 +80,38 @@
   const i18n = useGlobalI18n();
   const store = useStore();
 
-  const selected = ref<Conda[]>([]);
-  const templateItems = ref<Conda[]>([]);
+  const selected = ref<Template[]>([]);
+  const templateItems = ref<Template[]>([]);
   const headers = computed(() => {
     return [
       { text: i18nLocal.t('table.name'), value: 'name' },
       { text: i18nLocal.t('table.version'), value: 'version' },
       { text: i18nLocal.t('table.requires'), value: 'requires' },
-      { text: i18nLocal.t('table.size'), value: 'size' },
-      { text: i18nLocal.t('table.objects'), value: 'objects' },
+      // { text: i18nLocal.t('table.size'), value: 'size' },
+      // { text: i18nLocal.t('table.objects'), value: 'objects' },
     ];
   });
 
   const getTemplateList = async () => {
-    const labelSelector: any = stringifySelector({
-      matchExpressions: [
-        {
-          key: PAI_CONDA_CATALOG_KEY,
-          operator: 'in',
-          values: ['condatemplate'],
-        },
-      ],
-    });
-    const data = await new Conda({
+    const data = await new Template({
       region: store.getters.Region().RegionName,
       tenant: store.getters.Tenant().TenantName,
-    }).getPublicCondaList({
+      kind: 'conda',
+    }).getTemplateList({
       page: 1,
       size: 1000,
       noprocessing: true,
-      'label-selector': labelSelector,
     });
-    templateItems.value = convertResponse2List<Conda>(data);
+    templateItems.value = convertResponse2List<Template>(data);
   };
 
-  const getVersion = (item: Conda) => {
-    return item.downloaders?.[0]?.config?.version || '-';
+  const getVersion = (item: Template) => {
+    return item.config.apply.downloaders?.[0]?.config?.version || '-';
   };
 
-  const getConvertRequireItems = (item: Conda) => {
+  const getConvertRequireItems = (item: Template) => {
     try {
-      const download = item.downloaders.find((d) => {
+      const download = item.config.apply.downloaders.find((d) => {
         return d.kind === 'PythonEnv';
       });
       if (!download) return {};
@@ -155,9 +145,9 @@
   );
 
   const emit = defineEmits(['input', 'change']);
-  const templateSelected = (selected: { item: Conda; value: boolean }): void => {
-    emit('input', selected.value ? selected.item : '');
-    emit('change', selected.value ? selected.item : '');
+  const templateSelected = (selected: { item: Template; value: boolean }): void => {
+    emit('input', selected.value ? selected.item.config.apply : '');
+    emit('change', selected.value ? selected.item.config.apply : '');
   };
 
   onMounted(() => {

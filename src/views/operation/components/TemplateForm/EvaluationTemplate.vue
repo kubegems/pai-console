@@ -1,6 +1,6 @@
 <!--
- * xiaoshi
- * Copyright (C) 2024  xiaoshiai.cn
+ * kubegems-pai
+ * Copyright (C) 2023  kubegems.io
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -17,15 +17,15 @@
 -->
 <template>
   <v-form ref="form" v-model="state.valid" lazy-validation @submit.prevent>
-    <BaseSubTitle :title="i18n.t('form.definition', [i18nLocal.t('tip.tuning_params')])" />
+    <BaseSubTitle :title="i18n.t('form.definition', [i18nLocal.t('tip.evaluation_template')])" />
     <v-card-text class="pa-2">
       <v-row>
         <v-col>
           <BaseACEEditor
-            v-model="content"
+            v-model="obj.config.evaluationTemplate"
             :class="`clear-zoom-${store.state.Scale.toString().replaceAll('.', '-')}`"
             :height="`${550}px`"
-            lang="json"
+            lang="go"
             :options="{
               tabSize: 2,
               fontSize: 12,
@@ -34,7 +34,6 @@
               wrap: true,
               readOnly: false,
             }"
-            @change="updateSchema"
             @keydown.stop
           />
         </v-col>
@@ -63,34 +62,20 @@
   );
 
   const i18n = useGlobalI18n();
-  const i18nLocal = useI18n();
   const store = useStore();
+  const i18nLocal = useI18n();
 
-  const content = ref('');
   const obj = ref<JobTemplate>(props.job);
 
   const state = reactive({
     valid: false,
   });
 
-  const emit = defineEmits(['updateSchema']);
-  const updateSchema = () => {
-    try {
-      const _schema = JSON.parse(content.value);
-      obj.value.config.schema = _schema;
-      emit('updateSchema', _schema);
-    } catch (e) {
-      console.log(e);
-    }
-  };
-
   watch(
     () => props.job,
     (newValue) => {
       if (props.edit && newValue.name) {
         obj.value = newValue;
-        content.value = JSON.stringify(obj.value.config.schema, null, 2);
-        emit('updateSchema', obj.value.config.schema);
       }
     },
     { deep: true, immediate: true },
@@ -98,16 +83,7 @@
 
   const form = ref<any>(void 0);
   const validate = (): boolean => {
-    try {
-      JSON.parse(content.value);
-      return true;
-    } catch (e) {
-      store.commit('SET_SNACKBAR', {
-        text: i18nLocal.t('tip.schema_error'),
-        color: 'error',
-      });
-      return false;
-    }
+    return true;
   };
 
   const reset = (): void => {

@@ -177,8 +177,8 @@
       { text: i18nLocal.t('table.gpu_mode'), value: 'gpuMode', align: 'start' },
       { text: i18nLocal.t('table.flops'), value: 'flops', align: 'start' },
       { text: i18nLocal.t('table.price'), value: 'price', align: 'start' },
-      { text: i18nLocal.t('table.status'), value: 'enabled', align: 'start' },
-      { text: '', value: 'action', align: 'center', width: 20 },
+      { text: i18nLocal.t('table.status'), value: 'enabled', align: 'start', width: 80 },
+      { text: '', value: 'action', align: 'center', width: 120 },
     ];
     if (query.value.catalog === 'sGPU') {
       items.splice(5, 0, { text: i18nLocal.t('table.gpu_memory'), value: 'gpuMemory', align: 'start' });
@@ -188,7 +188,7 @@
 
   let pagination: Pagination<Instance> = reactive<Pagination<Instance>>({
     page: 1,
-    size: 10,
+    size: 15,
     pageCount: 0,
     items: [],
     search: '',
@@ -218,6 +218,8 @@
       const gpuMode =
         query.value.catalog === 'sGPU'
           ? getSkuInfo(d, 'gpu').name.replaceAll('-', ' ')
+          : query.value.catalog === 'NPU'
+          ? `${getSkuInfo(d, 'Ascend').name.replaceAll('-', ' ')} × ${getSkuInfo(d, 'Ascend')?.resourceQuantity || ''}`
           : `${getSkuInfo(d, 'gpu').name.replaceAll('-', ' ')} × ${getSkuInfo(d, 'gpu')?.resourceQuantity || ''}`;
       const gpuMemory =
         query.value.catalog === 'sGPU'
@@ -227,9 +229,19 @@
       if (
         !gpuFilter.value.items.some((c) => {
           return c.value === _gpuWithoutCount;
-        })
+        }) &&
+        _gpuWithoutCount
       )
         gpuFilter.value.items.push({ text: _gpuWithoutCount, value: _gpuWithoutCount, parent: 'gpu' });
+
+      const _npuWithoutCount = getSkuInfo(d, 'Ascend').name.replaceAll('-', ' ');
+      if (
+        !npuFilter.value.items.some((c) => {
+          return c.value === _npuWithoutCount;
+        }) &&
+        _npuWithoutCount
+      )
+        npuFilter.value.items.push({ text: _npuWithoutCount, value: _npuWithoutCount, parent: 'npu' });
       const memory = sizeOfStorage(getSkuInfo(d, 'memory').resourceQuantity || '0');
       const price = d.config.price;
       const flops = d.config.flops;
@@ -266,6 +278,11 @@
         return item.gpuMode && item.gpuMode.toLocaleLowerCase().indexOf(query.value.gpu.toLocaleLowerCase()) > -1;
       });
     }
+    if (query.value.npu) {
+      items = items.filter((item) => {
+        return item.gpuMode && item.gpuMode.toLocaleLowerCase().indexOf(query.value.npu.toLocaleLowerCase()) > -1;
+      });
+    }
     if (query.value.status) {
       items = items.filter((item) => {
         return item.enabled === (query.value.status === 'online');
@@ -277,6 +294,7 @@
 
   const cpuFilter = ref({ text: i18nLocal.t('filter.cpu'), value: 'cpu', items: [] });
   const gpuFilter = ref({ text: i18nLocal.t('filter.gpu'), value: 'gpu', items: [] });
+  const npuFilter = ref({ text: i18nLocal.t('filter.npu'), value: 'npu', items: [] });
   const enabledFilter = ref({
     text: i18nLocal.t('filter.status'),
     value: 'status',
@@ -297,6 +315,7 @@
     { text: i18nLocal.t('filter.spec'), value: 'search', items: [] },
     cpuFilter.value,
     gpuFilter.value,
+    npuFilter.value,
     enabledFilter.value,
   ]);
 

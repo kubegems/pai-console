@@ -1,6 +1,6 @@
 <!--
- * xiaoshi
- * Copyright (C) 2024  xiaoshiai.cn
+ * kubegems-pai
+ * Copyright (C) 2023  kubegems.io
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -17,7 +17,7 @@
 -->
 
 <template>
-  <BasePanel v-model="state.panel" icon="tabler:brand-python" title="Conda Template" :width="`60%`" @dispose="dispose">
+  <BasePanel v-model="state.panel" title="Conda Template" :width="`60%`" @dispose="dispose">
     <template #content>
       <div :style="{ height: `calc((100vh - 64px) / ${store.state.Scale})`, overflowY: 'auto', overflowX: 'hidden' }">
         <v-row class="mt-3 mx-0">

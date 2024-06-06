@@ -19,14 +19,7 @@
     </template>
     <v-card flat width="100%">
       <v-flex class="text-body-1 text-center text--primary py-2 d-flex justify-center font-weight-medium">
-        <BaseIcon
-          class="mr-1"
-          color="rgba(0,0,0,0.87)"
-          height="20px"
-          icon="tabler:cpu-2"
-          :style="{ marginTop: '1px' }"
-          width="20px"
-        />
+        <v-icon class="mr-1" size="20" color="primary">mdi-cpu-64-bit</v-icon>
         <span>{{ i18nLocal.t('tip.gpu_usage') }}</span>
       </v-flex>
       <v-divider />

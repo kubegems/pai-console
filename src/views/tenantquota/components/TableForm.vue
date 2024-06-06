@@ -57,7 +57,27 @@
       </template>
 
       <template #item.gpu="{ item }">
-        {{ item.spec.resources.limits ? item.spec.resources.limits['nvidia.com/gpu'] : '-' }}
+        <div v-for="(key, index) in Object.keys(deviceMap)" :key="index">
+          <template
+            v-if="item.spec.resources.limits && Object.prototype.hasOwnProperty.call(item.spec.resources.limits, key)"
+          >
+            <div class="float-left">
+              <BaseLogo
+                class="mr-2"
+                color="textPrimary"
+                default-logo="none"
+                :icon-name="key"
+                :ml="0"
+                :mt="1"
+                :width="20"
+              />
+            </div>
+            <div class="float-left" :style="{ lineHeight: '28px' }">
+              {{ key }}: {{ item.spec.resources.limits ? item.spec.resources.limits[key] || '0' : '-' }}
+            </div>
+            <div class="kubegems__clear-float" />
+          </template>
+        </div>
       </template>
 
       <template #item.memory="{ item }">
@@ -126,6 +146,7 @@
   import { usePreCheck } from '../../../hooks/precheck';
   import { useI18n } from '../i18n';
   import TenantResourceForm from './TenantResourceForm.vue';
+  import { deviceMap } from '@kubegems/libs/utils/gpu';
 
   const props = withDefaults(
     defineProps<{
@@ -179,7 +200,9 @@
     delete limits.cpu;
     delete limits.memory;
     delete limits.storage;
-    delete limits['nvidia.com/gpu'];
+    Object.keys(deviceMap).forEach((key) => {
+      delete limits[key];
+    });
     return limits;
   };
 

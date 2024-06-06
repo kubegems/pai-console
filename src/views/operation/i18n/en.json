@@ -6,7 +6,9 @@
     "image": "Image",
     "tuning": "Large model tuning",
     "codeset": "Codeset",
-    "tuning_image": "Large model tuning framework"
+    "tuning_framework": "Large model tuning framework",
+    "inference": "Large model inference",
+    "inference_framework": "Large model inference framework"
   },
   "table": {
     "description": "Description",
@@ -36,7 +38,14 @@
     "schema_error": "Schema format error",
     "schema_preview": "Json Schema rendering preview",
     "enable_tensorborad": "Enable TensorBoard",
-    "tensorboard_dir": "TensorBoard log directory"
+    "tensorboard_dir": "TensorBoard log directory",
+    "inference_matadata": "Large model inference framework metadata",
+    "inference_icon": "Large model inference framework icon",
+    "inference_md": "Large model inference documentation",
+    "inference_md_url": "Large model inference documentation address",
+    "inference_desc": "Large model inference framework description",
+    "inference_params": "Large model inference framework parameter Schema",
+    "evaluation_template": "Evaluation template"
   },
   "filter": {
     "name": "Name",

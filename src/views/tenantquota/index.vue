@@ -73,6 +73,7 @@
   import ResourceCard from './components/ResourceCard.vue';
   import TableForm from './components/TableForm.vue';
   import { useI18n } from './i18n';
+  import { getGPUTotal } from '@kubegems/libs/utils/gpu';
 
   const i18n = useGlobalI18n();
   const i18nLocal = useI18n();
@@ -89,7 +90,7 @@
     const data = await new Region({ name: region.value.name }).getRegionCapacity();
     resource.value.cpu = sizeOfCpu(data?.cpu);
     resource.value.memory = sizeOfStorage(data?.memory);
-    resource.value.gpu = parseInt(data?.['nvidia.com/gpu']);
+    resource.value.gpu = getGPUTotal(data);
     resource.value.storage = sizeOfStorage(data?.storage, 'Gi');
   };
 

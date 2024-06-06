@@ -1,6 +1,6 @@
 <!--
- * xiaoshi
- * Copyright (C) 2024  xiaoshiai.cn
+ * kubegems-pai
+ * Copyright (C) 2023  kubegems.io
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -50,7 +50,7 @@
     <div class="text-body-1 py-2 d-flex mx-2 dir">
       {{ i18nLocal.t('tip.path') }}
       <span class="ml-2">
-        <a @click.stop="enterDir(new S3Object({ name: '' }))">{{ set.status.bucket }}/</a>
+        <a @click.stop="enterDir(new S3Object({ name: '' }))">{{ set ? set.status.bucket : '' }}/</a>
       </span>
       <span>
         <a v-for="(item, index) in currentDirFiles" :key="index" @click.stop="enterDir(item)">{{ item._name }}/</a>
@@ -144,6 +144,9 @@
   const query = useQuery();
 
   const hasPerm = computed(() => {
+    if (props.set?.kind === 'output') {
+      return true;
+    }
     if (props.set?.kind === 'dataset' || props.set?.kind === 'modelset') {
       if (props.set?.public) return false;
     }

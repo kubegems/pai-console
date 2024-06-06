@@ -108,7 +108,12 @@
       <v-card-text class="pa-2">
         <v-row>
           <v-col>
-            <v-text-field v-model.trim="obj.downloaders[0].config.url" label="URL" required :rules="objRules.url" />
+            <v-text-field
+              v-model.trim="obj.downloaders[0].config.name"
+              :label="i18nLocal.t('tip.name')"
+              required
+              :rules="objRules.name"
+            />
           </v-col>
           <v-col cols="12">
             <v-text-field
@@ -267,22 +272,32 @@
   const setSource = (item: any): void => {
     if (props.edit) return;
     if (item.value === 'URI') {
-      obj.value.downloaders = [new Downloader({ name: 'uri', kind: 'URI', config: new UriConfig({ urls: '' }) })];
+      obj.value.downloaders = [
+        new Downloader({ name: 'uri', kind: 'URI', config: new UriConfig({ urls: '', type: props.set?.kind }) }),
+      ];
     } else if (item.value === 'HuggingFace') {
       obj.value.downloaders = [
         new Downloader({
           name: 'huggingface',
           kind: 'HuggingFace',
-          config: new HuggingfaceConfig({ name: '', token: '' }),
+          config: new HuggingfaceConfig({ name: '', token: '', type: props.set?.kind }),
         }),
       ];
     } else if (item.value === 'ModelX') {
       obj.value.downloaders = [
-        new Downloader({ name: 'modelx', kind: 'ModelX', config: new ModelXConfig({ urls: '', token: '' }) }),
+        new Downloader({
+          name: 'modelx',
+          kind: 'ModelX',
+          config: new ModelXConfig({ name: '', urls: '', token: '', type: props.set?.kind }),
+        }),
       ];
     } else if (item.value === 'Git') {
       obj.value.downloaders = [
-        new Downloader({ name: 'git', kind: 'Git', config: new ModelXConfig({ urls: '', token: '' }) }),
+        new Downloader({
+          name: 'git',
+          kind: 'Git',
+          config: new ModelXConfig({ urls: '', token: '', type: props.set?.kind }),
+        }),
       ];
     } else {
       obj.value.downloaders = [];

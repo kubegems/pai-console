@@ -1,6 +1,6 @@
 <!--
- * xiaoshi
- * Copyright (C) 2024  xiaoshiai.cn
+ * kubegems-pai
+ * Copyright (C) 2023  kubegems.io
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -18,7 +18,6 @@
 <template>
   <BaseDialog
     v-model="state.dialog"
-    icon="mdi-home"
     :title="
       state.edit
         ? i18n.t('operate.update_c', [
@@ -80,7 +79,6 @@
   import { useMeta } from '@kubegems/extension/router';
   import { useStore } from '@kubegems/extension/store';
   import config from '@kubegems/libs/constants/global';
-  import { KUBEGEMS_GROUP } from '@kubegems/libs/constants/gvk';
   import { PAI_CONDA_CATALOG_KEY, PAI_WORKSPACE_CATALOG_KEY } from '@kubegems/libs/constants/label';
   import { deepCopy } from '@kubegems/libs/utils/helpers';
   import { reactive, ref } from 'vue';
@@ -119,15 +117,15 @@
     state.isTemplate = template;
     if (state.isTemplate && !state.edit) {
       obj.value.annotations = {
-        [`pai.${KUBEGEMS_GROUP}/description-markdown-url`]: '',
-        [`pai.${KUBEGEMS_GROUP}/description-markdown`]: '',
-        [`pai.${KUBEGEMS_GROUP}/icon`]: '',
+        [`pai.kubegems.io/description-markdown-url`]: '',
+        [`pai.kubegems.io/description-markdown`]: '',
+        [`pai.kubegems.io/icon`]: '',
       };
     }
-    if (_type === 'personal') {
-      state.totalStep = 1;
-    } else {
+    if (template) {
       state.totalStep = 2;
+    } else {
+      state.totalStep = 1;
     }
     state.dialog = true;
   };
@@ -138,7 +136,13 @@
       state.totalStep = 2;
       obj.value = item.config.apply as Template;
     } else {
-      const data = await new Workspace(item).getWorkspace();
+      let data = void 0;
+      if (item.kind === 'workspace') {
+        data = await new Workspace(item).getWorkspace();
+      } else {
+        data = await new Conda(item).getConda();
+        state.totalStep = 2;
+      }
       obj.value = data;
     }
   };

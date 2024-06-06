@@ -169,7 +169,9 @@
 
   const inited = computed(() => {
     const _default = modelset.value.downloaders.find((d) => {
-      return d.kind === 'Default' || d.kind === 'Git';
+      return (
+        d.kind === 'Default' || d.kind === 'Git' || d.kind === 'HuggingFace' || d.kind === 'URI' || d.kind === 'ModelX'
+      );
     });
     return _default?.phase === 'Succeeded';
   });

@@ -1,6 +1,6 @@
 <!--
- * xiaoshi
- * Copyright (C) 2024  xiaoshiai.cn
+ * kubegems-pai
+ * Copyright (C) 2023  kubegems.io
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -22,30 +22,30 @@
       :style="{ height: `calc((100vh - 260px) / ${store.state.Scale})`, overflowY: 'auto', overflowX: 'hidden' }"
     >
       <v-row v-scroll:#open__set="_.debounce(scrolled, 50)" class="mt-0">
-        <v-col v-for="(item, index) in pagination.items" :key="index" class="pt-0" cols="4">
-          <TuningCard
+        <v-col v-for="(item, index) in pagination.items" :key="index" class="pt-0" cols="3">
+          <LLMCard
             admin
             :color="['lightprimary', 'lightsecondary', 'lightwarning'][index % 3]"
             :item="item"
-            @deleteTuningImage="removeTuningImage"
-            @editTuningImage="editTuningImage"
+            @deleteLLm="removeLLm"
+            @editLLm="editLLm"
             @openIntro="openIntro"
           />
         </v-col>
-        <v-col class="pt-0" cols="4">
+        <v-col class="pt-0" cols="3">
           <v-hover #default="{ hover }">
             <v-card
               class="kubegems__full-height kubegems__pointer"
               :elevation="hover ? 5 : -1"
               min-height=" 134 "
               outlined
-              @click="createTuningImage"
+              @click="createLLm"
             >
               <v-card-text class="pa-0 kubegems__full-height">
                 <v-list-item class="kubegems__full-height" three-line>
                   <v-list-item-content>
                     <div block class="text-h6 primary--text justify-center d-flex">
-                      {{ i18n.t('operate.create_c', [i18nLocal.t(`resource.tuning_image`)]) }}
+                      {{ i18n.t('operate.create_c', [i18nLocal.t(`resource.${query.tab}_framework`)]) }}
                     </div>
                   </v-list-item-content>
                 </v-list-item>
@@ -63,15 +63,15 @@
     <v-btn
       bottom
       class="card__top"
-      color="white"
+      color="primary"
       direction="left"
       fab
       fixed
       right
       transition="slide-x-reverse-transition"
-      @click="createTuningImage"
+      @click="createLLm"
     >
-      <img src="/icon/common/plus.png" width="30px" />
+      <v-icon>mdi-plus</v-icon>
     </v-btn>
 
     <v-btn
@@ -89,8 +89,8 @@
       <img src="/icon/common/up.png" width="30px" />
     </v-btn>
 
-    <TuningTemplateForm ref="tuning" share @refresh="getTuningTemplateList" />
-    <TuningIntro ref="intro" @refresh="getTuningTemplateList" />
+    <TemplateForm ref="llm" share @refresh="getTemplateList" />
+    <LLMIntro ref="intro" @refresh="getTemplateList" />
   </div>
 </template>
 
@@ -106,10 +106,10 @@
 
   import { JobTemplate } from '../../../api/jobtemplate';
   import { Region } from '../../../api/region';
-  import TuningCard from '../../tuning/components/TuningCard.vue';
-  import TuningIntro from '../../tuning/components/TuningIntro/index.vue';
+  import LLMCard from '../../llm/components/LLMCard.vue';
+  import LLMIntro from '../../llm/components/LLMIntro/index.vue';
   import { useI18n } from '../i18n';
-  import TuningTemplateForm from './TuningTemplateForm/index.vue';
+  import TemplateForm from './TemplateForm/index.vue';
 
   const props = withDefaults(
     defineProps<{
@@ -137,8 +137,13 @@
     search: '',
   });
 
-  const getTuningTemplateList = async (params = pagination): Promise<void> => {
-    const data = await new JobTemplate({ kind: 'training' }).getTemplateList({
+  const kindMap = {
+    inference: 'inference',
+    tuning: 'training',
+  };
+
+  const getTemplateList = async (params = pagination): Promise<void> => {
+    const data = await new JobTemplate({ kind: kindMap[query.value.tab] || 'training' }).getTemplateList({
       page: params.page,
       size: params.size,
       search: params.search || '',
@@ -153,7 +158,7 @@
       pagination.items = [];
       pagination.page = 1;
       pagination.noprocessing = false;
-      getTuningTemplateList();
+      getTemplateList();
     },
     {
       deep: true,
@@ -163,7 +168,7 @@
   onMounted(() => {
     pagination.items = [];
     pagination.page = 1;
-    getTuningTemplateList();
+    getTemplateList();
   });
 
   watch(
@@ -173,7 +178,7 @@
         pagination.noprocessing = false;
         pagination.items = [];
         pagination.page = 1;
-        await getTuningTemplateList();
+        await getTemplateList();
       }
     },
     { deep: true },
@@ -185,24 +190,24 @@
   };
 
   const goToTop = () => {
-    const container = document.getElementById('open__set');
+    const container = document.getElementById('open__set') as any;
     container.scrollTo({
       top: 0,
       behavior: 'smooth',
     });
   };
 
-  const tuning = ref<any>(void 0);
-  const createTuningImage = () => {
-    tuning.value.open(true, true);
+  const llm = ref<any>(void 0);
+  const createLLm = () => {
+    llm.value.open(true, true);
   };
 
-  const editTuningImage = (item: JobTemplate) => {
-    tuning.value.open(true, true);
-    tuning.value.init(item);
+  const editLLm = (item: JobTemplate) => {
+    llm.value.open(true, true);
+    llm.value.init(item);
   };
 
-  const removeTuningImage = (item: JobTemplate) => {
+  const removeLLm = (item: JobTemplate) => {
     store.commit('SET_CONFIRM', {
       title: i18n.t('operate.delete_c', [i18nLocal.t(`resource.tuning`)]),
       content: {
@@ -215,7 +220,7 @@
         if (param.item.name.length > 0) {
           await new JobTemplate(param.item).deleteTemplate();
           await sleep(500);
-          getTuningTemplateList();
+          getTemplateList();
         }
       },
     });

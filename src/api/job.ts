@@ -17,8 +17,13 @@
  */
 import { Pod } from '@kubegems/api/typed/pod';
 import axios from 'axios';
+import { useStore } from '@kubegems/extension/store';
+import { Vector } from '@kubegems/api/typed/prometheus';
+import { PAI_JOB_GPU_USE_PROMQL } from '@kubegems/libs/constants/prometheus';
 
 import { Base, SetBase } from './base';
+
+const store = useStore();
 
 export class Config {
   constructor(conf?: { [key: string]: any }) {
@@ -200,5 +205,54 @@ export class Job extends Base implements Operator {
       },
     );
     return data as { roles: { name: string; mounts: SetBase[] }[] };
+  }
+
+  public async predictJobSchedule(
+    body: { replicas: number; skuName: string; spread: boolean } = {},
+  ): Promise<{ [key: string]: number }> {
+    const data: { [key: string]: any } = await axios.post(
+      `pai/tenants/${this.tenant}/regions/${this.region}/predict`,
+      body,
+    );
+    return data as { [key: string]: number };
+  }
+
+  public async getJobGPUUsageMetrics(
+    jobItems: string[],
+    KubeRequest = {},
+  ): Promise<{ [key: string]: { [key: string]: number } }> {
+    const useItems = await new Vector().getVector(store.getters.Region().ClusterName, {
+      query: PAI_JOB_GPU_USE_PROMQL.replaceAll('$1', jobItems.map((item) => `${item}-.*`).join('|')).replaceAll(
+        '%',
+        '',
+      ),
+      noprocessing: true,
+      ...KubeRequest,
+    });
+    const useMap: { [key: string]: { [key: string]: number } } = {};
+    jobItems.forEach((item) => {
+      const _item = useItems.find((m) => {
+        return m.metric?.pod?.startsWith(`${item}-`);
+      });
+      if (_item) {
+        if (!useMap[item]) useMap[item] = {};
+        useMap[item][_item?.metric?.device as string] = parseFloat((_item?.value?.[1] as string) || '0');
+      }
+    });
+
+    Object.keys(useMap).forEach((key) => {
+      const min = Math.max(...Object.values(useMap[key]));
+      if (min < 10) {
+        useMap[key].isLow = 1;
+        useMap[key].min = min;
+      }
+    });
+
+    return useMap;
+  }
+
+  public async goTemplateRender(body = {}): Promise<any> {
+    const data: { [key: string]: any } = await axios.post(`pai/tools/go-template`, body);
+    return data as any;
   }
 }

@@ -1,6 +1,6 @@
 <!--
- * xiaoshi
- * Copyright (C) 2024  xiaoshiai.cn
+ * kubegems-pai
+ * Copyright (C) 2023  kubegems.io
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -34,7 +34,7 @@
     </template>
     <template #action>
       <v-btn
-        v-if="state.step === 1"
+        v-if="state.step === 3"
         class="float-right mx-2"
         color="primary"
         :loading="store.state.Circular"
@@ -98,6 +98,8 @@
   import { JobTemplate } from '../../../../api/jobtemplate';
   import { useI18n } from '../../i18n';
   import BaseInfo from './BaseInfo.vue';
+  import EvaluationTemplate from './EvaluationTemplate.vue';
+  import GoTemplate from './GoTemplate.vue';
   import SchemaTemplate from './SchemaTemplate.vue';
 
   const i18n = useGlobalI18n();
@@ -107,11 +109,11 @@
   const state = reactive({
     dialog: false,
     step: 0,
-    totalStep: 2,
+    totalStep: 4,
     edit: false,
   });
 
-  let components = ref([BaseInfo, SchemaTemplate]);
+  let components = ref([BaseInfo, SchemaTemplate, GoTemplate, EvaluationTemplate]);
 
   const obj = ref<JobTemplate>(new JobTemplate());
 

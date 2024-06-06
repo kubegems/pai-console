@@ -46,6 +46,11 @@
         </template>
         <v-card>
           <v-card-text class="pa-2">
+            <v-flex v-if="!inited">
+              <v-btn color="primary" small text @click="initSet(item)">
+                {{ i18nLocal.t('operate.init') }}
+              </v-btn>
+            </v-flex>
             <v-flex>
               <v-btn color="primary" small text @click="editSet(item)">
                 {{ i18n.t('operate.edit') }}
@@ -120,6 +125,15 @@
             </template>
           </JobStatusTip>
         </div>
+        <div class="float-left">
+          <div
+            v-if="item.deletedAt"
+            class="error--text text-body-2 font-weight-medium ml-1"
+            :style="{ lineHeight: '28px', borderRadius: '3px' }"
+          >
+            InDelete
+          </div>
+        </div>
         <div class="kubegems__clear-float" />
       </div>
       <div class="text-caption">
@@ -127,6 +141,9 @@
         <template v-if="applyFor === 'panel'">
           Tenant <strong>{{ item.tenant }}</strong>
         </template>
+        <v-chip v-if="item.instance" class="success--text lightsuccess font-weight-medium float-right" label small>
+          {{ i18nLocal.t('tip.geted') }}
+        </v-chip>
       </div>
       <div class="mb-2 text-caption">
         <div class="float-left">
@@ -209,6 +226,7 @@
       item?: any | SetBase;
       kind?: string;
       applyFor?: string;
+      inited?: boolean;
     }>(),
     {
       item: () => {
@@ -216,6 +234,7 @@
       },
       kind: void 0,
       applyFor: 'panel',
+      inited: true,
     },
   );
 
@@ -232,7 +251,7 @@
     }
   };
 
-  const emit = defineEmits(['editSet', 'removeSet', 'toDetail']);
+  const emit = defineEmits(['editSet', 'removeSet', 'toDetail', 'initSet']);
   const editSet = (item: SetBase): void => {
     emit('editSet', item);
   };
@@ -243,6 +262,10 @@
 
   const toDetail = (item: SetBase): void => {
     emit('toDetail', item);
+  };
+
+  const initSet = (item: SetBase) => {
+    emit('initSet', item);
   };
 
   const getDownloaders = (item: SetBase): Downloader[] => {

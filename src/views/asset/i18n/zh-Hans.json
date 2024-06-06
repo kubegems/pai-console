@@ -28,10 +28,11 @@
     "spec_type": "类别",
     "gpu_memory": "显存",
     "total_gpu_memory": "总显存",
-    "from_gpu": "来自GPU的算力",
-    "from_cpu": "来自CPU的算力",
-    "from_sgpu": "来自虚拟GPU的算力",
-    "share_gpu": "共享GPU"
+    "share_gpu": "共享GPU",
+    "pre_gpu_memory": "{0}份",
+    "npu_type": "NPU型号",
+    "npu_core": "NPU核心",
+    "support": "支持设备"
   },
   "resource": {
     "instance": "规格",
@@ -41,6 +42,7 @@
     "spec": "名称",
     "cpu": "CPU",
     "gpu": "GPU",
+    "npu": "NPU",
     "status": "状态"
   },
   "table": {
@@ -48,7 +50,7 @@
     "cpu": "vCPU",
     "cpu_mode": "处理器型号",
     "gpu": "GPU数",
-    "gpu_mode": "GPU型号",
+    "gpu_mode": "GPU/NPU型号",
     "price": "价格(元/小时)",
     "status": "状态",
     "flops": "算力(TFLOPS/S)",

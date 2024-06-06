@@ -76,29 +76,128 @@
       </v-row>
     </v-card-text>
 
-    <BaseSubTitle :title="i18nLocal.t('tip.advanced')" />
     <v-card-text class="pa-2">
-      <v-switch v-model="state.advanced" class="float-left" hide-details :label="i18nLocal.t('tip.enabled')" />
-      <div class="kubegems__clear-float" />
-      <v-row v-if="state.advanced" class="mt-0">
-        <v-col cols="6">
-          <v-text-field
-            v-model="obj.config.roles[0].shmSize"
-            :label="i18nLocal.t('tip.shmSize')"
-            required
-            :rules="roleRule.shmSize"
-          />
-        </v-col>
-        <v-col cols="6">
-          <v-text-field
-            v-model="obj.config.roles[0].workingDir"
-            :label="i18nLocal.t('tip.working_dir')"
-            required
-            :rules="roleRule.workingDir"
+      <v-row>
+        <v-col cols="3">
+          <v-switch
+            v-model="state.advanced"
+            hide-details
+            inset
+            :label="`${i18nLocal.t('tip.enabled')}${i18nLocal.t('tip.advanced')}`"
           />
         </v-col>
       </v-row>
     </v-card-text>
+
+    <template v-if="state.advanced">
+      <BaseSubTitle :title="i18nLocal.t('tip.task_set')" />
+      <v-card-text class="pa-2">
+        <v-row v-if="state.advanced" class="mt-0">
+          <v-col cols="6">
+            <v-text-field
+              v-model="obj.config.roles[0].shmSize"
+              :label="i18nLocal.t('tip.shmSize')"
+              required
+              :rules="roleRule.shmSize"
+            />
+          </v-col>
+          <v-col cols="6">
+            <v-text-field
+              v-model="obj.config.roles[0].workingDir"
+              :label="i18nLocal.t('tip.working_dir')"
+              required
+              :rules="roleRule.workingDir"
+            />
+          </v-col>
+
+          <v-col cols="6">
+            <v-text-field
+              v-model="obj.config.roles[0].workingDir"
+              :label="i18nLocal.t('tip.working_dir')"
+              required
+              :rules="roleRule.workingDir"
+            />
+          </v-col>
+        </v-row>
+      </v-card-text>
+    </template>
+
+    <template v-if="state.advanced">
+      <BaseSubTitle :title="i18nLocal.t('tip.gateway_set')" />
+      <v-card-text class="pa-2">
+        <v-row>
+          <v-col cols="6">
+            <v-autocomplete
+              v-model="obj.annotations['nginx.ingress.kubernetes.io/proxy-buffering']"
+              color="primary"
+              :items="[
+                { text: 'on', value: 'on' },
+                { text: 'off', value: 'off' },
+              ]"
+              :label="i18nLocal.t('tip.proxy_buffering')"
+              :no-data-text="i18n.t('data.no_data')"
+            >
+              <template #selection="{ item }">
+                {{ item.text }}
+              </template>
+            </v-autocomplete>
+          </v-col>
+
+          <v-col cols="6">
+            <v-autocomplete
+              v-model="obj.annotations['nginx.ingress.kubernetes.io/enable-cors']"
+              color="primary"
+              :items="[
+                { text: 'true', value: 'true' },
+                { text: 'false', value: 'false' },
+              ]"
+              :label="i18nLocal.t('tip.enable_cors')"
+              :no-data-text="i18n.t('data.no_data')"
+            >
+              <template #selection="{ item }">
+                {{ item.text }}
+              </template>
+            </v-autocomplete>
+          </v-col>
+
+          <v-col cols="6">
+            <v-text-field
+              v-model="obj.annotations['nginx.ingress.kubernetes.io/proxy-connect-timeout']"
+              :label="i18nLocal.t('tip.proxy_connect_timeout')"
+              required
+              type="number"
+            />
+          </v-col>
+
+          <v-col cols="6">
+            <v-text-field
+              v-model="obj.annotations['nginx.ingress.kubernetes.io/proxy-send-timeout']"
+              :label="i18nLocal.t('tip.proxy_send_timeout')"
+              required
+              type="number"
+            />
+          </v-col>
+
+          <v-col cols="6">
+            <v-text-field
+              v-model="obj.annotations['nginx.ingress.kubernetes.io/proxy-read-timeout']"
+              :label="i18nLocal.t('tip.proxy_read_timeout')"
+              required
+              type="number"
+            />
+          </v-col>
+
+          <v-col cols="6">
+            <v-text-field
+              v-model="obj.annotations['nginx.ingress.kubernetes.io/proxy-body-size']"
+              :label="i18nLocal.t('tip.proxy_body_size')"
+              required
+              :rules="roleRule.bodySize"
+            />
+          </v-col>
+        </v-row>
+      </v-card-text>
+    </template>
   </v-form>
 </template>
 
@@ -136,7 +235,14 @@
       if (props.edit && newValue.name) {
         obj.value = newValue;
         state.advanced = Boolean(
-          parseFloat(obj.value.config.roles?.[0]?.shmSize) || obj.value.config.roles?.[0]?.workingDir,
+          parseFloat(obj.value.config.roles?.[0]?.shmSize) ||
+            obj.value.config.roles?.[0]?.workingDir ||
+            obj.value.annotations['nginx.ingress.kubernetes.io/proxy-buffering'] ||
+            obj.value.annotations['nginx.ingress.kubernetes.io/enable-cors'] ||
+            obj.value.annotations['nginx.ingress.kubernetes.io/proxy-connect-timeout'] ||
+            obj.value.annotations['nginx.ingress.kubernetes.io/proxy-send-timeout'] ||
+            obj.value.annotations['nginx.ingress.kubernetes.io/proxy-read-timeout'] ||
+            obj.value.annotations['nginx.ingress.kubernetes.io/proxy-body-size'],
         );
       }
     },
@@ -158,6 +264,7 @@
     replicas: [required],
     shmSize: [(v) => !!new RegExp('(^\\d+[K|M|G|T]i$)|(^0$)').test(v) || i18nLocal.t('tip.storage_rule')],
     workingDir: [],
+    bodySize: [(v) => !!new RegExp('(^\\d+[m|k|g]$)|(^0$)|(^$)').test(v) || i18nLocal.t('tip.size_body_rule')],
   };
 
   const form = ref<any>(null);

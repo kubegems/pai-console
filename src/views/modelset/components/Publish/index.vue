@@ -1,6 +1,6 @@
 <!--
- * xiaoshi
- * Copyright (C) 2024  xiaoshiai.cn
+ * kubegems-pai
+ * Copyright (C) 2023  kubegems.io
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -45,7 +45,7 @@
           class="d-flex justify-center text-body-1 text--primary init"
           :style="{ height: `calc(100vh - 170px - 1px)`, position: 'relative' }"
         >
-          <div class="xiaoshi__full-center d-flex">
+          <div class="kubegems__full-center d-flex">
             <div class="mr-2"> {{ i18nLocal.t('tip.no_terminal') }} </div>
             <a v-if="!loading" class="font-weight-medium" @click.stop="initTerminal">{{
               i18nLocal.t('tip.init_terminal')
@@ -140,9 +140,14 @@
     return pod.status.phase === 'Running';
   };
 
+  const getStatus = async () => {
+    const running = obj.value.podName ? await podRunning() : await getAsyncTask();
+    return running;
+  };
+
   const loading = ref(false);
   const timeInterval = ref<any>(void 0);
-  const initTerminal = async () => {
+  const initTerminal = async (create: boolean = true) => {
     obj.value.kind = 'ModelPub';
     obj.value.name = `${props.set.name}-publish-${randomString(6)}`;
     obj.value.storageSetKind = props.set.kind || 'modelset';
@@ -152,16 +157,27 @@
     obj.value.config = {
       image: PUBLISH_JOB_IMAGE,
     };
-    loading.value = true;
-    await new AsyncTask(obj.value).addTask();
+
+    if (create) {
+      loading.value = true;
+      await new AsyncTask(obj.value).addTask();
+    } else {
+      await getAsyncTask();
+      if (obj.value.podName) loading.value = !(await getStatus());
+    }
+    if (timeInterval.value) clearInterval(timeInterval.value);
     timeInterval.value = setInterval(async () => {
-      const running = obj.value.podName ? await podRunning() : await getAsyncTask();
+      const running = await getStatus();
       if (running) {
         clearInterval(timeInterval.value);
         loading.value = false;
       }
     }, 5 * 1000);
   };
+
+  onMounted(() => {
+    initTerminal(false);
+  });
 
   onUnmounted(() => {
     if (timeInterval.value) {

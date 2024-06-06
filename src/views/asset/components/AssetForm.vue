@@ -79,13 +79,28 @@
             <template v-if="assetType !== 'cpu'">
               <v-col id="gpu" cols="6">
                 <v-autocomplete
+                  v-if="assetType === 'npu'"
+                  v-model="npu"
+                  color="primary"
+                  :items="npuSpecItems"
+                  :label="i18nLocal.t('tip.npu_type')"
+                  :no-data-text="i18n.t('data.no_data')"
+                  :rules="objRules.npu"
+                  @change="deviceChanged"
+                >
+                  <template #selection="{ item }">
+                    {{ item.text }}
+                  </template>
+                </v-autocomplete>
+                <v-autocomplete
+                  v-else
                   v-model="gpu"
                   color="primary"
                   :items="assetType === 'sgpu' ? sgpuSpceItems : gpuSpecItems"
                   :label="i18nLocal.t('tip.gpu_type')"
                   :no-data-text="i18n.t('data.no_data')"
                   :rules="objRules.gpu"
-                  @change="gpuChanged"
+                  @change="deviceChanged"
                 >
                   <template #selection="{ item }">
                     <v-chip color="primary" small>
@@ -112,6 +127,19 @@
                 >
                   <template #selection="{ item }">
                     <v-chip color="primary" small> {{ item.text }} </v-chip>
+                  </template>
+                </v-autocomplete>
+                <v-autocomplete
+                  v-else-if="assetType === 'npu'"
+                  v-model="npuCore"
+                  color="primary"
+                  :items="npuCoreItems"
+                  :label="`NPU ${i18nLocal.t('tip.core')}`"
+                  :no-data-text="i18n.t('data.no_data')"
+                  :rules="objRules.gpuCore"
+                >
+                  <template #selection="{ item }">
+                    {{ item.text }}
                   </template>
                 </v-autocomplete>
                 <v-autocomplete
@@ -230,12 +258,16 @@
 
   const assetType = ref('gpu');
   const assetItems = [
-    { text: 'GPU', desc: i18nLocal.t('tip.from_gpu'), value: 'gpu', icon: ['nvidia'] },
-    { text: 'CPU', desc: i18nLocal.t('tip.from_cpu'), value: 'cpu', icon: ['intel', 'amd'] },
-    { text: i18nLocal.t('tip.share_gpu'), desc: i18nLocal.t('tip.from_sgpu'), value: 'sgpu', icon: ['nvidia'] },
+    { text: 'GPU', value: 'gpu', icon: ['nvidia'] },
+    { text: 'NPU', value: 'npu', icon: ['huawei'] },
+    { text: 'CPU', value: 'cpu', icon: ['intel', 'amd', 'huawei', 'dell'] },
+    { text: i18nLocal.t('tip.share_gpu'), value: 'sgpu', icon: ['nvidia'] },
   ];
   const setAssetType = (type: string) => {
-    if (!state.edit) assetType.value = type;
+    if (!state.edit) {
+      assetType.value = type;
+      if (assetType.value === 'cpu') getResourceItems();
+    }
   };
 
   const obj = ref<Instance>(new Instance());
@@ -247,6 +279,8 @@
     cpuSpec: [required],
     gpu: [required],
     gpuCore: [required],
+    npu: [required],
+    npuCore: [required],
     gpuMemory: [
       required,
       (v) => !!new RegExp('(^\\d+[M|G]i$)|(^0$)').test(v) || i18nLocal.t('ruler.memory_rule'),
@@ -262,6 +296,13 @@
   const gpuCore = ref(0);
   const gpuCoreItems = computed(() => {
     return Array.from({ length: parseInt(gpuObj.value.resourceQuantity) }, (v, i) => i + 1).map((item) => {
+      return { text: `${item} ${i18nLocal.t('tip.core')}`, value: item };
+    });
+  });
+
+  const npuCore = ref(0);
+  const npuCoreItems = computed(() => {
+    return Array.from({ length: parseInt(npuObj.value.resourceQuantity) }, (v, i) => i + 1).map((item) => {
       return { text: `${item} ${i18nLocal.t('tip.core')}`, value: item };
     });
   });
@@ -286,10 +327,29 @@
     { sku: 'V800', prefix: 'T.V800' },
     { sku: 'P4', prefix: 'T.P4' },
     { sku: 'P100', prefix: 'T.P100' },
+    { sku: 'P40', prefix: 'T.P40' },
+    { sku: 'P10', prefix: 'T.P10' },
     { sku: 'P800', prefix: 'T.P800' },
     { sku: 'H100', prefix: 'T.H100' },
     { sku: 'H800', prefix: 'T.H800' },
     { sku: 'T4', prefix: 'T.T4' },
+    { sku: 'A2000', prefix: 'Q.A2000' },
+    { sku: 'A4000', prefix: 'Q.A4000' },
+    { sku: 'A4500', prefix: 'Q.A4500' },
+    { sku: 'A5000', prefix: 'Q.A5000' },
+    { sku: 'A5500', prefix: 'Q.A5500' },
+    { sku: 'A6000', prefix: 'Q.A6000' },
+    { sku: 'A2', prefix: 'Q.A2' },
+    { sku: 'A10', prefix: 'T.A10' },
+    { sku: 'A16', prefix: 'T.A16' },
+    { sku: 'A30', prefix: 'T.A30' },
+    { sku: 'A40', prefix: 'T.A40' },
+    { sku: '910B', prefix: 'Ascend.910B' },
+    { sku: '910', prefix: 'Ascend.910' },
+    { sku: '310B', prefix: 'Ascend.310B' },
+    { sku: '310', prefix: 'Ascend.310' },
+    { sku: '320B', prefix: 'Ascend.320B' },
+    { sku: '320', prefix: 'Ascend.320' },
   ];
 
   const _cpuSequence = [1, 2, 4, 8, 12, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160];
@@ -357,13 +417,16 @@
       return r.resourceName.indexOf('cpu') > -1;
     });
     const _gpu = obj.value.resources.find((r) => {
-      return r.resourceName.indexOf('gpu') > -1;
+      return r.resourceName.indexOf('nvidia.com') > -1;
     });
     const _memory = obj.value.resources.find((r) => {
       return r.resourceName.indexOf('memory') > -1;
     });
     const _sgpu = obj.value.resources.find((r) => {
       return r.resourceName.indexOf('volcano.sh/vgpu-memory') > -1;
+    });
+    const _npu = obj.value.resources.find((r) => {
+      return r.resourceName.indexOf('huawei.com') > -1;
     });
     cpu.value = _cpu?.name;
     cpuSku.value = cpuSkuMapItems.value.find((c) => {
@@ -379,11 +442,15 @@
       ) {
         customMemoryItems.value.push({ text: sgpuMemory.value, value: sgpuMemory.value });
       }
-      gpuChanged();
+      deviceChanged();
     } else if (_gpu) {
       gpu.value = _gpu?.name;
       gpuCore.value = parseInt(_gpu?.resourceQuantity || '0');
-      gpuChanged();
+      deviceChanged();
+    } else if (_npu) {
+      npu.value = _npu?.name;
+      npuCore.value = parseInt(_npu?.resourceQuantity || '0');
+      deviceChanged();
     }
   };
   defineExpose({
@@ -409,6 +476,12 @@
     });
     return new SkuResource(_sgpu?.sgpu);
   });
+  const npuObj: ComputedRef<SkuResource> = computed(() => {
+    const _npu = npuSpecItems.value?.find((c) => {
+      return c.value === npu.value;
+    });
+    return new SkuResource(_npu?.npu);
+  });
 
   const customMemoryItems = ref([]);
   const sgpuMemoryItems = computed(() => {
@@ -417,7 +490,7 @@
       return Array.from(Array(10), (v, k) => k)
         .map((item) => {
           return {
-            text: `${parseInt(((item + 1) * _pre).toString())}Mi`,
+            text: `${i18nLocal.t('tip.pre_gpu_memory', [item + 1])} (${parseInt(((item + 1) * _pre).toString())}Mi)`,
             value: `${parseInt(((item + 1) * _pre).toString())}Mi`,
           };
         })
@@ -468,6 +541,13 @@
             resourceQuantity: gpuCore.value,
           }),
         ]);
+      } else if (assetType.value === 'npu') {
+        obj.value.resources = obj.value.resources.concat([
+          new SkuResource({
+            ...npuObj.value,
+            resourceQuantity: npuCore.value,
+          }),
+        ]);
       } else if (assetType.value === 'sgpu') {
         obj.value.resources = obj.value.resources.concat([
           new SkuResource({
@@ -513,39 +593,60 @@
   const gpuSpecItems = ref([]);
   const sgpuMemory = ref<string>(void 0);
   const sgpuSpceItems = ref([]);
-  const getResourceItems = async (gpu: string = void 0): Promise<void> => {
+  const npu = ref<string>(void 0);
+  const npuSpecItems = ref([]);
+  const getResourceItems = async (resourceName: string = void 0, type: string = ''): Promise<void> => {
     const data = await new Instance({ region: query.value.region }).getInstanceResourceList(
-      gpu ? { 'gpu-name': gpu } : {},
+      type === 'gpu' ? { 'gpu-name': resourceName } : type === 'npu' ? { 'npu-name': resourceName } : {},
     );
-    if (!gpu) {
-      gpuSpecItems.value = data.gpu.map((c) => {
-        return { text: c.name, value: c.name, gpu: c };
-      });
-      sgpuSpceItems.value = data?.sgpu?.map((c) => {
-        return { text: c.name, value: c.name, sgpu: c };
-      });
-    }
-    cpuSpecItems.value = data.cpu.map((c) => {
+
+    gpuSpecItems.value = data?.gpu?.map((c) => {
+      return { text: c.name, value: c.name, gpu: c };
+    });
+    sgpuSpceItems.value = data?.sgpu?.map((c) => {
+      return { text: c.name, value: c.name, sgpu: c };
+    });
+
+    npuSpecItems.value = data?.npu?.map((c) => {
+      return { text: c.name, value: c.name, npu: c };
+    });
+
+    cpuSpecItems.value = data?.cpu?.map((c) => {
       return { text: c.name, value: c.name, cpu: c };
     });
   };
 
   const prefix = ref('');
-  const gpuChanged = (): void => {
-    const pr = SKU_PREFIX_LIST.find((pre) => {
-      return gpu.value.indexOf(pre.sku) > -1;
-    });
-    prefix.value = pr?.prefix || '';
-    getResourceItems(gpu.value);
+  const deviceChanged = (): void => {
+    if (assetType.value === 'npu') {
+      const pr = SKU_PREFIX_LIST.find((pre) => {
+        return npu.value.indexOf(pre.sku) > -1;
+      });
+      prefix.value = pr?.prefix || '';
+      getResourceItems(npu.value, 'npu');
+    } else {
+      const pr = SKU_PREFIX_LIST.find((pre) => {
+        return gpu.value.indexOf(pre.sku) > -1;
+      });
+      prefix.value = pr?.prefix || '';
+      getResourceItems(gpu.value, 'gpu');
+    }
   };
 
   const specName = computed(() => {
     let cpuPrefix = '';
     if (cpu.value) {
-      cpuPrefix = cpu.value.indexOf('Intel') > -1 ? 'I' : 'A';
+      if (cpu.value.toLocaleLowerCase().indexOf('intel') > -1) cpuPrefix = 'I';
+      else if (cpu.value.toLocaleLowerCase().indexOf('amd') > -1) cpuPrefix = 'A';
+      else if (cpu.value.toLocaleLowerCase().indexOf('kunpeng') > -1) cpuPrefix = 'H';
+      else if (cpu.value.toLocaleLowerCase().indexOf('huawei') > -1) cpuPrefix = 'H';
+      else if (cpu.value.toLocaleLowerCase().indexOf('dell') > -1) cpuPrefix = 'D';
     }
     if (assetType.value === 'gpu') {
       return `${prefix.value}-${gpuCore.value}.${cpuPrefix}.${cpuSku.value || ''}`;
+    }
+    if (assetType.value === 'npu') {
+      return `${prefix.value}-${npuCore.value}.${cpuPrefix}.${cpuSku.value || ''}`;
     }
     if (assetType.value === 'sgpu') {
       const _value = sizeOfStorage(sgpuMemory.value);

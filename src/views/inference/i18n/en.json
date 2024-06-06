@@ -164,7 +164,36 @@
     "batch_select_stop_c": "Please check the paused {0}",
     "batch_select_start_c": "Please check the running {0}",
     "remark": "Remark",
-    "display_name": "DisplayName"
+    "display_name": "DisplayName",
+
+    "limit_min_rule": "Less than Minimum Limit",
+    "number_rule": "Wrong number format",
+    "limit_max_rule": "greater than maximum limit",
+    "cpu_trigger": "CPU usage threshold",
+    "memory_trigger": "Memory usage threshold",
+    "gpu_trigger": "GPU usage threshold",
+    "auto_scale_policy": "Auto scaling strategy",
+    "trigger_val": "Trigger threshold",
+    "min_gte_max_rule": "The minimum number of copies exceeds the maximum number of copies",
+    "replicas_lte_rule": "Number of copies less than 0",
+    "min_replicas": "Minimum number of replicas",
+    "max_replicas": "Maximum number of replicas",
+    "replicas_range": "Replica elastic scaling range",
+    "status": "Status",
+    "last_at": "Last update time",
+    "original_replicas": "Original replicas",
+    "no_metrics": "No monitoring data yet",
+    "gateway_set": "Gateway configuration",
+    "size_body_rule": "Format error (example: 1k, 1m, 1g)",
+    "gateway_tip": "The modifications will take effect after restarting.",
+    "task_set": "Task Configuration",
+    "proxy_buffering": "proxy buffering",
+    "enable_cors": "enable cors",
+    "proxy_connect_timeout": "proxy connect timeout",
+    "proxy_send_timeout": "proxy send timeout",
+    "proxy_read_timeout": "proxy read timeout",
+    "proxy_body_size": "proxy body size",
+    "update_success": "Update Completed"
   },
   "tab": {
     "task_info": "Task Information",
@@ -172,7 +201,9 @@
     "train_process": "training_process",
     "env": "environment_variables",
     "volume": "volume",
-    "visual": "Visualization"
+    "visual": "Visualization",
+    "auto_scale_policy": "Auto scaling strategy",
+    "gateway_set": "Gateway configuration"
   },
   "operate": {
     "stop": "pause",
@@ -183,6 +214,7 @@
     "multi": "Distributed training",
     "single": "Single training",
     "view": "view",
-    "remark": "Remark"
+    "remark": "Remark",
+    "add_hpa": "Create auto scaling strategy"
   }
 }

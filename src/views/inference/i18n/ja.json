@@ -164,7 +164,36 @@
     "batch_select_stop_c": "一時停止中の {0} を確認してください",
     "batch_select_start_c": "実行中の {0} を確認してください",
     "remark": "述べる",
-    "display_name": "表示名"
+    "display_name": "表示名",
+
+    "limit_min_rule": "最小限",
+    "number_rule": "数値書式が不適切です",
+    "limit_max_rule": "が最大値を超えています",
+    "cpu_trigger": "CPU使用率のしきい値",
+    "memory_trigger": "メモリ使用量のしきい値",
+    "gpu_trigger": "GPU使用率のしきい値",
+    "auto_scale_policy": "自動スケーリング戦略",
+    "trigger_val": "トリガーしきい値",
+    "min_gte_max_rule": "最大コピー数",
+    "replicas_lte_rule": "コピー数はゼロ以下",
+    "min_replicas": "最大コピー数",
+    "max_replicas": "最大コピー数",
+    "replicas_range": "レプリカの柔軟なスケーリング範囲",
+    "status": "州",
+    "last_at": "最終更新",
+    "original_replicas": "原本の部数",
+    "no_metrics": "まだ監視データがありません",
+    "gateway_set": "ゲートウェイ構成",
+    "size_body_rule": "フォーマットエラー（例：1k、1m、1g）",
+    "gateway_tip": "変更は再起動後に有効になります。",
+    "task_set": "タスク構成",
+    "proxy_buffering": "プロキシバッファの有効化",
+    "enable_cors": "ソース間リソース共有の有効化",
+    "proxy_connect_timeout": "接続タイムアウト",
+    "proxy_send_timeout": "送信タイムアウト",
+    "proxy_read_timeout": "受信タイムアウト",
+    "proxy_body_size": "最大レスポンス制限",
+    "update_success": "アップデートが完了しました"
   },
   "tab": {
     "task_info": "タスク情報",
@@ -172,7 +201,9 @@
     "train_process": "トレーニングプロセス",
     "env": "環境変数",
     "volume": "ボリューム",
-    "visual": "視覚化"
+    "visual": "視覚化",
+    "auto_scale_policy": "自動スケーリング戦略",
+    "gateway_set": "ゲートウェイ構成"
   },
   "operate": {
     "stop": "一時停止",
@@ -183,6 +214,7 @@
     "multi": "分散トレーニング",
     "single": "単一トレーニング",
     "view": "view",
-    "remark": "述べる"
+    "remark": "述べる",
+    "add_hpa": "自動スケーリングポリシーを作成する"
   }
 }

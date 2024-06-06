@@ -92,6 +92,11 @@
 
   const open = (): void => {
     state.dialog = true;
+    if (!state.edit) {
+      obj.value.annotations['nginx.ingress.kubernetes.io/proxy-buffering'] = 'on';
+      obj.value.annotations['nginx.ingress.kubernetes.io/enable-cors'] = 'true';
+      obj.value.annotations['nginx.ingress.kubernetes.io/proxy-body-size'] = '0';
+    }
   };
   const init = async (item: Job): Promise<void> => {
     state.edit = true;

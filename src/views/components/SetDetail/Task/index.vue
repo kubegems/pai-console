@@ -1,6 +1,6 @@
 <!--
- * xiaoshi
- * Copyright (C) 2024  xiaoshiai.cn
+ * kubegems-pai
+ * Copyright (C) 2023  kubegems.io
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -46,7 +46,7 @@
           small
           @click="openContainerLog(item)"
         >
-          <BaseIcon height="20px" icon="tabler:clipboard-list" width="20px" />
+          <v-icon class="mr-1" size="20" color="primary">mdi-file-document-outline</v-icon>
         </v-btn>
       </template>
       <template #item.duration="{ item }">

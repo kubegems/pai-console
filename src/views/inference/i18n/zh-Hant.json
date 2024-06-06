@@ -159,7 +159,36 @@
     "batch_select_stop_c": "請勾選暫停中的{0}",
     "batch_select_start_c": "請勾選運行中的{0}",
     "remark": "備註",
-    "display_name": "顯示名稱"
+    "display_name": "顯示名稱",
+
+    "limit_min_rule": "小於最小限制",
+    "number_rule": "數位格式錯誤",
+    "limit_max_rule": "大於最大限制",
+    "cpu_trigger": "CPU使用率閥值",
+    "memory_trigger": "記憶體使用率閥值",
+    "gpu_trigger": "GPU使用率閥值",
+    "auto_scale_policy": "彈性伸縮策略",
+    "trigger_val": "觸發閥值",
+    "min_gte_max_rule": "最小副本數超過最大副本數",
+    "replicas_lte_rule": "副本數小於0",
+    "min_replicas": "最小副本數",
+    "max_replicas": "最大副本數",
+    "replicas_range": "副本彈性伸縮範圍",
+    "status": "狀態",
+    "last_at": "上次更新時間",
+    "original_replicas": "原始副本數",
+    "no_metrics": "暫無監控數據",
+    "gateway_set": "網關設定",
+    "size_body_rule": "格式錯誤(例:1k,1m,1g)",
+    "gateway_tip": "修改後重啟才會生效",
+    "task_set": "任務配寘",
+    "proxy_buffering": "啟用代理緩衝",
+    "enable_cors": "啟用跨源資源共亯",
+    "proxy_connect_timeout": "連接超時",
+    "proxy_send_timeout": "發送超時",
+    "proxy_read_timeout": "接收超時",
+    "proxy_body_size": "響應最大限制",
+    "update_success": "更新成功"
   },
   "tab": {
     "task_info": "任務資訊",
@@ -167,7 +196,9 @@
     "train_process": "訓練流程",
     "env": "環境變數",
     "volume": "卷",
-    "visual": "視覺化"
+    "visual": "視覺化",
+    "auto_scale_policy": "彈性伸縮策略",
+    "gateway_set": "網關設定"
   },
   "operate": {
     "stop": "暫停",
@@ -175,6 +206,7 @@
     "start": "啟動",
     "start_c": "啟動{0}",
     "view": "瀏覽",
-    "remark": "備註"
+    "remark": "備註",
+    "add_hpa": "建立彈性伸縮策略"
   }
 }

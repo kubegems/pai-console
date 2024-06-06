@@ -9,6 +9,8 @@
     "no_docs": "まだドキュメントがありません",
     "tuning_image": "大規模モデルのチューニング フレームワーク",
     "tuning_task": "大規模モデルのチューニングタスク",
+    "inference_image": "大規模モデルサービスフレームワーク",
+    "inference_task": "大規模モデルのサービスタスク",
     "colossalai": "大規模な AI モデルをより安く、より速く、より使いやすくする",
     "basic": "基本情報",
     "name": "インスタンス名",
@@ -33,16 +35,36 @@
     "replicas": "部数",
     "role": "使命の役割",
     "enable_rdma": "RDMA を有効にする",
-    "create": "{0} に基づいて大規模なモデル調整タスクを作成します",
-    "update": "{0} に基づいて大規模モデル調整タスクを更新します"
+    "create": "{0} に基づいて大規模なモデル{1}タスクを作成します",
+    "update": "{0} に基づいて大規模モデル{1}タスクを更新します",
+
+    "tuning": "調整",
+    "inference": "仕える",
+    "warn_text": "ジョブを削除すると、出力データも削除されます",
+    "evaluation_job": "モデルのテスト",
+    "enter_to_send": "Enterを押してメッセージを送信してください",
+    "loading": "読み込み中...",
+    "stop_generate": "生成を停止する",
+    "model_init": "モデル準備中",
+    "temperature": "Temperature",
+    "top_p": "Top probability",
+    "max_token": "Max token",
+    "loading_model": "モデルのロード",
+    "test_params": "ちょうパラメータ",
+    "clear_chat": "セッション履歴のクリア",
+    "reload": "再試行",
+    "reload_model": "モデルの再起動",
+    "stop_model": "モデルテストの停止"
   },
   "tab": {
-    "task_info": "タスク情報",
+    "basic_info": "タスク情報",
     "task_monitor": "モニタリング",
     "train_process": "トレーニングプロセス",
     "env": "環境変数",
     "volume": "ボリューム",
-    "visual": "視覚化"
+    "visual": "視覚化",
+    "evaluation": "モデルのテスト",
+    "output": "アウトプットモデルです"
   },
   "filter": {
     "name": "名前",
@@ -52,7 +74,7 @@
   "table": {
     "name": "ミッション名",
     "framework": "チューニングフレームワーク",
-    "model": "事前訓練されたモデル",
+    "model": "モデルのチューニング",
     "spec": "リソース仕様",
     "creator": "クリエイター",
     "status": "州"
@@ -68,6 +90,7 @@
     "view": "view",
     "visual": "可視化",
     "add_visual": "ビューを作成する",
-    "remark": "述べる"
+    "remark": "述べる",
+    "create_evaluation_job": "モデルテストタスクを作成する"
   }
 }

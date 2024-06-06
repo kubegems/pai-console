@@ -252,7 +252,7 @@
     });
     convertResponse2List(data).forEach((task) => {
       const index = pagination.items.findIndex((item) => {
-        return item.name === task.storageSetName;
+        return item.name === task.storageSetName && task.kind !== 'ModelPub';
       });
       if (index > -1) {
         const [downloader] = pagination.items[index].downloaders;

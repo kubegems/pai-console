@@ -82,15 +82,50 @@
           </v-avatar>
           {{ item.usage.phase }}
         </template>
-        <template #item.cpuMode="{ item }">
-          <BaseCollapseChips :chips="item.resources.cpu ? [item.cpuMode] : []" icon="mdi-cpu-64-bit" single-line />
-        </template>
-        <template #item.gpuMode="{ item }">
-          <BaseCollapseChips
-            :chips="item.resources['nvidia.com/gpu'] ? [item.gpuMode] : []"
-            icon="mdi-expansion-card"
-            single-line
-          />
+        <template #item.mode="{ item }">
+          <div v-if="item.cpuMode">
+            <div class="float-left">
+              <BaseLogo
+                class="mr-2"
+                color="textPrimary"
+                default-logo="none"
+                :icon-name="item.cpuMode"
+                :ml="0"
+                :mt="1"
+                :width="20"
+              />
+            </div>
+            <BaseMarquee
+              :display-content="item.cpuMode"
+              :speed="20"
+              :width="store.state.BreakPoint === 'xl' ? 460 : 340"
+            >
+              {{ item.cpuMode }}
+            </BaseMarquee>
+          </div>
+          <div class="kubegems__clear-float" />
+
+          <div v-if="item.gpuMode">
+            <div class="float-left">
+              <BaseLogo
+                class="mr-2"
+                color="textPrimary"
+                default-logo="none"
+                :icon-name="item.gpuMode"
+                :ml="0"
+                :mt="1"
+                :width="20"
+              />
+            </div>
+            <BaseMarquee
+              :display-content="item.gpuMode"
+              :speed="20"
+              :width="store.state.BreakPoint === 'xl' ? 460 : 340"
+            >
+              {{ item.gpuMode }}
+            </BaseMarquee>
+          </div>
+          <div class="kubegems__clear-float" />
         </template>
         <template #item.gpuUsed="{ item }">
           <template v-if="item.gpu || (item.labels && item.labels['nvidia.com/gpu.product'])">
@@ -135,11 +170,17 @@
             {{ item.load ? item.load : 0 }}
           </v-sheet>
         </template>
-        <template #item.cuda="{ item }">
-          {{ item.usage.nvidiaCudaVersion }}
-        </template>
-        <template #item.driver="{ item }">
-          {{ item.usage.nvidiaDriverVersion }}
+        <template #item.device="{ item }">
+          <template v-if="Object.keys(item.resources).some((d) => d.startsWith('nvidia.com'))">
+            <div class="text-body-2">Cuda: {{ item.usage.nvidiaCudaVersion }}</div>
+            <div class="text-body-2">{{ i18nLocal.t('table.driver') }}: {{ item.usage.nvidiaDriverVersion }}</div>
+          </template>
+          <template v-else-if="Object.keys(item.resources).some((d) => d.startsWith('huawei.com'))">
+            <div class="text-body-2"
+              >{{ i18nLocal.t('table.firmware') }}: {{ item.usage.ascendNpuFirmwareVersion }}</div
+            >
+            <div class="text-body-2">{{ i18nLocal.t('table.driver') }}: {{ item.usage.ascendNpuDriverVersion }}</div>
+          </template>
         </template>
         <template #item.name="{ item }">
           <v-icon
@@ -242,22 +283,26 @@
   import SetShareGPU from './components/SetShareGPU.vue';
   import ShareGPUTip from './components/ShareGPUTip.vue';
   import { useI18n } from './i18n';
+  import { deviceMap } from '@kubegems/libs/utils/gpu';
 
   const i18n = useGlobalI18n();
   const i18nLocal = useI18n();
   const store = useStore();
 
   const headers = [
-    { text: i18nLocal.t('table.name'), value: 'name', align: 'start', sortable: false },
-    { text: i18nLocal.t('table.status'), value: 'status', align: 'start', sortable: false },
-    { text: i18nLocal.t('table.driver'), value: 'driver', align: 'start', sortable: false },
-    { text: i18nLocal.t('table.cuda'), value: 'cuda', align: 'start', sortable: false },
-    { text: i18nLocal.t('table.cpu'), value: 'cpuMode', align: 'start' },
-    { text: i18nLocal.t('table.gpu'), value: 'gpuMode', align: 'start' },
-    { text: i18nLocal.t('table.load'), value: 'load', align: 'start' },
-    { text: i18nLocal.t('table.gpu_used'), value: 'gpuUsed', align: 'start', width: 140, sortable: false },
-    { text: i18nLocal.t('table.cpu_used'), value: 'cpuUsed', align: 'start', width: 140, sortable: false },
-    { text: i18nLocal.t('table.memory_used'), value: 'memoryUsed', align: 'start', width: 155, sortable: false },
+    { text: i18nLocal.t('table.name'), value: 'name', align: 'start', sortable: false, width: 220 },
+    { text: i18nLocal.t('table.status'), value: 'status', align: 'start', sortable: false, width: 120 },
+    { text: i18nLocal.t('table.device'), value: 'device', align: 'start', sortable: false, width: 170 },
+    {
+      text: i18nLocal.t('table.mode'),
+      value: 'mode',
+      align: 'start',
+      width: store.state.BreakPoint === 'xl' ? 520 : 400,
+    },
+    { text: i18nLocal.t('table.load'), value: 'load', align: 'start', width: 80 },
+    { text: i18nLocal.t('table.gpu_used'), value: 'gpuUsed', align: 'start', width: 120, sortable: false },
+    { text: i18nLocal.t('table.cpu_used'), value: 'cpuUsed', align: 'start', width: 120, sortable: false },
+    { text: i18nLocal.t('table.memory_used'), value: 'memoryUsed', align: 'start', width: 120, sortable: false },
     { text: '', value: 'action', align: 'center', width: 20 },
     { text: '', value: 'data-table-expand' },
   ];
@@ -282,8 +327,15 @@
       region.value = await new Region({ name: routeParams.value.name }).getRegion();
       pagination.items = region.value.nodes;
       pagination.items.forEach((item) => {
-        item.gpuMode = `${item?.resources?.['nvidia.com/gpu']?.productName} × ${item?.resources?.['nvidia.com/gpu']?.total}`;
-        item.cpuMode = `${item?.resources?.cpu?.productName} × ${item?.resources?.cpu?.total}`;
+        Object.keys(deviceMap).forEach((k) => {
+          if (Object.prototype.hasOwnProperty.call(item.resources, k)) {
+            item.gpuMode = `${item?.resources?.[k]?.productName}`;
+            return;
+          }
+        });
+        if (!item.gpuMode) item.gpuMode = '';
+        if (item?.resources?.cpu) item.cpuMode = `${item?.resources?.cpu?.productName}`;
+        else item.cpuMode = '';
       });
       pagination.items = pagination.items.slice();
       itemsCopy.value = deepCopy(pagination.items);
@@ -309,7 +361,7 @@
   ];
 
   const getColor = (percentage: number): string => {
-    return percentage ? (percentage < 60 ? 'primary' : percentage < 80 ? 'warning' : 'red darken-1') : 'primary';
+    return percentage ? (percentage < 60 ? 'primary' : percentage < 80 ? 'warning' : 'error') : 'primary';
   };
 
   const query = useQuery();
@@ -321,7 +373,7 @@
       }
       if (query.value.role) {
         roleResult =
-          item.metadata?.labels?.['pai.kubegems.io/node-role']
+          item.metadata?.labels?.[`pai.kubegems.io/node-role`]
             ?.toLocaleLowerCase()
             ?.indexOf(query.value.role.toLocaleLowerCase()) > -1;
       }
@@ -367,8 +419,20 @@
 
   const nodeGPUUsage = async (): Promise<void> => {
     pagination.items.forEach((item) => {
-      const use = parseInt(item?.resources?.['nvidia.com/gpu']?.used || '0');
-      const total = parseInt(item?.resources?.['nvidia.com/gpu']?.total || '0');
+      let use = 0;
+      Object.keys(deviceMap).forEach((k) => {
+        if (Object.prototype.hasOwnProperty.call(item.resources, k)) {
+          use = parseInt(item?.resources?.[k]?.used || '0');
+        }
+      });
+
+      let total = 0;
+      Object.keys(deviceMap).forEach((k) => {
+        if (Object.prototype.hasOwnProperty.call(item.resources, k)) {
+          total = parseInt(item?.resources?.[k]?.total || '0');
+        }
+      });
+
       item.gpu = use;
       item.gpuPercentage = ((use / total) * 100).toFixed(1);
       item.gpuTotal = total;
@@ -390,9 +454,9 @@
   const getLoadColor = (item: NodeSummary): string => {
     const cpu = parseFloat(item.resources.cpu?.total || '0');
     if (item.load > cpu) {
-      return 'red lighten-3';
+      return 'error';
     }
-    return 'green lighten-4';
+    return 'success';
   };
   const nodeLoad5 = async (): Promise<void> => {
     const data = await new Vector().getVector(region.value.clusterName, {
@@ -451,7 +515,16 @@
   };
 
   const getGpuOrVgpuCount = (item: NodeSummary, type = 'gpu') => {
-    if (type === 'gpu') return item?.resources?.['nvidia.com/gpu'];
+    if (type === 'gpu') {
+      let count = void 0;
+      Object.keys(deviceMap).forEach((k) => {
+        if (Object.prototype.hasOwnProperty.call(item.resources, k)) {
+          count = item?.resources?.[k];
+          return;
+        }
+      });
+      return count;
+    }
     if (type === 'sgpu') return item?.resources?.['volcano.sh/vgpu-number'];
     return void 0;
   };

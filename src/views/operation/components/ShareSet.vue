@@ -1,6 +1,6 @@
 <!--
- * xiaoshi
- * Copyright (C) 2024  xiaoshiai.cn
+ * kubegems-pai
+ * Copyright (C) 2023  kubegems.io
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -22,7 +22,7 @@
       :style="{ height: `calc((100vh - 148px) / ${store.state.Scale})`, overflowY: 'auto', overflowX: 'hidden' }"
     >
       <v-row v-scroll:#open__set="_.debounce(scrolled, 50)" class="mt-0">
-        <v-col v-for="(item, index) in pagination.items" :key="index" class="pt-0" cols="4">
+        <v-col v-for="(item, index) in pagination.items" :key="index" class="pt-0" cols="3">
           <SetCard
             v-if="!query.tab || query.tab === 'modelset' || query.tab === 'dataset'"
             :key="item.key || `shareset_${index}`"
@@ -52,7 +52,7 @@
             @openIntro="openIntro"
           />
         </v-col>
-        <v-col class="pt-0" cols="4">
+        <v-col class="pt-0" cols="3">
           <v-hover #default="{ hover }">
             <v-card
               class="kubegems__full-height kubegems__pointer"

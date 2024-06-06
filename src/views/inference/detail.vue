@@ -98,6 +98,7 @@
   import VolumeList from '../task/components/VolumeList.vue';
   import InferenceFrom from './components/InferenceForm/index.vue';
   import { useI18n } from './i18n';
+  import GatewaySet from './components/GatewaySet.vue';
 
   const i18nLocal = useI18n();
   const i18n = useGlobalI18n();
@@ -113,14 +114,16 @@
   const tabMap = {
     info: 0,
     monitor: 1,
-    env: 2,
-    volume: 3,
+    gateway: 2,
+    env: 3,
+    volume: 4,
   };
   const tab = ref(tabMap[query.value.tab] || 0);
   const tabItems = [
     { text: i18nLocal.t('tab.task_info'), value: ResourceInfo, tab: 'info' },
     // { text: i18nLocal.t('tab.train_process'), value: TrainProcessDAG, tab: 'process' },
     { text: i18nLocal.t('tab.task_monitor'), value: TaskMonitor, tab: 'monitor' },
+    { text: i18nLocal.t('tab.gateway_set'), value: GatewaySet, tab: 'gateway' },
     { text: i18nLocal.t('tab.env'), value: EnvList, tab: 'env' },
     { text: i18nLocal.t('tab.volume'), value: VolumeList, tab: 'volume' },
   ];

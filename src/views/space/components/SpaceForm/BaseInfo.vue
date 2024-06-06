@@ -1,6 +1,6 @@
 <!--
- * xiaoshi
- * Copyright (C) 2024  xiaoshiai.cn
+ * kubegems-pai
+ * Copyright (C) 2023  kubegems.io
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -83,14 +83,14 @@
       <v-row class="mt-3 mx-0">
         <v-col cols="6">
           <v-text-field
-            v-model.trim="obj.annotations[`pai.${KUBEGEMS_GROUP}/icon`]"
+            v-model.trim="obj.annotations[`pai.kubegems.io/icon`]"
             :label="i18nLocal.t('tip.template_icon')"
             required
           />
         </v-col>
         <v-col cols="12">
           <v-text-field
-            v-model.trim="obj.annotations[`pai.${KUBEGEMS_GROUP}/description-markdown-url`]"
+            v-model.trim="obj.annotations[`pai.kubegems.io/description-markdown-url`]"
             :label="i18nLocal.t('tip.template_md_url')"
             required
           />
@@ -98,7 +98,7 @@
         <v-col cols="12">
           <div class="text-body-1">{{ i18nLocal.t('tip.template_md') }}</div>
           <quill-editor
-            v-model="obj.annotations[`pai.${KUBEGEMS_GROUP}/description-markdown`]"
+            v-model="obj.annotations[`pai.kubegems.io/description-markdown`]"
             :options="{
               placeholder: '',
               theme: 'snow',
@@ -113,8 +113,9 @@
       <v-row class="mt-3 mx-0">
         <v-col v-for="(item, index) in condaTypeItems" :key="index" class="pt-0" cols="6">
           <v-card
-            :class="`kubegems__pointer ${condaType === item.value ? 'lightprimary' : ''}`"
+            :class="`kubegems__pointer`"
             outlined
+            :style="{ border: condaType === item.value ? `2px solid ${store.state.ThemeColor}` : '' }"
             @click.stop="setCondaType(item.value)"
           >
             <v-list-item three-line>
@@ -148,15 +149,14 @@
   import { useMeta } from '@kubegems/extension/router';
   import { name, required } from '@kubegems/extension/ruler';
   import { useStore } from '@kubegems/extension/store';
-  import { KUBEGEMS_GROUP } from '@kubegems/libs/constants/gvk';
   import { PAI_CONDA_CATALOG_KEY, PAI_CONDA_FROM_KEY, PAI_SET_MOUNT_PATH_KEY } from '@kubegems/libs/constants/label';
   import { deepCopy, randomString } from '@kubegems/libs/utils/helpers';
-  import { onMounted, reactive, ref, watch } from 'vue';
+  import { reactive, ref, watch } from 'vue';
   import { quillEditor } from 'vue-quill-editor';
 
   import { Conda } from '../../../../api/conda';
   import { Workspace } from '../../../../api/workspace';
-  import { COPY_PYTHON_JOB_IMAGE } from '../../../../constants/job';
+  import { INIT_PYTHON_JOB_IMAGE } from '../../../../constants/job';
   import { useI18n } from '../../i18n';
   import CondaTemplateList from './CondaTemplateList.vue';
 
@@ -197,10 +197,6 @@
     emit('updateStep', condaType.value === 'condatemplate' ? 1 : 2);
   };
 
-  onMounted(() => {
-    if (meta.value.type === 'developenv') setCondaType('condatemplate');
-  });
-
   const obj = ref<Workspace>(new Workspace());
   const objRules = {
     name: [required, name],
@@ -227,11 +223,10 @@
           const downloader = newValue.downloaders?.find((d) => d.kind === 'PythonEnv');
           obj.value.downloaders = [
             {
-              name: `${obj.value.name || randomString(6)}-clone-${randomString(6)}`,
-              kind: 'Clone',
+              name: `${obj.value.name || randomString(6)}-init-python-env-${randomString(6)}`,
+              kind: 'PythonEnv',
               config: {
-                origin: newValue.fullName,
-                image: COPY_PYTHON_JOB_IMAGE,
+                image: INIT_PYTHON_JOB_IMAGE,
                 requires: downloader?.config?.requires || '',
                 version: downloader?.config?.version || '',
               },
@@ -262,9 +257,15 @@
   const form = ref<any>(void 0);
   const validate = (): boolean => {
     if (form.value.validate()) {
-      if (condaType.value === 'developenv' || props.edit || meta.value.type === 'condatemplate') {
+      if (
+        condaType.value === 'developenv' ||
+        props.edit ||
+        meta.value.type === 'condatemplate' ||
+        meta.value.type === 'personal'
+      ) {
         return true;
       } else {
+        if (conda.value) return true;
         store.commit('SET_SNACKBAR', {
           text: i18nLocal.t('tip.select_one_template'),
           color: 'warning',
@@ -300,5 +301,9 @@
     color: rgba(0, 0, 0, 0.87);
     max-height: 400px;
     overflow-y: auto;
+  }
+
+  .bordered {
+    border: 2px solid var(--primary);
   }
 </style>

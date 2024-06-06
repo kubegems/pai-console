@@ -1,6 +1,6 @@
 <!--
- * xiaoshi
- * Copyright (C) 2024  xiaoshiai.cn
+ * kubegems-pai
+ * Copyright (C) 2023  kubegems.io
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -16,13 +16,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
 -->
 <template>
-  <BaseDialog
-    v-model="state.dialog"
-    icon="tabler:info-square-rounded"
-    :title="i18nLocal.t('tip.introduction')"
-    :width="1400"
-    @reset="reset"
-  >
+  <BaseDialog v-model="state.dialog" :title="i18nLocal.t('tip.introduction')" :width="1400" @reset="reset">
     <template #content>
       <div class="pa-3">
         <v-row>
@@ -47,7 +41,6 @@
 </template>
 
 <script lang="ts" setup>
-  import { KUBEGEMS_GROUP } from '@kubegems/libs/constants/gvk';
   import { deepCopy, htmlDecodeByRegExp } from '@kubegems/libs/utils/helpers';
   import MarkdownIt from 'markdown-it';
   import { computed, reactive, ref } from 'vue';
@@ -90,7 +83,7 @@
     obj.value = deepCopy(item);
     state.dialog = true;
 
-    const _md = item?.annotations?.[`pai.${KUBEGEMS_GROUP}/description-markdown-url`];
+    const _md = item?.annotations?.[`pai.kubegems.io/description-markdown-url`];
     const md = _md || mdMap[obj.value.name.toLocaleUpperCase().replaceAll('-', '').replaceAll('_', '')] || '';
     if (online && md) {
       fetch(md)
@@ -105,7 +98,7 @@
           content.value = htmlDecodeByRegExp(res, md);
         });
     } else {
-      const _content = item?.annotations?.[`pai.${KUBEGEMS_GROUP}/description-markdown`];
+      const _content = item?.annotations?.[`pai.kubegems.io/description-markdown`];
       if (_content) {
         hasMD.value = true;
         const res = new MarkdownIt().render(_content);

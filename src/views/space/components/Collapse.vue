@@ -1,6 +1,6 @@
 <!--
- * xiaoshi
- * Copyright (C) 2024  xiaoshiai.cn
+ * kubegems-pai
+ * Copyright (C) 2023  kubegems.io
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -27,15 +27,6 @@
       <template #activator="{ on }">
         <v-flex v-on="on">
           <div v-for="(item, index) in visibleItems" :key="index" class="d-flex">
-            <BaseIcon
-              v-if="showLogo"
-              class="mr-1"
-              :color="config.theme.THEME_COLOR[color]"
-              height="20px"
-              :icon="icon"
-              :style="{ marginTop: '2px' }"
-              width="20px"
-            />
             {{ item[itemValue] }}
             <span v-if="items.length > 1" :class="`text-body-2`" :style="{ marginTop: '2px' }">
               <abbr class="font-weight-medium">(+{{ items.length - 1 }})</abbr>
@@ -47,7 +38,6 @@
       <v-card class="pa-2" flat>
         <div v-for="(item, index) in items" :key="index">
           <v-flex class="ma-1 text-body-2 text--primary collapse__chip d-flex" small>
-            <BaseIcon class="mr-2" :color="config.theme.THEME_COLOR[color]" height="20px" :icon="icon" width="20px" />
             <abbr v-if="dataType === 'object'" class="font-weight-bold mr-1">
               {{ item[itemValue] }}
             </abbr>

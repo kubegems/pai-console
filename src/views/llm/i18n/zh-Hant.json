@@ -9,6 +9,8 @@
     "no_docs": "暫無說明文檔",
     "tuning_image": "大模型調優框架",
     "tuning_task": "大模型調優任務",
+    "inference_image": "大模型服務框架",
+    "inference_task": "大模型服務任務",
     "colossalai": "讓大型人工智慧模型更便宜、更快、更容易使用",
     "basic": "基本訊息",
     "name": "實例名稱",
@@ -33,16 +35,36 @@
     "replicas": "副本數量",
     "role": "任務角色",
     "enable_rdma": "啟用RDMA",
-    "create": "建立基於 {0} 的大模型調優任務",
-    "update": "更新基於 {0} 的大模型調優任務"
+    "create": "建立基於 {0} 的大模型{1}任務",
+    "update": "更新基於 {0} 的大模型{1}任務",
+
+    "tuning": "調優",
+    "inference": "服務",
+    "warn_text": "删除job會導致ouput數據一併删除,請謹慎操作！",
+    "evaluation_job": "測試任務",
+    "enter_to_send": "按回車發送訊息",
+    "loading": "載入中...",
+    "stop_generate": "停止生成",
+    "model_init": "模型準備中",
+    "temperature": "Temperature",
+    "top_p": "Top probability",
+    "max_token": "Max token",
+    "loading_model": "加載模型",
+    "test_params": "超參數",
+    "clear_chat": "清空對話歷史",
+    "reload": "重試",
+    "reload_model": "重新啟動模型",
+    "stop_model": "停止模型測試"
   },
   "tab": {
-    "task_info": "任務資訊",
+    "basic_info": "任務資訊",
     "task_monitor": "監控",
     "train_process": "訓練流程",
     "env": "環境變數",
     "volume": "卷",
-    "visual": "可視化"
+    "visual": "可視化",
+    "evaluation": "模型測試",
+    "output": "模型輸出"
   },
   "filter": {
     "name": "名稱",
@@ -52,7 +74,7 @@
   "table": {
     "name": "任務名稱",
     "framework": "調優框架",
-    "model": "預訓練模型",
+    "model": "模型",
     "spec": "資源規格",
     "creator": "創建者",
     "status": "狀態"
@@ -68,6 +90,7 @@
     "view": "瀏覽",
     "visual": "可視化",
     "add_visual": "添加一个視圖",
-    "remark": "備註"
+    "remark": "備註",
+    "create_evaluation_job": "建立模型測試任務"
   }
 }

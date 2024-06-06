@@ -1,6 +1,6 @@
 <!--
- * xiaoshi
- * Copyright (C) 2024  xiaoshiai.cn
+ * kubegems-pai
+ * Copyright (C) 2023  kubegems.io
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -17,10 +17,11 @@
 -->
 <template>
   <v-container fluid>
+    <BaseRegionHeader />
     <template v-if="useQueueCheck()">
       <v-card outlined>
         <v-card-title class="pa-3">
-          <BaseFilterNew :default="filters[0]" :filters="filters" @loadData="loadFilterData" />
+          <BaseFilter1 :default="filters[0]" :filters="filters" @loadData="loadFilterData" />
           <v-switch
             v-model="filterCreator"
             class="ml-3"
@@ -32,38 +33,29 @@
           <v-spacer />
 
           <v-btn icon @click="refresh">
-            <BaseIcon color="success" height="24px" icon="tabler:refresh" width="24px" />
+            <v-icon color="success" size="24"> mdi-refresh </v-icon>
           </v-btn>
 
           <v-menu left>
             <template #activator="{ on }">
               <v-btn icon v-on="on">
-                <BaseIcon color="primary" height="22px" icon="tabler:dots-vertical" width="22px" />
+                <v-icon color="primary" size="22"> mdi-dots-vertical </v-icon>
               </v-btn>
             </template>
             <v-card>
               <v-card-text class="pa-2">
                 <v-flex>
                   <v-btn color="primary" text @click="bacthStopOrStartJobs(true)">
-                    <BaseIcon class="mr-1" color="primary" height="22px" icon="tabler:player-play" width="22px" />
                     {{ i18n.t('operate.batch_start_c', [i18nLocal.t('tip.job')]) }}
                   </v-btn>
                 </v-flex>
                 <v-flex>
                   <v-btn color="warning" text @click="bacthStopOrStartJobs(false)">
-                    <BaseIcon class="mr-1" color="warning" height="22px" icon="tabler:player-pause" width="22px" />
                     {{ i18n.t('operate.batch_stop_c', [i18nLocal.t('tip.job')]) }}
                   </v-btn>
                 </v-flex>
                 <v-flex>
                   <v-btn color="error" text @click="batchDeleteJobs">
-                    <BaseIcon
-                      class="mr-1"
-                      color="error"
-                      height="22px"
-                      icon="tabler:square-rounded-minus"
-                      width="22px"
-                    />
                     {{ i18n.t('operate.batch_delete_c', [i18nLocal.t('tip.job')]) }}
                   </v-btn>
                 </v-flex>
@@ -75,36 +67,36 @@
 
       <div>
         <v-flex class="text--primary text-body-1 mt-6 font-weight-regular d-flex">
-          {{ i18nLocal.t('tip.tuning_image') }}
+          {{ i18nLocal.t(`tip.${meta.type}_image`) }}
         </v-flex>
         <div
-          v-if="tuningTemplateItems.length"
+          v-if="templateItems.length"
           class="swiper-container swiper-conda mt-3 pr-5"
           :style="{ position: 'relative' }"
         >
           <div class="swiper-wrapper">
-            <div v-for="(item, index) in tuningTemplateItems" :key="index" class="swiper-slide">
-              <TuningCard
+            <div v-for="(item, index) in templateItems" :key="index" class="swiper-slide">
+              <LLMCard
                 :color="['lightprimary', 'lightsecondary', 'lightwarning'][index % 3]"
                 :item="item"
-                @createTuningImage="createTuningImage(item)"
+                @createLLm="createJob(item)"
                 @openIntro="openIntro(item)"
               />
             </div>
           </div>
           <div class="swiper-button-prev">
             <v-btn icon @click.stop="slidePrev">
-              <BaseIcon height="45px" icon="tabler:chevron-left" width="45px" />
+              <v-icon size="45">mdi-chevron-left</v-icon>
             </v-btn>
           </div>
           <div class="swiper-button-next">
             <v-btn icon @click.stop="slideNext">
-              <BaseIcon height="45px" icon="tabler:chevron-right" width="45px" />
+              <v-icon size="45">mdi-chevron-right</v-icon>
             </v-btn>
           </div>
           <div class="d-flex justify-center mt-2">
             <div
-              v-for="index in tuningTemplateItems.length >= 3 ? tuningTemplateItems.length - 2 : 1"
+              v-for="index in templateItems.length >= 3 ? templateItems.length - 2 : 1"
               :key="index"
               class="point"
               :style="{ backgroundColor: index === (swiper ? swiper.activeIndex + 1 : 1) ? '#5D87FF' : '#EFEFEF' }"
@@ -114,10 +106,10 @@
         <div v-else class="py-5 text-center">{{ i18n.t('data.no_data') }}</div>
 
         <v-flex class="text--primary text-body-1 mt-3 font-weight-regular">
-          {{ i18nLocal.t('tip.tuning_task') }}
+          {{ i18nLocal.t(`tip.${meta.type}_task`) }}
         </v-flex>
 
-        <TuningIntro ref="intro" />
+        <LLMIntro ref="intro" />
       </div>
 
       <v-card class="mt-3 pa-4" outlined>
@@ -136,7 +128,7 @@
         >
           <template #item.name="{ item }">
             <div class="d-flex">
-              <a class="text-subtitle-1 font-weight-medium" @click.stop="toTuningDetail(item)">
+              <a class="text-subtitle-1 font-weight-medium" @click.stop="toLLMDetail(item)">
                 {{ item.displayName || item.name }}
               </a>
               <JobGPUUsageTip
@@ -202,50 +194,78 @@
             </TaskStatusTip>
           </template>
           <template #item.spec="{ item }">
-            <div v-for="(role, index) in item.status.roles" :key="index">
+            <div v-for="(role, index) in item.config.roles" :key="index">
               <div class="float-left">
-                <BaseCollapseChips
-                  :chips="[getSku(role, index, item)]"
-                  :icon="role.name === 'master' ? 'tabler:square-rounded-letter-m' : 'tabler:square-rounded-letter-w'"
-                  single-line
+                <BaseLogo
+                  class="mr-2"
+                  color="textPrimary"
+                  default-logo="none"
+                  :icon-name="getSku(role, index, item)"
+                  :ml="0"
+                  :mt="1"
+                  :width="20"
                 />
+              </div>
+              <div class="float-left" :style="{ lineHeight: '28px' }">
+                {{ getSku(role, index, item) }}
               </div>
               <div class="kubegems__clear-float" />
             </div>
           </template>
           <template #item.framework="{ item }">
-            {{ item ? item.annotations['tuning_params_schema'] : '' }}
+            <div class="float-left mr-2">
+              <img
+                height="20px"
+                :src="`${useLogoImage('', item ? item.labels[`pai.kubegems.io/job-template-name`] : '')}`"
+              />
+            </div>
+            <div class="float-left">
+              {{ item ? item.labels[`pai.kubegems.io/job-template-name`] : '' }}
+            </div>
+            <div class="kubegems__clear-float" />
+          </template>
+          <template #item.model="{ item }">
+            <div class="float-left mr-2">
+              <img height="20px" :src="`${getModelImage(getModelName(item).toLocaleLowerCase())}`" />
+            </div>
+            <div class="float-left">
+              {{ getModelName(item) }}
+            </div>
+            <div class="kubegems__clear-float" />
           </template>
           <template #item.action="{ item, index }">
-            <v-btn class="mx-1" color="primary" icon small @click.stop="updateTuningJob(item)">
-              <BaseIcon color="primary" height="20px" icon="tabler:pencil" width="20px" />
-            </v-btn>
-            <v-btn class="mx-1" color="error" icon small @click.stop="removeTuningJob(item)">
-              <BaseIcon color="error" height="20px" icon="tabler:trash" width="20px" />
-            </v-btn>
-
             <v-flex :id="`r-tuning${index}`" class="float-left" />
             <v-menu :attach="`#r-tuning${index}`" left>
               <template #activator="{ on }">
                 <v-btn icon small v-on="on">
-                  <BaseIcon color="primary" height="20px" icon="tabler:dots-vertical" width="20px" />
+                  <v-icon color="primary" size="20"> mdi-dots-vertical </v-icon>
                 </v-btn>
               </template>
               <v-card>
                 <v-card-text class="pa-2">
                   <v-flex>
-                    <v-btn color="primary" small text @click="viewTuningJob(item)">
+                    <v-btn color="primary" small text @click="updateJob(item)">
+                      {{ i18n.t('operate.update') }}
+                    </v-btn>
+                  </v-flex>
+                  <v-flex>
+                    <v-btn color="error" small text @click="removeJob(item)">
+                      {{ i18n.t('operate.delete') }}
+                    </v-btn>
+                  </v-flex>
+                  <v-flex>
+                    <v-btn color="primary" small text @click="viewJob(item)">
                       {{ i18n.t('operate.view') }}
                     </v-btn>
                   </v-flex>
 
                   <v-flex v-if="item.config.paused">
-                    <v-btn color="primary" small text @click="startTuningJob(item)">
+                    <v-btn color="primary" small text @click="startJob(item)">
                       {{ i18nLocal.t('operate.start') }}
                     </v-btn>
                   </v-flex>
                   <v-flex v-else>
-                    <v-btn color="warning" small text @click="stopTuningJob(item)">
+                    <v-btn color="warning" small text @click="stopJob(item)">
                       {{ i18nLocal.t('operate.stop') }}
                     </v-btn>
                   </v-flex>
@@ -276,23 +296,26 @@
   import { convertResponse2List, convertResponse2Pagination } from '@kubegems/api/utils';
   import ResourceYaml from '@kubegems/components/logicComponents/ResourceYaml.vue';
   import { useGlobalI18n } from '@kubegems/extension/i18n';
-  import { useParams, useQuery, useRouter } from '@kubegems/extension/router';
+  import { getModelImage } from '@kubegems/extension/icon/helpers';
+  import { useMeta, useParams, useQuery, useRouter } from '@kubegems/extension/router';
   import { useStore } from '@kubegems/extension/store';
   import { POD_STATUS_COLOR } from '@kubegems/libs/constants/resource';
+  import { gpuFilterCondition } from '@kubegems/libs/utils/gpu';
   import { convertStrToNum, deepCopy, sleep } from '@kubegems/libs/utils/helpers';
   import { stringifySelector } from '@kubegems/libs/utils/k8s_selector';
   import Swiper from 'swiper/core';
   import { onMounted, onUnmounted, reactive, ref, watch } from 'vue';
   import { useRequest } from 'vue-request';
 
-  import { Job } from '../../api/job';
+  import { Job, Role } from '../../api/job';
   import { JobTemplate } from '../../api/jobtemplate';
   import { usePreCheck, useQueueCheck } from '../../hooks/precheck';
   import { useI18n as useCommonI18n } from '../components/i18n';
   import JobGPUUsageTip from '../components/JobGPUUsageTip.vue';
   import TaskStatusTip from '../task/components/TaskStatusTip.vue';
-  import TuningCard from './components/TuningCard.vue';
-  import TuningIntro from './components/TuningIntro/index.vue';
+  import LLMCard from './components/LLMCard.vue';
+  import LLMIntro from './components/LLMIntro/index.vue';
+  import { useLogoImage } from './hooks/hook';
   import { useI18n } from './i18n';
 
   import 'swiper/swiper-bundle.css';
@@ -303,16 +326,22 @@
   const router = useRouter();
   const i18nCommonLocal = useCommonI18n();
   const routeParams = useParams();
+  const meta = useMeta();
+
+  const kindMap = {
+    tuning: 'training',
+    inference: 'inference',
+  };
 
   const swiper = ref<Swiper>();
-  const tuningTemplateItems = ref<JobTemplate[]>([]);
-  const getTuningTemplateList = async () => {
-    const data = await new JobTemplate({ kind: 'training' }).getTemplateList({
+  const templateItems = ref<JobTemplate[]>([]);
+  const getTemplateList = async () => {
+    const data = await new JobTemplate({ kind: kindMap[meta.value.type] || 'training' }).getTemplateList({
       page: 1,
       size: 1000,
       noprocessing: true,
     });
-    tuningTemplateItems.value = convertResponse2List(data);
+    templateItems.value = convertResponse2List(data);
     await sleep(200);
     swiper.value = new Swiper('.swiper-conda', {
       slidesPerView: 3,
@@ -343,7 +372,7 @@
 
   onMounted(() => {
     if (!usePreCheck() || !useQueueCheck()) return;
-    getTuningTemplateList();
+    getTemplateList();
   });
 
   const intro = ref<any>(void 0);
@@ -352,12 +381,11 @@
   };
 
   const headers = [
-    { text: i18nLocal.t('table.name'), value: 'name', align: 'start', width: '350px' },
+    { text: i18nLocal.t('table.name'), value: 'name', align: 'start', width: '300px' },
     { text: i18nLocal.t('table.framework'), value: 'framework', align: 'start' },
     { text: i18nLocal.t('table.model'), value: 'model', align: 'start' },
     { text: i18nLocal.t('table.spec'), value: 'spec', align: 'start' },
-    { text: i18nLocal.t('table.creator'), value: 'creator', align: 'start' },
-    { text: i18nLocal.t('table.status'), value: 'status', align: 'start' },
+    { text: i18nLocal.t('table.status'), value: 'status', align: 'start', width: '150px' },
     { text: '', value: 'action', align: 'center', width: 120 },
   ];
 
@@ -374,16 +402,16 @@
 
   const filterCreator = ref(false);
   const filterCreatorChanged = (): void => {
-    getTuningList({ page: 1, size: 15, noprocessing: false });
+    getLLMJobList({ page: 1, size: 15, noprocessing: false });
   };
 
-  const getTuningList = async (params: KubePaginationRequest = pagination): Promise<void> => {
+  const getLLMJobList = async (params: KubePaginationRequest = pagination): Promise<void> => {
     const labelSelector: any = stringifySelector({
       matchExpressions: [
         {
-          key: 'training_type',
+          key: 'llm-job-type',
           operator: 'in',
-          values: ['tuning'],
+          values: [meta.value.type],
         },
       ],
     });
@@ -394,7 +422,7 @@
       page: params.page,
       size: params.size,
       search: params.search || '',
-      kind: 'training',
+      kind: kindMap[meta.value.type] || 'training',
       phase: params.phase || '',
       creator: filterCreator.value ? store.state.User.Username : params.creator || '',
       noprocessing: params.noprocessing,
@@ -410,6 +438,9 @@
       .then((data) => {
         pagination.items.forEach((item) => {
           item.gpuUsage = data[`${item.tenant}-${item.name}`];
+          if ((new Date() - new Date(item.updatedAt)) / (1000 * 60 * 60) < 24) {
+            if (item.gpuUsage) item.gpuUsage.isLow = false;
+          }
         });
         pagination.items = pagination.items.slice();
       });
@@ -471,7 +502,7 @@
       if (!usePreCheck() || !useQueueCheck()) return;
       pagination = Object.assign(pagination, convertStrToNum(query.value));
       if (_cancel) _cancel();
-      const { cancel } = useRequest(getTuningList, {
+      const { cancel } = useRequest(getLLMJobList, {
         pollingInterval: 1000 * 30,
         onSuccess: () => {
           pagination.noprocessing = true;
@@ -491,7 +522,7 @@
   const refresh = () => {
     if (!usePreCheck() || !useQueueCheck()) return;
     pagination.noprocessing = false;
-    getTuningList();
+    getLLMJobList();
   };
 
   const pageChange = (page: number): void => {
@@ -518,19 +549,31 @@
     return item.status.state.phase;
   };
 
-  const getSku = (role: any, index: number, item: Job) => {
-    const replicas = item?.config?.roles?.[index]?.replicas || 1;
-    if (role?.resources?.limits) {
-      return `${role?.resources?.limits?.cpu || ''}C${role?.resources?.limits?.memory || ''} * ${replicas}`.replaceAll(
-        'i',
-        '',
-      );
-    } else {
-      return item?.config?.roles?.[index]?.sku;
-    }
+  const getResources = (role: Role, type: string): { [key: string]: string } => {
+    const match = new RegExp('.*-S(\\d+)\\..*').exec(role.sku);
+    const sku = role.skuDetails?.resources?.find((res) => {
+      if (type === 'gpu') return gpuFilterCondition(res);
+      return res.resourceName.indexOf(type) > -1;
+    });
+    return sku
+      ? sku.resourceName === 'volcano.sh/vgpu-memory'
+        ? (parseInt(match?.[1] || '0') / 100).toFixed(1)
+        : sku.resourceQuantity
+      : '';
   };
 
-  const stopTuningJob = (item: Job): void => {
+  const getSku = (role: any, index: number, item: Job) => {
+    const count = getResources(role, 'gpu');
+    const sku = item?.config?.roles?.[index]?.skuDetails?.resources?.find((r) => gpuFilterCondition(r));
+    if (count) return `${sku?.name || '-'} *  ${count}`;
+    return '';
+  };
+
+  const getModelName = (item: Job) => {
+    return JSON.parse(item.annotations[`pai.kubegems.io/job-template-values`] || '{}')?.train?.model || '';
+  };
+
+  const stopJob = (item: Job): void => {
     store.commit('SET_CONFIRM', {
       title: i18nLocal.t('operate.stop_c', [i18nLocal.t('tip.job')]),
       content: {
@@ -541,13 +584,13 @@
       doFunc: async (param) => {
         if (param.item.name.length > 0) {
           await new Job(param.item).stopJob();
-          getTuningList();
+          getLLMJobList();
         }
       },
     });
   };
 
-  const startTuningJob = (item: Job): void => {
+  const startJob = (item: Job): void => {
     store.commit('SET_CONFIRM', {
       title: i18nLocal.t('operate.start_c', [i18nLocal.t('tip.job')]),
       content: {
@@ -558,26 +601,27 @@
       doFunc: async (param) => {
         if (param.item.name.length > 0) {
           await new Job(param.item).startJob();
-          getTuningList();
+          getLLMJobList();
         }
       },
     });
   };
 
-  const removeTuningJob = (item: Job): void => {
+  const removeJob = (item: Job): void => {
     store.commit('SET_CONFIRM', {
       title: i18n.t('operate.delete_c', [i18nLocal.t('tip.job')]),
       content: {
         text: `${i18n.t('operate.delete_c', [i18nLocal.t('tip.job')])} ${item.name}`,
         type: 'delete',
         name: item.name,
+        warning: i18nLocal.t('tip.warn_text'),
       },
       param: { item },
       doFunc: async (param) => {
         if (param.item.name.length > 0) {
           await new Job(param.item).deleteJob();
           await sleep(500);
-          getTuningList();
+          getLLMJobList();
         }
       },
     });
@@ -637,7 +681,7 @@
             });
           }
         }
-        getTuningList();
+        getLLMJobList();
       },
     });
   };
@@ -689,34 +733,56 @@
             });
           }
         }
-        getTuningList();
+        getLLMJobList();
       },
     });
   };
 
   const yaml = ref(null);
-  const yamlPanel = ref(null);
-  const viewTuningJob = (item: Job): void => {
+  const yamlPanel = ref<any>(null);
+  const viewJob = (item: Job): void => {
     yaml.value = item.raw;
     yamlPanel.value.open();
   };
 
-  const toTuningDetail = (item: Job) => {
+  const toLLMDetail = (item: Job) => {
     router.push({
-      name: 'pai-tuning-detail',
+      name: `pai-llm-${meta.value.type}-detail`,
       params: {
         ...routeParams.value,
         name: item.name,
       },
+      query: {
+        kind: meta.value.type,
+      },
     });
   };
 
-  const createTuningImage = (item: JobTemplate) => {
+  const createJob = (item: JobTemplate) => {
     router.push({
-      name: 'pai-tuning-create',
+      name: 'pai-llm-create',
       params: {
         ...routeParams.value,
         name: item.name,
+        kind: meta.value.type,
+      },
+      query: {
+        kind: meta.value.type,
+      },
+    });
+  };
+
+  const updateJob = (item: Job) => {
+    router.push({
+      name: 'pai-llm-update',
+      params: {
+        ...routeParams.value,
+        name: item?.labels?.[`pai.kubegems.io/job-template-name`] || '',
+        id: item.name,
+        kind: meta.value.type,
+      },
+      query: {
+        kind: meta.value.type,
       },
     });
   };

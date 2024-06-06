@@ -28,10 +28,11 @@
     "spec_type": "category",
     "gpu_memory": "ビデオメモリ",
     "total_gpu_memory": "合計ビデオメモリ",
-    "from_gpu": "GPUによる演算能力",
-    "from_cpu": "CPUによる演算能力",
-    "from_sgpu": "仮想 GPU による計算能力",
-    "share_gpu": "共有GPU"
+    "share_gpu": "共有GPU",
+    "pre_gpu_memory": "{0} 部",
+    "npu_type": "NPUモデル",
+    "npu_core": "NPUコア",
+    "support": "サポートデバイス"
   },
   "resource": {
     "instance": "spec",
@@ -41,6 +42,7 @@
     "spec": "名前",
     "cpu": "CPU",
     "gpu": "GPU",
+    "npu": "NPU",
     "status": "州"
   },
   "table": {
@@ -48,7 +50,7 @@
     "cpu": "vCPU",
     "cpu_mode": "processor_model",
     "gpu": "GPU_count",
-    "gpu_mode": "GPU model",
+    "gpu_mode": "GPU/NPU model",
     "price": "価格($/時間)",
     "status": "ステータス",
     "flops": "演算能力（TFLOPS/S）",

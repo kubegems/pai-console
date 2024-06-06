@@ -9,6 +9,8 @@
     "no_docs": "No documentation yet",
     "tuning_image": "Large model tuning framework",
     "tuning_task": "Large model tuning tasks",
+    "inference_image": "Large model inference framework",
+    "inference_task": "Large model inference tasks",
     "colossalai": "Making large AI models cheaper, faster and more accessible",
     "basic": "Basic Info",
     "name": "Name",
@@ -33,16 +35,36 @@
     "replicas": "Replicas",
     "role": "Role",
     "enable_rdma": "Enable RDMA",
-    "create": "Create a large model tuning task based on {0}",
-    "update": "Update large model tuning task based on {0}"
+    "create": "Create a large model {1} task based on {0}",
+    "update": "Update large model {1} task based on {0}",
+
+    "tuning": "tuning",
+    "inference": "inference",
+    "warn_text": "Deleting jobs will cause ouput data to be deleted as well, please proceed with caution!",
+    "evaluation_job": "Test job",
+    "enter_to_send": "Press enter to send message",
+    "loading": "Loading...",
+    "stop_generate": "Stop generating",
+    "model_init": "Model preparation in progress",
+    "temperature": "Temperature",
+    "top_p": "Top probability",
+    "max_token": "Max token",
+    "loading_model": "Load Model",
+    "test_params": "Hyperparameter",
+    "clear_chat": "Clear conversation history",
+    "reload": "Retry",
+    "reload_model": "Restart model",
+    "stop_model": "Stop model testing"
   },
   "tab": {
-    "task_info": "Task Information",
-    "task_monitor": "monitoring",
-    "train_process": "training_process",
-    "env": "environment_variables",
-    "volume": "volume",
-    "visual": "Visualization"
+    "basic_info": "Task Information",
+    "task_monitor": "Monitoring",
+    "train_process": "Training process",
+    "env": "Variables",
+    "volume": "Volume",
+    "visual": "Visualization",
+    "evaluation": "Test",
+    "output": "Model Output"
   },
   "filter": {
     "name": "name",
@@ -52,7 +74,7 @@
   "table": {
     "name": "Name",
     "framework": "Framework",
-    "model": "Pre-training model",
+    "model": "Model",
     "spec": "Resource specification",
     "creator": "Creator",
     "status": "Status"
@@ -68,6 +90,7 @@
     "view": "view",
     "visual": "Visualization",
     "add_visual": "Add one view",
-    "remark": "Remark"
+    "remark": "Remark",
+    "create_evaluation_job": "Create a model test task"
   }
 }

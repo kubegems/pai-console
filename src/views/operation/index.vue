@@ -1,6 +1,6 @@
 <!--
- * xiaoshi
- * Copyright (C) 2024  xiaoshiai.cn
+ * kubegems-pai
+ * Copyright (C) 2023  kubegems.io
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -45,9 +45,9 @@
   import { computed, ref } from 'vue';
 
   import RegionSelect from '../components/RegionSelect.vue';
+  import LLM from './components/LLM.vue';
   import OpenImage from './components/OpenImage.vue';
   import ShareSet from './components/ShareSet.vue';
-  import Tuning from './components/Tuning.vue';
   import { useI18n } from './i18n';
 
   const i18nLocal = useI18n();
@@ -60,6 +60,7 @@
     condatemplate: 2,
     image: 3,
     tuning: 4,
+    // inference: 5,
     codeset: 5,
   };
   const tab = ref(tabMap[query.value.tab] || 0);
@@ -68,7 +69,8 @@
     { text: i18nLocal.t('resource.dataset'), value: ShareSet, tab: 'dataset', icon: 'data-generic' },
     { text: i18nLocal.t('resource.condatemplate'), value: ShareSet, tab: 'condatemplate', icon: 'data-conda' },
     { text: i18nLocal.t('resource.image'), value: OpenImage, tab: 'image', icon: 'data-code-image' },
-    { text: i18nLocal.t('resource.tuning'), value: Tuning, tab: 'tuning', icon: 'data-tuning' },
+    { text: i18nLocal.t('resource.tuning'), value: LLM, tab: 'tuning', icon: 'data-tuning' },
+    // { text: i18nLocal.t('resource.inference'), value: LLM, tab: 'inference', icon: 'data-inference' },
     { text: i18nLocal.t('resource.codeset'), value: ShareSet, tab: 'codeset', icon: 'data-code' },
   ];
   const tabChanged = () => {

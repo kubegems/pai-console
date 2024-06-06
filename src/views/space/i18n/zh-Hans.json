@@ -55,7 +55,8 @@
     "template_metadata": "模版元数据",
     "template_icon": "模版图标",
     "template_md_url": "模版说明文档地址",
-    "template_md": "模版说明文档"
+    "template_md": "模版说明文档",
+    "public": "已公开"
   },
   "ruler": {
     "gt_zero": "格式错误(正数)",
@@ -66,7 +67,8 @@
     "copy_from_conda": "Fork",
     "init": "一键初始化",
     "share": "分享",
-    "reset": "重置"
+    "reset": "重置",
+    "cancel_share": "取消分享"
   },
   "filter": {
     "name": "名称"

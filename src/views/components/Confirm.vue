@@ -45,15 +45,13 @@
                 <v-col cols="6">
                   <div class="text-body-2">
                     CPU:
-                    {{ getSkuInfo(instanceMap[item.name], 'cpu').name }}
-                    {{ getSkuInfo(instanceMap[item.name], 'cpu').resourceQuantity }} vCPU
+                    {{ getSkuInfo(instanceMap[item.name], 'cpu', item) }}
                   </div>
                 </v-col>
                 <v-col cols="6">
-                  <div v-if="getSkuInfo(instanceMap[item.name], 'gpu').name" class="text-body-2">
+                  <div class="text-body-2">
                     GPU:
-                    {{ getSkuInfo(instanceMap[item.name], 'gpu').name }}
-                    {{ getSkuInfo(instanceMap[item.name], 'gpu').resourceQuantity }} {{ i18nLocal.t('tip.core') }}
+                    {{ getSkuInfo(instanceMap[item.name], 'gpu', item) }}
                   </div>
                 </v-col>
                 <v-col cols="12">
@@ -110,8 +108,9 @@
   import { ComputedRef, computed, onMounted, reactive, ref, watch } from 'vue';
 
   import { Instance, SkuResource } from '../../api/instance';
-  import { Job } from '../../api/job';
+  import { Job, Role } from '../../api/job';
   import { useI18n } from './i18n';
+  import { gpuFilterCondition } from '@kubegems/libs/utils/gpu';
 
   const i18nLocal = useI18n();
 
@@ -148,11 +147,19 @@
     return insMap;
   });
 
-  const getSkuInfo = (item: Instance, type: string): SkuResource => {
+  const getSkuInfo = (item: Instance, type: string, role: Role): string => {
+    const match = new RegExp('.*-S(\\d+)\\..*').exec(role.sku);
     const resource = item?.resources?.find((r) => {
+      if (type === 'gpu') return gpuFilterCondition(r);
       return r.resourceName.indexOf(type) > -1;
     });
-    return new SkuResource(resource);
+    if (!resource) return '-';
+    const sku = new SkuResource(resource);
+    return `${sku.name} ${
+      sku.resourceName === 'volcano.sh/vgpu-memory'
+        ? (parseInt(match?.[1] || '0') / 100).toFixed(1)
+        : sku.resourceQuantity
+    } ${i18nLocal.t('tip.core')}`;
   };
 
   onMounted(() => {

@@ -1,6 +1,6 @@
 <!--
- * xiaoshi
- * Copyright (C) 2024  xiaoshiai.cn
+ * kubegems-pai
+ * Copyright (C) 2023  kubegems.io
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -16,75 +16,80 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
 -->
 <template>
-  <v-container fluid>
-    <v-card outlined>
-      <v-card-text class="pa-0">
-        <v-tabs v-model="tab" active-class="lightprimary primary--text" class="rounded-t pa-3" height="30">
-          <v-tab v-for="item in tabItems" :key="item.tab">
-            {{ item.text }}
-          </v-tab>
-          <v-spacer />
-          <v-flex class="kubegems__full-right">
-            <v-btn v-if="job.status ? job.config.paused : ''" class="primary--text" small text @click="startTuning">
-              <BaseIcon class="mr-1" height="20px" icon="tabler:player-play" width="20px" />
-              {{ i18nLocal.t('operate.start') }}
-            </v-btn>
-            <v-btn v-else class="primary--text" small text @click="stopTuning">
-              <BaseIcon class="mr-1" height="20px" icon="tabler:player-pause" width="20px" />
-              {{ i18nLocal.t('operate.stop') }}
-            </v-btn>
-            <v-btn icon @click="refresh">
-              <BaseIcon :color="config.theme.THEME_COLOR.success" height="20px" icon="tabler:refresh" width="20px" />
-            </v-btn>
-            <v-menu left>
-              <template #activator="{ on }">
-                <v-btn icon v-on="on">
-                  <BaseIcon
-                    :color="config.theme.THEME_COLOR.primary"
-                    height="20px"
-                    icon="tabler:dots-vertical"
-                    width="20px"
-                  />
-                </v-btn>
-              </template>
-              <v-card>
-                <v-card-text class="pa-2">
-                  <v-flex v-if="job.status ? job.config.paused : ''">
-                    <v-btn color="primary" small text @click="updateTuning">
-                      {{ i18n.t('operate.edit') }}
-                    </v-btn>
-                  </v-flex>
-                  <v-flex>
-                    <v-btn color="error" small text @click="removeTuning">
-                      {{ i18n.t('operate.delete') }}
-                    </v-btn>
-                  </v-flex>
-                </v-card-text>
-              </v-card>
-            </v-menu>
-          </v-flex>
-        </v-tabs>
-      </v-card-text>
-    </v-card>
+  <div>
+    <v-container fluid>
+      <BaseRegionHeader />
+      <v-card outlined>
+        <v-card-text class="pa-0">
+          <v-tabs v-model="tab" class="rounded-t pa-3" height="30">
+            <v-tab v-for="item in tabItems" :key="item.tab">
+              {{ item.text }}
+            </v-tab>
+            <v-spacer />
+            <v-flex class="kubegems__full-right">
+              <v-btn v-if="job.status ? job.config.paused : ''" class="primary--text" small text @click="startTuning">
+                {{ i18nLocal.t('operate.start') }}
+              </v-btn>
+              <v-btn v-else class="primary--text" small text @click="stopTuning">
+                {{ i18nLocal.t('operate.stop') }}
+              </v-btn>
+              <v-btn icon @click="refresh">
+                <v-icon color="success" size="20px">mdi-refresh</v-icon>
+              </v-btn>
+              <v-menu left>
+                <template #activator="{ on }">
+                  <v-btn icon v-on="on">
+                    <v-icon color="primary" size="20"> mdi-dots-vertical </v-icon>
+                  </v-btn>
+                </template>
+                <v-card>
+                  <v-card-text class="pa-2">
+                    <v-flex v-if="job.status ? job.config.paused : ''">
+                      <v-btn color="primary" small text @click="updateTuning">
+                        {{ i18n.t('operate.edit') }}
+                      </v-btn>
+                    </v-flex>
+                    <v-flex>
+                      <v-btn color="error" small text @click="removeTuning">
+                        {{ i18n.t('operate.delete') }}
+                      </v-btn>
+                    </v-flex>
+                  </v-card-text>
+                </v-card>
+              </v-menu>
+            </v-flex>
+          </v-tabs>
+        </v-card-text>
+      </v-card>
 
-    <component :is="tabItems[tab].value" class="mt-3" :job="job" />
-  </v-container>
+      <v-row class="mt-3">
+        <v-col class="pt-0" cols="2">
+          <BasicInfo :instance-map="{}" :job="job" />
+        </v-col>
+        <v-col class="pt-0" cols="10">
+          <component :is="tabItems[tab].value" :job="job" />
+        </v-col>
+      </v-row>
+    </v-container>
+  </div>
 </template>
 
 <script lang="ts" setup>
   import { useGlobalI18n } from '@kubegems/extension/i18n';
-  import { useParams, useQuery, useRouter } from '@kubegems/extension/router';
+  import { useMeta, useParams, useQuery, useRouter } from '@kubegems/extension/router';
   import { useStore } from '@kubegems/extension/store';
   import config from '@kubegems/libs/constants/global';
   import { onMounted, reactive, ref, watch } from 'vue';
 
   import { Job } from '../../api/job';
   import TrainProcessDAG from '../components/TrainProcessDAG/index.vue';
-  import EnvList from '../task/components/EnvList.vue';
   import ResourceInfo from '../task/components/ResourceInfo/index.vue';
   import TaskMonitor from '../task/components/TaskMonitor.vue';
-  import VolumeList from '../task/components/VolumeList.vue';
+  import Evaluation from './components/Evaluation/index.vue';
+  import OutputFile from './components/OutputFile.vue';
+  import Visual from './components/Visual.vue';
   import { useI18n } from './i18n';
+  import BasicInfo from '../task/components/BasicInfo.vue';
 
   const i18nLocal = useI18n();
   const i18n = useGlobalI18n();
@@ -92,6 +97,7 @@
   const store = useStore();
   const router = useRouter();
   const query = useQuery();
+  const meta = useMeta();
 
   const state = reactive({
     noprocessing: false,
@@ -100,17 +106,19 @@
   const tabMap = {
     info: 0,
     process: 1,
-    monitor: 2,
-    env: 3,
-    volume: 4,
+    visual: 2,
+    evaluation: 3,
+    output: 4,
+    monitor: 5,
   };
   const tab = ref(tabMap[query.value.tab] || 0);
   const tabItems = [
     { text: i18nLocal.t('tab.basic_info'), value: ResourceInfo, tab: 'info' },
     { text: i18nLocal.t('tab.train_process'), value: TrainProcessDAG, tab: 'process' },
+    { text: i18nLocal.t('tab.visual'), value: Visual, tab: 'visual' },
+    { text: i18nLocal.t('tab.evaluation'), value: Evaluation, tab: 'evaluation' },
+    { text: i18nLocal.t('tab.output'), value: OutputFile, tab: 'output' },
     { text: i18nLocal.t('tab.task_monitor'), value: TaskMonitor, tab: 'monitor' },
-    { text: i18nLocal.t('tab.env'), value: EnvList, tab: 'env' },
-    { text: i18nLocal.t('tab.volume'), value: VolumeList, tab: 'volume' },
   ];
   watch(
     () => tab.value,
@@ -120,6 +128,7 @@
         query: {
           ...query.value,
           tab: tabItems[tab.value].tab,
+          dir: void 0,
         },
       });
     },
@@ -144,11 +153,12 @@
 
   const updateTuning = (): void => {
     router.push({
-      name: 'pai-tuning-update',
+      name: 'pai-llm-update',
       params: {
         ...routeParams.value,
-        name: job.value.annotations['tuning_framework'],
+        name: job.value?.labels?.[`pai.kubegems.io/job-template-name`] || '',
         id: job.value.name,
+        kind: meta.value.type,
       },
     });
   };

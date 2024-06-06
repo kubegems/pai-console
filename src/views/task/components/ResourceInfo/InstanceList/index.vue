@@ -202,6 +202,7 @@
   import { useI18n } from '../../../i18n';
   import ContainerItem from './ContainerItem.vue';
   import RemoteShell from './RemoteShell.vue';
+  import { deviceMap, getGPUTotal } from '@kubegems/libs/utils/gpu';
 
   const props = withDefaults(
     defineProps<{
@@ -375,9 +376,14 @@
       });
       if (index > -1) {
         const item = podItems.value[index];
-        item.gpuTotal = parseInt(
-          podItems.value[index]?.spec?.containers?.[0]?.resources?.limits?.['nvidia.com/gpu'] || '0',
-        );
+        Object.keys(deviceMap).forEach((k) => {
+          if (
+            Object.prototype.hasOwnProperty.call(podItems.value[index]?.spec?.containers?.[0]?.resources?.limits, k)
+          ) {
+            item.gpuTotal = getGPUTotal(podItems.value[index]?.spec?.containers?.[0]?.resources?.limits);
+            return;
+          }
+        });
         item.gpu = Math.ceil((parseFloat(d?.value[1].toString()) * item.gpuTotal) / 100);
         item.gpuPercentage = parseFloat(d?.value[1].toString()).toFixed(1);
         podItems.value[index] = item;

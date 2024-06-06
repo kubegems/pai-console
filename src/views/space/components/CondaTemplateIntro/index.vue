@@ -1,6 +1,6 @@
 <!--
- * xiaoshi
- * Copyright (C) 2024  xiaoshiai.cn
+ * kubegems-pai
+ * Copyright (C) 2023  kubegems.io
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -16,13 +16,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
 -->
 <template>
-  <BaseDialog
-    v-model="state.dialog"
-    icon="tabler:info-square-rounded"
-    :title="i18nLocal.t('tip.introduction')"
-    :width="1400"
-    @reset="reset"
-  >
+  <BaseDialog v-model="state.dialog" :title="i18nLocal.t('tip.introduction')" :width="1400" @reset="reset">
     <template #content>
       <div class="pa-3">
         <v-row>
@@ -43,23 +37,14 @@
         </v-row>
       </div>
     </template>
-    <template v-if="!state.inited && meta.admin" #action>
-      <v-btn class="float-right mx-2" color="primary" :loading="store.state.Circular" text @click="confirm">
-        {{ i18nLocal.t('operate.init') }}
-      </v-btn>
-    </template>
   </BaseDialog>
 </template>
 
 <script lang="ts" setup>
-  import { useMeta } from '@kubegems/extension/router';
-  import { useStore } from '@kubegems/extension/store';
-  import { KUBEGEMS_GROUP } from '@kubegems/libs/constants/gvk';
   import { deepCopy, htmlDecodeByRegExp } from '@kubegems/libs/utils/helpers';
   import MarkdownIt from 'markdown-it';
   import { computed, reactive, ref } from 'vue';
 
-  import { Conda } from '../../../../api/conda';
   import { Template } from '../../../../api/template';
   import {
     COLOSSALAI,
@@ -91,8 +76,6 @@
   import Transformers from './Transformers.md';
 
   const i18nLocal = useI18n();
-  const store = useStore();
-  const meta = useMeta();
 
   const state = reactive({
     dialog: false,
@@ -115,12 +98,12 @@
   const obj = ref<any>({});
   const content = ref('');
   const hasMD = ref(false);
-  const open = (item: Template, _inited = false) => {
+  const open = (item: Template, _inited: boolean = false) => {
     obj.value = deepCopy(item);
     state.dialog = true;
     state.inited = _inited;
 
-    const _md = item?.annotations?.[`pai.${KUBEGEMS_GROUP}/description-markdown-url`];
+    const _md = item?.annotations?.[`pai.kubegems.io/description-markdown-url`];
     const md = _md || mdMap[obj.value.name.toLocaleUpperCase().replaceAll('-', '').replaceAll('_', '')] || '';
     if (online && md) {
       fetch(md)
@@ -135,7 +118,7 @@
           content.value = htmlDecodeByRegExp(res, md);
         });
     } else {
-      const _content = item?.annotations?.[`pai.${KUBEGEMS_GROUP}/description-markdown`];
+      const _content = item?.annotations?.[`pai.kubegems.io/description-markdown`];
       if (_content) {
         hasMD.value = true;
         const res = new MarkdownIt().render(_content);
@@ -156,14 +139,6 @@
     hasMD.value = false;
   };
 
-  const emit = defineEmits(['refresh']);
-  const confirm = async () => {
-    obj.value.public = true;
-    await new Conda(obj.value).addConda();
-    state.dialog = false;
-    emit('refresh');
-  };
-
   const componentValue = computed(() => {
     const _name = obj.value.name?.toLocaleLowerCase()?.replaceAll('-', '')?.replaceAll('_', '');
     if (_name === 'llamafactory') return LLaMaFactory;
@@ -172,7 +147,7 @@
     if (_name === 'transformers') return Transformers;
     if (_name === 'paddlepaddle') return PaddlePaddle;
     if (_name === 'stablediffusion') return StableDiffusion;
-    if (_name === 'tensorFlow') return TensorFlow;
+    if (_name === 'tensorflow') return TensorFlow;
     if (_name === 'pytorch') return PyTorch;
     return void 0;
   });

@@ -1,6 +1,6 @@
 <!--
- * xiaoshi
- * Copyright (C) 2024  xiaoshiai.cn
+ * kubegems-pai
+ * Copyright (C) 2023  kubegems.io
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -20,7 +20,10 @@
     <v-card-text class="pa-7">
       <div class="d-flex justify-center my-3">
         <div class="text-center">
-          <img :src="getLogoImage()" :style="{ width: '150px' }" />
+          <img
+            :src="useLogoImage(intro ? intro.annotations[`pai.kubegems.io/icon`] : '', intro ? intro.name : '')"
+            :style="{ width: '150px' }"
+          />
 
           <h3 class="mt-6 text-h6 text--primary">
             {{ intro.name || '' }}
@@ -31,7 +34,7 @@
       <div class="py-5">
         <h5 class="text-body-1 text--primary">{{ i18nLocal.t('tip.introduction') }}</h5>
         <h6 class="text-body-1 mb-5 text--secondary mt-2">
-          {{ getDesc() }}
+          {{ useDesc(intro ? intro.description : '', intro ? intro.name : '') }}
         </h6>
         <h5 class="text-body-1 text--primary">{{ i18nLocal.t('tip.image') }}</h5>
         <h6 class="text-body-1 mb-5 text--secondary mt-2">
@@ -43,14 +46,13 @@
 </template>
 
 <script lang="ts" setup>
-  import { KUBEGEMS_GROUP } from '@kubegems/libs/constants/gvk';
-
   import { JobTemplate } from '../../../../api/jobtemplate';
+  import { useDesc, useLogoImage } from '../../hooks/hook';
   import { useI18n } from '../../i18n';
 
   const i18nLocal = useI18n();
 
-  const props = withDefaults(
+  withDefaults(
     defineProps<{
       intro?: JobTemplate;
     }>(),
@@ -58,40 +60,4 @@
       intro: void 0,
     },
   );
-
-  const getLogoImage = () => {
-    if (props.intro?.annotations?.[`pai.${KUBEGEMS_GROUP}/icon`])
-      return props.intro.annotations[`pai.${KUBEGEMS_GROUP}/icon`];
-    switch (props.intro?.name?.toLocaleLowerCase()?.replaceAll('-', '')?.replaceAll('_', '')) {
-      case 'llamafactory':
-        return '/icon/common/llama-factory.png';
-      case 'megatron':
-        return '/icon/common/megatron.png';
-      case 'deepspeed':
-        return '/icon/common/deepspeed.png';
-      case 'mindspore':
-        return '/icon/common/mindspore.png';
-      case 'colossalai':
-        return '/icon/common/colossal-ai.png';
-      default:
-        return '/icon/common/conda.png';
-    }
-  };
-
-  const getDesc = () => {
-    switch (props.intro?.name?.toLocaleLowerCase()?.replaceAll('-', '')?.replaceAll('_', '')) {
-      case 'llamafactory':
-        return i18nLocal.t('tip.llmfactory');
-      case 'megatron':
-        return i18nLocal.t('tip.megatron');
-      case 'deepspeed':
-        return i18nLocal.t('tip.deepspeed');
-      case 'mindspore':
-        return i18nLocal.t('tip.mindspore');
-      case 'colossalai':
-        return i18nLocal.t('tip.colossalai');
-      default:
-        return props.intro.description;
-    }
-  };
 </script>

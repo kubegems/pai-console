@@ -1,6 +1,6 @@
 <!--
- * xiaoshi
- * Copyright (C) 2024  xiaoshiai.cn
+ * kubegems-pai
+ * Copyright (C) 2023  kubegems.io
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -21,7 +21,6 @@
       Conda Template
       <v-spacer />
       <v-btn color="primary" small text @click.stop="openCondaPanel">
-        <BaseIcon class="mr-1" height="20px" icon="tabler:align-box-left-middle" width="20px" />
         {{ i18nLocal.t('tip.more') }}
       </v-btn>
     </v-flex>
@@ -37,12 +36,12 @@
       </div>
       <div class="swiper-button-prev">
         <v-btn icon @click.stop="slidePrev">
-          <BaseIcon height="45px" icon="tabler:chevron-left" width="45px" />
+          <v-icon size="45">mdi-chevron-left</v-icon>
         </v-btn>
       </div>
       <div class="swiper-button-next">
         <v-btn icon @click.stop="slideNext">
-          <BaseIcon height="45px" icon="tabler:chevron-right" width="45px" />
+          <v-icon size="45">mdi-chevron-right</v-icon>
         </v-btn>
       </div>
       <div class="d-flex justify-center mt-2">
@@ -69,12 +68,7 @@
               <v-menu v-if="item.creator === store.state.User.Username" left>
                 <template #activator="{ on }">
                   <v-btn class="float-right" icon v-on="on">
-                    <BaseIcon
-                      :color="config.theme.THEME_COLOR.primary"
-                      height="24px"
-                      icon="tabler:settings-cog"
-                      width="24px"
-                    />
+                    <v-icon color="primary" small> mdi-cog </v-icon>
                   </v-btn>
                 </template>
                 <v-card>
@@ -84,9 +78,14 @@
                         {{ i18nLocal.t('operate.reset') }}
                       </v-btn>
                     </v-flex>
-                    <v-flex>
-                      <v-btn color="primary" small text @click="shareConda(item)">
+                    <v-flex v-if="!item.public">
+                      <v-btn color="primary" small text @click="shareConda(item, true)">
                         {{ i18nLocal.t('operate.share') }}
+                      </v-btn>
+                    </v-flex>
+                    <v-flex v-else>
+                      <v-btn color="error" small text @click="shareConda(item, false)">
+                        {{ i18nLocal.t('operate.cancel_share') }}
                       </v-btn>
                     </v-flex>
                     <v-flex>
@@ -124,17 +123,16 @@
                       :tenant="item.tenant"
                     >
                       <template #trigger>
-                        <BaseIcon
+                        <v-icon
                           :class="{
                             'kubegems__waiting-circle-flashing': true,
                             'ml-1': true,
                           }"
-                          :color="config.theme.THEME_COLOR.warning"
-                          height="20px"
-                          icon="tabler:loader-3"
+                          color="warning"
                           :style="{ marginTop: '4px' }"
-                          width="20px"
-                        />
+                          size="20px"
+                          >mdi-refresh</v-icon
+                        >
                       </template>
                     </JobStatusTip>
                     <v-btn
@@ -148,7 +146,7 @@
                       small
                       @click.stop="openContainerLog(item)"
                     >
-                      <BaseIcon height="20px" icon="tabler:clipboard-list" width="20px" />
+                      <v-icon size="20">mdi-clipboard-text-outline</v-icon>
                     </v-btn>
                     <div
                       v-if="item.deletedAt"
@@ -161,44 +159,35 @@
 
                   <div class="text-body-2 mt-1 card__desc text--secondary">
                     <div class="float-left d-flex">
-                      <BaseIcon
-                        class="mr-1"
-                        color="rgba(0,0,0,0.6)"
-                        height="20px"
-                        icon="tabler:brand-python"
-                        :style="{ marginTop: '2px' }"
-                        width="20px"
-                      />
-                      Python: {{ getDownloader(item) ? getDownloader(item).config.version : '-' }}
+                      <v-icon class="mr-1" :style="{ marginTop: '2px' }" size="20">mdi-language-python</v-icon>
+                      Python: {{ getPythonVersion(item) ? getPythonVersion(item).config.version : '-' }}
                     </div>
                     <div class="float-left">
                       <v-icon class="kubegems__dot">mdi-circle-small</v-icon>
                     </div>
                     <div class="float-left d-flex">
-                      <BaseIcon
-                        class="mr-1"
-                        color="rgba(0,0,0,0.6)"
-                        height="20px"
-                        icon="tabler:list-check"
-                        :style="{ marginTop: '2px' }"
-                        width="20px"
-                      />
+                      <v-icon class="mr-1" :style="{ marginTop: '2px' }" size="20"
+                        >mdi-format-list-bulleted-square</v-icon
+                      >
                       Requires:&nbsp;<Collapse :chips="getConvertRequireItems(item)" icon="logos:python" />
                     </div>
                     <div class="float-left">
                       <v-icon class="kubegems__dot">mdi-circle-small</v-icon>
                     </div>
                     <div class="float-left d-flex">
-                      <BaseIcon
-                        class="mr-1"
-                        color="rgba(0,0,0,0.6)"
-                        height="20px"
-                        icon="tabler:chart-pie"
-                        :style="{ marginTop: '2px' }"
-                        width="20px"
-                      />
+                      <v-icon class="mr-1" :style="{ marginTop: '2px' }" size="20">mdi-chart-donut</v-icon>
                       Size: {{ item.status.sizeShow }}
                     </div>
+                    <template v-if="item.public">
+                      <div class="float-left">
+                        <v-icon class="kubegems__dot">mdi-circle-small</v-icon>
+                      </div>
+                      <div class="float-left">
+                        <v-chip class="success--text lightsuccess font-weight-medium" label small>
+                          {{ i18nLocal.t('tip.public') }}
+                        </v-chip>
+                      </div>
+                    </template>
                   </div>
                 </div>
                 <div class="kubegems__clear-float" />
@@ -219,14 +208,6 @@
                 <v-list-item class="kubegems__full-height" three-line>
                   <v-list-item-content>
                     <div block class="text-h6 primary--text justify-center d-flex">
-                      <BaseIcon
-                        class="mr-1"
-                        :color="config.theme.THEME_COLOR.primary"
-                        height="28px"
-                        icon="tabler:square-rounded-plus"
-                        :style="{ marginTop: '2px' }"
-                        width="28px"
-                      />
                       {{ i18n.t('operate.create_c', [i18nLocal.t('resource.conda')]) }}
                     </div>
                   </v-list-item-content>
@@ -244,7 +225,7 @@
       <v-btn
         bottom
         class="card__top"
-        color="primary"
+        color="white"
         direction="left"
         fab
         fixed
@@ -252,14 +233,14 @@
         transition="slide-x-reverse-transition"
         @click="createConda"
       >
-        <v-icon>mdi-plus</v-icon>
+        <img src="/icon/common/plus.png" width="30px" />
       </v-btn>
 
       <v-btn
         v-if="offsetTop"
         bottom
         class="card__top_s"
-        color="primary"
+        color="white"
         direction="left"
         fab
         fixed
@@ -267,7 +248,7 @@
         transition="slide-x-reverse-transition"
         @click="goToTop"
       >
-        <v-icon>mdi-chevron-double-up</v-icon>
+        <img src="/icon/common/up.png" width="30px" />
       </v-btn>
     </div>
     <ContainerLog ref="containerLog" :config="config" />
@@ -292,6 +273,7 @@
   import { Downloader } from '../../../api/base';
   import { Conda } from '../../../api/conda';
   import { Template } from '../../../api/template';
+  import { INIT_PYTHON_JOB_IMAGE } from '../../../constants/job';
   import JobStatusTip from '../../components/JobStatusTip.vue';
   import { useI18n } from '../i18n';
   import Collapse from './Collapse.vue';
@@ -423,6 +405,12 @@
     return _d as any;
   };
 
+  const getPythonVersion = (item: Conda): Downloader => {
+    const downloads = item.downloaders;
+    const _d = downloads?.find((d) => d?.kind === 'Clone' || d?.kind === 'PythonEnv');
+    return _d as any;
+  };
+
   const getConvertRequireItems = (item: Conda) => {
     try {
       const download = item.downloaders.find((d) => {
@@ -454,9 +442,14 @@
         if (param.item.name.length > 0) {
           const [downloader] = param.item.downloaders;
           const _downloader = new Downloader({
-            name: `${param.item.name}-clone-${randomString(6)}`,
-            kind: downloader.kind,
-            config: downloader.config,
+            name: `${param.item.name}-init-python-${randomString(6)}`,
+            kind: 'PythonEnv',
+            config: {
+              image: INIT_PYTHON_JOB_IMAGE,
+              requires: downloader?.config?.requires || '',
+              version: downloader?.config?.version || '',
+              reset: 'true',
+            },
             storageSetKind: downloader.storageSetKind,
             storageSetName: downloader.storageSetName,
           });
@@ -469,8 +462,25 @@
     });
   };
 
-  const shareConda = (item: Conda) => {
-    return;
+  const shareConda = (item: Conda, state: boolean) => {
+    store.commit('SET_CONFIRM', {
+      title: state ? i18nLocal.t('operate.share') : i18nLocal.t('operate.cancel_share'),
+      content: {
+        text: `${state ? i18nLocal.t('operate.share') : i18nLocal.t('operate.cancel_share')} ${i18nLocal.t(
+          `resource.conda`,
+        )} ${item.name}`,
+        type: 'confirm',
+      },
+      param: { item },
+      doFunc: async (param) => {
+        if (param.item.name.length > 0) {
+          param.item.public = state;
+          await new Conda(param.item).updateConda();
+          await sleep(500);
+          emit('load', pagination.page, pagination.size, false);
+        }
+      },
+    });
   };
 
   const containerLog = ref<any>(void 0);

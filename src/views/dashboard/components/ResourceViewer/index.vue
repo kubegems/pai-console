@@ -95,7 +95,7 @@
     PAI_SET_COUNT_PROMQL,
     PAI_SET_FILES_PROMQL,
   } from '@kubegems/libs/constants/prometheus';
-  import { sizeOfCpu, sizeOfStorage } from '@kubegems/libs/utils/helpers';
+  import { sizeOfCpu, sizeOfStorage, sum } from '@kubegems/libs/utils/helpers';
   import { ref, watch } from 'vue';
 
   import { Region } from '../../../../api/region';
@@ -104,6 +104,7 @@
   import FileCard from './FileCard.vue';
   import ResourceCard from './ResourceCard.vue';
   import SetCard from './SetCard.vue';
+  import { deviceMap } from '@kubegems/libs/utils/gpu';
 
   const props = withDefaults(
     defineProps<{
@@ -140,14 +141,22 @@
     usedResource.value = {
       cpu: sizeOfCpu(resource?.cpu?.used).toString() || '0',
       memory: sizeOfStorage(resource?.memory?.used).toString() || '0',
-      gpu: resource?.['nvidia.com/gpu']?.used || '0',
+      gpu: sum(
+        Object.keys(deviceMap).map((k) => {
+          return parseInt(resource?.[k]?.used || '0');
+        }),
+      ).toString(),
       job: resource?.job?.used || '0',
     };
 
     totalResource.value = {
       cpu: sizeOfCpu(resource?.cpu?.total || 0),
       memory: sizeOfStorage(resource?.memory?.total || 0),
-      gpu: parseInt(resource?.['nvidia.com/gpu']?.total) || 0,
+      gpu: sum(
+        Object.keys(deviceMap).map((k) => {
+          return parseInt(resource?.[k]?.total || '0');
+        }),
+      ),
       job: parseInt(resource?.job?.total) || 0,
     };
     jobSummary.value = {

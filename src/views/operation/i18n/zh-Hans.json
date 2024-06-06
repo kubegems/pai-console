@@ -6,7 +6,9 @@
     "image": "镜像",
     "tuning": "大模型调优",
     "codeset": "代码集",
-    "tuning_image": "大模型调优框架"
+    "tuning_framework": "大模型调优框架",
+    "inference": "大模型服务",
+    "inference_framework": "大模型服务框架"
   },
   "table": {
     "description": "镜像描述",
@@ -31,12 +33,19 @@
     "tuning_md": "大模型调优说明文档",
     "tuning_md_url": "大模型调优说明文档地址",
     "tuning_desc": "大模型调优框架描述",
-    "image_address": "镜像地址",
     "tuning_params": "大模型调优框架参数Schema",
+    "image_address": "镜像地址",
     "schema_error": "Schema格式错误",
     "schema_preview": "Json Schema渲染预览",
     "enable_tensorborad": "开启TensorBoard",
-    "tensorboard_dir": "TensorBoard日志目录"
+    "tensorboard_dir": "TensorBoard日志目录",
+    "inference_matadata": "大模型服务框架元数据",
+    "inference_icon": "大模型服务框架图标",
+    "inference_md": "大模型服务说明文档",
+    "inference_md_url": "大模型服务说明文档地址",
+    "inference_desc": "大模型服务框架描述",
+    "inference_params": "大模型服务框架参数Schema",
+    "evaluation_template": "验证模版"
   },
   "filter": {
     "name": "名称",

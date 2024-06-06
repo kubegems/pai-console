@@ -6,7 +6,9 @@
     "image": "鏡像",
     "tuning": "大模型調優",
     "codeset": "代碼集",
-    "tuning_image": "大模型調優框架"
+    "tuning_framework": "大模型調優框架",
+    "inference": "大模型服務",
+    "inference_framework": "大模型服務框架"
   },
   "table": {
     "description": "鏡像描述",
@@ -36,7 +38,14 @@
     "schema_error": "Schema格式錯誤",
     "schema_preview": "Json Schema渲染預覽",
     "enable_tensorborad": "開啟TensorBoard",
-    "tensorboard_dir": "TensorBoard日誌目錄"
+    "tensorboard_dir": "TensorBoard日誌目錄",
+    "inference_matadata": "大模型服務框架元數據",
+    "inference_icon": "大模型服務框架圖標",
+    "inference_md": "大模型服務說明文檔",
+    "inference_md_url": "大模型服務說明文件位址",
+    "inference_desc": "大模型服務框架描述",
+    "inference_params": "大模型服務框架參數Schema",
+    "evaluation_template": "驗證模板"
   },
   "filter": {
     "name": "名稱",

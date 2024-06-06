@@ -18,19 +18,20 @@
 
 <template>
   <div>
-    <v-card>
-      <v-card-title class="py-4">
+    <v-card outlined>
+      <v-card-title class="pt-4 pb-0">
+        <BaseLogo class="mr-1" icon-name="kubernetes" :ml="0" :top="8" :width="24" />
+        <span class="text-body-1 text--primary mr-4">{{ i18nLocal.t('tip.container_monitor') }}</span>
+
         <v-flex>
           <v-flex class="float-left">
             <v-sheet class="text-body-2 text--darken-1">
               <JobSelect v-model="pod" :pods="podItems" @change="jobChanged" />
             </v-sheet>
           </v-flex>
-          <v-flex class="float-right">
-            <v-sheet class="text-body-2 text--darken-1">
-              <BaseAggChartOperator v-model="operator" />
-              <BaseDatetimePicker v-model="date" :default-value="30" @change="datetimeChanged" />
-            </v-sheet>
+          <v-flex class="justify-end d-flex">
+            <BaseAggChartOperator v-model="operator" />
+            <BaseDatetimePicker v-model="date" :default-value="30" @change="datetimeChanged" />
           </v-flex>
           <div class="kubegems__clear-float" />
         </v-flex>
@@ -59,52 +60,6 @@
               @refresh="podMemoryUsage"
             />
           </v-col>
-          <template v-if="hasGpu">
-            <v-col cols="6">
-              <BaseAreaChart
-                :global-plugins-check="false"
-                label="device"
-                :metrics="gpu"
-                :title="i18nLocal.t('tip.pod_gpu')"
-                type="%"
-                zoom
-                @refresh="podGpuUsage"
-              />
-            </v-col>
-            <v-col cols="6">
-              <BaseAreaChart
-                :global-plugins-check="false"
-                label="device"
-                :metrics="gpuMemory"
-                :title="i18nLocal.t('tip.pod_gpu_memory')"
-                type="%"
-                zoom
-                @refresh="podGpuMemoryUsage"
-              />
-            </v-col>
-            <v-col cols="6">
-              <BaseAreaChart
-                :global-plugins-check="false"
-                label="device"
-                :metrics="gpuTemp"
-                :title="i18nLocal.t('tip.gpu_temp')"
-                unit="°C"
-                zoom
-                @refresh="podGpuTemp"
-              />
-            </v-col>
-            <v-col cols="6">
-              <BaseAreaChart
-                :global-plugins-check="false"
-                label="device"
-                :metrics="gpuPower"
-                :title="i18nLocal.t('tip.gpu_power')"
-                unit="W"
-                zoom
-                @refresh="podGpuPower"
-              />
-            </v-col>
-          </template>
           <v-col cols="6">
             <BaseAreaChart
               :global-plugins-check="false"
@@ -131,14 +86,193 @@
       </v-card-text>
     </v-card>
 
-    <v-card class="mt-3">
-      <v-card-title class="py-1">
-        <span class="text-subtitle-1 kubegems__text">{{ i18nLocal.t('tip.node_monitor') }}</span>
+    <v-card v-if="hasGpu" class="mt-3" outlined>
+      <v-card-title class="pt-4 pb-0">
+        <BaseLogo class="mr-1" :icon-name="deviceMap.icon" :ml="0" :top="8" :width="24" />
+        <span class="text-body-1 text--primary">{{
+          deviceMap.t ? (deviceMap.t === 'gpu' ? i18n.t('tab.gpu_monitor') : i18n.t('tab.npu_monitor')) : ''
+        }}</span>
       </v-card-title>
       <v-card-text :class="`clear-zoom-${store.state.Scale.toString().replaceAll('.', '-')}`">
-        <div class="text-caption primary--text">
-          {{ i18nLocal.t('tip.node') }} : {{ pod ? pod.spec.nodeName : '' }}
-        </div>
+        <v-row v-if="deviceMap.t === 'gpu'">
+          <v-col cols="6">
+            <BaseAreaChart
+              :global-plugins-check="false"
+              label="device"
+              :metrics="gpu"
+              :title="i18nLocal.t('tip.pod_gpu')"
+              type="%"
+              zoom
+              @refresh="podGpuUsage"
+            />
+          </v-col>
+          <v-col cols="6">
+            <BaseAreaChart
+              :global-plugins-check="false"
+              label="device"
+              :metrics="gpuMemory"
+              :title="i18nLocal.t('tip.pod_gpu_memory')"
+              type="%"
+              zoom
+              @refresh="podGpuMemoryUsage"
+            />
+          </v-col>
+          <v-col cols="6">
+            <BaseAreaChart
+              :global-plugins-check="false"
+              label="device"
+              :metrics="gpuTemp"
+              :title="i18nLocal.t('tip.gpu_temp')"
+              unit="°C"
+              zoom
+              @refresh="podGpuTemp"
+            />
+          </v-col>
+          <v-col cols="6">
+            <BaseAreaChart
+              :global-plugins-check="false"
+              label="device"
+              :metrics="gpuPower"
+              :title="i18nLocal.t('tip.gpu_power')"
+              unit="W"
+              zoom
+              @refresh="podGpuPower"
+            />
+          </v-col>
+          <v-col cols="6">
+            <BaseAreaChart
+              :global-plugins-check="false"
+              label="device"
+              :metrics="nvlinkBandwidth"
+              :title="i18nLocal.t('tip.nvilink_bandwidth')"
+              unit="MB/s"
+              zoom
+              @refresh="podGPUNvlinkBandwidth"
+            />
+          </v-col>
+          <v-col cols="6">
+            <BaseAreaChart
+              :global-plugins-check="false"
+              label="device"
+              :metrics="xidError"
+              :title="i18nLocal.t('tip.xid_error')"
+              type=""
+              zoom
+              @refresh="podGPUXidError"
+            />
+          </v-col>
+          <v-col cols="6">
+            <BaseAreaChart
+              :global-plugins-check="false"
+              label="device"
+              :metrics="pcieTx"
+              :title="i18nLocal.t('tip.pcie_tx')"
+              unit="B/s"
+              zoom
+              @refresh="podGPUPcieTx"
+            />
+          </v-col>
+          <v-col cols="6">
+            <BaseAreaChart
+              :global-plugins-check="false"
+              label="device"
+              :metrics="pcieRx"
+              :title="i18nLocal.t('tip.pcie_rx')"
+              unit="B/s"
+              zoom
+              @refresh="podGPUPcieRx"
+            />
+          </v-col>
+        </v-row>
+        <v-row v-else-if="deviceMap.t === 'npu'">
+          <v-col cols="6">
+            <BaseAreaChart
+              :global-plugins-check="false"
+              label="name"
+              :metrics="npu"
+              :title="i18nLocal.t('tip.pod_npu')"
+              type="%"
+              zoom
+              @refresh="podNPUUsage"
+            />
+          </v-col>
+          <v-col cols="6">
+            <BaseAreaChart
+              :global-plugins-check="false"
+              label="name"
+              :metrics="npuMemory"
+              :title="i18nLocal.t('tip.pod_npu_memory')"
+              unit="MB"
+              zoom
+              @refresh="podNPUMemoryUsage"
+            />
+          </v-col>
+          <v-col cols="6">
+            <BaseAreaChart
+              :global-plugins-check="false"
+              label="name"
+              :metrics="npuTemp"
+              :title="i18nLocal.t('tip.npu_temp')"
+              unit="°C"
+              zoom
+              @refresh="podNpuTemp"
+            />
+          </v-col>
+          <v-col cols="6">
+            <BaseAreaChart
+              :global-plugins-check="false"
+              label="name"
+              :metrics="npuPower"
+              :title="i18nLocal.t('tip.npu_power')"
+              unit="W"
+              zoom
+              @refresh="podNpuPower"
+            />
+          </v-col>
+          <v-col cols="6">
+            <BaseAreaChart
+              :global-plugins-check="false"
+              label="name"
+              :metrics="npuFreq"
+              :title="i18nLocal.t('tip.npu_freq')"
+              unit="MHZ"
+              zoom
+              @refresh="podNpuFreq"
+            />
+          </v-col>
+          <v-col cols="6">
+            <BaseAreaChart
+              :global-plugins-check="false"
+              label="name"
+              :metrics="npuHBMMemory"
+              :title="i18nLocal.t('tip.npu_hbm_memory')"
+              unit="MB"
+              zoom
+              @refresh="podNpuHBMMemory"
+            />
+          </v-col>
+          <v-col cols="6">
+            <BaseAreaChart
+              :global-plugins-check="false"
+              label="name"
+              :metrics="npuBandWidth"
+              :title="i18nLocal.t('tip.npu_band_width')"
+              unit="MB/s"
+              zoom
+              @refresh="podNpuBandWidth"
+            />
+          </v-col>
+        </v-row>
+      </v-card-text>
+    </v-card>
+
+    <v-card class="mt-3" outlined>
+      <v-card-title class="pt-4 pb-0">
+        <BaseLogo class="mr-1" :icon-name="deviceMap.cpu" :ml="0" :top="8" :width="24" />
+        <span class="text-body-1 text--primary">{{ i18nLocal.t('tip.node_monitor') }}</span>
+        <span class="text-body-1 text--primary ml-4">{{ pod ? pod.spec.nodeName : '' }}</span>
+      </v-card-title>
+      <v-card-text :class="`clear-zoom-${store.state.Scale.toString().replaceAll('.', '-')}`">
         <v-row>
           <v-col cols="6">
             <BaseAreaChart
@@ -232,9 +366,13 @@
 <script lang="ts" setup>
   import { Pod } from '@kubegems/api/typed/pod';
   import { Matrix } from '@kubegems/api/typed/prometheus';
+  import { useGlobalI18n } from '@kubegems/extension/i18n';
   import { useStore } from '@kubegems/extension/store';
   import { SERVICE_PAI } from '@kubegems/libs/constants/namespace';
   import {
+    GPU_POWER_PROMQL,
+    GPU_PROMQL,
+    GPU_TEMP_PROMQL,
     NODE_CPU_USAGE_PROMQL,
     NODE_DISK_AVAILABLE_SIZE_PROMQL,
     NODE_DISK_READ_IOPS_PROMQL,
@@ -249,15 +387,27 @@
     NODE_MEMORY_USED_PROMQL,
     NODE_NETWORK_IN_PROMQL,
     NODE_NETWORK_OUT_PROMQL,
-    NVIDIA_GPU_PROMQL,
-    NVIDIA_POWER_PROMQL,
-    NVIDIA_TEMP_PROMQL,
-    PAI_JOB_NVIDIA_GPU_MEMORY_BY_POD_PROMQL,
+    PAI_JOB_GPU_MEMORY_BY_POD_PROMQL,
+    PAI_NPU_BANDWIDTH_RX_PROMQL,
+    PAI_NPU_BANDWIDTH_TX_PROMQL,
+    PAI_NPU_FREQ_PROMQL,
+    PAI_NPU_HBM_MEMORY_TOTAL_PROMQL,
+    PAI_NPU_HBM_MEMORY_USED_PROMQL,
+    PAI_NPU_MEMORY_TOTAL_PROMQL,
+    PAI_NPU_MEMORY_USED_PROMQL,
+    PAI_NPU_POWER_PROMQL,
+    PAI_NPU_TEMPERATURE_PROMQL,
+    PAI_NPU_USAGE_PROMQL,
+    PAI_NVLINK_BANDWIDTH_PROMQL,
+    PAI_PCIE_RX_BYTES_PROMQL,
+    PAI_PCIE_TX_BYTES_PROMQL,
+    PAI_XID_ERRORS_PROMQL,
     POD_CPU_USAGE_PROMQL,
     POD_MEMORY_USAGE_PROMQL,
     POD_NETWORK_IN_PROMQL,
     POD_NETWORK_OUT_PROMQL,
   } from '@kubegems/libs/constants/prometheus';
+  import { gpuFilterCondition } from '@kubegems/libs/utils/gpu';
   import { constructPromQLByOperator } from '@kubegems/libs/utils/prometheus';
   import moment from 'moment';
   import { ComputedRef, computed, onUnmounted, reactive, ref, watch } from 'vue';
@@ -279,15 +429,16 @@
   const hasGpu: ComputedRef<boolean> = computed(() => {
     return props.job?.config?.roles?.some((role) => {
       return role.skuDetails?.resources?.some((r) => {
-        return r.resourceName?.indexOf('nvidia.com/gpu') > -1;
+        return gpuFilterCondition(r);
       });
     });
   });
 
   const store = useStore();
   const i18nLocal = useI18n();
+  const i18n = useGlobalI18n();
 
-  const params = reactive({
+  const params = reactive<any>({
     start: void 0,
     end: void 0,
   });
@@ -297,11 +448,11 @@
   const getPodList = async (): Promise<void> => {
     podItems.value = await new Job(props.job).getPodListInJob();
     if (podItems.value?.length === 0) {
-      props.job.config.roles.forEach((r) => {
+      props.job?.config?.roles?.forEach((r) => {
         podItems.value.push(
           new Pod({
             metadata: {
-              name: `${store.getters.Tenant().TenantName}-${props.job.name}-${r.name}-0`,
+              name: `${store.getters.Tenant().TenantName}-${props.job?.name}-${r.name}-0`,
               namespace: SERVICE_PAI,
             },
             spec: {
@@ -343,17 +494,50 @@
     _cancel = cancel;
   };
 
+  const deviceMap = ref<any>({});
+  const getDeviceMap = () => {
+    const role = props.job?.config?.roles?.find((r) => pod.value.metadata.name.indexOf(r.name) > -1);
+    if (role) {
+      role.skuDetails?.resources?.forEach((r) => {
+        if (r.resourceName.indexOf('nvidia.com') > -1) {
+          deviceMap.value = { ...deviceMap.value, t: 'gpu', icon: 'nvidia' };
+        }
+        if (r.resourceName.indexOf('huawei.com') > -1) {
+          deviceMap.value = { ...deviceMap.value, t: 'npu', icon: 'huawei' };
+        }
+        if (r.resourceName === 'cpu') {
+          deviceMap.value = { ...deviceMap.value, cpu: r.name };
+        }
+      });
+    }
+  };
+
   const loadData = async (): Promise<void> => {
     params.start = moment(params.start).utc().add(30, 'seconds').format();
     params.end = moment(params.end).utc().add(30, 'seconds').format();
+    getDeviceMap();
     podCPUUsage();
     podMemoryUsage();
     podNetworkIn();
     podNetworkOut();
-    podGpuUsage();
-    podGpuMemoryUsage();
-    podGpuTemp();
-    podGpuPower();
+    if (hasGpu.value && deviceMap.value.t === 'gpu') {
+      podGpuUsage();
+      podGpuMemoryUsage();
+      podGpuTemp();
+      podGpuPower();
+      podGPUNvlinkBandwidth();
+      podGPUXidError();
+      podGPUPcieTx();
+      podGPUPcieRx();
+    } else if (hasGpu.value && deviceMap.value.t === 'npu') {
+      podNPUUsage();
+      podNPUMemoryUsage();
+      podNpuTemp();
+      podNpuPower();
+      podNpuFreq();
+      podNpuHBMMemory();
+      podNpuBandWidth();
+    }
 
     nodeLoadRange();
     nodeCPUUsage();
@@ -382,6 +566,143 @@
       _params = Object.assign(_params, { start: moment(start).utc().format(), end: moment(end).utc().format() });
     }
     return _params;
+  };
+
+  const npu = ref<Matrix[]>([]);
+  const podNPUUsage = async (start = null, end = null): Promise<void> => {
+    let query = PAI_NPU_USAGE_PROMQL.replaceAll('$1', pod?.value?.metadata?.name).replaceAll(
+      '$2',
+      pod?.value?.metadata?.namespace,
+    );
+    query = constructPromQLByOperator(operator.value, query, params.start, params.end);
+    const data = await new Matrix().getMatrix(store.getters.Region().ClusterName, getParams(query, start, end));
+    if (data?.length > 0)
+      data?.forEach((d) => {
+        d.metric['name'] = `npu-${d.metric['id']}`;
+      });
+    if (data) npu.value = data;
+  };
+
+  const npuMemory = ref<Matrix[]>([]);
+  const podNPUMemoryUsage = async (start = null, end = null): Promise<void> => {
+    const data1 = await new Matrix().getMatrix(
+      store.getters.Region().ClusterName,
+      getParams(PAI_NPU_MEMORY_USED_PROMQL.replaceAll('$1', pod?.value?.metadata?.name), start, end),
+    );
+    if (data1?.length > 0)
+      data1?.forEach((d) => {
+        d.metric['name'] = `npu-${d.metric['id']} Used`;
+      });
+    const data2 = await new Matrix().getMatrix(
+      store.getters.Region().ClusterName,
+      getParams(PAI_NPU_MEMORY_TOTAL_PROMQL.replaceAll('$1', pod?.value?.metadata?.name), start, end),
+    );
+    if (data2?.length > 0)
+      data2?.forEach((d) => {
+        d.metric['name'] = `npu-${d.metric['id']} Total`;
+      });
+
+    let data = [];
+    if (data1) data = data.concat(data1);
+    if (data2) data = data.concat(data2);
+
+    npuMemory.value = data;
+  };
+
+  const npuTemp = ref<Matrix[]>([]);
+  const podNpuTemp = async (start = null, end = null): Promise<void> => {
+    let query = PAI_NPU_TEMPERATURE_PROMQL.replaceAll('$1', pod?.value?.metadata?.name);
+    query = constructPromQLByOperator(operator.value, query, params.start, params.end);
+    const data = await new Matrix().getMatrix(store.getters.Region().ClusterName, getParams(query, start, end));
+    if (data?.length > 0)
+      data?.forEach((d) => {
+        d.metric['name'] = `npu-${d.metric['id']}`;
+      });
+    if (data) npuTemp.value = data;
+  };
+
+  const npuPower = ref<Matrix[]>([]);
+  const podNpuPower = async (start = null, end = null): Promise<void> => {
+    let query = PAI_NPU_POWER_PROMQL.replaceAll('$1', pod?.value?.metadata?.name);
+    query = constructPromQLByOperator(operator.value, query, params.start, params.end);
+    let _params = Object.assign(params, { query: query, noprocessing: true });
+    if (start && end) {
+      _params = Object.assign(_params, { start: moment(start).utc().format(), end: moment(end).utc().format() });
+    }
+    const data = await new Matrix().getMatrix(store.getters.Region().ClusterName, _params);
+    if (data?.length > 0)
+      data?.forEach((d) => {
+        d.metric['name'] = `npu-${d.metric['id']}`;
+      });
+    if (data) npuPower.value = data;
+  };
+
+  const npuFreq = ref<Matrix[]>([]);
+  const podNpuFreq = async (start = null, end = null): Promise<void> => {
+    let query = PAI_NPU_FREQ_PROMQL.replaceAll('$1', pod?.value?.metadata?.name);
+    query = constructPromQLByOperator(operator.value, query, params.start, params.end);
+    let _params = Object.assign(params, { query: query, noprocessing: true });
+    if (start && end) {
+      _params = Object.assign(_params, { start: moment(start).utc().format(), end: moment(end).utc().format() });
+    }
+    const data = await new Matrix().getMatrix(store.getters.Region().ClusterName, _params);
+    if (data?.length > 0)
+      data?.forEach((d) => {
+        d.metric['name'] = `npu-${d.metric['id']}`;
+      });
+    if (data) npuFreq.value = data;
+  };
+
+  const npuHBMMemory = ref<Matrix[]>([]);
+  const podNpuHBMMemory = async (start = null, end = null): Promise<void> => {
+    const data1 = await new Matrix().getMatrix(
+      store.getters.Region().ClusterName,
+      getParams(PAI_NPU_HBM_MEMORY_USED_PROMQL.replaceAll('$1', pod?.value?.metadata?.name), start, end),
+    );
+    if (data1?.length > 0)
+      data1?.forEach((d) => {
+        d.metric['name'] = `npu-${d.metric['id']} Used`;
+      });
+    const data2 = await new Matrix().getMatrix(
+      store.getters.Region().ClusterName,
+      getParams(PAI_NPU_HBM_MEMORY_TOTAL_PROMQL.replaceAll('$1', pod?.value?.metadata?.name), start, end),
+    );
+    if (data2?.length > 0)
+      data2?.forEach((d) => {
+        d.metric['name'] = `npu-${d.metric['id']} Total`;
+      });
+
+    let data = [];
+    if (data1) data = data.concat(data1);
+    if (data2) data = data.concat(data2);
+
+    npuHBMMemory.value = data;
+  };
+
+  const npuBandWidth = ref<Matrix[]>([]);
+  const podNpuBandWidth = async (start = null, end = null): Promise<void> => {
+    const data1 = await new Matrix().getMatrix(
+      store.getters.Region().ClusterName,
+      getParams(PAI_NPU_BANDWIDTH_RX_PROMQL.replaceAll('$1', pod?.value?.metadata?.name), start, end),
+    );
+    if (data1?.length > 0)
+      data1?.forEach((d) => {
+        d.metric['name'] = `npu-${d.metric['id']} ${i18nLocal.t('tip.npu_band_width_rx').toString()}`;
+      });
+    const data2 = await new Matrix().getMatrix(
+      store.getters.Region().ClusterName,
+      getParams(PAI_NPU_BANDWIDTH_TX_PROMQL.replaceAll('$1', pod?.value?.metadata?.name), start, end),
+    );
+    if (data2?.length > 0)
+      data2?.forEach((d) => {
+        d.metric['name'] = `npu-${d.metric['id']} ${i18nLocal.t('tip.npu_band_width_tx').toString()}`;
+      });
+
+    let data = [];
+    if (data1) data = data.concat(data1);
+    if (data2) data = data.concat(data2);
+
+    npuBandWidth.value = data;
   };
 
   const cpu = ref<Matrix[]>([]);
@@ -430,7 +751,7 @@
 
   const gpu = ref<Matrix[]>([]);
   const podGpuUsage = async (start = null, end = null): Promise<void> => {
-    let query = NVIDIA_GPU_PROMQL.replaceAll('$1', pod?.value?.metadata?.name);
+    let query = GPU_PROMQL.replaceAll('$1', pod?.value?.metadata?.name);
     query = constructPromQLByOperator(operator.value, query, params.start, params.end);
     const data = await new Matrix().getMatrix(store.getters.Region().ClusterName, getParams(query, start, end));
     if (data) gpu.value = data;
@@ -438,7 +759,7 @@
 
   const gpuMemory = ref<Matrix[]>([]);
   const podGpuMemoryUsage = async (start = null, end = null): Promise<void> => {
-    let query = PAI_JOB_NVIDIA_GPU_MEMORY_BY_POD_PROMQL.replaceAll('$1', pod?.value?.metadata?.name);
+    let query = PAI_JOB_GPU_MEMORY_BY_POD_PROMQL.replaceAll('$1', pod?.value?.metadata?.name);
     query = constructPromQLByOperator(operator.value, query, params.start, params.end);
     const data = await new Matrix().getMatrix(store.getters.Region().ClusterName, getParams(query, start, end));
     if (data) gpuMemory.value = data;
@@ -446,7 +767,7 @@
 
   const gpuTemp = ref<Matrix[]>([]);
   const podGpuTemp = async (start = null, end = null): Promise<void> => {
-    let query = NVIDIA_TEMP_PROMQL.replaceAll('$1', pod?.value?.metadata?.name);
+    let query = GPU_TEMP_PROMQL.replaceAll('$1', pod?.value?.metadata?.name);
     query = constructPromQLByOperator(operator.value, query, params.start, params.end);
     const data = await new Matrix().getMatrix(store.getters.Region().ClusterName, getParams(query, start, end));
     if (data) gpuTemp.value = data;
@@ -454,7 +775,7 @@
 
   const gpuPower = ref<Matrix[]>([]);
   const podGpuPower = async (start = null, end = null): Promise<void> => {
-    let query = NVIDIA_POWER_PROMQL.replaceAll('$1', pod?.value?.metadata?.name);
+    let query = GPU_POWER_PROMQL.replaceAll('$1', pod?.value?.metadata?.name);
     query = constructPromQLByOperator(operator.value, query, params.start, params.end);
     let _params = Object.assign(params, { query: query, noprocessing: true });
     if (start && end) {
@@ -462,6 +783,38 @@
     }
     const data = await new Matrix().getMatrix(store.getters.Region().ClusterName, _params);
     if (data) gpuPower.value = data;
+  };
+
+  const nvlinkBandwidth = ref<Matrix[]>([]);
+  const podGPUNvlinkBandwidth = async (start = null, end = null): Promise<void> => {
+    let query = PAI_NVLINK_BANDWIDTH_PROMQL.replaceAll('$1', pod?.value?.metadata?.name);
+    query = constructPromQLByOperator(operator.value, query, params.start, params.end);
+    const data = await new Matrix().getMatrix(store.getters.Region().ClusterName, getParams(query, start, end));
+    if (data) nvlinkBandwidth.value = data;
+  };
+
+  const xidError = ref<Matrix[]>([]);
+  const podGPUXidError = async (start = null, end = null): Promise<void> => {
+    let query = PAI_XID_ERRORS_PROMQL.replaceAll('$1', pod?.value?.metadata?.name);
+    query = constructPromQLByOperator(operator.value, query, params.start, params.end);
+    const data = await new Matrix().getMatrix(store.getters.Region().ClusterName, getParams(query, start, end));
+    if (data) xidError.value = data;
+  };
+
+  const pcieTx = ref<Matrix[]>([]);
+  const podGPUPcieTx = async (start = null, end = null): Promise<void> => {
+    let query = PAI_PCIE_TX_BYTES_PROMQL.replaceAll('$1', pod?.value?.metadata?.name);
+    query = constructPromQLByOperator(operator.value, query, params.start, params.end);
+    const data = await new Matrix().getMatrix(store.getters.Region().ClusterName, getParams(query, start, end));
+    if (data) pcieTx.value = data;
+  };
+
+  const pcieRx = ref<Matrix[]>([]);
+  const podGPUPcieRx = async (start = null, end = null): Promise<void> => {
+    let query = PAI_PCIE_RX_BYTES_PROMQL.replaceAll('$1', pod?.value?.metadata?.name);
+    query = constructPromQLByOperator(operator.value, query, params.start, params.end);
+    const data = await new Matrix().getMatrix(store.getters.Region().ClusterName, getParams(query, start, end));
+    if (data) pcieRx.value = data;
   };
 
   const memoryUsed = ref([]);

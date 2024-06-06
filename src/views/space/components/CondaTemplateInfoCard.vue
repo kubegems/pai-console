@@ -1,6 +1,6 @@
 <!--
- * xiaoshi
- * Copyright (C) 2024  xiaoshiai.cn
+ * kubegems-pai
+ * Copyright (C) 2023  kubegems.io
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -23,11 +23,10 @@
           <div>
             <h3 class="text-h6 mb-2">
               {{ item.name }}
-              <span v-if="item.instance" class="grey pa-2 text-body-2 success--text font-weight-medium">
-                {{ i18nLocal.t('tip.geted') }}
-              </span>
             </h3>
-            <div class="text--secondary" :style="{ height: '62px' }">{{ getDesc() }}</div>
+            <div class="text--secondary" :style="{ height: '68px', overflowY: 'hidden' }">
+              {{ useDesc(item ? item.description : '', item ? item.name : '') }}
+            </div>
             <div class="mt-2">
               <v-btn class="px-0" color="primary" small text @click.stop="openIntro">
                 {{ i18nLocal.t('tip.introduction') }}
@@ -45,7 +44,10 @@
         </div>
         <div class="d-none py-0 d-lg-block">
           <div class="mt-2 ml-2">
-            <img height="120px" :src="getLogoImage()" />
+            <img
+              height="90px"
+              :src="useLogoImage(item ? item.annotations[`pai.kubegems.io/icon`] : '', item ? item.name : '')"
+            />
           </div>
         </div>
       </div>
@@ -55,9 +57,9 @@
 
 <script lang="ts" setup>
   import { useGlobalI18n } from '@kubegems/extension/i18n';
-  import { KUBEGEMS_GROUP } from '@kubegems/libs/constants/gvk';
 
   import { Template } from '../../../api/template';
+  import { useDesc, useLogoImage } from '../hooks/hook';
   import { useI18n } from '../i18n';
 
   const props = withDefaults(
@@ -88,53 +90,5 @@
 
   const deleteCondaTemplate = () => {
     emit('delete', props.item);
-  };
-
-  const getLogoImage = () => {
-    if (props.item?.annotations?.[`pai.${KUBEGEMS_GROUP}/icon`])
-      return props.item.annotations[`pai.${KUBEGEMS_GROUP}/icon`];
-    switch (props.item?.name?.toLocaleLowerCase()?.replaceAll('-', '')?.replaceAll('_', '')) {
-      case 'llamafactory':
-        return '/icon/common/llama-factory.png';
-      case 'modelscope':
-        return '/icon/common/modelscope.png';
-      case 'colossalai':
-        return '/icon/common/colossal-ai.png';
-      case 'transformers':
-        return '/icon/common/transformers.png';
-      case 'paddlepaddle':
-        return '/icon/common/paddlepaddle.png';
-      case 'stablediffusion':
-        return '/icon/common/stable-diffusion.png';
-      case 'tensorFlow':
-        return '/icon/common/tensorFlow.png';
-      case 'pytorch':
-        return '/icon/common/pytorch.png';
-      default:
-        return '/icon/common/conda.png';
-    }
-  };
-
-  const getDesc = () => {
-    switch (props.item?.name?.toLocaleLowerCase()?.replaceAll('-', '')?.replaceAll('_', '')) {
-      case 'llamafactory':
-        return i18nLocal.t('tip.llmfactory');
-      case 'modelscope':
-        return i18nLocal.t('tip.modelscope');
-      case 'colossalai':
-        return i18nLocal.t('tip.colossalai');
-      case 'transformers':
-        return i18nLocal.t('tip.transformers');
-      case 'paddlepaddle':
-        return i18nLocal.t('tip.paddlepaddle');
-      case 'stablediffusion':
-        return i18nLocal.t('tip.stable_diffusion');
-      case 'tensorFlow':
-        return i18nLocal.t('tip.tensorflow');
-      case 'pytorch':
-        return i18nLocal.t('tip.pytorch');
-      default:
-        return props.item?.description || '';
-    }
   };
 </script>

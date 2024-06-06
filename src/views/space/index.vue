@@ -1,6 +1,6 @@
 <!--
- * xiaoshi
- * Copyright (C) 2024  xiaoshiai.cn
+ * kubegems-pai
+ * Copyright (C) 2023  kubegems.io
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -18,14 +18,16 @@
 <template>
   <v-container fluid>
     <BaseRegionHeader />
-    <BaseBreadcrumb />
-
     <template v-if="useQueueCheck()">
       <v-card outlined>
         <v-card-title class="pa-3">
           <BaseFilter1 :default="{ items: [], text: i18nLocal.t('filter.name'), value: 'search' }" :filters="filters" />
 
           <v-spacer />
+
+          <v-btn icon @click.stop="refresh">
+            <v-icon size="24" color="success">mdi-refresh</v-icon>
+          </v-btn>
         </v-card-title>
       </v-card>
 
@@ -42,7 +44,7 @@
 
     <BaseQueuePremission v-else />
 
-    <SpaceForm ref="space" @refresh="getSpaceList({ page: 1, size: 30 })" />
+    <SpaceForm ref="space" @refresh="reload" />
   </v-container>
 </template>
 
@@ -52,7 +54,13 @@
   import { useMeta, useParams, useQuery, useRouter } from '@kubegems/extension/router';
   import { useStore } from '@kubegems/extension/store';
   import { PAI_CONDA_CATALOG_KEY, PAI_WORKSPACE_CATALOG_KEY } from '@kubegems/libs/constants/label';
-  import { beautifyFloatNum, beautifyStorageUnit, randomString, sizeOfStorage } from '@kubegems/libs/utils/helpers';
+  import {
+    beautifyFloatNum,
+    beautifyStorageUnit,
+    randomString,
+    sizeOfStorage,
+    sleep,
+  } from '@kubegems/libs/utils/helpers';
   import { stringifySelector } from '@kubegems/libs/utils/k8s_selector';
   import { onUnmounted, reactive, ref, watch } from 'vue';
   import { useRequest } from 'vue-request';
@@ -252,6 +260,16 @@
     pagination.page = page;
     if (meta.value.type === 'developenv') pagination.size = size;
     getSpaceList(pagination, append);
+  };
+
+  const refresh = () => {
+    load(pagination.page, pagination.size);
+  };
+
+  const reload = async () => {
+    getSpaceList({ page: 1, size: 30 });
+    await sleep(500);
+    getAsyncTaskList();
   };
 </script>
 

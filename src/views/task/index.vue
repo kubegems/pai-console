@@ -98,6 +98,19 @@
             <a class="text-subtitle-2" @click.stop="toTaskDetail(item)">
               {{ item.displayName || item.name }}
             </a>
+            <JobGPUUsageTip
+              v-if="item.gpuUsage && item.gpuUsage.isLow && getStatus(item) === 'Running'"
+              :gpu="item.gpuUsage"
+            >
+              <template #trigger>
+                <div
+                  class="mt-1 ml-1 grey pa-1 text-caption warning--text"
+                  :style="{ borderRadius: '3px', lineHeight: '14px' }"
+                >
+                  {{ i18nCommonLocal.t('tip.gpu_usage_low') }}
+                </div>
+              </template>
+            </JobGPUUsageTip>
             <v-btn v-if="item.visualConfig" color="primary" icon small @click="toBoard(item.visualConfig)">
               <BaseLogo
                 :color="store.state.ThemeColor"
@@ -287,6 +300,8 @@
   import TaskFrom from './components/TaskForm/index.vue';
   import TaskStatusTip from './components/TaskStatusTip.vue';
   import { useI18n } from './i18n';
+  import { useI18n as useCommonI18n } from '../components/i18n';
+  import JobGPUUsageTip from '../components/JobGPUUsageTip.vue';
 
   const i18n = useGlobalI18n();
   const i18nLocal = useI18n();
@@ -337,19 +352,36 @@
     });
     pagination = Object.assign(pagination, convertResponse2Pagination(data));
 
-    const visualConfigList = await new VisualConfig({
+    new VisualConfig({
       region: store.getters.Region().RegionName,
       tenant: store.getters.Tenant().TenantName,
-    }).getVisualConfigList({ page: 1, size: 1000, noprocessing: true });
-    convertResponse2List(visualConfigList).forEach((vc) => {
-      pagination.items.findIndex((item) => {
-        if (item.name === vc.name) {
-          item.visualConfig = vc;
-        }
+    })
+      .getVisualConfigList({ page: 1, size: 1000, noprocessing: true })
+      .then((data) => {
+        convertResponse2List(data).forEach((vc) => {
+          pagination.items.findIndex((item) => {
+            if (item.name === vc.name) {
+              item.visualConfig = vc;
+            }
+          });
+        });
+        pagination.items = pagination.items.slice();
       });
-    });
 
-    pagination.items = pagination.items.slice();
+    new Job({
+      region: store.getters.Region().RegionName,
+      tenant: store.getters.Tenant().TenantName,
+    })
+      .getJobGPUUsageMetrics(pagination.items.map((item) => `${store.getters.Tenant().TenantName}-${item.name}`))
+      .then((data) => {
+        pagination.items.forEach((item) => {
+          item.gpuUsage = data[`${item.tenant}-${item.name}`];
+          if ((new Date() - new Date(item.updatedAt)) / (1000 * 60 * 60) < 24) {
+            if (item.gpuUsage) item.gpuUsage.isLow = false;
+          }
+        });
+        pagination.items = pagination.items.slice();
+      });
   };
 
   const filters = ref([

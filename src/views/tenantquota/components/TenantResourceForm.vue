@@ -64,19 +64,42 @@
             </v-col>
             <v-col cols="6">
               <v-text-field
-                v-model.trim="obj.spec.resources.limits['nvidia.com/gpu']"
-                :label="i18nLocal.t('tip.gpu')"
-                required
-                :rules="objRules.gpu"
-                type="number"
-              />
-            </v-col>
-            <v-col cols="6">
-              <v-text-field
                 v-model.trim="obj.spec.resources.limits.storage"
                 :label="i18nLocal.t('tip.storage')"
                 required
                 :rules="objRules.storage"
+              />
+            </v-col>
+          </v-row>
+        </v-card-text>
+
+        <BaseSubTitle :title="i18n.t('form.definition', [i18nLocal.t('tip.gpu_device')])" />
+        <div class="d-flex">
+          <v-card
+            v-for="(item, index) in deviceItems || []"
+            :key="index"
+            :class="`ma-3 pa-2 kubegems__pointer ${device === item.value ? 'lightprimary' : ''}`"
+            max-width="200px"
+            min-width="150px"
+            outlined
+            @click.stop="setDevice(item.value)"
+          >
+            <div class="d-flex justify-center">
+              <img :src="`/icon/${item.icon}.svg`" width="50px" />
+            </div>
+            <div class="text--primary text-body-1 text-center"> {{ item.text }}</div>
+          </v-card>
+        </div>
+        <v-card-text class="pa-2">
+          <v-row>
+            <v-col v-for="(item, index) in deviceFormItems" :key="index" cols="6">
+              <v-text-field
+                v-model.trim="obj.spec.resources.limits[item.value]"
+                :label="item.text"
+                min="0"
+                required
+                :rules="objRules[item.value]"
+                type="number"
               />
             </v-col>
           </v-row>
@@ -104,24 +127,27 @@
   import { required } from '@kubegems/extension/ruler';
   import { useStore } from '@kubegems/extension/store';
   import { deepCopy, randomString, sizeOfCpu, sizeOfStorage } from '@kubegems/libs/utils/helpers';
-  import { reactive, ref, watch } from 'vue';
+  import { reactive, ref, watch, computed } from 'vue';
 
   import { Instance } from '../../../api/instance';
   import { Region } from '../../../api/region';
   import { TenantResource } from '../../../api/tenant';
   import { useI18n } from '../i18n';
   import SkuConfig from './SkuConfig.vue';
+  import { deviceMap } from '@kubegems/libs/utils/gpu';
 
   const props = withDefaults(
     defineProps<{
       resource?: { cpu: number; memory: number; gpu: number; storage: number };
       skuItems?: Instance[];
+      limits?: any;
     }>(),
     {
       resource: void 0,
       skuItems: () => {
         return [];
       },
+      limits: {},
     },
   );
 
@@ -135,6 +161,49 @@
     edit: false,
   });
 
+  const device = ref('');
+  const deviceItems = computed(() => {
+    const items: any[] = [];
+    if (
+      Object.keys(props.limits || {}).some((d) => {
+        return d.startsWith('nvidia');
+      })
+    ) {
+      items.push({
+        text: 'Nvidia',
+        value: 'nvidia',
+        icon: 'nvidia',
+        children: [{ text: 'Nvidia', value: 'nvidia.com/gpu' }],
+      });
+    }
+
+    if (
+      Object.keys(props.limits || {}).some((d) => {
+        return d.startsWith('huawei');
+      })
+    ) {
+      const children = Object.keys(deviceMap)
+        .filter((d) => {
+          return d.startsWith('huawei');
+        })
+        .map((d) => {
+          return { text: d.substr(d.indexOf('/') + 1), value: d };
+        });
+      items.push({ text: 'Huawei Ascend', value: 'ascend', icon: 'huawei', children: children });
+    }
+    return items;
+  });
+  const setDevice = (_device) => {
+    device.value = _device;
+  };
+  const deviceFormItems = computed(() => {
+    return (
+      deviceItems.value?.find((d) => {
+        return d.value === device.value;
+      })?.children || []
+    );
+  });
+
   const obj = ref<TenantResource>(
     new TenantResource({
       name: '',
@@ -143,32 +212,48 @@
           limits: {
             cpu: void 0,
             memory: void 0,
-            'nvidia.com/gpu': void 0,
             storage: void 0,
+            ...deviceMap,
           },
         },
       },
     }),
   );
-  const objRules = {
-    name: [required],
-    cpu: [
-      required,
-      (v) => !!new RegExp('^\\d+[m]?$').test(v) || i18nLocal.t('ruler.cpu_format_rule'),
-      (v) => sizeOfCpu(v) <= sizeOfCpu(props.resource.cpu) || i18nLocal.t('ruler.cpu_max_rule'),
-    ],
-    memory: [
-      required,
-      (v) => !!new RegExp('(^\\d+[M|G|T]i$)|(^0$)').test(v) || i18nLocal.t('ruler.memory_format_rule'),
-      (v) => sizeOfStorage(v) <= sizeOfStorage(`${props.resource.memory}Gi`) || i18nLocal.t('ruler.memory_max_rule'),
-    ],
-    gpu: [required, (v) => v <= (props.resource.gpu || 0) || i18nLocal.t('ruler.gpu_max_rule')],
-    storage: [
-      required,
-      (v) => !!new RegExp('(^\\d+[M|G|T]i$)|(^0$)').test(v) || i18nLocal.t('ruler.memory_format_rule'),
-      (v) => sizeOfStorage(v) <= sizeOfStorage(`${props.resource.storage}Gi`) || i18nLocal.t('ruler.storage_max_rule'),
-    ],
-  };
+  const objRules = computed(() => {
+    const map = {
+      name: [required],
+      cpu: [
+        required,
+        (v) => !!new RegExp('^\\d+[m]?$').test(v) || i18nLocal.t('ruler.cpu_format_rule'),
+        (v) => sizeOfCpu(v) <= sizeOfCpu(props.resource.cpu) || i18nLocal.t('ruler.cpu_max_rule'),
+      ],
+      memory: [
+        required,
+        (v) => !!new RegExp('(^\\d+[M|G|T]i$)|(^0$)').test(v) || i18nLocal.t('ruler.memory_format_rule'),
+        (v) => sizeOfStorage(v) <= sizeOfStorage(`${props.resource.memory}Gi`) || i18nLocal.t('ruler.memory_max_rule'),
+      ],
+      storage: [
+        required,
+        (v) => !!new RegExp('(^\\d+[M|G|T]i$)|(^0$)').test(v) || i18nLocal.t('ruler.memory_format_rule'),
+        (v) =>
+          sizeOfStorage(v) <= sizeOfStorage(`${props.resource.storage}Gi`) || i18nLocal.t('ruler.storage_max_rule'),
+      ],
+    };
+    Object.keys(props.limits).forEach((k) => {
+      if (
+        !k.startsWith('sku/') &&
+        k !== 'cpu' &&
+        k !== 'memory' &&
+        k !== 'storage' &&
+        k !== 'ephemeral-storage' &&
+        k !== 'hugepages-1Gi' &&
+        k !== 'hugepages-2Mi'
+      ) {
+        map[k] = [required, (v) => v <= parseInt(props.limits[k] || '0') || i18nLocal.t('ruler.gpu_max_rule')];
+      }
+    });
+    return map;
+  });
 
   const tenantItems = ref([]);
   const open = async (): Promise<void> => {
@@ -204,11 +289,16 @@
     state.edit = true;
     const data = deepCopy(item);
     if (!data.spec.resources.limits) {
-      data.spec.resources.limits = { cpu: void 0, memory: void 0, 'nvidia.com/gpu': void 0, storage: void 0 };
+      data.spec.resources.limits = {
+        cpu: void 0,
+        memory: void 0,
+        storage: void 0,
+        ...deviceMap,
+      };
     }
     obj.value = new TenantResource(data);
     skuItemsCopy.value.forEach((item) => {
-      item.limit = -1;
+      item.limit = 0;
     });
     Object.keys(data.spec.resources.limits || {}).forEach((item) => {
       if (item?.startsWith('sku/')) {
@@ -218,6 +308,8 @@
         });
         _item.limit = data.spec.resources.limits[item];
       }
+      if (item.indexOf('nvidia.com') > -1) setDevice('nvidia');
+      else if (item.indexOf('huawei.com') > -1) setDevice('ascend');
     });
   };
   defineExpose({
@@ -233,13 +325,13 @@
     if (form.value.validate(true)) {
       obj.value.region = store.getters.Region().RegionName;
       Object.keys(obj.value.spec.resources.limits).forEach((item) => {
-        if (item !== 'cpu' && item !== 'memory' && item !== 'nvidia.com/gpu' && item !== 'storage') {
+        if (item !== 'cpu' && item !== 'memory' && item !== 'storage' && Object.keys(deviceMap).indexOf(item) === -1) {
           delete obj.value.spec.resources.limits[item];
         }
       });
-      const limits = skuConfig.value?.getSkuItems();
-      limits?.forEach((item) => {
-        if (item.limit > -1) {
+      const _limits = skuConfig.value?.getSkuItems();
+      _limits?.forEach((item) => {
+        if (item.limit > 0) {
           obj.value.spec.resources.limits[`sku/${item.originalName}`] = item.limit;
         }
       });
@@ -264,11 +356,12 @@
           limits: {
             cpu: void 0,
             memory: void 0,
-            'nvidia.com/gpu': void 0,
             storage: void 0,
+            ...deviceMap,
           },
         },
       },
     });
+    setDevice('');
   };
 </script>

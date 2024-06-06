@@ -23,9 +23,9 @@
           <th class="text-left">{{ i18nLocal.t('table.role_name') }}</th>
           <th class="text-left" width="400px">{{ i18nLocal.t('table.image') }}</th>
           <th class="text-left"> {{ i18nLocal.t('table.replicas') }} </th>
+          <th class="text-left"> {{ i18nLocal.t('tip.spec') }} </th>
           <th class="text-left"> {{ i18nLocal.t('table.cpu') }} </th>
           <th class="text-left"> {{ i18nLocal.t('table.memory') }} </th>
-          <th class="text-left">{{ i18nLocal.t('table.gpu') }}</th>
         </tr>
       </thead>
       <tbody>
@@ -34,9 +34,16 @@
           <td>{{ item.image }}</td>
           <td>{{ item.replicas }}</td>
           <td>
+            <SkuInfo :instance="item.skuDetails">
+              <template #trigger>
+                <BaseCollapseChips :chips="getShowSpec(item)" force-show icon="mdi-cpu-64-bit" single-line />
+              </template>
+            </SkuInfo>
+          </td>
+          <td>
             <BaseCollapseChips
               :chips="roleSkuMap[item.name] ? roleSkuMap[item.name].cpu || {} : {}"
-              icon="mdi-memory"
+              icon="mdi-cpu-64-bit"
               single-line
             />
           </td>
@@ -44,13 +51,6 @@
             {{
               roleSkuMap[item.name] && roleSkuMap[item.name].memory ? roleSkuMap[item.name].memory.memory || '-' : '-'
             }}
-          </td>
-          <td>
-            <BaseCollapseChips
-              :chips="roleSkuMap[item.name] ? roleSkuMap[item.name].gpu || {} : {}"
-              icon="mdi-expansion-card"
-              single-line
-            />
           </td>
         </tr>
       </tbody>
@@ -63,6 +63,9 @@
 
   import { Job, Role } from '../../../../api/job';
   import { useI18n } from '../../i18n';
+  import { gpuFilterCondition } from '@kubegems/libs/utils/gpu';
+  import { useGlobalI18n } from '@kubegems/extension/i18n';
+  import SkuInfo from '../../../develop/components/SkuInfo.vue';
 
   const props = withDefaults(
     defineProps<{
@@ -74,12 +77,22 @@
   );
 
   const i18nLocal = useI18n();
+  const i18n = useGlobalI18n();
 
   const getResources = (role: Role, type: string): { [key: string]: string } => {
+    const match = new RegExp('.*-S(\\d+)\\..*').exec(role.sku);
     const sku = role.skuDetails?.resources?.find((res) => {
+      if (type === 'gpu') return gpuFilterCondition(res);
       return res.resourceName.indexOf(type) > -1;
     });
-    return sku ? { [sku.name]: sku.resourceQuantity } : undefined;
+    return sku
+      ? {
+          [sku.name]:
+            sku.resourceName === 'volcano.sh/vgpu-memory'
+              ? (parseInt(match?.[1] || '0') / 100).toFixed(1)
+              : sku.resourceQuantity,
+        }
+      : undefined;
   };
 
   const roleSkuMap = computed(() => {
@@ -93,4 +106,28 @@
     });
     return map;
   });
+
+  const getShowSpec = (item: Role): { [key: string]: string } => {
+    const match = new RegExp('.*-S(\\d+)\\..*').exec(item.sku);
+    const sku = item.skuDetails;
+    if (sku) {
+      const gpu = sku.resources?.find((r) => gpuFilterCondition(r));
+      const cpu = sku.resources?.find((r) => r.resourceName.indexOf('cpu') > -1);
+      const memory = sku.resources?.find((r) => r.resourceName.indexOf('memory') > -1);
+      return gpu
+        ? {
+            '': `GPU: ${
+              gpu?.resourceName === 'volcano.sh/vgpu-memory'
+                ? (parseInt(match?.[1] || '0') / 100).toFixed(1)
+                : gpu?.resourceQuantity || '-'
+            }, CPU: ${cpu?.resourceQuantity || '-'}, ${i18n.t('resource.memory')}: ${memory?.resourceQuantity || '-'}`,
+          }
+        : {
+            '': `CPU: ${cpu?.resourceQuantity || '-'}, ${i18n.t('resource.memory')}: ${
+              memory?.resourceQuantity || '-'
+            }`,
+          };
+    }
+    return {};
+  };
 </script>

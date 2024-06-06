@@ -1,6 +1,6 @@
 <!--
- * xiaoshi
- * Copyright (C) 2024  xiaoshiai.cn
+ * kubegems-pai
+ * Copyright (C) 2023  kubegems.io
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -22,7 +22,7 @@
     :style="{ height: `calc((100vh - 164px) / ${store.state.Scale})`, overflowY: 'auto', overflowX: 'hidden' }"
   >
     <v-row v-scroll:#workspace__set="_.debounce(scrolled, 50)" class="mt-3">
-      <v-col v-for="(item, index) in pagination.items" :key="index" class="pt-0" cols="3">
+      <v-col v-for="(item, index) in pagination.items" :key="index" class="pt-0" cols="4">
         <SetCard
           :key="item.key || `workspace_${index}`"
           apply-for="self"
@@ -33,20 +33,19 @@
           @toDetail="toDetail"
         />
       </v-col>
-      <v-col class="pt-0" cols="3">
+      <v-col class="pt-0" cols="4">
         <v-hover #default="{ hover }">
           <v-card
             class="kubegems__full-height kubegems__pointer"
             :elevation="hover ? 5 : -1"
-            min-height="233"
+            min-height="89"
             outlined
             @click="createWorkspaceset"
           >
             <v-card-text class="pa-0 kubegems__full-height">
               <v-list-item class="kubegems__full-height" three-line>
                 <v-list-item-content>
-                  <div block class="text-h6 primary--text text-center">
-                    <v-icon class="mt-n1" color="primary">mdi-plus-box</v-icon>
+                  <div block class="text-h6 primary--text justify-center d-flex">
                     {{ i18n.t('operate.create_c', [i18nLocal.t('resource.workspace')]) }}
                   </div>
                 </v-list-item-content>
@@ -64,7 +63,7 @@
     <v-btn
       bottom
       class="card__top"
-      color="primary"
+      color="white"
       direction="left"
       fab
       fixed
@@ -72,14 +71,14 @@
       transition="slide-x-reverse-transition"
       @click="createWorkspaceset"
     >
-      <v-icon>mdi-plus</v-icon>
+      <img src="/icon/common/plus.png" width="30px" />
     </v-btn>
 
     <v-btn
       v-if="offsetTop"
       bottom
       class="card__top_s"
-      color="primary"
+      color="white"
       direction="left"
       fab
       fixed
@@ -87,7 +86,7 @@
       transition="slide-x-reverse-transition"
       @click="goToTop"
     >
-      <v-icon>mdi-chevron-double-up</v-icon>
+      <img src="/icon/common/up.png" width="30px" />
     </v-btn>
   </div>
 </template>

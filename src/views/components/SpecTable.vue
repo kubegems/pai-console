@@ -116,6 +116,50 @@
           </div>
           <div class="select">
             <div
+              :class="`select__title rounded-t ${filterType === 'npu' ? 'primary white--text' : 'white'}`"
+              @click="setFilterType('npu')"
+            >
+              <v-icon :color="filterType === 'npu' ? 'white' : 'primary'" left>mdi-expansion-card</v-icon>
+              NPU
+            </div>
+            <div class="rounded">
+              <v-select
+                v-model="npud"
+                dense
+                disable-lookup
+                flat
+                hide-details
+                :items="npudItems"
+                solo
+                @change="npudChanged"
+              >
+                <template #selection="{ item }">
+                  <div :class="`kubegems__full-center text-body-2 ${item.icon ? 'select__item' : ''}`">
+                    <div v-if="item.icon" class="float-left">
+                      <BaseLogo class="mr-2" :icon-name="item.icon" :ml="0" :mt="1" :width="20" />
+                    </div>
+                    <div class="float-left select__item__content">
+                      {{ item.text }}
+                    </div>
+                    <div class="kubegems__clear-float" />
+                  </div>
+                </template>
+                <template #item="{ item }">
+                  <div :class="`kubegems__full-center text-body-2 ${item.icon ? 'select__item' : ''}`">
+                    <div v-if="item.icon" class="float-left">
+                      <BaseLogo class="mr-2" :icon-name="item.icon" :ml="0" :mt="1" :width="20" />
+                    </div>
+                    <div class="float-left select__item__content">
+                      {{ item.text }}
+                    </div>
+                    <div class="kubegems__clear-float" />
+                  </div>
+                </template>
+              </v-select>
+            </div>
+          </div>
+          <div class="select">
+            <div
               :class="`select__title rounded-t ${filterType === 'sgpu' ? 'primary white--text' : 'white'}`"
               @click="setFilterType('sgpu')"
             >
@@ -213,6 +257,7 @@
   import { Instance, SkuResource } from '../../api/instance';
   import { Job } from '../../api/job';
   import { useI18n } from './i18n';
+  import { gpuFilterCondition } from '@kubegems/libs/utils/gpu';
 
   const props = withDefaults(
     defineProps<{
@@ -247,6 +292,16 @@
     filterType.value = 'gpu';
   };
 
+  const npud = ref('');
+  const npudItems = [
+    { text: i18nLocal.t('tip.al'), value: '', icon: '' },
+    { text: `Ascend 310`, value: 'Ascend.3', icon: 'huawei' },
+    { text: `Ascend 910`, value: 'Ascend.9', icon: 'huawei' },
+  ];
+  const npudChanged = () => {
+    filterType.value = 'npu';
+  };
+
   const sgpud = ref('');
   const sgpudChanged = () => {
     filterType.value = 'sgpu';
@@ -279,6 +334,7 @@
     else filterType.value = _type;
     named.value = '';
     typed.value = '';
+    npud.value = '';
     sgpud.value = '';
   };
   const filterInstanceItems: ComputedRef<Instance[]> = computed(() => {
@@ -291,6 +347,10 @@
       }
       if (filterType.value === 'gpu') {
         namedResult = ins?.name?.indexOf(named.value) > -1 && ins?.name?.indexOf('-S') === -1;
+      }
+      if (filterType.value === 'npu') {
+        namedResult =
+          ins?.name?.indexOf('Ascend') > -1 && ins?.name?.indexOf(npud.value) > -1 && ins?.name?.indexOf('-S') === -1;
       }
       if (filterType.value === 'sgpu') {
         namedResult = ins?.name?.indexOf(sgpud.value) > -1 && ins?.name?.indexOf('-S') > -1;
@@ -357,7 +417,11 @@
 
   const getSkuInfo = (item: Instance, type: string): SkuResource => {
     const resource = item?.resources?.find((r) => {
-      return r.resourceName?.indexOf(type) > -1;
+      if (type === 'gpu') {
+        return gpuFilterCondition(r);
+      } else {
+        return r.resourceName?.indexOf(type) > -1;
+      }
     });
     return new SkuResource(resource);
   };
@@ -373,12 +437,22 @@
       ?.replaceAll('GeForce ', '');
     if (_gpu.resourceName.indexOf('volcano.sh') > -1)
       return {
-        name: _gpuName,
+        name: `${_gpuName}  × ${_gpu.resourceQuantity}`,
         icon: 'nvidia',
+      };
+    else if (_gpu.resourceName.indexOf('nvidia') > -1)
+      return {
+        name: `${_gpuName}  × ${_gpu.resourceQuantity}`,
+        icon: 'nvidia',
+      };
+    else if (_gpu.resourceName.indexOf('huawei') > -1)
+      return {
+        name: `${_gpuName}  × ${_gpu.resourceQuantity}`,
+        icon: 'huawei',
       };
     return {
       name: `${_gpuName}  × ${_gpu.resourceQuantity}`,
-      icon: 'nvidia',
+      icon: '',
     };
   };
 
@@ -395,6 +469,12 @@
       return 'intel';
     } else if (item.toLocaleLowerCase().indexOf('amd') > -1) {
       return 'amd';
+    } else if (item.toLocaleLowerCase().indexOf('kunpeng') > -1) {
+      return 'kunpeng';
+    } else if (item.toLocaleLowerCase().indexOf('huawei') > -1) {
+      return 'huawei';
+    } else if (item.toLocaleLowerCase().indexOf('dell') > -1) {
+      return 'dell';
     }
     return '';
   };

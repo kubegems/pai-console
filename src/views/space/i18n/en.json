@@ -53,7 +53,8 @@
     "template_metadata": "Template metadata",
     "template_icon": "Template icon",
     "template_md_url": "Template document address",
-    "template_md": "Template documentation"
+    "template_md": "Template documentation",
+    "public": "Public"
   },
   "ruler": {
     "gt_zero": "Format error (positive number)",
@@ -64,7 +65,8 @@
     "copy_from_conda": "Fork",
     "init": "Initialization",
     "share": "Share",
-    "reset": "Reset"
+    "reset": "Reset",
+    "cancel_share": "Cancel Share"
   },
   "filter": {
     "name": "name"

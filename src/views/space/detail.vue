@@ -1,6 +1,6 @@
 <!--
- * xiaoshi
- * Copyright (C) 2024  xiaoshiai.cn
+ * kubegems-pai
+ * Copyright (C) 2023  kubegems.io
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -17,71 +17,75 @@
 -->
 <template>
   <v-container fluid>
-    <BaseRegionHeader />
-    <BaseBreadcrumb>
-      <template #extend>
-        <v-flex class="kubegems__full-right">
-          <v-btn class="mr-2" color="primary" text @click="getWorkspaceDetail">
-            <v-icon small>mdi-refresh</v-icon>
-            {{ i18n.t('operate.refresh') }}
-          </v-btn>
-          <v-menu left>
-            <template #activator="{ on }">
-              <v-btn icon>
-                <v-icon color="primary" small v-on="on"> mdi-dots-vertical </v-icon>
-              </v-btn>
-            </template>
-            <v-card>
-              <v-card-text class="pa-2">
-                <v-flex>
-                  <v-btn color="primary" small text @click="editWorkspace">
-                    {{ i18n.t('operate.edit') }}
-                  </v-btn>
-                </v-flex>
-                <v-flex>
-                  <v-btn color="error" small text @click="removeWorkspace">
-                    {{ i18n.t('operate.delete') }}
-                  </v-btn>
-                </v-flex>
-              </v-card-text>
-            </v-card>
-          </v-menu>
-        </v-flex>
-      </template>
-    </BaseBreadcrumb>
-
     <v-card outlined>
       <v-card-text class="pa-0">
-        <v-tabs :key="k" v-model="tab" class="rounded-t pa-3" height="30" @change="tabChanged">
+        <v-tabs
+          :key="k"
+          v-model="tab"
+          active-class="lightprimary primary--text"
+          class="rounded-t pa-3"
+          height="30"
+          @change="tabChanged"
+        >
           <v-tab v-for="item in tabItems" :key="item.tab">
             {{ item.text }}
           </v-tab>
+          <v-spacer />
+          <v-flex class="kubegems__full-right">
+            <v-btn icon @click="getWorkspaceDetail">
+              <v-icon color="success" size="20">mdi-refresh</v-icon>
+            </v-btn>
+            <v-menu left>
+              <template #activator="{ on }">
+                <v-btn icon v-on="on">
+                  <v-icon color="primary" size="20"> mdi-dots-vertical </v-icon>
+                </v-btn>
+              </template>
+              <v-card>
+                <v-card-text class="pa-2">
+                  <v-flex>
+                    <v-btn color="primary" small text @click="editWorkspace">
+                      {{ i18n.t('operate.edit') }}
+                    </v-btn>
+                  </v-flex>
+                  <v-flex>
+                    <v-btn color="error" small text @click="removeWorkspace">
+                      {{ i18n.t('operate.delete') }}
+                    </v-btn>
+                  </v-flex>
+                </v-card-text>
+              </v-card>
+            </v-menu>
+          </v-flex>
         </v-tabs>
       </v-card-text>
     </v-card>
 
     <component
       :is="tabItems[tab].value"
-      v-if="inited || tabItems[tab].tab === 'info' || tabItems[tab].tab === 'setting' || tabItems[tab].tab === 'task'"
+      v-if="
+        inited ||
+        (tabItems[tab] &&
+          (tabItems[tab].tab === 'info' || tabItems[tab].tab === 'setting' || tabItems[tab].tab === 'task'))
+      "
       kind="workspace"
       :set="workspace"
       @refresh="getWorkspaceDetail"
     />
     <v-card v-else class="mt-3 inited" outlined>
       <div class="kubegems__full-center text-body-1 font-weight-regular d-flex">
-        <div class="orange white--text status__tip">
-          {{ commonI18nLocal.t('tip.initing') }}
-          <v-icon
-            :class="{
-              'mr-1': true,
-              'kubegems__waiting-circle-flashing': true,
-            }"
-            color="white"
-            small
-          >
-            mdi-loading
-          </v-icon>
-        </div>
+        <v-icon
+          :class="{
+            'kubegems__waiting-circle-flashing': true,
+            'mr-2': true,
+          }"
+          :style="{ marginTop: '0px' }"
+          color="warning"
+          size="24"
+        >
+          mdi-refresh
+        </v-icon>
+        {{ commonI18nLocal.t('tip.initing') }}
       </div>
     </v-card>
 
@@ -105,7 +109,6 @@
   import ResourceInfo from '../components/SetDetail/ResourceInfo.vue';
   import Setting from '../components/SetDetail/Setting.vue';
   import Task from '../components/SetDetail/Task/index.vue';
-  import PythonSetting from './components/PythonSetting/index.vue';
   import SpaceForm from './components/SpaceForm/index.vue';
   import { useI18n } from './i18n';
 
@@ -121,10 +124,9 @@
     info: 0,
     file: 1,
     client: 2,
-    python: 3,
-    transfer: 4,
-    setting: 5,
-    task: 6,
+    transfer: 3,
+    setting: 4,
+    task: 5,
   };
   const tab = ref(tabMap[query.value.tab] || 0);
   const tabItems = computed(() => {
@@ -135,7 +137,6 @@
     ];
     if (workspace.value.creator === store.state.User.Username) {
       item = item.concat([
-        { text: i18nLocal.t('tab.python'), value: PythonSetting, tab: 'python' },
         { text: i18nLocal.t('tab.transfer'), value: DataTransfer, tab: 'transfer' },
         { text: i18nLocal.t('tab.setting'), value: Setting, tab: 'setting' },
         { text: i18nLocal.t('tab.task'), value: Task, tab: 'task' },
@@ -209,7 +210,7 @@
       param: {},
       doFunc: async () => {
         if (workspace.value.name.length > 0) {
-          await new Workspace(workspace.value).getWorkspaceDetail();
+          await new Workspace(workspace.value).deleteWorkspace();
           router.push({ name: 'pai-workspace' });
         }
       },

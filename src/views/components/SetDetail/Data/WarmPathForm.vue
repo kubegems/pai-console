@@ -1,6 +1,6 @@
 <!--
- * xiaoshi
- * Copyright (C) 2024  xiaoshiai.cn
+ * kubegems-pai
+ * Copyright (C) 2023  kubegems.io
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -18,7 +18,6 @@
 <template>
   <BaseDialog
     v-model="state.dialog"
-    icon="tabler:route-alt-left"
     :title="i18n.t('operate.add_c', [i18nLocal.t('tip.preload_path')])"
     :width="600"
     @reset="reset"
@@ -37,7 +36,6 @@
     </template>
     <template #action>
       <v-btn class="float-right mx-2" color="primary" :loading="store.state.Circular" text @click="confirm">
-        <BaseIcon class="mr-1" color="primary" height="22px" icon="tabler:square-rounded-check" width="22px" />
         {{ i18n.t('operate.confirm') }}
       </v-btn>
     </template>

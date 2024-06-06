@@ -6,7 +6,9 @@
     "image": "鏡",
     "tuning": "大規模モデルのチューニング",
     "codeset": "コードセット",
-    "tuning_image": "大規模モデルのチューニング フレームワーク"
+    "tuning_framework": "大規模モデルのチューニング フレームワーク",
+    "inference": "大型モデルサービス",
+    "inference_framework": "大規模モデルサービスフレームワーク"
   },
   "table": {
     "description": "画像の説明",
@@ -36,7 +38,14 @@
     "schema_error": "スキーマ形式エラー",
     "schema_preview": "Json スキーマのレンダリング プレビュー",
     "enable_tensorborad": "TensorBoard を開く",
-    "tensorboard_dir": "TensorBoard ログ ディレクトリ"
+    "tensorboard_dir": "TensorBoard ログ ディレクトリ",
+    "inference_matadata": "ビッグ モデル サービス フレームワークのメタデータ",
+    "inference_icon": "大型モデルサービスフレームアイコン",
+    "inference_md": "大規模モデルのサービス説明文書",
+    "inference_md_url": "大規模モデルのサービス説明文書のアドレス",
+    "inference_desc": "大規模モデル サービス フレームワークの説明",
+    "inference_params": "大規模モデル サービス フレームワーク パラメーター スキーマ",
+    "evaluation_template": "検証テンプレート"
   },
   "filter": {
     "name": "名前",

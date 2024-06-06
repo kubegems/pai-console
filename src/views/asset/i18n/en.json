@@ -28,10 +28,11 @@
     "spec_type": "category",
     "gpu_memory": "GPU memory",
     "total_gpu_memory": "Total gpu memory",
-    "from_gpu": "Computing power from GPU",
-    "from_cpu": "Computing power from CPU",
-    "from_sgpu": "Computing power from Virtualization GPU",
-    "share_gpu": "Share GPU"
+    "share_gpu": "Share GPU",
+    "pre_gpu_memory": "{0} Share",
+    "npu_type": "NPU model",
+    "npu_core": "NPU core",
+    "support": "Support device"
   },
   "resource": {
     "instance": "spec",
@@ -41,6 +42,7 @@
     "spec": "Name",
     "cpu": "CPU",
     "gpu": "GPU",
+    "npu": "NPU",
     "status": "Status"
   },
   "table": {
@@ -48,7 +50,7 @@
     "cpu": "vCPU",
     "cpu_mode": "processor_model",
     "gpu": "GPU_count",
-    "gpu_mode": "GPU model",
+    "gpu_mode": "GPU/NPU model",
     "price": "price($/hour)",
     "status": "Status",
     "flops": "Arithmetic power (TFLOPS/S)",

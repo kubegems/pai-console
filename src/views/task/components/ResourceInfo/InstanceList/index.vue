@@ -126,6 +126,17 @@
             <span class="white--text"> {{ item.gpuPercentage || '-' }}% </span>
           </v-progress-linear>
         </template>
+        <template v-else-if="Object.prototype.hasOwnProperty.call(item, 'npu')">
+          {{ item.npu }}/{{ item.npuTotal }}
+          <v-progress-linear
+            class="rounded font-weight-medium"
+            :color="`${getColor(item.npuPercentage)} lighten-1`"
+            height="15"
+            :value="item.npuPercentage"
+          >
+            <span class="white--text"> {{ item.npuPercentage || '-' }}% </span>
+          </v-progress-linear>
+        </template>
         <template v-else> - </template>
       </template>
       <template #item.gpuMemory="{ item }">
@@ -138,6 +149,17 @@
             :value="item.gpuMemoryPercentage"
           >
             <span class="white--text"> {{ item.gpuMemoryPercentage || '-' }}% </span>
+          </v-progress-linear>
+        </template>
+        <template v-else-if="Object.prototype.hasOwnProperty.call(item, 'npuMemory')">
+          {{ item.npuMemory }}/{{ item.npuMemoryTotal }}
+          <v-progress-linear
+            class="rounded font-weight-medium"
+            :color="`${getColor(item.npuMemoryPercentage)} lighten-1`"
+            height="15"
+            :value="item.npuMemoryPercentage"
+          >
+            <span class="white--text"> {{ item.npuMemoryPercentage || '-' }}% </span>
           </v-progress-linear>
         </template>
         <template v-else> - </template>
@@ -186,9 +208,12 @@
   import config from '@kubegems/libs/constants/global';
   import { SERVICE_PAI } from '@kubegems/libs/constants/namespace';
   import {
-    NVIDIA_GPU_BY_POD_PROMQL,
-    NVIDIA_GPU_MEMORY_BY_POD_PROMQL,
-    NVIDIA_GPU_MEMORY_BY_POD_TOTAL_PROMQL,
+    GPU_BY_POD_PROMQL,
+    GPU_MEMORY_BY_POD_PROMQL,
+    GPU_MEMORY_BY_POD_TOTAL_PROMQL,
+    PAI_NPU_POD_MEMORY_TOTAL_PROMQL,
+    PAI_NPU_POD_MEMORY_USED_PROMQL,
+    PAI_NPU_POD_USAGE_PROMQL,
     POD_CPU_USAGE_PROMQL,
     POD_MEMORY_USAGE_PROMQL,
   } from '@kubegems/libs/constants/prometheus';
@@ -207,9 +232,11 @@
   const props = withDefaults(
     defineProps<{
       job?: Job;
+      type?: string;
     }>(),
     {
       job: void 0,
+      type: '',
     },
   );
 
@@ -228,7 +255,7 @@
     { text: i18nLocal.t('table.memory_usage'), value: 'memory', align: 'start', sortable: false, width: 150 },
     { text: i18nLocal.t('table.gpu_usage'), value: 'gpu', align: 'start', sortable: false, width: 150 },
     { text: i18nLocal.t('table.gpu_memory_usage'), value: 'gpuMemory', align: 'start', sortable: false, width: 150 },
-    { text: '', value: 'action', align: 'center', width: 20, sortable: false },
+    { text: '', value: 'action', align: 'center', width: 40, sortable: false },
     { text: '', value: 'data-table-expand' },
   ];
 
@@ -241,8 +268,13 @@
     podItems.value = await new Job(props.job).getPodListInJob({ noprocessing: state.refresh });
     podCPUUsage();
     podMemoryUsage();
-    podGPUUsage();
-    podGPUMemoryUsage();
+    if (props.type === 'gpu') {
+      podGPUUsage();
+      podGPUMemoryUsage();
+    } else if (props.type === 'npu') {
+      podNPUUsage();
+      podNPUMemoryUsage();
+    }
   };
 
   const customSort = (items, sortBy, sortDesc) => {
@@ -297,7 +329,7 @@
   });
 
   const getColor = (percentage: number): string => {
-    return percentage ? (percentage < 60 ? 'primary' : percentage < 80 ? 'warning' : 'red darken-1') : 'primary';
+    return percentage ? (percentage < 60 ? 'primary' : percentage < 80 ? 'warning' : 'error') : 'primary';
   };
 
   const podCPUUsage = async (): Promise<void> => {
@@ -364,7 +396,7 @@
       })
       .join('|');
 
-    let query = NVIDIA_GPU_BY_POD_PROMQL.replaceAll('$1', podStrs);
+    let query = GPU_BY_POD_PROMQL.replaceAll('$1', podStrs);
     query = query.replaceAll('%', '');
     const data = await new Vector().getVector(store.getters.Region().ClusterName, {
       query: query,
@@ -375,6 +407,11 @@
         return d.metric.pod === pod.metadata.name;
       });
       if (index > -1) {
+        const match = new RegExp('.*-S(\\d+)\\..*').exec(
+          props.job.config.roles.find((r) => {
+            return podItems.value[index].metadata.name.indexOf(r.name) > -1;
+          })?.sku,
+        );
         const item = podItems.value[index];
         Object.keys(deviceMap).forEach((k) => {
           if (
@@ -384,6 +421,7 @@
             return;
           }
         });
+        if (!item.gpuTotal) item.gpuTotal = (parseFloat(match?.[1] || '0') / 100).toFixed(1);
         item.gpu = Math.ceil((parseFloat(d?.value[1].toString()) * item.gpuTotal) / 100);
         item.gpuPercentage = parseFloat(d?.value[1].toString()).toFixed(1);
         podItems.value[index] = item;
@@ -399,14 +437,14 @@
       })
       .join('|');
 
-    let query = NVIDIA_GPU_MEMORY_BY_POD_PROMQL.replaceAll('$1', podStrs);
+    let query = GPU_MEMORY_BY_POD_PROMQL.replaceAll('$1', podStrs);
     query = query.replaceAll('%', '');
     const data = await new Vector().getVector(store.getters.Region().ClusterName, {
       query: query,
       noprocessing: true,
     });
     const dataTotal = await new Vector().getVector(store.getters.Region().ClusterName, {
-      query: NVIDIA_GPU_MEMORY_BY_POD_TOTAL_PROMQL.replaceAll('$1', podStrs),
+      query: GPU_MEMORY_BY_POD_TOTAL_PROMQL.replaceAll('$1', podStrs),
       noprocessing: true,
     });
     data.forEach((d) => {
@@ -425,6 +463,81 @@
         item.gpuMemoryTotal = beautifyStorageUnit(total * 1024 * 1024, 1);
         item.gpuMemoryPercentage = parseFloat(d?.value[1].toString()).toFixed(1);
         item.gpuMemory = beautifyStorageUnit((total * parseFloat(d?.value[1].toString()) * 1024 * 1024) / 100, 1);
+        podItems.value[index] = item;
+      }
+    });
+    podItems.value = podItems.value.slice();
+  };
+
+  const podNPUUsage = async (): Promise<void> => {
+    const podStrs = podItems.value
+      .map((p) => {
+        return p.metadata.name;
+      })
+      .join('|');
+
+    let query = PAI_NPU_POD_USAGE_PROMQL.replaceAll('$1', podStrs);
+    query = query.replaceAll('%', '');
+    const data = await new Vector().getVector(store.getters.Region().ClusterName, {
+      query: query,
+      noprocessing: true,
+    });
+    data.forEach((d) => {
+      const index = podItems.value.findIndex((pod) => {
+        return d.metric.pod_name === pod.metadata.name;
+      });
+      if (index > -1) {
+        const item = podItems.value[index];
+        Object.keys(deviceMap).forEach((k) => {
+          if (
+            Object.prototype.hasOwnProperty.call(podItems.value[index]?.spec?.containers?.[0]?.resources?.limits, k)
+          ) {
+            item.npuTotal = getGPUTotal(podItems.value[index]?.spec?.containers?.[0]?.resources?.limits);
+            return;
+          }
+        });
+        if (!item.npuTotal) item.npuTotal = (parseFloat(item.npuTotal || '0') / 100).toFixed(1);
+        item.npu = Math.ceil((parseFloat(d?.value[1].toString()) * item.npuTotal) / 100);
+        item.npuPercentage = parseFloat(d?.value[1].toString()).toFixed(1);
+        podItems.value[index] = item;
+      }
+    });
+    podItems.value = podItems.value.slice();
+  };
+
+  const podNPUMemoryUsage = async (): Promise<void> => {
+    const podStrs = podItems.value
+      .map((p) => {
+        return p.metadata.name;
+      })
+      .join('|');
+
+    let query = PAI_NPU_POD_MEMORY_USED_PROMQL.replaceAll('$1', podStrs);
+    query = query.replaceAll('%', '');
+    const data = await new Vector().getVector(store.getters.Region().ClusterName, {
+      query: query,
+      noprocessing: true,
+    });
+    const dataTotal = await new Vector().getVector(store.getters.Region().ClusterName, {
+      query: PAI_NPU_POD_MEMORY_TOTAL_PROMQL.replaceAll('$1', podStrs),
+      noprocessing: true,
+    });
+    data.forEach((d) => {
+      const index = podItems.value.findIndex((pod) => {
+        return d.metric.pod_name === pod.metadata.name;
+      });
+      if (index > -1) {
+        const item = podItems.value[index];
+        const total = parseInt(
+          dataTotal
+            .find((d) => {
+              return d.metric.pod_name === item.metadata.name;
+            })
+            ?.value[1].toString() || '0',
+        );
+        item.npuMemoryTotal = beautifyStorageUnit(total * 1024 * 1024, 1);
+        item.npuMemory = beautifyStorageUnit(parseFloat(d?.value?.[1].toString()) * 1024 * 1024, 1);
+        item.npuMemoryPercentage = ((parseFloat((d?.value?.[1] as string) || '0') / total) * 100).toFixed(1);
         podItems.value[index] = item;
       }
     });

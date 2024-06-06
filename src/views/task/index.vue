@@ -286,6 +286,7 @@
   import { useStore } from '@kubegems/extension/store';
   import { POD_STATUS_COLOR } from '@kubegems/libs/constants/resource';
   import { convertStrToNum, deepCopy, formatDuring, sleep } from '@kubegems/libs/utils/helpers';
+  import { stringifySelector } from '@kubegems/libs/utils/k8s_selector';
   import moment from 'moment';
   import { onUnmounted, reactive, ref, watch } from 'vue';
   import { useRequest } from 'vue-request';
@@ -339,6 +340,15 @@
   };
 
   const getTaskList = async (params: KubePaginationRequest = pagination): Promise<void> => {
+    const labelSelector: any = stringifySelector({
+      matchExpressions: [
+        {
+          key: 'llm-job-type',
+          operator: 'notin',
+          values: ['tuning', 'inference'],
+        },
+      ],
+    });
     const data = await new Job({
       region: store.getters.Region().RegionName,
       tenant: store.getters.Tenant().TenantName,
@@ -350,6 +360,7 @@
       phase: params.phase || '',
       creator: filterCreator.value ? store.state.User.Username : params.creator || '',
       noprocessing: params.noprocessing,
+      'label-selector': labelSelector,
     });
     pagination = Object.assign(pagination, convertResponse2Pagination(data));
 

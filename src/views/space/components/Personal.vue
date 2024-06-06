@@ -63,7 +63,7 @@
     <v-btn
       bottom
       class="card__top"
-      color="white"
+      color="primary"
       direction="left"
       fab
       fixed
@@ -71,14 +71,14 @@
       transition="slide-x-reverse-transition"
       @click="createWorkspaceset"
     >
-      <img src="/icon/common/plus.png" width="30px" />
+      <v-icon>mdi-plus</v-icon>
     </v-btn>
 
     <v-btn
       v-if="offsetTop"
       bottom
       class="card__top_s"
-      color="white"
+      color="primary"
       direction="left"
       fab
       fixed
@@ -86,7 +86,7 @@
       transition="slide-x-reverse-transition"
       @click="goToTop"
     >
-      <img src="/icon/common/up.png" width="30px" />
+      <v-icon>mdi-chevron-double-up</v-icon>
     </v-btn>
   </div>
 </template>

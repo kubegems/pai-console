@@ -85,7 +85,6 @@
   import BasicInfo from '../task/components/BasicInfo.vue';
   import ResourceInfo from '../task/components/ResourceInfo/index.vue';
   import TaskMonitor from '../task/components/TaskMonitor.vue';
-  import Evaluation from './components/Evaluation/index.vue';
   import OutputFile from './components/OutputFile.vue';
   import Visual from './components/Visual.vue';
   import { useI18n } from './i18n';
@@ -106,16 +105,14 @@
     info: 0,
     process: 1,
     visual: 2,
-    evaluation: 3,
-    output: 4,
-    monitor: 5,
+    output: 3,
+    monitor: 4,
   };
   const tab = ref(tabMap[query.value.tab] || 0);
   const tabItems = [
     { text: i18nLocal.t('tab.basic_info'), value: ResourceInfo, tab: 'info' },
     { text: i18nLocal.t('tab.train_process'), value: TrainProcessDAG, tab: 'process' },
     { text: i18nLocal.t('tab.visual'), value: Visual, tab: 'visual' },
-    { text: i18nLocal.t('tab.evaluation'), value: Evaluation, tab: 'evaluation' },
     { text: i18nLocal.t('tab.output'), value: OutputFile, tab: 'output' },
     { text: i18nLocal.t('tab.task_monitor'), value: TaskMonitor, tab: 'monitor' },
   ];

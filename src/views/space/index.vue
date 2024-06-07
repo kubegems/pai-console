@@ -139,7 +139,7 @@
             noprocessing: append,
             creator: filterCreator.value ? store.state.User.Username : '',
             search: params.search || '',
-            'label-selector': labelSelector,
+            // 'label-selector': labelSelector,
           });
 
     if (append) {

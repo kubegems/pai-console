@@ -15,12 +15,12 @@
     "memory": "メモリー情報",
     "driver": "ドライバー",
     "cpu_allocate": "CPU の割り当て",
-    "gpu_used": "GPUs used（GPUの使用数）",
+    "gpu_used": "GPU/NPUの使用数",
     "gpu_memory_used": "ビデオメモリ使用量",
     "cpu_used": "CPUUsed",
     "memory_used": "メモリー使用量",
     "load": "ロード",
-    "cuda": "Cudaのバージョン",
+    "arch": "プログラミングライブラリ",
 
     "request": "リクエスト",
     "limit": "リミット",
@@ -45,7 +45,10 @@
     "tenant": "テナント",
     "gpu_device": "GPUデバイス",
     "sku": "SKU",
-    "priority": "優先度"
+    "priority": "優先度",
+    "mode": "仕様",
+    "device": "デバイス情報",
+    "firmware": "ファームウェア"
   },
   "filter": {
     "name": "ホスト名",
@@ -91,7 +94,7 @@
 
     "cpu": "CPU",
     "memory": "メモリー",
-    "gpu": "GPU",
+    "gpu": "GPU/NPU",
     "job": "タスク",
     "allocated": "使用する",
     "running": "実行中",
@@ -115,7 +118,12 @@
     "split_count": "gpuカット量",
     "enable_sgpu": "有効にする Share GPU",
     "advanced": "高度な",
-    "app": "アプリケーションノード"
+    "app": "アプリケーションノード",
+    "tenant_files": "クラスタ内のテナント {0} ファイルの合計数",
+    "tenant_count": "クラスター内のテナント {0} の数",
+    "tenant_file_size": "クラスタ下のテナント {0} ファイル容量",
+    "tenant_file_total": "クラスター {0} 内の上位 10 個の合計ファイル数",
+    "tenant_file_size_10": "クラスター {0} の上位 10 個のファイル容量"
   },
   "ruler": {
     "cidr": "フォーマットエラー（cidrに準拠していない）"

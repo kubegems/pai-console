@@ -19,14 +19,7 @@
   <v-container fluid>
     <v-card outlined>
       <v-card-text class="pa-0">
-        <v-tabs
-          :key="k"
-          v-model="tab"
-          active-class="lightprimary primary--text"
-          class="rounded-t pa-3"
-          height="30"
-          @change="tabChanged"
-        >
+        <v-tabs :key="k" v-model="tab" class="rounded-t pa-3" height="30" @change="tabChanged">
           <v-tab v-for="item in tabItems" :key="item.tab">
             {{ item.text }}
           </v-tab>

@@ -125,6 +125,7 @@
 
     <TenantResourceForm
       ref="tenantResource"
+      :limits="limits"
       :region="region"
       :resource="resource"
       :sku-items="skuItems"
@@ -153,6 +154,7 @@
       resource?: { cpu: number; memory: number; gpu: number; storage: number };
       region?: Region;
       skuItems?: Instance[];
+      limits?: any;
     }>(),
     {
       resource: void 0,
@@ -160,6 +162,7 @@
       skuItems: () => {
         return [];
       },
+      limits: {},
     },
   );
 
@@ -176,7 +179,7 @@
     { text: i18nLocal.t('table.name'), value: 'name', align: 'start' },
     { text: i18nLocal.t('table.type'), value: 'type', align: 'start' },
     // { text: i18nLocal.t('table.weight'), value: 'weight', align: 'start', width: '200px' },
-    { text: i18nLocal.t('table.gpu'), value: 'gpu', align: 'start' },
+    { text: i18nLocal.t('table.gpu'), value: 'gpu', align: 'start', width: 250 },
     { text: i18nLocal.t('table.cpu'), value: 'cpu', align: 'start' },
     { text: i18nLocal.t('table.memory'), value: 'memory', align: 'start' },
     { text: i18nLocal.t('table.storage'), value: 'storage', align: 'start' },

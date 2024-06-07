@@ -78,10 +78,11 @@
           <v-card
             v-for="(item, index) in deviceItems || []"
             :key="index"
-            :class="`ma-3 pa-2 kubegems__pointer ${device === item.value ? 'lightprimary' : ''}`"
+            :class="`ma-3 pa-2 kubegems__pointer`"
             max-width="200px"
             min-width="150px"
             outlined
+            :style="{ border: device === item.value ? `2px solid ${store.state.ThemeColor}` : '' }"
             @click.stop="setDevice(item.value)"
           >
             <div class="d-flex justify-center">
@@ -135,7 +136,6 @@
   import { TenantResource } from '../../../api/tenant';
   import { useI18n } from '../i18n';
   import SkuConfig from './SkuConfig.vue';
-
   const props = withDefaults(
     defineProps<{
       resource?: { cpu: number; memory: number; gpu: number; storage: number };

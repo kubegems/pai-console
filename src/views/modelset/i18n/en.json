@@ -26,7 +26,7 @@
     "version": "version",
     "model_registry": "model_repository",
     "other": "other",
-    "moha_desc": "Model management based on the XiaoShi Moha model management plugin",
+    "moha_desc": "Model management based on the ModelX model management plugin",
     "other_desc": "Other third-party model management methods, e,g, xxxx",
     "self": "Self-built model sets",
     "self_desc": "Create your own model set from 0",

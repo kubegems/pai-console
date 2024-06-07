@@ -8,6 +8,12 @@
     "update_at": "update_time",
     "reclaimable": "Reclaimable resources",
     "type": "Type",
+    "capability": "Capability",
+    "predict_resource": "Predict Resource",
+    "cpu": "CPU",
+    "gpu": "GPU/NPU",
+    "memory": "Memory",
+    "storage": "Storage",
     "sku_limit": "SKU Limit"
   },
   "filter": {
@@ -43,7 +49,9 @@
     "no_limit": "Unlimited",
     "storage": "Storage",
     "tenant_resource": "Tenant Resource",
-    "sgpu": "Shared GPU"
+    "sgpu": "Shared GPU",
+    "sku_limit_tip": "There is currently no available SKU of {0} specification. Please contact the administrator to add SKU.",
+    "gpu_device": "GPU/NPU Device"
   },
   "operate": {
     "auto_generate": "Automatically generate weights",

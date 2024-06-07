@@ -7,7 +7,13 @@
     "creator": "創建者",
     "update_at": "更新時間",
     "reclaimable": "回收資源",
+    "capability": "最大額度",
+    "predict_resource": "預計資源",
     "type": "類型",
+    "cpu": "CPU",
+    "gpu": "GPU/NPU",
+    "memory": "記憶體",
+    "storage": "儲存",
     "sku_limit": "SKU限額"
   },
   "filter": {
@@ -43,7 +49,9 @@
     "no_limit": "無限制",
     "storage": "存儲",
     "tenant_resource": "租戶資源",
-    "sgpu": "共享GPU"
+    "sgpu": "共享GPU",
+    "sku_limit_tip": "暫無可用{0}規格SKU，請聯絡管理員新增SKU",
+    "gpu_device": "GPU/NPU設備"
   },
   "operate": {
     "auto_generate": "自動生成權重",

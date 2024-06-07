@@ -26,7 +26,7 @@
     "version": "版本",
     "model_registry": "模型倉庫",
     "other": "其他",
-    "moha_desc": "XiaoShi Moha模型管理挿件進行模型管理",
+    "moha_desc": "ModelX模型管理挿件進行模型管理",
     "other_desc": "其他協力廠商模型管理管道,例如xxxx",
     "self": "自建模型集",
     "self_desc": "從0開始創建自己的模型集",

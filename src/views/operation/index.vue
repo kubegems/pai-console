@@ -67,7 +67,7 @@
   const tabItems = [
     { text: i18nLocal.t('resource.modelset'), value: ShareSet, tab: 'modelset', icon: 'data-model' },
     { text: i18nLocal.t('resource.dataset'), value: ShareSet, tab: 'dataset', icon: 'data-generic' },
-    { text: i18nLocal.t('resource.condatemplate'), value: ShareSet, tab: 'condatemplate', icon: 'data-conda' },
+    // { text: i18nLocal.t('resource.condatemplate'), value: ShareSet, tab: 'condatemplate', icon: 'data-conda' },
     { text: i18nLocal.t('resource.image'), value: OpenImage, tab: 'image', icon: 'data-code-image' },
     { text: i18nLocal.t('resource.tuning'), value: LLM, tab: 'tuning', icon: 'data-tuning' },
     // { text: i18nLocal.t('resource.inference'), value: LLM, tab: 'inference', icon: 'data-inference' },

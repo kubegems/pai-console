@@ -86,7 +86,7 @@
             <div class="float-left table__icon">
               {{ item.labels ? item.labels.os : '-' }}
             </div>
-            <div class="xiaoshi__clear-float" />
+            <div class="kubegems__clear-float" />
           </template>
           <template #item.processor="{ item }">
             {{ item.labels ? item.labels.processor : '-' }}

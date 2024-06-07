@@ -8,6 +8,12 @@
     "update_at": "update_time",
     "reclaimable": "回収可能なリソース",
     "type": "タイプ",
+    "capability": "上限額",
+    "predict_resource": "推定リソース",
+    "cpu": "CPU",
+    "gpu": "GPU/NPU",
+    "memory": "メモリ",
+    "storage": "ストレージ",
     "sku_limit": "SKU制限"
   },
   "filter": {
@@ -43,7 +49,9 @@
     "no_limit": "無制限",
     "storage": "ストレージ",
     "tenant_resource": "テナントのリソース",
-    "sgpu": "共有GPU"
+    "sgpu": "共有GPU",
+    "sku_limit_tip": "現在、{0} 仕様の利用可能な SKU はありません。SKU を追加するには管理者に問い合わせてください。",
+    "gpu_device": "GPU/NPUデバイス"
   },
   "operate": {
     "auto_generate": "自動的にウェイトを生成する",

@@ -30,7 +30,7 @@
     <template #content>
       <v-form ref="form" v-model="state.valid" lazy-validation @submit.prevent>
         <v-row class="mt-0">
-          <v-col v-for="(item, index) in assetItems" :key="index" class="pt-0" cols="4">
+          <v-col v-for="(item, index) in assetItems" :key="index" class="pt-0" cols="3">
             <v-hover #default="{ hover }">
               <v-card
                 class="kubegems__pointer asset asset__pos"
@@ -40,7 +40,13 @@
               >
                 <v-list-item three-line>
                   <v-list-item-content>
-                    <v-list-item-title class="text-body-2 kubegems__pointer">
+                    <v-list-item-title class="text-body-1 kubegems__pointer">
+                      <div class="float-left asset__type">
+                        {{ item.text }}
+                      </div>
+                      <div class="kubegems__clear-float" />
+                    </v-list-item-title>
+                    <v-list-item-subtitle>
                       <div v-for="(icon, index) in item.icon" :key="index" class="float-left">
                         <BaseLogo
                           class="mr-2"
@@ -52,13 +58,6 @@
                           :width="24"
                         />
                       </div>
-                      <div class="float-left asset__type">
-                        {{ item.text }}
-                      </div>
-                      <div class="kubegems__clear-float" />
-                    </v-list-item-title>
-                    <v-list-item-subtitle>
-                      <span class="text-body-2"> {{ item.desc }} </span>
                     </v-list-item-subtitle>
                   </v-list-item-content>
                 </v-list-item>

@@ -15,12 +15,12 @@
     "memory": "内存信息",
     "driver": "驱动",
     "cpu_allocate": "CPU分配情况",
-    "gpu_used": "GPU使用",
+    "gpu_used": "GPU/NPU使用",
     "gpu_memory_used": "显存使用",
     "cpu_used": "CPU使用",
     "memory_used": "内存使用",
     "load": "负载",
-    "cuda": "Cuda版本",
+    "arch": "编程库版本",
 
     "request": "Request",
     "limit": "Limit",
@@ -37,7 +37,7 @@
     "m2_job": "更新时间",
     "creator": "创建者",
     "bucket": "Bucket",
-    "files": "文件数",
+    "files": "文件数(个)",
 
     "pod": "Pod",
     "weight": "权重",
@@ -45,7 +45,10 @@
     "tenant": "租户",
     "gpu_device": "GPU设备",
     "sku": "SKU",
-    "priority": "优先级"
+    "priority": "优先级",
+    "mode": "规格",
+    "device": "设备信息",
+    "firmware": "固件"
   },
   "filter": {
     "name": "主机名",
@@ -91,7 +94,7 @@
 
     "cpu": "CPU",
     "memory": "内存",
-    "gpu": "GPU",
+    "gpu": "GPU/NPU",
     "job": "任务",
     "allocated": "使用中",
     "running": "正在运行",
@@ -116,7 +119,13 @@
     "enable_sgpu": "启用Share GPU",
     "advanced": "高级",
     "vgpu_status": "Share GPU使用状态",
-    "app": "应用节点"
+    "app": "应用节点",
+    "last_update_at": "更新时间",
+    "tenant_files": "集群下租户{0}文件总数",
+    "tenant_count": "集群下租户{0}数量",
+    "tenant_file_size": "集群下租户{0}文件容量",
+    "tenant_file_total": "集群{0}文件总数Top10",
+    "tenant_file_size_10": "集群{0}文件容量Top10"
   },
   "ruler": {
     "cidr": "格式错误(不符合cidr)"

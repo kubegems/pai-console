@@ -203,21 +203,6 @@ export const paiWorkspace: RouteConfig[] = [
     component: () => import('@kubegems/components/layouts/Container.vue'),
     children: [
       {
-        path: `${workspacePrefix}/conda`,
-        name: 'pai-conda',
-        component: () => import('./src/views/space/index.vue'),
-        meta: {
-          requireAuth: true,
-          title: 'routerbar.pai.env',
-          upToAdmin: true,
-          icon: 'mdi-code-block-tags',
-          show: true,
-          rootName: 'pai',
-          p: 'develop',
-          type: 'developenv',
-        },
-      },
-      {
         path: `${workspacePrefix}/train`,
         name: 'pai-train',
         component: () => import('./src/views/task/index.vue'),
@@ -273,19 +258,6 @@ export const paiWorkspace: RouteConfig[] = [
           tip: 'pai_develop',
         },
       },
-    ],
-  },
-  {
-    path: ``,
-    meta: {
-      title: 'routerbar.pai.g_task',
-      icon: 'mdi-cube',
-      show: true,
-      t: 'train',
-    },
-    redirect: { name: 'pai-llm-tuning' },
-    component: () => import('@/layouts/Container.vue'),
-    children: [
       {
         path: `${workspacePrefix}/llm/tuning`,
         name: 'pai-llm-tuning',
@@ -344,19 +316,6 @@ export const paiWorkspace: RouteConfig[] = [
           p: 'train',
         },
       },
-    ],
-  },
-  {
-    path: ``,
-    meta: {
-      header: 'routerbar.pai.h_deploy',
-      title: 'routerbar.pai.g_deploy',
-      icon: 'mdi-file-tree',
-      show: true,
-    },
-    redirect: { name: 'pai-inference' },
-    component: () => import('@kubegems/components/layouts/Container.vue'),
-    children: [
       {
         path: `${workspacePrefix}/inference`,
         name: 'pai-inference',

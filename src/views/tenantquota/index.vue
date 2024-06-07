@@ -44,7 +44,7 @@
         <ResourceCard
           icon="mdi-expansion-card"
           :subtitle="`${resource.gpu || 0}`"
-          :title="i18nLocal.t('tip.total', ['GPU']).toString()"
+          :title="i18nLocal.t('tip.total', ['GPU/NPU']).toString()"
         />
       </v-col>
       <v-col cols="2">
@@ -56,7 +56,7 @@
       </v-col>
     </v-row>
 
-    <TableForm :region="region" :resource="resource" :sku-items="skuItems" />
+    <TableForm :limits="limits" :region="region" :resource="resource" :sku-items="skuItems" />
   </v-container>
 </template>
 
@@ -86,12 +86,16 @@
     storage: 0,
   });
 
+  const limits = ref<any>({});
+
   const getResource = async (): Promise<void> => {
     const data = await new Region({ name: region.value.name }).getRegionCapacity();
     resource.value.cpu = sizeOfCpu(data?.cpu);
     resource.value.memory = sizeOfStorage(data?.memory);
     resource.value.gpu = getGPUTotal(data);
     resource.value.storage = sizeOfStorage(data?.storage, 'Gi');
+
+    limits.value = data;
   };
 
   const skuItems = ref([]);

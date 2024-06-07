@@ -15,12 +15,12 @@
     "memory": "Memory information",
     "driver": "driver",
     "cpu_allocate": "CPU Allocation",
-    "gpu_used": "GPUUs used",
+    "gpu_used": "GPU/NPU used",
     "gpu_memory_used": "Video Memory Usage",
     "cpu_used": "CPUUsed",
     "memory_used": "MemoryUsed",
     "load": "load",
-    "cuda": "Cuda Version",
+    "arch": "Programming library version",
 
     "request": "Request",
     "limit": "Limit",
@@ -45,7 +45,10 @@
     "tenant": "Tenant",
     "gpu_device": "GPU Device",
     "sku": "SKU",
-    "priority": "Priority"
+    "priority": "Priority",
+    "mode": "Specification",
+    "device": "Device info",
+    "firmware": "Firmware"
   },
   "filter": {
     "name": "hostname",
@@ -91,7 +94,7 @@
 
     "cpu": "CPU",
     "memory": "memory",
-    "gpu": "GPU",
+    "gpu": "GPU/NPU",
     "job": "tasks",
     "allocated": "Using",
     "running": "running",
@@ -115,7 +118,12 @@
     "split_count": "Gpu cut quantity",
     "enable_sgpu": "Enable Share GPU",
     "advanced": "Advanced",
-    "app": "application node"
+    "app": "application node",
+    "tenant_files": "Total number of tenant {0} files under the cluster",
+    "tenant_count": "Number of tenants {0} in the cluster",
+    "tenant_file_size": "Tenant {0} file capacity under the cluster",
+    "tenant_file_total": "Top 10 total number of files in cluster {0}",
+    "tenant_file_size_10": "Top 10 file capacity of cluster {0}"
   },
   "ruler": {
     "cidr": "Format error (does not conform to cidr)"

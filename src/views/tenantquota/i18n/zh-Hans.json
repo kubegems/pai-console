@@ -11,7 +11,7 @@
     "predict_resource": "预计资源",
     "type": "类型",
     "cpu": "CPU",
-    "gpu": "GPU",
+    "gpu": "GPU/NPU",
     "memory": "内存",
     "storage": "存储",
     "sku_limit": "SKU限额"
@@ -50,7 +50,9 @@
     "no_limit": "无限制",
     "storage": "存储",
     "tenant_resource": "租户资源",
-    "sgpu": "共享GPU"
+    "sgpu": "共享GPU",
+    "sku_limit_tip": "暂无可用{0}规格SKU，请联系管理员添加SKU",
+    "gpu_device": "GPU/NPU设备"
   },
   "operate": {
     "auto_generate": "自动生成权重",

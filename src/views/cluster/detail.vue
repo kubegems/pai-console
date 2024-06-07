@@ -84,51 +84,43 @@
         </template>
         <template #item.mode="{ item }">
           <div v-if="item.cpuMode">
-            <div class="float-left">
+            <div class="d-flex">
               <BaseLogo
                 class="mr-2"
                 color="textPrimary"
                 default-logo="none"
                 :icon-name="item.cpuMode"
                 :ml="0"
-                :mt="1"
+                :mt="0"
                 :width="20"
               />
-            </div>
-            <BaseMarquee
-              :display-content="item.cpuMode"
-              :speed="20"
-              :width="store.state.BreakPoint === 'xl' ? 460 : 340"
-            >
               {{ item.cpuMode }}
-            </BaseMarquee>
+            </div>
           </div>
-          <div class="kubegems__clear-float" />
 
           <div v-if="item.gpuMode">
-            <div class="float-left">
+            <div class="d-flex">
               <BaseLogo
                 class="mr-2"
                 color="textPrimary"
                 default-logo="none"
                 :icon-name="item.gpuMode"
                 :ml="0"
-                :mt="1"
+                :mt="0"
                 :width="20"
               />
-            </div>
-            <BaseMarquee
-              :display-content="item.gpuMode"
-              :speed="20"
-              :width="store.state.BreakPoint === 'xl' ? 460 : 340"
-            >
               {{ item.gpuMode }}
-            </BaseMarquee>
+            </div>
           </div>
-          <div class="kubegems__clear-float" />
         </template>
         <template #item.gpuUsed="{ item }">
-          <template v-if="item.gpu || (item.labels && item.labels['nvidia.com/gpu.product'])">
+          <template
+            v-if="
+              (Object.prototype.hasOwnProperty.call(item, 'gpu') ||
+                (item.labels && item.labels['nvidia.com/gpu.product'])) &&
+              item.gpuTotal
+            "
+          >
             {{ item.gpu }} / {{ item.gpuTotal }}
             <v-progress-linear
               class="rounded font-weight-medium"
@@ -297,7 +289,7 @@
       text: i18nLocal.t('table.mode'),
       value: 'mode',
       align: 'start',
-      width: store.state.BreakPoint === 'xl' ? 520 : 400,
+      width: 450,
     },
     { text: i18nLocal.t('table.load'), value: 'load', align: 'start', width: 80 },
     { text: i18nLocal.t('table.gpu_used'), value: 'gpuUsed', align: 'start', width: 120, sortable: false },

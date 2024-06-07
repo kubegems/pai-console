@@ -15,12 +15,12 @@
     "memory": "記憶體資訊",
     "driver": "驅動",
     "cpu_allocate": "CPU分配情况",
-    "gpu_used": "GPU使用",
+    "gpu_used": "GPU/NPU使用",
     "gpu_memory_used": "顯存使用",
     "cpu_used": "CPU使用",
     "memory_used": "記憶體使用",
     "load": "負載",
-    "cuda": "Cuda版本",
+    "arch": "程式設計庫版本",
 
     "request": "Request",
     "limit": "Limit",
@@ -45,7 +45,10 @@
     "tenant": "租戶",
     "gpu_device": "GPU設備",
     "sku": "SKU",
-    "priority": "優先級"
+    "priority": "優先級",
+    "mode": "規格",
+    "device": "設備資訊",
+    "firmware": "韌體"
   },
   "filter": {
     "name": "主機名",
@@ -91,7 +94,7 @@
 
     "cpu": "CPU",
     "memory": "記憶體",
-    "gpu": "GPU",
+    "gpu": "GPU/NPU",
     "job": "任務",
     "allocated": "已分配",
     "running": "正在運行",
@@ -115,7 +118,12 @@
     "split_count": "gpu切分數量",
     "enable_sgpu": "啟用Share GPU",
     "advanced": "進階",
-    "app": "應用節點"
+    "app": "應用節點",
+    "tenant_files": "集群下租戶{0}檔案總數",
+    "tenant_count": "集群下租戶{0}數量",
+    "tenant_file_size": "集群下租戶{0}檔案容量",
+    "tenant_file_total": "集群{0}檔案總數Top10",
+    "tenant_file_size_10": "集群{0}檔案容量Top10"
   },
   "ruler": {
     "cidr": "格式錯誤(不符合cidr)"

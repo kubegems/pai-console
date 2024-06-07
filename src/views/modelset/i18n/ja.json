@@ -26,7 +26,7 @@
     "version": "バージョン",
     "model_registry": "モデルレポジトリ",
     "other": "その他",
-    "moha_desc": "XiaoShi Mohaモデル管理プラグインに基づくモデル管理",
+    "moha_desc": "ModelXモデル管理プラグインに基づくモデル管理",
     "other_desc": "その他のサードパーティのモデル管理方法、例えばxxxx",
     "self": "自作モデルセット",
     "self_desc": "0から独自のモデルセットを作成する",

@@ -100,9 +100,9 @@
     "all": "すべてのデータ",
     "select": "選択したデータ",
     "view_public_data": "公開データを表示する",
-    "from_moha": "Moha から",
+    "from_moha": "ModelX から",
     "moha_desc": "シンプルで安全なエンタープライズプライベート AI 製品ウェアハウス",
-    "moha_conf": "Moha の構成",
+    "moha_conf": "ModelX の構成",
 
     "startup_time": "始まる時間",
     "al": "全て",
